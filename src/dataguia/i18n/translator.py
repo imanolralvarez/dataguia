@@ -33,7 +33,9 @@ def _flatten(tree: Mapping[str, object], prefix: str = "") -> Catalog:
         elif isinstance(value, str):
             flat[full_key] = value
         else:
-            raise ValueError(f"Translation '{full_key}' must be a string, got {type(value).__name__}")
+            raise ValueError(
+                f"Translation '{full_key}' must be a string, got {type(value).__name__}"
+            )
     return flat
 
 
