@@ -6,6 +6,9 @@ import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import lru_cache
+
+from dataguia.profiling.values import CACHE_SIZE
 
 # The same patterns are used in SQL (see validation/fixes.py), so both sides agree.
 TIME_PATTERN = r"([ T][0-9]{1,2}:[0-9]{2}.*)?"
@@ -73,6 +76,8 @@ def looks_like_date(text: str) -> bool:
     return bool(_ISO.fullmatch(clean) or _NUMERIC.fullmatch(clean))
 
 
+# Columns repeat the same values a lot, so remembering results saves most of the work.
+@lru_cache(maxsize=CACHE_SIZE)
 def parse_date(text: str, *, day_first: bool) -> ParsedDate | None:
     """Read a date, or return ``None`` if it isn't one or can't exist."""
     clean = text.strip()

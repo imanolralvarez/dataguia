@@ -2,6 +2,10 @@
 
 import re
 import unicodedata
+from functools import lru_cache
+
+CACHE_SIZE = 100_000
+"""How many different values the parsers remember."""
 
 TRUE_WORDS = ("sí", "si", "s", "yes", "y", "true", "verdadero", "t")
 FALSE_WORDS = ("no", "n", "false", "falso", "f")
@@ -39,6 +43,8 @@ def looks_like_code(text: str) -> bool:
     return bool(_HAS_LETTER_OR_SEPARATOR.search(clean)) or has_leading_zero(clean)
 
 
+# Columns repeat the same values a lot, so remembering results saves most of the work.
+@lru_cache(maxsize=CACHE_SIZE)
 def normalize_text(text: str) -> str:
     """Lowercase, without accents and with single spaces. Used only to compare."""
     decomposed = unicodedata.normalize("NFKD", text.casefold())

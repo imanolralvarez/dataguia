@@ -5,6 +5,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from functools import lru_cache
+
+from dataguia.profiling.values import CACHE_SIZE
 
 # The same patterns are used in SQL (see validation/fixes.py), so both sides agree.
 SYMBOLS_PATTERN = r"B/\.|US\$|USD|PAB|EUR|\$|€|\s"
@@ -43,6 +46,8 @@ def has_currency_symbol(text: str) -> bool:
     return match is not None
 
 
+# Columns repeat the same values a lot, so remembering results saves most of the work.
+@lru_cache(maxsize=CACHE_SIZE)
 def parse_number(text: str, style: NumberStyle) -> Decimal | None:
     """Read a number, or return ``None``. Accounting negatives like ``(25.00)`` work."""
     clean = text.strip()
