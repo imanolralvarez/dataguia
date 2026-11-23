@@ -1,0 +1,79 @@
+[project]
+name = "dataguia"
+version = "0.1.0"
+description = "Open-source data assistant for small businesses: upload files, get them diagnosed, cleaned and explained."
+readme = "README.md"
+authors = [
+    { name = "Imanol Rodríguez", email = "146910179+imanolralvarez@users.noreply.github.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "duckdb>=2.0.1",
+    "fastapi>=0.165.0",
+    "httpx>=0.28.1",
+    "openpyxl>=3.1.5",
+    "plotly>=7.1.0",
+    "polars>=2.1.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy>=2.1.9",
+    "sqlglot>=30.33.0",
+    "streamlit>=1.67.0",
+    "uvicorn>=0.54.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "mypy>=2.4.1",
+    "pip-audit>=2.10.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "ui"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import sorting
+    "B",   # bugbear: likely bugs
+    "UP",  # pyupgrade: modern syntax
+    "N",   # naming conventions
+    "SIM", # simplifications
+]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["dataguia"]
+plugins = ["pydantic.mypy"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --cov=dataguia --cov-report=term-missing"
+
+[tool.coverage.run]
+branch = true
+source = ["dataguia"]
+
+# ---------------------------------------------------------------- bandit
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]

@@ -1,0 +1,63 @@
+"""Application settings, read from environment variables (prefix ``DATAGUIA_``).
+
+Every value has a safe default for local development. See ``.env.example``
+for a documented list. Secrets must never be hard-coded here.
+"""
+
+from enum import StrEnum
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Repository root when running from a source checkout (src/dataguia/settings.py -> repo).
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Environment(StrEnum):
+    """Where the app is running."""
+
+    DEVELOPMENT = "development"
+    TEST = "test"
+    PRODUCTION = "production"
+
+
+class Locale(StrEnum):
+    """Supported interface languages. Independent from the data's language."""
+
+    ES = "es"
+    EN = "en"
+
+
+class Settings(BaseSettings):
+    """Typed configuration for the API and the UI."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="DATAGUIA_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    env: Environment = Environment.DEVELOPMENT
+    data_dir: Path = Field(
+        default=_REPO_ROOT / "data",
+        description="Private folder for company workspaces. Never inside a public folder.",
+    )
+    locales_dir: Path = Field(
+        default=_REPO_ROOT / "locales",
+        description="Folder that holds es.json and en.json.",
+    )
+    default_locale: Locale = Locale.ES
+    api_base_url: str = Field(
+        default="http://localhost:8000",
+        description="URL the Streamlit UI uses to reach the API.",
+    )
+    log_level: str = "INFO"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the cached settings instance."""
+    return Settings()
