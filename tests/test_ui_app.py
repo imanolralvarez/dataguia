@@ -35,5 +35,7 @@ def test_switching_language_changes_texts() -> None:
     # AppTest can't reuse our format_func, so pick the option by its position.
     app.sidebar.selectbox[0].select_index(list(Locale).index(Locale.EN)).run(timeout=30)
     assert not app.exception
-    expected = get_translator().t("health.title", Locale.EN)
-    assert app.subheader[0].value == expected
+    translator = get_translator()
+    assert app.subheader[0].value == translator.t("health.title", Locale.EN)
+    # The connection status must stay visible, now in English.
+    assert app.error[0].value == translator.t("health.api_down", Locale.EN, url=UNREACHABLE_URL)

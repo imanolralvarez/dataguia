@@ -35,11 +35,13 @@ st.title(t("app.title"))
 st.write(t("app.tagline"))
 
 st.subheader(t("health.title"))
-if st.button(t("health.check_button")) or "health_checked" not in st.session_state:
-    st.session_state.health_checked = True
-    health = ApiClient(settings.api_base_url).health()
-    if health is None:
-        st.error(t("health.api_down", url=settings.api_base_url))
-    else:
-        st.success(t("health.api_ok"))
-        st.caption(t("health.version", version=health.version))
+if st.button(t("health.check_button")) or "health" not in st.session_state:
+    st.session_state.health = ApiClient(settings.api_base_url).health()
+
+# Keep the last result so it stays visible when the page redraws (e.g. after a language change).
+health = st.session_state.health
+if health is None:
+    st.error(t("health.api_down", url=settings.api_base_url))
+else:
+    st.success(t("health.api_ok"))
+    st.caption(t("health.version", version=health.version))
