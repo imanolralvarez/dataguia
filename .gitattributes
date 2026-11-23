@@ -3,3 +3,5 @@
 *.xlsx binary
 *.xls binary
 *.duckdb binary
+# Test fixtures are byte-exact: their encodings and line endings are part of the test.
+tests/fixtures/*.csv -text

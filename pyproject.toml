@@ -65,6 +65,11 @@ mypy_path = "src"
 packages = ["dataguia"]
 plugins = ["pydantic.mypy"]
 
+# openpyxl ships no type information.
+[[tool.mypy.overrides]]
+module = ["openpyxl.*"]
+ignore_missing_imports = true
+
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 testpaths = ["tests"]

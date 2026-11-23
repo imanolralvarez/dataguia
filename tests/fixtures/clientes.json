@@ -1,0 +1,2 @@
+[{"id": "001", "nombre": "Ana", "contacto": {"correo": "ana@example.com"}},
+ {"id": "002", "nombre": "Luis", "etiquetas": ["vip", "mayorista"]}]
