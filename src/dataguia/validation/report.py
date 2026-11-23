@@ -115,8 +115,8 @@ def compute_score(ctx: TableContext, findings: Sequence[Finding]) -> QualityScor
         "uniqueness": _ratio(rows - len(duplicate_row_numbers(ctx)), rows),
         "consistency": _ratio(rows - len(inconsistent), rows),
     }
-    weights = ctx.config.model_dump()
-    total = sum(value * weights[f"weight_{name}"] for name, value in parts.items())
+    weights = ctx.config.weights
+    total = sum(value * weights[name] for name, value in parts.items())
     # Rounded down, so only a perfect table gets 100.
     return QualityScore(total=int(total * 100 + 1e-9), **{k: round(v, 4) for k, v in parts.items()})
 

@@ -93,6 +93,7 @@ class Diagnosis(BaseModel):
     kind: str | None
     kind_evidence: list[str]
     score: QualityScore
+    weights: dict[str, float]
     column_names: list[ColumnName]
     columns: list[ColumnSummary]
     cards: list[Card]

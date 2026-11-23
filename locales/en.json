@@ -14,5 +14,354 @@
     "api_ok": "The server is running.",
     "api_down": "We couldn't reach the server at {url}. Make sure it is running.",
     "version": "Server version: {version}"
-  }
+  },
+  "company": {
+    "label": "Company",
+    "help": "A short name in lowercase, without spaces. Each company has its own separate space."
+  },
+  "upload": {
+    "title": "1. Upload a file",
+    "label": "Excel, CSV or JSON",
+    "button": "Upload",
+    "success": "Done. “{name}” was loaded as {count} table(s). Your original file is kept unchanged.",
+    "empty": "There is no data yet. Upload your first file to get started."
+  },
+  "tables": {
+    "title": "2. Pick a table",
+    "label": "Table",
+    "origin": "{rows} rows. Header on row {header}.",
+    "origin_no_header": "{rows} rows. The file has no headers, so we named the columns.",
+    "preview": "See the first rows",
+    "columns": "See the detail of each column",
+    "renamed": "We work with technical names, without accents or spaces. The original name is kept."
+  },
+  "columns": {
+    "original": "Original name",
+    "name": "Technical name",
+    "type": "Type",
+    "confidence": "Values that fit",
+    "empty": "Empty",
+    "distinct": "Distinct values",
+    "minimum": "Minimum",
+    "maximum": "Maximum",
+    "top": "Most common",
+    "exceptions": "Don't fit"
+  },
+  "score": {
+    "title": "3. Diagnosis",
+    "label": "Data quality",
+    "kind": "This looks like a {kind} table, because of these columns: {columns}.",
+    "no_kind": "We didn't recognize what this table is about. You can still use it.",
+    "completeness": "Complete",
+    "completeness_help": "Cells that have a value.",
+    "validity": "Valid",
+    "validity_help": "Values that fit the type of their column.",
+    "uniqueness": "Not repeated",
+    "uniqueness_help": "Rows that are not a copy of another.",
+    "consistency": "Consistent",
+    "consistency_help": "Rows without contradictions or different spellings of the same thing.",
+    "how": "How is it calculated?",
+    "explanation": "The score goes from 0 to 100. It adds four parts: how complete the data is ({completeness}), how many values are valid ({validity}), how many rows are not repeated ({uniqueness}) and how many are consistent ({consistency})."
+  },
+  "cards": {
+    "title": "4. What we found",
+    "none": "We found no problems. Good job!",
+    "pending": "{pending} of {total} to decide",
+    "affected": "{count} row(s)",
+    "why": "Why it matters",
+    "examples": "Examples",
+    "row": "Row",
+    "value": "Value",
+    "suggestion": "Did you mean?",
+    "proposal": "What we suggest",
+    "no_proposal": "You need to check this one in the original file. You can ignore it or write a fix.",
+    "question": "We need your answer: choose an option in “Fix it like this”.",
+    "loses": "These would become empty so you can check them: {values}",
+    "confidence": "How sure the app is: {percent}%",
+    "preview": "See what would change",
+    "preview_result": "It would change {changed} row(s), remove {deleted} and leave {emptied} cell(s) empty.",
+    "before": "Before",
+    "after": "After",
+    "column": "Column",
+    "accept": "Correct",
+    "edit": "Fix it like this",
+    "ignore": "Ignore",
+    "undo": "Undo",
+    "option": "Options",
+    "advanced": "Advanced: see or change the SQL",
+    "advanced_help": "The table is called “target”. Only changes to a copy of your data are allowed.",
+    "apply_edit": "Save this fix",
+    "remember": "Remember for similar files",
+    "decided_accept": "Accepted",
+    "decided_edit": "Fixed",
+    "decided_ignore": "Ignored",
+    "from_rule": "Decided by a rule you saved before. You can change it."
+  },
+  "silver": {
+    "title": "5. Apply your decisions",
+    "explanation": "We create a clean copy with what you approved. Your original file is not touched.",
+    "button": "Create the clean version",
+    "done": "Done. This is the comparison:",
+    "score": "Quality",
+    "rows": "Rows",
+    "changed": "Changed rows",
+    "emptied": "Cells left empty",
+    "steps": "See each step and its SQL",
+    "no_steps": "You didn't approve any change, so the copy is identical to the original.",
+    "step": "{title}: {changed} row(s) changed, {deleted} removed"
+  },
+  "rules": {
+    "title": "Saved rules",
+    "none": "There are no saved rules. They are created by checking “Remember for similar files”.",
+    "delete": "Forget"
+  },
+  "audit_view": {
+    "title": "Audit log",
+    "explanation": "Everything that has happened to your data, in order.",
+    "download": "Download as .sql",
+    "when": "Date",
+    "who": "User",
+    "what": "What happened",
+    "detail": "Detail"
+  },
+  "audit": {
+    "file_loaded": "A file was loaded",
+    "finding_decided": "A decision was made",
+    "decision_undone": "A decision was undone",
+    "rule_saved": "A rule was saved",
+    "rule_deleted": "A rule was forgotten",
+    "silver_started": "The work copy was created",
+    "silver_step": "A fix was applied",
+    "silver_built": "The clean version was published",
+    "silver_failed": "A fix failed and nothing was changed"
+  },
+  "severity": {
+    "critical": "Very important",
+    "high": "Important",
+    "medium": "Worth checking",
+    "low": "Detail"
+  },
+  "types": {
+    "boolean": "yes/no",
+    "date": "date",
+    "integer": "whole number",
+    "decimal": "number with decimals",
+    "currency": "money",
+    "percent": "percentage",
+    "code": "code",
+    "text": "text"
+  },
+  "kinds": {
+    "sales": "sales",
+    "inventory": "inventory",
+    "customers": "customers",
+    "products": "products",
+    "purchases": "purchases",
+    "expenses": "expenses"
+  },
+  "catalogs": {
+    "province": "provinces of Panama",
+    "country": "countries",
+    "currency": "currencies"
+  },
+  "fixes": {
+    "trim": "Remove the extra spaces",
+    "unify": "Write them all the same way",
+    "use_catalog": "Use the suggested name from the list",
+    "drop_duplicates": "Keep only the first of each repeated row",
+    "clear": "Leave those cells empty to check them",
+    "convert": "Convert the column to {type}",
+    "day_first": "The day goes first (day/month/year)",
+    "month_first": "The month goes first (month/day/year)",
+    "point": "The point separates the decimals (1,234.56)",
+    "comma": "The comma separates the decimals (1.234,56)",
+    "make_positive": "Remove the minus sign",
+    "recompute_total": "Calculate the total again (quantity times price)"
+  },
+  "findings": {
+    "type_conversion": {
+      "title": "{column} is {type}",
+      "message": "{fits} of {total} values of “{column}” are of type {type}. Don't fit: {exceptions}.",
+      "why": "While it is stored as text, it can't be added up, sorted or charted properly."
+    },
+    "type_mismatch": {
+      "title": "{column} doesn't have what its name says",
+      "message": "By its name, “{column}” should be {type}, but almost everything looks like {majority}. Only {fits} of {total} values fit.",
+      "why": "It may be the wrong column or a mistake when exporting the file."
+    },
+    "type_unclear": {
+      "title": "It's not clear what {column} is",
+      "message": "{fits} of {total} values of “{column}” look like {type}, and {exceptions} don't. That's not enough to decide for you.",
+      "why": "If we convert it without asking, you would lose the values that don't fit."
+    },
+    "date_conversion": {
+      "title": "{column} is a date",
+      "message": "{fits} of {total} values of “{column}” are dates. Don't fit: {exceptions}.",
+      "why": "As a date you can see it by month, by week or compare it with last year."
+    },
+    "date_mixed_formats": {
+      "title": "{column} has dates written in several ways",
+      "message": "“{column}” has {formats} different date formats. We understand {fits} of {total} values.",
+      "why": "If they are not unified, months and years come out wrong in reports."
+    },
+    "date_excel_serial": {
+      "title": "{column} has numbers instead of dates",
+      "message": "{affected} value(s) of “{column}” are the internal number Excel uses for dates.",
+      "why": "It happens when a cell loses its format. When converting the column we turn them into dates."
+    },
+    "date_impossible": {
+      "title": "{column} has dates that don't exist",
+      "message": "{affected} date(s) of “{column}” don't exist in the calendar.",
+      "why": "It's usually a typing mistake. When converting the column they would become empty."
+    },
+    "date_future": {
+      "title": "{column} has dates in the future",
+      "message": "{affected} date(s) of “{column}” haven't happened yet.",
+      "why": "A wrong year can move a sale to a month that isn't right."
+    },
+    "date_too_old": {
+      "title": "{column} has very old dates",
+      "message": "{affected} date(s) of “{column}” are before {year}.",
+      "why": "It's usually a wrong year."
+    },
+    "date_ambiguous": {
+      "title": "Does the day or the month go first in {column}?",
+      "message": "We can't tell whether the day or the month goes first in “{column}”. For example, 01/02 can be February 1 or January 2.",
+      "why": "If we get it wrong, every sale would end up in the wrong month. In Panama the usual order is day/month."
+    },
+    "date_has_time": {
+      "title": "{column} also has the time",
+      "message": "{affected} value(s) of “{column}” include the time.",
+      "why": "When converting the column to a date, the clean version keeps only the day. The time stays in the original."
+    },
+    "number_mixed_format": {
+      "title": "{column} mixes decimal points and commas",
+      "message": "In “{column}” some numbers use a point for decimals and others use a comma.",
+      "why": "1.234 can be one thousand two hundred thirty-four or one with decimals. Choosing wrong changes your totals."
+    },
+    "number_negative": {
+      "title": "{column} has negative numbers",
+      "message": "{affected} value(s) of “{column}” are negative.",
+      "why": "They may be returns or mistakes. Only you know which."
+    },
+    "number_outlier": {
+      "title": "{column} has unusual values",
+      "message": "{affected} value(s) of “{column}” are far from the usual range, which goes from {low} to {high}.",
+      "why": "One extra zero changes your averages. If the value is right, ignore this notice."
+    },
+    "number_zero": {
+      "title": "{column} has some zeros",
+      "message": "{affected} value(s) of “{column}” are zero.",
+      "why": "Sometimes zero means the value was missing."
+    },
+    "text_whitespace": {
+      "title": "{column} has extra spaces",
+      "message": "{affected} value(s) of “{column}” have spaces at the start, at the end or repeated.",
+      "why": "You can't see them, but they make two equal values count as different."
+    },
+    "text_variants": {
+      "title": "{column} writes the same thing in several ways",
+      "message": "In “{column}” there are {groups} value(s) written with different capitals, accents or spaces. They would become: {canonical}.",
+      "why": "Each form counts separately, so the totals come out split."
+    },
+    "text_similar": {
+      "title": "{column} has almost identical values",
+      "message": "{affected} value(s) of “{column}” look a lot like a more common one. They may be typing mistakes.",
+      "why": "If they are the same thing, it's best to merge them. If they are different, ignore this notice."
+    },
+    "catalog_unknown": {
+      "title": "{column} has values that are not in the list",
+      "message": "{affected} value(s) of “{column}” are not in our list of {catalog}.",
+      "why": "It may be a typing mistake or something missing from our list."
+    },
+    "duplicate_rows": {
+      "title": "There are repeated rows",
+      "message": "{affected} row(s) are an exact copy of another.",
+      "why": "Repeated sales are added twice."
+    },
+    "duplicate_key": {
+      "title": "{column} is repeated",
+      "message": "“{column}” seems to identify each row, but {affected} row(s) share the same value with different data.",
+      "why": "If two things have the same code, they get mixed when joining tables."
+    },
+    "empty_key": {
+      "title": "{column} is empty in some rows",
+      "message": "{affected} row(s) don't have “{column}”, which seems to identify each row.",
+      "why": "Without it, the row can't be connected with other tables."
+    },
+    "coherence_total": {
+      "title": "{total} doesn't match {quantity} times {price}",
+      "message": "In {affected} row(s), “{total}” is different from “{quantity}” times “{price}”.",
+      "why": "One of the three values is wrong. Check which one before changing it."
+    },
+    "coherence_dates": {
+      "title": "{end} is before {start}",
+      "message": "In {affected} row(s), “{end}” happens before “{start}”.",
+      "why": "Delivery times would come out negative."
+    },
+    "negative_stock": {
+      "title": "{column} has negative stock",
+      "message": "{affected} product(s) have “{column}” below zero.",
+      "why": "It usually means sales recorded without their purchase, or a pending count."
+    }
+  },
+  "errors": {
+    "unsupported_extension": "We only accept Excel (.xlsx), CSV and JSON files.",
+    "legacy_excel": "This is an old Excel file (.xls). Open it in Excel and save it as .xlsx.",
+    "empty_file": "The file is empty.",
+    "content_mismatch": "The content doesn't match the file type. Check that it's the right file.",
+    "macros_not_allowed": "The file has macros. For security, save it as .xlsx without macros.",
+    "unreadable": "We couldn't read the file. It may be damaged or password protected.",
+    "no_tables": "We didn't find a table with data in the file.",
+    "too_many_rows": "The file has too many rows. The maximum is {limit}.",
+    "too_many_columns": "The file has too many columns. The maximum is {limit}.",
+    "too_large": "The file is too big. The maximum is {limit_mb} MB.",
+    "too_large_uncompressed": "The file takes too much space when opened. The maximum is {limit_mb} MB.",
+    "company_quota": "The company's space is full. It is {limit_mb} MB.",
+    "invalid_company": "The company name can only have lowercase letters, numbers and dashes.",
+    "not_found": "We didn't find what you're looking for.",
+    "choose_an_option": "Choose an option before continuing.",
+    "edited_sql_not_remembered": "A fix written by hand can't be remembered for other files.",
+    "fix_not_reusable": "This fix depends on the data of this file, so it can't be remembered.",
+    "unreachable": "We couldn't reach the server. Make sure it is running.",
+    "unexpected": "Something went wrong. Please try again.",
+    "sql_parse_error": "We didn't understand that SQL. Check that it is complete.",
+    "sql_too_long": "The SQL is too long.",
+    "sql_multiple_statements": "Only one SQL statement at a time is allowed.",
+    "sql_operation_not_allowed": "That operation is not allowed. Here you can only change or remove rows of the copy.",
+    "sql_table_not_allowed": "You can only use the table “target”.",
+    "sql_function_not_allowed": "The SQL uses a function that is not allowed.",
+    "sql_syntax_not_allowed": "The SQL uses something that is not allowed.",
+    "sql_protected_column": "The row number can't be changed, because it connects each row with your original file.",
+    "sql_timeout": "It took too long and we stopped it. Nothing was changed.",
+    "sql_execution_error": "The SQL couldn't run. Check the column names. Nothing was changed."
+  },
+  "rule_names": {
+    "type_conversion": "column type",
+    "type_mismatch": "content different from its name",
+    "type_unclear": "unclear type",
+    "date_conversion": "column type",
+    "date_mixed_formats": "dates written in several ways",
+    "date_excel_serial": "numbers instead of dates",
+    "date_impossible": "dates that don't exist",
+    "date_future": "dates in the future",
+    "date_too_old": "very old dates",
+    "date_ambiguous": "day and month order",
+    "date_has_time": "dates with time",
+    "number_mixed_format": "mixed decimal point and comma",
+    "number_negative": "negative numbers",
+    "number_outlier": "unusual values",
+    "number_zero": "zeros",
+    "text_whitespace": "extra spaces",
+    "text_variants": "the same thing written in several ways",
+    "text_similar": "almost identical values",
+    "catalog_unknown": "values outside the list",
+    "duplicate_rows": "repeated rows",
+    "duplicate_key": "repeated codes",
+    "empty_key": "empty codes",
+    "coherence_total": "totals that don't match",
+    "coherence_dates": "dates in the wrong order",
+    "negative_stock": "negative stock"
+  },
+  "data_tab": "My data"
 }

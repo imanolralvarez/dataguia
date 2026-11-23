@@ -31,15 +31,20 @@ class ValidationConfig(BaseModel):
 
     @model_validator(mode="after")
     def _weights_add_up(self) -> "ValidationConfig":
-        total = (
-            self.weight_completeness
-            + self.weight_validity
-            + self.weight_uniqueness
-            + self.weight_consistency
-        )
+        total = sum(self.weights.values())
         if abs(total - 1) > 1e-9:
             raise ValueError("The score weights must add up to 1")
         return self
+
+    @property
+    def weights(self) -> dict[str, float]:
+        """Weight of each part of the score."""
+        return {
+            "completeness": self.weight_completeness,
+            "validity": self.weight_validity,
+            "uniqueness": self.weight_uniqueness,
+            "consistency": self.weight_consistency,
+        }
 
 
 class Severity(StrEnum):

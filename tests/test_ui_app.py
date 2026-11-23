@@ -1,41 +1,127 @@
-"""Smoke tests for the Streamlit page, run headless with Streamlit's AppTest."""
+"""Tests of the Streamlit page, run headless against the real API."""
 
+import socket
+import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+import uvicorn
 from streamlit.testing.v1 import AppTest
 
+from dataguia.api.client import ApiClient
+from dataguia.api.main import create_app
 from dataguia.i18n import get_translator
-from dataguia.settings import Locale, get_settings
+from dataguia.settings import Locale, Settings, get_settings
 
 APP_PATH = Path(__file__).resolve().parents[1] / "ui" / "app.py"
 UNREACHABLE_URL = "http://127.0.0.1:9"
+TIMEOUT = 60
+
+
+def _point_ui_to(url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATAGUIA_API_BASE_URL", url)
+    get_settings.cache_clear()
 
 
 @pytest.fixture(autouse=True)
-def api_unreachable(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Point the UI to a closed local port so the health check fails fast."""
-    monkeypatch.setenv("DATAGUIA_API_BASE_URL", UNREACHABLE_URL)
-    get_settings.cache_clear()
+def restore_settings() -> Iterator[None]:
     yield
     get_settings.cache_clear()
 
 
-def test_page_renders_in_spanish_by_default() -> None:
-    app = AppTest.from_file(str(APP_PATH)).run(timeout=30)
-    assert not app.exception
-    assert app.title[0].value == get_translator().t("app.title", Locale.ES)
-    expected_error = get_translator().t("health.api_down", Locale.ES, url=UNREACHABLE_URL)
-    assert app.error[0].value == expected_error
+@pytest.fixture
+def api_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
+    """A real API server on a free local port."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    app = create_app(Settings(data_dir=tmp_path))
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    while not server.started:
+        time.sleep(0.05)
+    url = f"http://127.0.0.1:{port}"
+    _point_ui_to(url, monkeypatch)
+    yield url
+    server.should_exit = True
+    thread.join(timeout=10)
 
 
-def test_switching_language_changes_texts() -> None:
-    app = AppTest.from_file(str(APP_PATH)).run(timeout=30)
-    # AppTest can't reuse our format_func, so pick the option by its position.
-    app.sidebar.selectbox[0].select_index(list(Locale).index(Locale.EN)).run(timeout=30)
+def _t(key: str, locale: Locale = Locale.ES, **params: object) -> str:
+    return get_translator().t(key, locale, **params)
+
+
+def _choose_language(app: AppTest, locale: Locale) -> None:
+    """AppTest can't reuse our format_func, so the option is picked by its position."""
+    app.sidebar.selectbox[0].select_index(list(Locale).index(locale))
+
+
+def _run(app: AppTest | None = None) -> AppTest:
+    app = (app or AppTest.from_file(str(APP_PATH))).run(timeout=TIMEOUT)
     assert not app.exception
-    translator = get_translator()
-    assert app.subheader[0].value == translator.t("health.title", Locale.EN)
-    # The connection status must stay visible, now in English.
-    assert app.error[0].value == translator.t("health.api_down", Locale.EN, url=UNREACHABLE_URL)
+    return app
+
+
+def test_unreachable_api_shows_a_clear_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    _point_ui_to(UNREACHABLE_URL, monkeypatch)
+    app = _run()
+    assert app.title[0].value == _t("app.title")
+    assert app.error[0].value == _t("health.api_down", url=UNREACHABLE_URL)
+
+
+def test_switching_language_changes_texts(monkeypatch: pytest.MonkeyPatch) -> None:
+    _point_ui_to(UNREACHABLE_URL, monkeypatch)
+    app = _run()
+    _choose_language(app, Locale.EN)
+    _run(app)
+    assert app.error[0].value == _t("health.api_down", Locale.EN, url=UNREACHABLE_URL)
+
+
+def test_empty_company(api_url: str) -> None:
+    app = _run()
+    assert app.info[0].value == _t("upload.empty")
+
+
+def test_cards_are_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)
+    app = _run()
+    assert app.metric[0].label == _t("score.label")
+    assert any(_t("findings.duplicate_rows.title") in e.label for e in app.expander)
+    _choose_language(app, Locale.EN)
+    _run(app)
+    title = _t("findings.duplicate_rows.title", Locale.EN)
+    assert any(title in e.label for e in app.expander)
+
+
+def test_accepting_a_card_and_building_the_clean_version(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    table = client.upload("mi-empresa", "ventas.csv", content).tables[0].id
+    finding = next(
+        c.finding.id
+        for c in client.diagnose("mi-empresa", table).cards
+        if c.finding.code == "duplicate_rows"
+    )
+    app = _run()
+    app.button(key=f"accept_{table}_{finding}").click()
+    _choose_language(app, Locale.ES)
+    _run(app)
+    decided = [c for c in client.diagnose("mi-empresa", table).cards if c.decision]
+    assert [c.finding.id for c in decided] == [finding]
+    app.button(key=f"build_{table}").click()
+    _choose_language(app, Locale.ES)
+    _run(app)
+    assert any(m.label == _t("silver.rows") and m.value == "65" for m in app.metric)
+
+
+def test_text_from_files_is_never_rendered_as_markdown(api_url: str) -> None:
+    csv = "Precio ![x](https://evil.example/pixel),Nombre\n1.5,a\n2.5,b\n"
+    ApiClient(api_url).upload("mi-empresa", "v.csv", csv.encode())
+    app = _run()
+    texts = [m.value for m in app.markdown] + [e.label for e in app.expander]
+    assert any("evil" in text for text in texts)
+    assert not any("![x](" in text for text in texts)

@@ -3,12 +3,43 @@
 The UI never opens DuckDB directly: everything goes through these calls.
 """
 
-import httpx
-from pydantic import ValidationError
+from typing import Any
+from urllib.parse import quote
 
-from dataguia.api.schemas import HealthResponse
+import httpx
+from pydantic import TypeAdapter, ValidationError
+
+from dataguia.api.schemas import HealthResponse, TablePreview
+from dataguia.audit.log import AuditRecord
+from dataguia.modeling.decisions import (
+    DecisionRequest,
+    Diagnosis,
+    Impact,
+    RuleInfo,
+    SilverSummary,
+)
+from dataguia.storage.uploads import TableInfo, UploadResult
 
 DEFAULT_TIMEOUT_SECONDS = 5.0
+# Reading and diagnosing a large file takes longer than a health check.
+WORK_TIMEOUT_SECONDS = 120.0
+
+
+class ApiError(Exception):
+    """The API rejected the request. The UI translates ``errors.<code>``."""
+
+    def __init__(self, code: str, params: dict[str, Any] | None = None) -> None:
+        super().__init__(code)
+        self.code = code
+        self.params = params or {}
+
+
+def _error_from(response: httpx.Response) -> ApiError:
+    try:
+        error = response.json()["error"]
+        return ApiError(str(error["code"]), dict(error["params"]))
+    except (ValueError, KeyError, TypeError):
+        return ApiError("unexpected")
 
 
 class ApiClient:
@@ -30,3 +61,95 @@ class ApiClient:
             return HealthResponse.model_validate(response.json())
         except (httpx.HTTPError, ValidationError, ValueError):
             return None
+
+    def _send(
+        self,
+        method: str,
+        company: str,
+        *path: str,
+        json: object = None,
+        content: bytes | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
+        # Every part is quoted, so no value can point to another route.
+        url = "/".join(["/companies", *(quote(part, safe="") for part in (company, *path))])
+        try:
+            response = self._http.request(
+                method,
+                url,
+                json=json,
+                content=content,
+                headers=headers,
+                timeout=WORK_TIMEOUT_SECONDS,
+            )
+        except httpx.HTTPError as exc:
+            raise ApiError("unreachable") from exc
+        if response.is_error:
+            raise _error_from(response)
+        return response
+
+    def _get[T](self, kind: type[T], method: str, company: str, *path: str, **kwargs: Any) -> T:
+        response = self._send(method, company, *path, **kwargs)
+        try:
+            return TypeAdapter(kind).validate_json(response.content)
+        except ValidationError as exc:
+            raise ApiError("unexpected") from exc
+
+    # ------------------------------------------------------------ files
+
+    def upload(self, company: str, filename: str, content: bytes) -> UploadResult:
+        """Upload a file."""
+        headers = {"X-Filename": quote(filename, safe="")}
+        return self._get(UploadResult, "POST", company, "files", content=content, headers=headers)
+
+    def list_tables(self, company: str) -> list[TableInfo]:
+        """List the bronze tables."""
+        return self._get(list[TableInfo], "GET", company, "tables")
+
+    def preview_table(self, company: str, table: str) -> TablePreview:
+        """Return the first rows of a table."""
+        return self._get(TablePreview, "GET", company, "tables", table, "preview")
+
+    # ------------------------------------------------------------ cleaning
+
+    def diagnose(self, company: str, table: str) -> Diagnosis:
+        """Diagnose a table."""
+        return self._get(Diagnosis, "GET", company, "tables", table, "diagnosis")
+
+    def preview_fix(
+        self, company: str, table: str, finding: str, request: DecisionRequest
+    ) -> Impact:
+        """Show what a fix would change."""
+        path = ("tables", table, "findings", finding, "preview")
+        return self._get(Impact, "POST", company, *path, json=request.model_dump(mode="json"))
+
+    def decide(self, company: str, table: str, finding: str, request: DecisionRequest) -> None:
+        """Save a decision."""
+        path = ("tables", table, "findings", finding, "decision")
+        self._send("PUT", company, *path, json=request.model_dump(mode="json"))
+
+    def undo(self, company: str, table: str, finding: str) -> None:
+        """Undo a decision."""
+        self._send("DELETE", company, "tables", table, "findings", finding, "decision")
+
+    def build_silver(self, company: str, table: str) -> SilverSummary:
+        """Apply the approved fixes."""
+        return self._get(SilverSummary, "POST", company, "tables", table, "silver")
+
+    # ------------------------------------------------------------ rules and audit log
+
+    def list_rules(self, company: str) -> list[RuleInfo]:
+        """List the remembered decisions."""
+        return self._get(list[RuleInfo], "GET", company, "rules")
+
+    def delete_rule(self, company: str, rule: str) -> None:
+        """Forget a remembered decision."""
+        self._send("DELETE", company, "rules", rule)
+
+    def list_audit(self, company: str) -> list[AuditRecord]:
+        """Return the audit log."""
+        return self._get(list[AuditRecord], "GET", company, "audit")
+
+    def audit_sql(self, company: str) -> str:
+        """Return the audit log as a SQL script."""
+        return self._send("GET", company, "audit.sql").text

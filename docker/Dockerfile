@@ -32,6 +32,7 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY locales ./locales
 COPY ui ./ui
+COPY .streamlit ./.streamlit
 
 # The only folder the app can write to: company workspaces.
 RUN mkdir -p /app/data && chown dataguia:dataguia /app/data

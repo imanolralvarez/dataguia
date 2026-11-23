@@ -114,6 +114,7 @@ class CleaningService:
             kind=report.kind.kind,
             kind_evidence=report.kind.evidence,
             score=report.score,
+            weights=self._config.weights,
             column_names=table.columns,
             columns=[
                 ColumnSummary(
