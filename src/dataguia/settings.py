@@ -11,6 +11,7 @@ from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from dataguia.advisor.models import AdvisorConfig
 from dataguia.ingestion.models import IngestionLimits
 from dataguia.validation.models import ValidationConfig
 
@@ -68,6 +69,7 @@ class Settings(BaseSettings):
     ingestion: IngestionLimits = IngestionLimits()
     duckdb_memory_limit: str = "1GB"
     validation: ValidationConfig = ValidationConfig()
+    advisor: AdvisorConfig = AdvisorConfig()
     query_timeout_seconds: float = Field(default=30, gt=0)
     query_max_rows: int = Field(default=10_000, gt=0)
     rule_similarity: float = Field(

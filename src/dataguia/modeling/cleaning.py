@@ -1,6 +1,7 @@
 """Diagnosis, user decisions, remembered rules and the silver layer."""
 
 import datetime as dt
+import threading
 from collections import OrderedDict
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -98,6 +99,7 @@ class CleaningService:
         self._timeout = timeout_seconds
         self._rule_similarity = rule_similarity
         # Bronze never changes, so its report is valid for the whole day.
+        self._reports_lock = threading.Lock()
         self._reports: OrderedDict[tuple[str, str, dt.date], TableReport] = OrderedDict()
 
     # ------------------------------------------------------------ diagnosis
@@ -105,7 +107,7 @@ class CleaningService:
     def diagnose(self, company_id: str, table_id: str) -> Diagnosis:
         """Diagnose a bronze table and add the decisions already taken."""
         table = self._uploads.get_table(company_id, table_id)
-        report = self._report(company_id, table)
+        report = self.report(company_id, table)
         decisions = self._decisions(company_id, table, report)
         return Diagnosis(
             table_id=table.id,
@@ -135,19 +137,24 @@ class CleaningService:
             cards=[Card(finding=f, decision=decisions.get(f.id)) for f in report.findings],
         )
 
-    def _report(self, company_id: str, table: TableInfo) -> TableReport:
+    def report(self, company_id: str, table: TableInfo) -> TableReport:
+        """Return the report of a bronze table, from memory if it was done today."""
         key = (company_id, table.id, _today())
-        if key not in self._reports:
+        with self._reports_lock:
+            report = self._reports.get(key)
+        if report is None:
             data = self._uploads.read_rows(company_id, table.id)
-            self._reports[key] = validate_table(
+            report = validate_table(
                 table.columns, data.columns, data.row_numbers, self._config, _today()
             )
-            while len(self._reports) > MAX_CACHED_REPORTS:
-                self._reports.popitem(last=False)
-        return self._reports[key]
+            with self._reports_lock:
+                self._reports[key] = report
+                while len(self._reports) > MAX_CACHED_REPORTS:
+                    self._reports.popitem(last=False)
+        return report
 
     def _finding(self, company_id: str, table: TableInfo, finding_id: str) -> Finding:
-        for finding in self._report(company_id, table).findings:
+        for finding in self.report(company_id, table).findings:
             if finding.id == finding_id:
                 return finding
         raise NotFoundError(finding_id)
@@ -345,7 +352,7 @@ class CleaningService:
     def build_silver(self, company_id: str, user: str, table_id: str) -> SilverSummary:
         """Apply every approved fix to a copy and publish it as the silver table."""
         table = self._uploads.get_table(company_id, table_id)
-        before = self._report(company_id, table)
+        before = self.report(company_id, table)
         steps = self._steps(company_id, table)
         done: list[StepSummary] = []
         try:
@@ -415,7 +422,7 @@ class CleaningService:
         return _Step(finding, option.sql, FIX_STAGE[option.id]) if option else None
 
     def _steps(self, company_id: str, table: TableInfo) -> list[_Step]:
-        report = self._report(company_id, table)
+        report = self.report(company_id, table)
         decisions = self._decisions(company_id, table, report)
         steps = [
             step

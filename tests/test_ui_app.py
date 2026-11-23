@@ -125,3 +125,13 @@ def test_text_from_files_is_never_rendered_as_markdown(api_url: str) -> None:
     texts = [m.value for m in app.markdown] + [e.label for e in app.expander]
     assert any("evil" in text for text in texts)
     assert not any("![x](" in text for text in texts)
+
+
+def test_advisor_explains_connections_and_recommendations(api_url: str) -> None:
+    client = ApiClient(api_url)
+    sales = "Fecha,SKU,Cantidad,Total\n15/03/2026,A01,1,5\n16/03/2026,A02,2,6\n"
+    client.upload("mi-empresa", "ventas.csv", sales.encode())
+    client.upload("mi-empresa", "inventario.csv", b"Cod_Art,Existencias\nA01,10\nA02,20\n")
+    texts = [m.value for m in _run().markdown]
+    assert any(_t("advice.sales_customers") in text for text in texts)
+    assert any("inventario" in text and "ventas" in text for text in texts)

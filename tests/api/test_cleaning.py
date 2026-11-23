@@ -102,6 +102,7 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
     ]
     assert [r.status_code for r in blocked] == [404] * len(blocked)
     assert client.get("/companies/otra/tables").json() == []
+    assert client.get("/companies/otra/advice").json()["kinds"] == []
     assert client.get("/companies/otra/rules").json() == []
     assert client.get("/companies/otra/audit").json() == []
     assert client.get("/companies/otra/audit.sql").text.strip() == ""
@@ -126,6 +127,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("PUT", f"{table}/findings/{{finding_id}}/decision"),
         ("DELETE", f"{table}/findings/{{finding_id}}/decision"),
         ("POST", f"{table}/silver"),
+        ("GET", f"{company}/advice"),
         ("GET", f"{company}/rules"),
         ("DELETE", f"{company}/rules/{{rule_id}}"),
         ("GET", f"{company}/audit"),

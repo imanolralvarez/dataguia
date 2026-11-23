@@ -363,5 +363,57 @@
     "coherence_dates": "fechas en orden incorrecto",
     "negative_stock": "existencias negativas"
   },
-  "data_tab": "Mis datos"
+  "data_tab": "Mis datos",
+  "advisor": {
+    "title": "Asesor",
+    "empty": "Sube un archivo y aquí te diremos qué puedes responder con él y qué otros datos te conviene juntar.",
+    "unknown": "Todavía no reconocemos de qué tratan tus tablas, así que no podemos recomendarte otras.",
+    "have": "Lo que ya puedes responder",
+    "have_kind": "Con tus datos de {kind}: {questions}",
+    "relations": "Cómo se conectan tus tablas",
+    "no_relations": "Aún no encontramos columnas que conecten tus tablas.",
+    "relation": "«{left_column}» de {left_table} se conecta con «{right_column}» de {right_table}.",
+    "match": "{percent} de los valores de {left_table} aparecen en {right_table}.",
+    "sure": "La conexión es buena.",
+    "doubt": "Revísala antes de usarla.",
+    "different_names": "Las columnas se llaman distinto, pero comparten valores. Te conviene usar un solo nombre.",
+    "zeros": "Un archivo perdió los ceros del inicio (por ejemplo, 0012 quedó como 12). Guarda esa columna como texto en Excel.",
+    "only_left": "Están en {table} y faltan en {other}: {values}",
+    "recommendations": "Qué te conviene subir después",
+    "nothing": "Ya tienes todo lo que recomendamos para tu tipo de datos.",
+    "recommendation": "Sube tus datos de {kind}",
+    "answers": "Podrás saber: {answers}",
+    "join": "Se conecta con tu columna «{column}».",
+    "no_join": "Para conectarlo te falta una columna de {concept} en {table}. Pídela al exportar ese archivo."
+  },
+  "cardinality": {
+    "one_to_one": "Cada fila se conecta con una sola fila de la otra tabla.",
+    "many_to_one": "Varias filas de {left_table} pueden conectarse con la misma fila de {right_table}.",
+    "many_to_many": "El valor se repite en las dos tablas. Si las juntas así, los totales pueden salir duplicados."
+  },
+  "join_concepts": {
+    "product_code": "código de producto",
+    "customer_id": "código o nombre de cliente",
+    "date": "fecha"
+  },
+  "questions": {
+    "sales": "cuánto vendes por mes, qué se vende más y quién compra más.",
+    "inventory": "cuánto tienes de cada producto y qué está en cero.",
+    "customers": "cuántos clientes tienes y dónde están.",
+    "products": "qué productos manejas y cómo se reparten por categoría.",
+    "purchases": "a quién le compras, cuánto y cada cuánto.",
+    "expenses": "en qué se te va el dinero cada mes."
+  },
+  "advice": {
+    "sales_inventory": "qué se agota, qué está parado y para cuántos días te alcanza.",
+    "sales_products": "cuánto ganas de verdad con cada producto y categoría.",
+    "sales_customers": "quién compra más, quién dejó de comprar y cuánto gasta cada uno.",
+    "sales_expenses": "tu ganancia aproximada de cada mes.",
+    "inventory_sales": "qué se vende rápido y qué está parado.",
+    "inventory_purchases": "cuánto tarda cada proveedor y cuándo volver a pedir.",
+    "customers_sales": "quiénes son tus mejores clientes y quiénes se están yendo.",
+    "products_sales": "qué productos te dejan más ganancia.",
+    "purchases_inventory": "si lo que compras coincide con lo que tienes.",
+    "expenses_sales": "si tus ventas cubren tus gastos."
+  }
 }

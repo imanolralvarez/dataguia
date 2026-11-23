@@ -363,5 +363,57 @@
     "coherence_dates": "dates in the wrong order",
     "negative_stock": "negative stock"
   },
-  "data_tab": "My data"
+  "data_tab": "My data",
+  "advisor": {
+    "title": "Advisor",
+    "empty": "Upload a file and here we'll tell you what you can answer with it and what other data is worth bringing together.",
+    "unknown": "We don't recognize yet what your tables are about, so we can't recommend others.",
+    "have": "What you can already answer",
+    "have_kind": "With your {kind} data: {questions}",
+    "relations": "How your tables connect",
+    "no_relations": "We haven't found columns that connect your tables yet.",
+    "relation": "“{left_column}” of {left_table} connects with “{right_column}” of {right_table}.",
+    "match": "{percent} of the values of {left_table} appear in {right_table}.",
+    "sure": "The connection is good.",
+    "doubt": "Check it before using it.",
+    "different_names": "The columns have different names but share values. It's best to use a single name.",
+    "zeros": "One file lost the zeros at the start (for example, 0012 became 12). Store that column as text in Excel.",
+    "only_left": "They are in {table} and missing in {other}: {values}",
+    "recommendations": "What to upload next",
+    "nothing": "You already have everything we recommend for your kind of data.",
+    "recommendation": "Upload your {kind} data",
+    "answers": "You'll be able to know: {answers}",
+    "join": "It connects with your column “{column}”.",
+    "no_join": "To connect it, {table} is missing a column with the {concept}. Ask for it when exporting that file."
+  },
+  "cardinality": {
+    "one_to_one": "Each row connects with a single row of the other table.",
+    "many_to_one": "Several rows of {left_table} can connect with the same row of {right_table}.",
+    "many_to_many": "The value is repeated in both tables. If you join them like this, totals can come out duplicated."
+  },
+  "join_concepts": {
+    "product_code": "product code",
+    "customer_id": "customer code or name",
+    "date": "date"
+  },
+  "questions": {
+    "sales": "how much you sell per month, what sells the most and who buys the most.",
+    "inventory": "how much you have of each product and what is at zero.",
+    "customers": "how many customers you have and where they are.",
+    "products": "which products you handle and how they split by category.",
+    "purchases": "who you buy from, how much and how often.",
+    "expenses": "where your money goes each month."
+  },
+  "advice": {
+    "sales_inventory": "what is running out, what isn't moving and how many days you have left.",
+    "sales_products": "how much you really earn with each product and category.",
+    "sales_customers": "who buys the most, who stopped buying and how much each one spends.",
+    "sales_expenses": "your approximate profit each month.",
+    "inventory_sales": "what sells fast and what isn't moving.",
+    "inventory_purchases": "how long each supplier takes and when to order again.",
+    "customers_sales": "who your best customers are and who is leaving.",
+    "products_sales": "which products leave you the most profit.",
+    "purchases_inventory": "whether what you buy matches what you have.",
+    "expenses_sales": "whether your sales cover your expenses."
+  }
 }

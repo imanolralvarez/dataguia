@@ -25,7 +25,7 @@ Under construction. Phase 1 works today: you upload a file, the app diagnoses it
 | --- | --- | --- |
 | 0 | Repository skeleton | ✅ |
 | 1 | File upload and diagnosis (no AI) | ✅ |
-| 2 | Data advisor and AI layer | Pending |
+| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; AI and gold layer missing |
 | 3 | Assisted cleaning and format changes | Pending |
 | 4 | Questions in plain language | Pending |
 | 5 | BI and data science | Pending |

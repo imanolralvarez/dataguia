@@ -9,6 +9,7 @@ from urllib.parse import quote
 import httpx
 from pydantic import TypeAdapter, ValidationError
 
+from dataguia.advisor import Advice
 from dataguia.api.schemas import HealthResponse, TablePreview
 from dataguia.audit.log import AuditRecord
 from dataguia.modeling.decisions import (
@@ -135,6 +136,10 @@ class ApiClient:
     def build_silver(self, company: str, table: str) -> SilverSummary:
         """Apply the approved fixes."""
         return self._get(SilverSummary, "POST", company, "tables", table, "silver")
+
+    def advice(self, company: str) -> Advice:
+        """Return how the tables connect and what else to upload."""
+        return self._get(Advice, "GET", company, "advice")
 
     # ------------------------------------------------------------ rules and audit log
 

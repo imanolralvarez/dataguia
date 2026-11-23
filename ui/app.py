@@ -5,6 +5,7 @@ Every visible text comes from ``locales/``; data always comes from the API.
 
 import streamlit as st
 
+from advisor import draw_advisor
 from cards import draw_cards
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import Diagnosis, SilverSummary
@@ -202,10 +203,14 @@ def main() -> None:
     if client.health() is None:
         st.error(t("health.api_down", url=settings.api_base_url))
         return
-    data, rules, audit = st.tabs([t("data_tab"), t("rules.title"), t("audit_view.title")])
+    data, advisor, rules, audit = st.tabs(
+        [t("data_tab"), t("advisor.title"), t("rules.title"), t("audit_view.title")]
+    )
     try:
         with data:
             draw_data(client, company)
+        with advisor:
+            draw_advisor(client, company, has_tables=bool(client.list_tables(company)))
         with rules:
             draw_rules(client, company)
         with audit:

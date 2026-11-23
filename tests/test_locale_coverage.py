@@ -2,6 +2,7 @@
 
 import pytest
 
+from dataguia.advisor import RULES, Cardinality
 from dataguia.i18n import get_translator, placeholders
 from dataguia.ingestion import IngestionErrorCode
 from dataguia.profiling.table_kind import TableKind
@@ -16,6 +17,10 @@ KEYS = [
     *(f"findings.{c.value}.{part}" for c in FindingCode for part in ("title", "message", "why")),
     *(f"rule_names.{c.value}" for c in FindingCode),
     *(f"fixes.{f.value}" for f in FixId),
+    *(f"advice.{r.have.value}_{r.suggest.value}" for r in RULES),
+    *(f"join_concepts.{r.join_concepts[0]}" for r in RULES),
+    *(f"questions.{k.value}" for k in TableKind),
+    *(f"cardinality.{c.value}" for c in Cardinality),
     *(f"severity.{s.value}" for s in Severity),
     *(f"types.{v.value}" for v in ValueType),
     *(f"kinds.{k.value}" for k in TableKind),

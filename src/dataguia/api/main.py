@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 
 from dataguia import __version__
-from dataguia.api import cleaning, files
+from dataguia.api import advice, cleaning, files
 from dataguia.api.errors import install_error_handlers
 from dataguia.api.schemas import HealthResponse
 from dataguia.container import Container
@@ -23,6 +23,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(files.router)
     app.include_router(cleaning.router)
+    app.include_router(advice.router)
     return app
 
 

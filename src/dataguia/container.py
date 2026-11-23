@@ -4,6 +4,7 @@ from functools import cached_property
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from dataguia.advisor.service import AdvisorService
 from dataguia.audit.log import AuditLog
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.settings import Settings
@@ -67,3 +68,8 @@ class Container:
             timeout_seconds=self.settings.query_timeout_seconds,
             rule_similarity=self.settings.rule_similarity,
         )
+
+    @cached_property
+    def advisor(self) -> AdvisorService:
+        """Advisor service."""
+        return AdvisorService(self.uploads, self.cleaning, self.settings.advisor)
