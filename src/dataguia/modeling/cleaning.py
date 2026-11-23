@@ -1,0 +1,455 @@
+"""Diagnosis, user decisions, remembered rules and the silver layer."""
+
+import datetime as dt
+from collections import OrderedDict
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session, sessionmaker
+
+from dataguia.audit.log import AuditLog
+from dataguia.modeling.decisions import (
+    Action,
+    Card,
+    ColumnSummary,
+    DecisionInfo,
+    DecisionRequest,
+    Diagnosis,
+    Impact,
+    InvalidDecisionError,
+    RuleInfo,
+    SilverSummary,
+    StepSummary,
+)
+from dataguia.modeling.silver import SilverWork, copy_sql
+from dataguia.sql_guard import GuardError, SqlGuard
+from dataguia.storage.metadata import Decision, NotFoundError, Rule
+from dataguia.storage.uploads import TableInfo, UploadService
+from dataguia.storage.workspace import SILVER, Workspace
+from dataguia.validation import (
+    Finding,
+    FixId,
+    FixOption,
+    TableReport,
+    ValidationConfig,
+    validate_table,
+)
+from dataguia.validation.models import FIX_STAGE
+
+MAX_CACHED_REPORTS = 16
+MAX_EXCEPTIONS_SHOWN = 5
+# Edited SQL runs when the text is already tidy and before the types change.
+EDITED_STAGE = FIX_STAGE[FixId.CLEAR]
+
+
+@dataclass(frozen=True)
+class _Step:
+    finding: Finding
+    sql: list[str]
+    stage: int
+
+
+def _today() -> dt.date:
+    return dt.datetime.now(dt.UTC).date()
+
+
+def _choose_option(finding: Finding, request: DecisionRequest) -> FixOption | None:
+    """Option the user picked, or ``None`` for ignored findings and edited SQL."""
+    match request.action:
+        case Action.IGNORE:
+            return None
+        case Action.ACCEPT:
+            option = finding.default_option
+        case Action.EDIT:
+            if request.sql is not None:
+                return None
+            option = next((o for o in finding.options if o.id is request.option_id), None)
+    if option is None:
+        raise InvalidDecisionError("choose_an_option")
+    return option
+
+
+def _similarity(first: set[str], second: set[str]) -> float:
+    return len(first & second) / len(first | second) if first | second else 0.0
+
+
+class CleaningService:
+    """Turns findings into decisions, and decisions into the silver layer."""
+
+    def __init__(
+        self,
+        sessions: sessionmaker[Session],
+        audit: AuditLog,
+        uploads: UploadService,
+        workspace: Callable[[str], Workspace],
+        guard: SqlGuard,
+        config: ValidationConfig,
+        timeout_seconds: float,
+        rule_similarity: float,
+    ) -> None:
+        self._sessions = sessions
+        self._audit = audit
+        self._uploads = uploads
+        self._workspace = workspace
+        self._guard = guard
+        self._config = config
+        self._timeout = timeout_seconds
+        self._rule_similarity = rule_similarity
+        # Bronze never changes, so its report is valid for the whole day.
+        self._reports: OrderedDict[tuple[str, str, dt.date], TableReport] = OrderedDict()
+
+    # ------------------------------------------------------------ diagnosis
+
+    def diagnose(self, company_id: str, table_id: str) -> Diagnosis:
+        """Diagnose a bronze table and add the decisions already taken."""
+        table = self._uploads.get_table(company_id, table_id)
+        report = self._report(company_id, table)
+        decisions = self._decisions(company_id, table, report)
+        return Diagnosis(
+            table_id=table.id,
+            table_name=table.name,
+            row_count=report.row_count,
+            kind=report.kind.kind,
+            kind_evidence=report.kind.evidence,
+            score=report.score,
+            column_names=table.columns,
+            columns=[
+                ColumnSummary(
+                    name=p.name,
+                    original=p.original,
+                    type=p.final_type,
+                    expected_type=p.concept.type if p.concept else None,
+                    confidence=p.vote.confidence,
+                    null_ratio=p.null_ratio,
+                    distinct=p.distinct,
+                    minimum=p.minimum,
+                    maximum=p.maximum,
+                    top_values=[v.value for v in p.top_values],
+                    exceptions=p.vote.exceptions[:MAX_EXCEPTIONS_SHOWN],
+                )
+                for p in report.columns
+            ],
+            cards=[Card(finding=f, decision=decisions.get(f.id)) for f in report.findings],
+        )
+
+    def _report(self, company_id: str, table: TableInfo) -> TableReport:
+        key = (company_id, table.id, _today())
+        if key not in self._reports:
+            data = self._uploads.read_rows(company_id, table.id)
+            self._reports[key] = validate_table(
+                table.columns, data.columns, data.row_numbers, self._config, _today()
+            )
+            while len(self._reports) > MAX_CACHED_REPORTS:
+                self._reports.popitem(last=False)
+        return self._reports[key]
+
+    def _finding(self, company_id: str, table: TableInfo, finding_id: str) -> Finding:
+        for finding in self._report(company_id, table).findings:
+            if finding.id == finding_id:
+                return finding
+        raise NotFoundError(finding_id)
+
+    # ------------------------------------------------------------ decisions
+
+    def decide(
+        self,
+        company_id: str,
+        user: str,
+        table_id: str,
+        finding_id: str,
+        request: DecisionRequest,
+    ) -> None:
+        """Save a decision. Nothing is applied until the silver layer is built."""
+        table = self._uploads.get_table(company_id, table_id)
+        finding = self._finding(company_id, table, finding_id)
+        sql = request.sql if request.action is Action.EDIT else None
+        if sql is not None:
+            self._guard.check_cleaning(sql, table=table.name, schema=SILVER)
+            if request.remember:
+                # It was written for this file; on another it could destroy data.
+                raise InvalidDecisionError("edited_sql_not_remembered")
+        option = _choose_option(finding, request)
+        if request.remember and option and not option.reusable:
+            raise InvalidDecisionError("fix_not_reusable")
+        with self._sessions.begin() as session:
+            self._delete_decision(session, company_id, table_id, finding_id)
+            session.add(
+                Decision(
+                    company_id=company_id,
+                    table_id=table_id,
+                    finding_id=finding_id,
+                    action=request.action.value,
+                    option_id=option.id.value if option else None,
+                    sql=sql,
+                    decided_by=user,
+                )
+            )
+            self._audit.record(
+                session,
+                company_id,
+                user,
+                "finding_decided",
+                table=table.name,
+                finding=finding.code.value,
+                columns=finding.columns,
+                decision=request.action.value,
+                option=option.id.value if option else None,
+                proposed_sql=option.sql if option else ([sql] if sql else []),
+            )
+            if request.remember:
+                self._save_rule(session, company_id, user, table, finding, request, option)
+
+    def undo(self, company_id: str, user: str, table_id: str, finding_id: str) -> None:
+        """Forget a decision. The next build of the silver layer won't apply it."""
+        table = self._uploads.get_table(company_id, table_id)
+        finding = self._finding(company_id, table, finding_id)
+        with self._sessions.begin() as session:
+            self._delete_decision(session, company_id, table_id, finding_id)
+            self._audit.record(
+                session,
+                company_id,
+                user,
+                "decision_undone",
+                table=table.name,
+                finding=finding.code.value,
+                columns=finding.columns,
+            )
+
+    @staticmethod
+    def _delete_decision(session: Session, company_id: str, table_id: str, finding_id: str) -> None:
+        session.execute(
+            delete(Decision).where(
+                Decision.company_id == company_id,
+                Decision.table_id == table_id,
+                Decision.finding_id == finding_id,
+            )
+        )
+
+    def _decisions(
+        self, company_id: str, table: TableInfo, report: TableReport
+    ) -> dict[str, DecisionInfo]:
+        """Decisions in force: the user's own, and then the remembered ones."""
+        with self._sessions() as session:
+            own = session.scalars(
+                select(Decision).where(
+                    Decision.company_id == company_id, Decision.table_id == table.id
+                )
+            )
+            decisions = {d.finding_id: DecisionInfo.model_validate(d) for d in own}
+            rules = list(session.scalars(select(Rule).where(Rule.company_id == company_id)))
+        columns = {c.technical for c in table.columns}
+        for finding in report.findings:
+            if finding.id in decisions:
+                continue
+            for rule in rules:
+                similar = _similarity(columns, set(rule.table_columns)) >= self._rule_similarity
+                if similar and rule.finding_id == finding.id and _still_valid(rule, finding):
+                    decisions[finding.id] = DecisionInfo(
+                        action=Action.IGNORE if rule.action == Action.IGNORE else Action.EDIT,
+                        option_id=FixId(rule.option_id) if rule.option_id else None,
+                        sql=None,
+                        from_rule=True,
+                    )
+        return decisions
+
+    # ------------------------------------------------------------ rules
+
+    def list_rules(self, company_id: str) -> list[RuleInfo]:
+        """Decisions the company asked to remember."""
+        with self._sessions() as session:
+            query = select(Rule).where(Rule.company_id == company_id).order_by(Rule.created_at)
+            return [RuleInfo.model_validate(rule) for rule in session.scalars(query)]
+
+    def delete_rule(self, company_id: str, user: str, rule_id: str) -> None:
+        """Stop remembering a decision."""
+        with self._sessions.begin() as session:
+            rule = session.scalar(
+                select(Rule).where(Rule.company_id == company_id, Rule.id == rule_id)
+            )
+            if rule is None:
+                raise NotFoundError(rule_id)
+            self._audit.record(
+                session,
+                company_id,
+                user,
+                "rule_deleted",
+                finding=rule.code,
+                columns=rule.finding_columns,
+            )
+            session.delete(rule)
+
+    def _save_rule(
+        self,
+        session: Session,
+        company_id: str,
+        user: str,
+        table: TableInfo,
+        finding: Finding,
+        request: DecisionRequest,
+        option: FixOption | None,
+    ) -> None:
+        columns = sorted(c.technical for c in table.columns)
+        previous = session.scalars(
+            select(Rule).where(Rule.company_id == company_id, Rule.finding_id == finding.id)
+        )
+        for rule in previous:
+            if rule.table_columns == columns:
+                session.delete(rule)
+        session.add(
+            Rule(
+                company_id=company_id,
+                finding_id=finding.id,
+                code=finding.code.value,
+                finding_columns=finding.columns,
+                table_columns=columns,
+                action=request.action.value,
+                option_id=option.id.value if option else None,
+                loses=option.loses if option else [],
+                created_by=user,
+            )
+        )
+        self._audit.record(
+            session,
+            company_id,
+            user,
+            "rule_saved",
+            finding=finding.code.value,
+            columns=finding.columns,
+            decision=request.action.value,
+        )
+
+    # ------------------------------------------------------------ silver layer
+
+    def preview(
+        self, company_id: str, table_id: str, finding_id: str, request: DecisionRequest
+    ) -> Impact:
+        """Try a fix on a throwaway copy and report what it would change."""
+        table = self._uploads.get_table(company_id, table_id)
+        finding = self._finding(company_id, table, finding_id)
+        step = self._step(finding, request)
+        if step is None:
+            return Impact(changed_rows=0, deleted_rows=0, emptied_cells=0)
+        earlier = [
+            s
+            for s in self._steps(company_id, table)
+            if s.stage < step.stage and s.finding.id != finding_id
+        ]
+        with self._work(company_id, table) as work:
+            for previous in earlier:
+                work.apply(previous.sql)
+            return work.apply_and_measure(step.sql)
+
+    def build_silver(self, company_id: str, user: str, table_id: str) -> SilverSummary:
+        """Apply every approved fix to a copy and publish it as the silver table."""
+        table = self._uploads.get_table(company_id, table_id)
+        before = self._report(company_id, table)
+        steps = self._steps(company_id, table)
+        done: list[StepSummary] = []
+        try:
+            with self._work(company_id, table) as work:
+                for step in steps:
+                    impact = work.apply_and_measure(step.sql)
+                    final_sql = [
+                        self._guard.check_cleaning(sql, table=table.name, schema=SILVER)
+                        for sql in step.sql
+                    ]
+                    done.append(
+                        StepSummary(
+                            finding_id=step.finding.id,
+                            code=step.finding.code,
+                            columns=step.finding.columns,
+                            sql=final_sql,
+                            **impact.model_dump(),
+                        )
+                    )
+                row_numbers, data = work.read_as_text()
+                work.publish()
+        except GuardError as exc:
+            failed = steps[len(done)].finding if len(done) < len(steps) else None
+            with self._sessions.begin() as session:
+                self._audit.record(
+                    session,
+                    company_id,
+                    user,
+                    "silver_failed",
+                    table=table.name,
+                    finding=failed.code.value if failed else None,
+                    error=exc.code.value,
+                )
+            raise
+        after = validate_table(table.columns, data, row_numbers, self._config, _today())
+        self._record_build(company_id, user, table, done)
+        return SilverSummary(
+            table_name=table.name,
+            rows_before=before.row_count,
+            rows_after=after.row_count,
+            changed_rows=sum(s.changed_rows for s in done),
+            deleted_rows=sum(s.deleted_rows for s in done),
+            emptied_cells=sum(s.emptied_cells for s in done),
+            score_before=before.score,
+            score_after=after.score,
+            steps=done,
+        )
+
+    @contextmanager
+    def _work(self, company_id: str, table: TableInfo) -> Iterator[SilverWork]:
+        columns = [c.technical for c in table.columns]
+        with self._workspace(company_id).connect() as con:
+            work = SilverWork(con, self._guard, table.name, columns, self._timeout)
+            try:
+                yield work
+            finally:
+                work.discard()
+
+    def _step(self, finding: Finding, request: DecisionRequest | DecisionInfo) -> _Step | None:
+        if request.action is Action.IGNORE:
+            return None
+        if request.action is Action.EDIT and request.sql is not None:
+            return _Step(finding, [request.sql], EDITED_STAGE)
+        choice = DecisionRequest(action=request.action, option_id=request.option_id)
+        option = _choose_option(finding, choice)
+        return _Step(finding, option.sql, FIX_STAGE[option.id]) if option else None
+
+    def _steps(self, company_id: str, table: TableInfo) -> list[_Step]:
+        report = self._report(company_id, table)
+        decisions = self._decisions(company_id, table, report)
+        steps = [
+            step
+            for finding in report.findings
+            if (decision := decisions.get(finding.id)) and (step := self._step(finding, decision))
+        ]
+        return sorted(steps, key=lambda step: step.stage)
+
+    def _record_build(
+        self, company_id: str, user: str, table: TableInfo, done: list[StepSummary]
+    ) -> None:
+        with self._sessions.begin() as session:
+            start = copy_sql(table.name, table.name)
+            self._audit.record(session, company_id, user, "silver_started", start, table=table.name)
+            for step in done:
+                self._audit.record(
+                    session,
+                    company_id,
+                    user,
+                    "silver_step",
+                    ";\n".join(step.sql),
+                    table=table.name,
+                    finding=step.code.value,
+                    columns=step.columns,
+                    changed_rows=step.changed_rows,
+                    deleted_rows=step.deleted_rows,
+                    emptied_cells=step.emptied_cells,
+                )
+            self._audit.record(
+                session, company_id, user, "silver_built", table=table.name, steps=len(done)
+            )
+
+
+def _still_valid(rule: Rule, finding: Finding) -> bool:
+    """A rule must not lose values the user never saw when they approved it."""
+    if rule.action == Action.IGNORE:
+        return True
+    option = next((o for o in finding.options if o.id == rule.option_id), None)
+    return option is not None and option.reusable and set(option.loses) <= set(rule.loses)

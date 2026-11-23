@@ -1,0 +1,81 @@
+"""Routes to diagnose a table, decide about its findings and build the silver layer."""
+
+from fastapi import APIRouter, Response
+
+from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.audit.export import export_sql
+from dataguia.modeling.decisions import (
+    DecisionRequest,
+    Diagnosis,
+    Impact,
+    RuleInfo,
+    SilverSummary,
+)
+
+router = APIRouter(prefix="/companies/{company_id}", tags=["cleaning"])
+
+
+@router.get("/tables/{table_id}/diagnosis")
+def diagnose(company_id: CompanyDep, table_id: str, container: ContainerDep) -> Diagnosis:
+    """Diagnose a table."""
+    return container.cleaning.diagnose(company_id, table_id)
+
+
+@router.post("/tables/{table_id}/findings/{finding_id}/preview")
+def preview_fix(
+    company_id: CompanyDep,
+    table_id: str,
+    finding_id: str,
+    request: DecisionRequest,
+    container: ContainerDep,
+) -> Impact:
+    """Show what a fix would change, without changing anything."""
+    return container.cleaning.preview(company_id, table_id, finding_id, request)
+
+
+@router.put("/tables/{table_id}/findings/{finding_id}/decision", status_code=204)
+def decide(
+    company_id: CompanyDep,
+    table_id: str,
+    finding_id: str,
+    request: DecisionRequest,
+    container: ContainerDep,
+) -> None:
+    """Save what the user decided about a finding."""
+    container.cleaning.decide(company_id, LOCAL_USER, table_id, finding_id, request)
+
+
+@router.delete("/tables/{table_id}/findings/{finding_id}/decision", status_code=204)
+def undo_decision(
+    company_id: CompanyDep, table_id: str, finding_id: str, container: ContainerDep
+) -> None:
+    """Undo a decision."""
+    container.cleaning.undo(company_id, LOCAL_USER, table_id, finding_id)
+
+
+@router.post("/tables/{table_id}/silver")
+def build_silver(company_id: CompanyDep, table_id: str, container: ContainerDep) -> SilverSummary:
+    """Apply the approved fixes to a copy and publish the silver table."""
+    return container.cleaning.build_silver(company_id, LOCAL_USER, table_id)
+
+
+@router.get("/rules")
+def list_rules(company_id: CompanyDep, container: ContainerDep) -> list[RuleInfo]:
+    """List the remembered decisions."""
+    return container.cleaning.list_rules(company_id)
+
+
+@router.delete("/rules/{rule_id}", status_code=204)
+def delete_rule(company_id: CompanyDep, rule_id: str, container: ContainerDep) -> None:
+    """Forget a remembered decision."""
+    container.cleaning.delete_rule(company_id, LOCAL_USER, rule_id)
+
+
+@router.get("/audit.sql")
+def export_audit(company_id: CompanyDep, container: ContainerDep) -> Response:
+    """Download the audit log as a SQL script."""
+    return Response(
+        export_sql(container.audit.list(company_id)),
+        media_type="application/sql",
+        headers={"Content-Disposition": f'attachment; filename="{company_id}.sql"'},
+    )

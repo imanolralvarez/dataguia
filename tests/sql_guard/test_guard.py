@@ -145,7 +145,7 @@ def test_text_that_looks_like_sql_is_just_text() -> None:
 
 ALLOWED_SELECTS = [
     "SELECT * FROM ventas",
-    "SELECT a, SUM(b) AS total FROM ventas GROUP BY a HAVING SUM(b) > 3 ORDER BY total DESC LIMIT 3",
+    "SELECT a, SUM(b) AS t FROM ventas GROUP BY a HAVING SUM(b) > 3 ORDER BY t DESC LIMIT 3",
     "WITH m AS (SELECT a, COUNT(*) AS n FROM ventas GROUP BY a) SELECT * FROM m WHERE n > 1",
     "SELECT v.a, p.x FROM ventas v LEFT JOIN productos p ON v.a = p.a",
     "SELECT a FROM ventas UNION ALL SELECT a FROM productos",

@@ -1,0 +1,133 @@
+"""Diagnosis, decision and silver endpoints, and isolation between companies."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from dataguia.api.main import create_app
+from dataguia.settings import Settings
+
+
+@pytest.fixture
+def client(tmp_path: Path) -> TestClient:
+    return TestClient(create_app(Settings(data_dir=tmp_path)))
+
+
+@pytest.fixture
+def table(client: TestClient, fixtures_dir: Path) -> str:
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    headers = {"X-Filename": "ventas.csv"}
+    response = client.post("/companies/acme/files", content=content, headers=headers)
+    return str(response.json()["tables"][0]["id"])
+
+
+def _card(client: TestClient, table: str, code: str) -> dict[str, Any]:
+    cards = client.get(f"/companies/acme/tables/{table}/diagnosis").json()["cards"]
+    return next(c for c in cards if c["finding"]["code"] == code)
+
+
+def test_full_flow(client: TestClient, table: str) -> None:
+    base = f"/companies/acme/tables/{table}"
+    diagnosis = client.get(f"{base}/diagnosis").json()
+    assert diagnosis["kind"] == "sales"
+    assert "rows" not in diagnosis["cards"][0]["finding"]
+
+    finding = _card(client, table, "duplicate_rows")["finding"]["id"]
+    body = {"action": "accept"}
+    preview = client.post(f"{base}/findings/{finding}/preview", json=body).json()
+    assert preview["deleted_rows"] == 2
+    assert client.put(f"{base}/findings/{finding}/decision", json=body).status_code == 204
+    assert _card(client, table, "duplicate_rows")["decision"]["action"] == "accept"
+
+    summary = client.post(f"{base}/silver").json()
+    assert (summary["rows_before"], summary["rows_after"]) == (67, 65)
+    assert summary["score_after"]["total"] > summary["score_before"]["total"]
+
+    assert client.delete(f"{base}/findings/{finding}/decision").status_code == 204
+    assert _card(client, table, "duplicate_rows")["decision"] is None
+
+
+def test_rejected_sql_returns_a_translatable_code(client: TestClient, table: str) -> None:
+    finding = _card(client, table, "duplicate_rows")["finding"]["id"]
+    response = client.put(
+        f"/companies/acme/tables/{table}/findings/{finding}/decision",
+        json={"action": "edit", "sql": "DROP TABLE target"},
+    )
+    assert response.status_code == 422
+    assert response.json() == {"error": {"code": "sql_operation_not_allowed", "params": {}}}
+
+
+def test_a_question_needs_an_answer(client: TestClient, table: str) -> None:
+    finding = _card(client, table, "coherence_total")["finding"]["id"]
+    response = client.put(
+        f"/companies/acme/tables/{table}/findings/{finding}/decision", json={"action": "accept"}
+    )
+    assert response.json()["error"]["code"] == "choose_an_option"
+
+
+def test_rules_and_audit_script(client: TestClient, table: str) -> None:
+    finding = _card(client, table, "duplicate_rows")["finding"]["id"]
+    client.put(
+        f"/companies/acme/tables/{table}/findings/{finding}/decision",
+        json={"action": "accept", "remember": True},
+    )
+    (rule,) = client.get("/companies/acme/rules").json()
+    assert client.delete(f"/companies/acme/rules/{rule['id']}").status_code == 204
+    client.post(f"/companies/acme/tables/{table}/silver")
+    response = client.get("/companies/acme/audit.sql")
+    assert response.headers["content-type"].startswith("application/sql")
+    assert "attachment" in response.headers["content-disposition"]
+    assert "DELETE FROM" in response.text
+
+
+def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: str) -> None:
+    finding = _card(client, table, "duplicate_rows")["finding"]["id"]
+    client.put(
+        f"/companies/acme/tables/{table}/findings/{finding}/decision",
+        json={"action": "accept", "remember": True},
+    )
+    (rule,) = client.get("/companies/acme/rules").json()
+    base = f"/companies/otra/tables/{table}"
+    body = {"action": "accept"}
+    blocked = [
+        client.get(f"{base}/preview"),
+        client.get(f"{base}/diagnosis"),
+        client.post(f"{base}/findings/{finding}/preview", json=body),
+        client.put(f"{base}/findings/{finding}/decision", json=body),
+        client.delete(f"{base}/findings/{finding}/decision"),
+        client.post(f"{base}/silver"),
+        client.delete(f"/companies/otra/rules/{rule['id']}"),
+    ]
+    assert [r.status_code for r in blocked] == [404] * len(blocked)
+    assert client.get("/companies/otra/tables").json() == []
+    assert client.get("/companies/otra/rules").json() == []
+    assert client.get("/companies/otra/audit").json() == []
+    assert client.get("/companies/otra/audit.sql").text.strip() == ""
+
+
+def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient) -> None:
+    """Adding a route without extending the test above must fail."""
+    routes = {
+        (method.upper(), path)
+        for path, operations in client.get("/openapi.json").json()["paths"].items()
+        if path != "/health"
+        for method in operations
+    }
+    company = "/companies/{company_id}"
+    table = f"{company}/tables/{{table_id}}"
+    assert routes == {
+        ("POST", f"{company}/files"),
+        ("GET", f"{company}/tables"),
+        ("GET", f"{table}/preview"),
+        ("GET", f"{table}/diagnosis"),
+        ("POST", f"{table}/findings/{{finding_id}}/preview"),
+        ("PUT", f"{table}/findings/{{finding_id}}/decision"),
+        ("DELETE", f"{table}/findings/{{finding_id}}/decision"),
+        ("POST", f"{table}/silver"),
+        ("GET", f"{company}/rules"),
+        ("DELETE", f"{company}/rules/{{rule_id}}"),
+        ("GET", f"{company}/audit"),
+        ("GET", f"{company}/audit.sql"),
+    }

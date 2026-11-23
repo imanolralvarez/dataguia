@@ -12,6 +12,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from dataguia.ingestion.models import IngestionLimits
+from dataguia.validation.models import ValidationConfig
 
 # Repository root when running from a source checkout (src/dataguia/settings.py -> repo).
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -66,6 +67,15 @@ class Settings(BaseSettings):
     max_company_mb: int = Field(default=500, gt=0, description="Storage limit per company.")
     ingestion: IngestionLimits = IngestionLimits()
     duckdb_memory_limit: str = "1GB"
+    validation: ValidationConfig = ValidationConfig()
+    query_timeout_seconds: float = Field(default=30, gt=0)
+    query_max_rows: int = Field(default=10_000, gt=0)
+    rule_similarity: float = Field(
+        default=0.8,
+        gt=0,
+        le=1,
+        description="Share of equal columns for two files to count as similar.",
+    )
 
 
 @lru_cache

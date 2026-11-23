@@ -5,7 +5,9 @@ from functools import cached_property
 from sqlalchemy.orm import Session, sessionmaker
 
 from dataguia.audit.log import AuditLog
+from dataguia.modeling.cleaning import CleaningService
 from dataguia.settings import Settings
+from dataguia.sql_guard import SqlGuard
 from dataguia.storage.metadata import create_metadata_engine
 from dataguia.storage.uploads import UploadService
 from dataguia.storage.workspace import Workspace
@@ -45,4 +47,23 @@ class Container:
             limits=self.settings.ingestion,
             max_upload_mb=self.settings.max_upload_mb,
             max_company_mb=self.settings.max_company_mb,
+        )
+
+    @cached_property
+    def guard(self) -> SqlGuard:
+        """The SQL Guard."""
+        return SqlGuard(max_rows=self.settings.query_max_rows)
+
+    @cached_property
+    def cleaning(self) -> CleaningService:
+        """Diagnosis, decisions and silver layer service."""
+        return CleaningService(
+            sessions=self.sessions,
+            audit=self.audit,
+            uploads=self.uploads,
+            workspace=self.workspace,
+            guard=self.guard,
+            config=self.settings.validation,
+            timeout_seconds=self.settings.query_timeout_seconds,
+            rule_similarity=self.settings.rule_similarity,
         )
