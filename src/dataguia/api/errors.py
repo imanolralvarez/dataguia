@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from dataguia.ingestion import IngestionError, IngestionErrorCode
+from dataguia.llm import LLMError
 from dataguia.modeling.decisions import InvalidDecisionError
 from dataguia.sql_guard import GuardError
 from dataguia.storage.metadata import NotFoundError
@@ -35,6 +36,10 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(GuardError)
     def guard_error(_: Request, exc: GuardError) -> JSONResponse:
         return error_response(422, f"sql_{exc.code.value}")
+
+    @app.exception_handler(LLMError)
+    def llm_error(_: Request, exc: LLMError) -> JSONResponse:
+        return error_response(503, f"ai_{exc.code.value}")
 
     @app.exception_handler(InvalidDecisionError)
     def invalid_decision(_: Request, exc: InvalidDecisionError) -> JSONResponse:

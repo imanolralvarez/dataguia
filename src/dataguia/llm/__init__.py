@@ -1,0 +1,33 @@
+"""AI layer: interchangeable providers, private context and validated answers."""
+
+from dataguia.llm.config import MAX_SAMPLE_ROWS, LLMConfig, ProviderKind
+from dataguia.llm.context import TablePayload, build_payload
+from dataguia.llm.ollama import OllamaProvider
+from dataguia.llm.provider import LLMError, LLMErrorCode, LLMProvider, Message
+from dataguia.llm.structured import StructuredAnswer, ask_structured
+
+
+def create_provider(config: LLMConfig) -> LLMProvider | None:
+    """Build the configured provider, or ``None`` when AI is off."""
+    match config.provider:
+        case ProviderKind.OLLAMA:
+            return OllamaProvider(config)
+        case ProviderKind.NONE:
+            return None
+
+
+__all__ = [
+    "MAX_SAMPLE_ROWS",
+    "LLMConfig",
+    "LLMError",
+    "LLMErrorCode",
+    "LLMProvider",
+    "Message",
+    "OllamaProvider",
+    "ProviderKind",
+    "StructuredAnswer",
+    "TablePayload",
+    "ask_structured",
+    "build_payload",
+    "create_provider",
+]

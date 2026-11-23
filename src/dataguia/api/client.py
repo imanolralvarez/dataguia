@@ -10,6 +10,8 @@ import httpx
 from pydantic import TypeAdapter, ValidationError
 
 from dataguia.advisor import Advice
+from dataguia.advisor.explain import Explanation
+from dataguia.api.ai import AIStatus, ExplainRequest
 from dataguia.api.schemas import HealthResponse, TablePreview
 from dataguia.audit.log import AuditRecord
 from dataguia.modeling.decisions import (
@@ -19,11 +21,14 @@ from dataguia.modeling.decisions import (
     RuleInfo,
     SilverSummary,
 )
+from dataguia.settings import Locale
 from dataguia.storage.uploads import TableInfo, UploadResult
 
 DEFAULT_TIMEOUT_SECONDS = 5.0
 # Reading and diagnosing a large file takes longer than a health check.
 WORK_TIMEOUT_SECONDS = 120.0
+# A local model can take minutes, and the answer may be asked again.
+AI_TIMEOUT_SECONDS = 600.0
 
 
 class ApiError(Exception):
@@ -71,6 +76,7 @@ class ApiClient:
         json: object = None,
         content: bytes | None = None,
         headers: dict[str, str] | None = None,
+        timeout: float = WORK_TIMEOUT_SECONDS,
     ) -> httpx.Response:
         # Every part is quoted, so no value can point to another route.
         url = "/".join(["/companies", *(quote(part, safe="") for part in (company, *path))])
@@ -81,7 +87,7 @@ class ApiClient:
                 json=json,
                 content=content,
                 headers=headers,
-                timeout=WORK_TIMEOUT_SECONDS,
+                timeout=timeout,
             )
         except httpx.HTTPError as exc:
             raise ApiError("unreachable") from exc
@@ -140,6 +146,33 @@ class ApiClient:
     def advice(self, company: str) -> Advice:
         """Return how the tables connect and what else to upload."""
         return self._get(Advice, "GET", company, "advice")
+
+    # ------------------------------------------------------------ AI
+
+    def ai_status(self) -> AIStatus:
+        """Tell whether the AI can be used."""
+        try:
+            response = self._http.get("/ai")
+            response.raise_for_status()
+            return AIStatus.model_validate_json(response.content)
+        except httpx.HTTPError as exc:
+            raise ApiError("unreachable") from exc
+        except ValidationError as exc:
+            raise ApiError("unexpected") from exc
+
+    def explain(self, company: str, table: str, language: Locale, mask: bool) -> Explanation:
+        """Explain a table with AI."""
+        request = ExplainRequest(language=language, mask_sensitive=mask)
+        return self._get(
+            Explanation,
+            "POST",
+            company,
+            "tables",
+            table,
+            "explanation",
+            json=request.model_dump(mode="json"),
+            timeout=AI_TIMEOUT_SECONDS,
+        )
 
     # ------------------------------------------------------------ rules and audit log
 

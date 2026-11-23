@@ -13,6 +13,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from dataguia.advisor.models import AdvisorConfig
 from dataguia.ingestion.models import IngestionLimits
+from dataguia.llm.config import LLMConfig
 from dataguia.validation.models import ValidationConfig
 
 # Repository root when running from a source checkout (src/dataguia/settings.py -> repo).
@@ -70,6 +71,7 @@ class Settings(BaseSettings):
     duckdb_memory_limit: str = "1GB"
     validation: ValidationConfig = ValidationConfig()
     advisor: AdvisorConfig = AdvisorConfig()
+    llm: LLMConfig = LLMConfig()
     query_timeout_seconds: float = Field(default=30, gt=0)
     query_max_rows: int = Field(default=10_000, gt=0)
     rule_similarity: float = Field(

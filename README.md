@@ -25,7 +25,7 @@ En construcción. Hoy funciona la fase 1: subes un archivo, la app lo diagnostic
 | --- | --- | --- |
 | 0 | Esqueleto del repositorio | ✅ |
 | 1 | Carga de archivos y diagnóstico (sin IA) | ✅ |
-| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas, falta la IA y la capa oro |
+| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local hecha pero sin probar con un modelo real; falta la capa oro |
 | 3 | Limpieza asistida y cambios de formato | Pendiente |
 | 4 | Preguntas en español | Pendiente |
 | 5 | BI y ciencia de datos | Pendiente |
@@ -71,6 +71,23 @@ docker compose up --build
 6. En «Bitácora» ves todo lo que pasó y lo descargas como script `.sql`.
 
 Tu archivo original nunca cambia: las correcciones se hacen sobre una copia.
+
+## IA local (opcional)
+
+Todo lo anterior funciona sin IA. Para que el asesor explique tus tablas con un modelo en tu computadora:
+
+1. Instala [Ollama](https://ollama.com).
+2. Descarga un modelo: `ollama pull qwen2.5:7b` (varios GB).
+3. En tu archivo `.env` pon `DATAGUIA_LLM__PROVIDER=ollama` y reinicia la API.
+4. Abre la pestaña «Asesor» y aprieta «Explícame esta tabla».
+
+La IA solo ve los nombres de las columnas, datos generales y 20 filas como máximo, con los datos personales ocultos. Lo que se le mandó queda en la bitácora.
+
+Para medir qué tan bien responde un modelo, antes y después de un cambio:
+
+```bash
+uv run python -m dataguia.llm.evals
+```
 
 ## Verificaciones
 

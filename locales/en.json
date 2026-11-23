@@ -133,7 +133,9 @@
     "silver_started": "The work copy was created",
     "silver_step": "A fix was applied",
     "silver_built": "The clean version was published",
-    "silver_failed": "A fix failed and nothing was changed"
+    "silver_failed": "A fix failed and nothing was changed",
+    "ai_explained": "The AI explained a table",
+    "ai_failed": "The AI couldn't answer"
   },
   "severity": {
     "critical": "Very important",
@@ -334,7 +336,12 @@
     "sql_syntax_not_allowed": "The SQL uses something that is not allowed.",
     "sql_protected_column": "The row number can't be changed, because it connects each row with your original file.",
     "sql_timeout": "It took too long and we stopped it. Nothing was changed.",
-    "sql_execution_error": "The SQL couldn't run. Check the column names. Nothing was changed."
+    "sql_execution_error": "The SQL couldn't run. Check the column names. Nothing was changed.",
+    "ai_disabled": "AI is off. Everything else works without it. The README explains how to turn it on.",
+    "ai_unreachable": "We couldn't reach Ollama. Make sure it is open on your computer.",
+    "ai_model_missing": "Ollama is open, but the model is not downloaded. The README explains how.",
+    "ai_timeout": "The AI took too long. Try again or use a smaller model.",
+    "ai_invalid_answer": "The AI didn't give a reliable answer, so we don't show it. Try again."
   },
   "rule_names": {
     "type_conversion": "column type",
@@ -415,5 +422,17 @@
     "products_sales": "which products leave you the most profit.",
     "purchases_inventory": "whether what you buy matches what you have.",
     "expenses_sales": "whether your sales cover your expenses."
+  },
+  "ai": {
+    "title": "AI explanation",
+    "privacy": "Model: {model}, on your computer. It only sees the column names, general facts and 20 rows at most.",
+    "mask": "Hide personal data",
+    "mask_help": "Hides names, phones, national IDs, emails and addresses before showing the sample to the AI.",
+    "button": "Explain this table to me",
+    "working": "Reading the table. It may take a couple of minutes.",
+    "columns": "What each column means",
+    "questions": "Questions you can answer",
+    "warning": "The AI can be wrong. Use it as support and check what matters.",
+    "privacy_remote": "Model: {model}, on another computer. What it sees leaves yours: the column names, general facts and 20 rows at most."
   }
 }

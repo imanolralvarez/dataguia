@@ -10,6 +10,8 @@ import pytest
 import uvicorn
 from streamlit.testing.v1 import AppTest
 
+from dataguia.advisor.explain import Explanation
+from dataguia.api.ai import AIStatus
 from dataguia.api.client import ApiClient
 from dataguia.api.main import create_app
 from dataguia.i18n import get_translator
@@ -135,3 +137,28 @@ def test_advisor_explains_connections_and_recommendations(api_url: str) -> None:
     texts = [m.value for m in _run().markdown]
     assert any(_t("advice.sales_customers") in text for text in texts)
     assert any("inventario" in text and "ventas" in text for text in texts)
+
+
+def test_without_ai_the_advisor_says_how_to_turn_it_on(api_url: str) -> None:
+    ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    assert _t("errors.ai_disabled") in [i.value for i in _run().info]
+
+
+def test_text_written_by_the_ai_is_escaped(api_url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    explanation = Explanation(
+        summary="Mira ![x](y) esta tabla de ventas",
+        columns=[],
+        questions=["¿Qué [se vende](z) más?"],
+        recommendations=[],
+    )
+    status = AIStatus(enabled=True, ready=True, model="m", problem=None)
+    monkeypatch.setattr(ApiClient, "ai_status", lambda _: status)
+    monkeypatch.setattr(ApiClient, "explain", lambda *_: explanation)
+    ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _run()
+    app.button(key="ai_button").click()
+    _choose_language(app, Locale.ES)
+    _run(app)
+    texts = [m.value for m in app.markdown]
+    assert any("esta tabla de ventas" in text for text in texts)
+    assert not any("![x](" in text or "[se vende](" in text for text in texts)

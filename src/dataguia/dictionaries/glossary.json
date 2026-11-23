@@ -1,0 +1,12 @@
+{
+  "bronze_layer": {"es": "capa bronce", "en": "bronze layer"},
+  "silver_layer": {"es": "capa plata", "en": "silver layer"},
+  "gold_layer": {"es": "capa oro", "en": "gold layer"},
+  "schema_fingerprint": {"es": "huella", "en": "schema fingerprint"},
+  "quality_score": {"es": "nota de calidad", "en": "quality score"},
+  "audit_log": {"es": "bitácora", "en": "audit log"},
+  "duplicate_row": {"es": "fila repetida", "en": "repeated row"},
+  "stock": {"es": "existencias", "en": "stock"},
+  "reorder_point": {"es": "punto de reorden", "en": "reorder point"},
+  "average_ticket": {"es": "ticket promedio", "en": "average ticket"}
+}

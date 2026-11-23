@@ -210,7 +210,7 @@ def main() -> None:
         with data:
             draw_data(client, company)
         with advisor:
-            draw_advisor(client, company, has_tables=bool(client.list_tables(company)))
+            draw_advisor(client, company, client.list_tables(company))
         with rules:
             draw_rules(client, company)
         with audit:

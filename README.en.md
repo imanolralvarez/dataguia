@@ -25,7 +25,7 @@ Under construction. Phase 1 works today: you upload a file, the app diagnoses it
 | --- | --- | --- |
 | 0 | Repository skeleton | ✅ |
 | 1 | File upload and diagnosis (no AI) | ✅ |
-| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; AI and gold layer missing |
+| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; local AI explanation done but not tried with a real model; gold layer missing |
 | 3 | Assisted cleaning and format changes | Pending |
 | 4 | Questions in plain language | Pending |
 | 5 | BI and data science | Pending |
@@ -71,6 +71,23 @@ docker compose up --build
 6. In “Audit log” you see everything that happened and download it as a `.sql` script.
 
 Your original file never changes: fixes are made on a copy.
+
+## Local AI (optional)
+
+Everything above works without AI. To let the advisor explain your tables with a model on your computer:
+
+1. Install [Ollama](https://ollama.com).
+2. Download a model: `ollama pull qwen2.5:7b` (several GB).
+3. In your `.env` file set `DATAGUIA_LLM__PROVIDER=ollama` and restart the API.
+4. Open the “Advisor” tab and press “Explain this table to me”.
+
+The AI only sees the column names, general facts and 20 rows at most, with personal data hidden. What was sent is kept in the audit log.
+
+To measure how well a model answers, before and after a change:
+
+```bash
+uv run python -m dataguia.llm.evals
+```
 
 ## Checks
 

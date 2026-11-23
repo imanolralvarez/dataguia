@@ -5,6 +5,7 @@ import pytest
 from dataguia.advisor import RULES, Cardinality
 from dataguia.i18n import get_translator, placeholders
 from dataguia.ingestion import IngestionErrorCode
+from dataguia.llm import LLMErrorCode
 from dataguia.profiling.table_kind import TableKind
 from dataguia.profiling.types import ValueType
 from dataguia.settings import Locale
@@ -25,6 +26,7 @@ KEYS = [
     *(f"types.{v.value}" for v in ValueType),
     *(f"kinds.{k.value}" for k in TableKind),
     *(f"errors.{e.value}" for e in IngestionErrorCode),
+    *(f"errors.ai_{e.value}" for e in LLMErrorCode),
     *(f"errors.sql_{e.value}" for e in GuardErrorCode),
     *(
         f"errors.{code}"
@@ -50,6 +52,8 @@ KEYS = [
             "silver_step",
             "silver_built",
             "silver_failed",
+            "ai_explained",
+            "ai_failed",
         )
     ),
 ]

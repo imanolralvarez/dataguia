@@ -98,6 +98,7 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
         client.put(f"{base}/findings/{finding}/decision", json=body),
         client.delete(f"{base}/findings/{finding}/decision"),
         client.post(f"{base}/silver"),
+        client.post(f"{base}/explanation", json={"language": "es"}),
         client.delete(f"/companies/otra/rules/{rule['id']}"),
     ]
     assert [r.status_code for r in blocked] == [404] * len(blocked)
@@ -113,7 +114,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
     routes = {
         (method.upper(), path)
         for path, operations in client.get("/openapi.json").json()["paths"].items()
-        if path != "/health"
+        if path not in ("/health", "/ai")
         for method in operations
     }
     company = "/companies/{company_id}"
@@ -127,6 +128,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("PUT", f"{table}/findings/{{finding_id}}/decision"),
         ("DELETE", f"{table}/findings/{{finding_id}}/decision"),
         ("POST", f"{table}/silver"),
+        ("POST", f"{table}/explanation"),
         ("GET", f"{company}/advice"),
         ("GET", f"{company}/rules"),
         ("DELETE", f"{company}/rules/{{rule_id}}"),

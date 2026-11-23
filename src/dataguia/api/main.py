@@ -3,17 +3,18 @@
 from fastapi import FastAPI
 
 from dataguia import __version__
-from dataguia.api import advice, cleaning, files
+from dataguia.api import advice, ai, cleaning, files
 from dataguia.api.errors import install_error_handlers
 from dataguia.api.schemas import HealthResponse
 from dataguia.container import Container
+from dataguia.llm import LLMProvider
 from dataguia.settings import Settings, get_settings
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, llm: LLMProvider | None = None) -> FastAPI:
     """Build the API. A factory keeps tests isolated from each other."""
     app = FastAPI(title="DataGuía API", version=__version__)
-    app.state.container = Container(settings or get_settings())
+    app.state.container = Container(settings or get_settings(), llm=llm)
     install_error_handlers(app)
 
     @app.get("/health", response_model=HealthResponse, tags=["system"])
@@ -24,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(files.router)
     app.include_router(cleaning.router)
     app.include_router(advice.router)
+    app.include_router(ai.router)
     return app
 
 

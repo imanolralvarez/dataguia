@@ -133,7 +133,9 @@
     "silver_started": "Se creó la copia de trabajo",
     "silver_step": "Se aplicó una corrección",
     "silver_built": "Se publicó la versión limpia",
-    "silver_failed": "Falló una corrección y no se cambió nada"
+    "silver_failed": "Falló una corrección y no se cambió nada",
+    "ai_explained": "La IA explicó una tabla",
+    "ai_failed": "La IA no pudo responder"
   },
   "severity": {
     "critical": "Muy importante",
@@ -334,7 +336,12 @@
     "sql_syntax_not_allowed": "El SQL usa algo que no está permitido.",
     "sql_protected_column": "El número de fila no se puede cambiar, porque conecta cada fila con tu archivo original.",
     "sql_timeout": "Tardó demasiado y lo detuvimos. No se cambió nada.",
-    "sql_execution_error": "El SQL no se pudo ejecutar. Revisa los nombres de las columnas. No se cambió nada."
+    "sql_execution_error": "El SQL no se pudo ejecutar. Revisa los nombres de las columnas. No se cambió nada.",
+    "ai_disabled": "La IA está apagada. Todo lo demás funciona sin ella. El README explica cómo encenderla.",
+    "ai_unreachable": "No pudimos conectar con Ollama. Revisa que esté abierto en tu computadora.",
+    "ai_model_missing": "Ollama está abierto, pero falta descargar el modelo. El README explica cómo.",
+    "ai_timeout": "La IA tardó demasiado. Intenta de nuevo o usa un modelo más pequeño.",
+    "ai_invalid_answer": "La IA no dio una respuesta confiable, así que no la mostramos. Intenta de nuevo."
   },
   "rule_names": {
     "type_conversion": "tipo de la columna",
@@ -415,5 +422,17 @@
     "products_sales": "qué productos te dejan más ganancia.",
     "purchases_inventory": "si lo que compras coincide con lo que tienes.",
     "expenses_sales": "si tus ventas cubren tus gastos."
+  },
+  "ai": {
+    "title": "Explicación con IA",
+    "privacy": "Modelo: {model}, en tu computadora. Solo ve los nombres de las columnas, datos generales y 20 filas como máximo.",
+    "mask": "Ocultar datos personales",
+    "mask_help": "Oculta nombres, teléfonos, cédulas, correos y direcciones antes de mostrarle la muestra a la IA.",
+    "button": "Explícame esta tabla",
+    "working": "Leyendo la tabla. Puede tardar un par de minutos.",
+    "columns": "Qué significa cada columna",
+    "questions": "Preguntas que puedes responder",
+    "warning": "La IA puede equivocarse. Úsala como apoyo y revisa lo importante.",
+    "privacy_remote": "Modelo: {model}, en otra computadora. Lo que se le muestra sale de la tuya: los nombres de las columnas, datos generales y 20 filas como máximo."
   }
 }

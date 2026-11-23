@@ -4,6 +4,8 @@ import streamlit as st
 
 from dataguia.advisor import Advice, Recommendation, Relation
 from dataguia.api.client import ApiClient
+from dataguia.storage.uploads import TableInfo
+from explain import draw_explanation
 from texts import plain, t
 
 
@@ -55,9 +57,9 @@ def _draw_recommendation(item: Recommendation) -> None:
             st.caption(t("advisor.no_join", concept=concept, table=plain(item.from_table)))
 
 
-def draw_advisor(client: ApiClient, company: str, *, has_tables: bool) -> None:
+def draw_advisor(client: ApiClient, company: str, tables: list[TableInfo]) -> None:
     """Draw the whole tab."""
-    if not has_tables:
+    if not tables:
         st.info(t("advisor.empty"))
         return
     advice: Advice = client.advice(company)
@@ -78,3 +80,4 @@ def draw_advisor(client: ApiClient, company: str, *, has_tables: bool) -> None:
         st.info(t("advisor.no_relations"))
     for relation in advice.relations:
         _draw_relation(relation)
+    draw_explanation(client, company, tables)

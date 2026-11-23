@@ -4,8 +4,10 @@ from functools import cached_property
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from dataguia.advisor.explain import ExplainService
 from dataguia.advisor.service import AdvisorService
 from dataguia.audit.log import AuditLog
+from dataguia.llm import LLMProvider, create_provider
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.settings import Settings
 from dataguia.sql_guard import SqlGuard
@@ -17,8 +19,9 @@ from dataguia.storage.workspace import Workspace
 class Container:
     """Every service of the app, wired with the same settings."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, llm: LLMProvider | None = None) -> None:
         self.settings = settings
+        self._llm = llm
 
     @cached_property
     def sessions(self) -> sessionmaker[Session]:
@@ -73,3 +76,20 @@ class Container:
     def advisor(self) -> AdvisorService:
         """Advisor service."""
         return AdvisorService(self.uploads, self.cleaning, self.settings.advisor)
+
+    @cached_property
+    def llm(self) -> LLMProvider | None:
+        """The AI provider, or ``None`` when AI is off."""
+        return self._llm or create_provider(self.settings.llm)
+
+    @cached_property
+    def explainer(self) -> ExplainService:
+        """Service that explains tables with AI."""
+        return ExplainService(
+            sessions=self.sessions,
+            audit=self.audit,
+            uploads=self.uploads,
+            cleaning=self.cleaning,
+            provider=self.llm,
+            config=self.settings.llm,
+        )
