@@ -1,0 +1,36 @@
+{
+  "province": {
+    "values": [
+      "Bocas del Toro", "Chiriquí", "Coclé", "Colón", "Darién", "Herrera", "Los Santos", "Panamá",
+      "Panamá Oeste", "Veraguas", "Emberá-Wounaan", "Guna Yala", "Ngäbe-Buglé", "Naso Tjër Di"
+    ],
+    "aliases": ["Embera Wounaan", "Ngabe Bugle", "Kuna Yala", "Guna Yala"]
+  },
+  "country": {
+    "values": [
+      "Panamá", "Costa Rica", "Colombia", "Nicaragua", "Honduras", "El Salvador", "Guatemala",
+      "Belice", "México", "Estados Unidos", "Canadá", "Venezuela", "Ecuador", "Perú", "Bolivia",
+      "Chile", "Argentina", "Uruguay", "Paraguay", "Brasil", "Cuba", "República Dominicana",
+      "Puerto Rico", "Haití", "Jamaica", "España", "Francia", "Italia", "Alemania", "Portugal",
+      "Reino Unido", "Países Bajos", "Bélgica", "Suiza", "Austria", "Suecia", "Noruega",
+      "Dinamarca", "Finlandia", "Irlanda", "Polonia", "Grecia", "Turquía", "Rusia", "Ucrania",
+      "China", "Hong Kong", "Taiwán", "Japón", "Corea del Sur", "India", "Israel",
+      "Emiratos Árabes Unidos", "Arabia Saudita", "Egipto", "Marruecos", "Sudáfrica", "Nigeria",
+      "Australia", "Nueva Zelanda", "Filipinas", "Tailandia", "Vietnam", "Indonesia", "Malasia",
+      "Singapur"
+    ],
+    "aliases": [
+      "Belize", "Mexico", "United States", "United States of America", "USA", "US", "EEUU", "EE.UU.",
+      "EUA", "Canada", "Peru", "Brazil", "Dominican Republic", "Haiti", "Spain", "France", "Italy",
+      "Germany", "United Kingdom", "UK", "Netherlands", "Belgium", "Switzerland", "Sweden",
+      "Norway", "Denmark", "Finland", "Ireland", "Poland", "Greece", "Turkey", "Russia", "Ukraine",
+      "Taiwan", "Japan", "South Korea", "United Arab Emirates", "Saudi Arabia", "Egypt", "Morocco",
+      "South Africa", "New Zealand", "Philippines", "Thailand", "Malaysia", "Singapore",
+      "PA", "CR", "CO", "MX", "ES", "PAN", "CRI", "COL", "MEX", "ESP"
+    ]
+  },
+  "currency": {
+    "values": ["PAB", "USD", "EUR", "COP", "CRC", "MXN", "GTQ", "HNL", "NIO", "DOP", "PEN", "CLP", "ARS", "BRL", "GBP", "CAD", "JPY", "CNY", "CHF"],
+    "aliases": ["B/.", "$", "US$", "€", "balboa", "balboas", "dólar", "dólares", "dollar", "dollars", "euro", "euros"]
+  }
+}

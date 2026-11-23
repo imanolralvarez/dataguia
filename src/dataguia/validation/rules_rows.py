@@ -1,0 +1,218 @@
+"""Rules that compare rows or columns with each other."""
+
+from collections import Counter
+
+from dataguia.profiling.column import ColumnProfile
+from dataguia.profiling.types import ValueType
+from dataguia.validation import fixes
+from dataguia.validation.context import TableContext, display_name
+from dataguia.validation.models import (
+    Example,
+    Finding,
+    FindingCode,
+    FixId,
+    FixOption,
+    Severity,
+)
+
+# Codes that identify a row. A phone or a postal code can repeat without being a mistake.
+_NOT_KEYS = ("phone", "postal_code")
+_MIN_ROWS_FOR_KEY = 2
+_SEPARATOR = " | "
+
+Row = tuple[str | None, ...]
+
+
+def _rows(ctx: TableContext) -> list[Row]:
+    return list(zip(*(ctx.data[p.name] for p in ctx.profiles), strict=True))
+
+
+def duplicate_row_numbers(ctx: TableContext) -> dict[int, int]:
+    """Row number of each copy -> row number of the first identical row."""
+    first: dict[Row, int] = {}
+    copies: dict[int, int] = {}
+    for number, row in zip(ctx.row_numbers, _rows(ctx), strict=True):
+        if row in first:
+            copies[number] = first[row]
+        else:
+            first[row] = number
+    return copies
+
+
+def check_duplicates(ctx: TableContext) -> list[Finding]:
+    """Identical rows, shown side by side with the original."""
+    copies = duplicate_row_numbers(ctx)
+    if not copies:
+        return []
+    by_number = dict(zip(ctx.row_numbers, _rows(ctx), strict=True))
+    examples: list[Example] = []
+    for copy, original in copies.items():
+        for number in (original, copy):
+            text = _SEPARATOR.join(value or "" for value in by_number[number])
+            examples.append(Example(row=number, value=text))
+        if len(examples) >= ctx.config.max_examples:
+            break
+    names = [profile.name for profile in ctx.profiles]
+    option = FixOption(
+        id=FixId.DROP_DUPLICATES, sql=[fixes.drop_duplicates(names)], is_default=True
+    )
+    return [
+        Finding(
+            code=FindingCode.DUPLICATE_ROWS,
+            severity=Severity.HIGH,
+            columns=names,
+            affected_rows=len(copies),
+            examples=examples,
+            options=[option],
+            confidence=0.9,
+            rows=frozenset(copies),
+        )
+    ]
+
+
+def _key_profiles(ctx: TableContext, unique_rows: int) -> list[ColumnProfile]:
+    """Columns that look like an identifier: named like a code and almost never repeated."""
+    if unique_rows < _MIN_ROWS_FOR_KEY:
+        return []
+    return [
+        p
+        for p in ctx.profiles
+        if p.concept
+        and p.concept.type is ValueType.CODE
+        and p.concept.name not in _NOT_KEYS
+        and p.distinct >= max(1, unique_rows - p.nulls) * ctx.config.key_unique_ratio
+        and p.nulls < p.rows * (1 - ctx.config.key_unique_ratio)
+    ]
+
+
+def check_keys(ctx: TableContext) -> list[Finding]:
+    """Repeated or empty identifiers. Exact copies of a row are reported elsewhere."""
+    copies = duplicate_row_numbers(ctx)
+    findings: list[Finding] = []
+    for profile in _key_profiles(ctx, len(ctx.row_numbers) - len(copies)):
+        cells = [c for c in ctx.cells(profile.name) if c[0] not in copies]
+        times = Counter(value.strip() for _, value in cells)
+        repeated = [c for c in cells if times[c[1].strip()] > 1]
+        params = {"column": display_name(profile)}
+        if repeated:
+            repeated.sort(key=lambda c: (c[1].strip(), c[0]))
+            findings.append(
+                Finding(
+                    code=FindingCode.DUPLICATE_KEY,
+                    severity=Severity.CRITICAL,
+                    columns=[profile.name],
+                    affected_rows=len(repeated),
+                    examples=[
+                        Example(row=row, value=value)
+                        for row, value in repeated[: ctx.config.max_examples]
+                    ],
+                    params=params,
+                    confidence=0.8,
+                    needs_question=True,
+                    rows=frozenset(row for row, _ in repeated),
+                )
+            )
+        present = {row for row, _ in ctx.cells(profile.name)}
+        empty = [row for row in ctx.row_numbers if row not in present]
+        if empty:
+            findings.append(
+                Finding(
+                    code=FindingCode.EMPTY_KEY,
+                    severity=Severity.CRITICAL,
+                    columns=[profile.name],
+                    affected_rows=len(empty),
+                    examples=[
+                        Example(row=row, value="") for row in empty[: ctx.config.max_examples]
+                    ],
+                    params=params,
+                    confidence=0.8,
+                    needs_question=True,
+                    rows=frozenset(empty),
+                )
+            )
+    return findings
+
+
+def _check_total(ctx: TableContext) -> list[Finding]:
+    """Total different from quantity times price."""
+    quantity, price, total = (ctx.by_concept(n) for n in ("quantity", "price", "total"))
+    if not (len(quantity) == len(price) == len(total) == 1):
+        return []
+    if ctx.by_concept("discount", "tax"):
+        return []
+    q, p, t = (
+        {row: number for row, _, number in ctx.numbers(profile)}
+        for profile in (quantity[0], price[0], total[0])
+    )
+    rows = [row for row in ctx.row_numbers if row in q and row in p and row in t]
+    tolerance = ctx.config.coherence_tolerance
+    # The tiny extra avoids false alarms from binary rounding.
+    wrong = [row for row in rows if abs(t[row] - q[row] * p[row]) > tolerance + 1e-9]
+    # If most rows disagree, the rule doesn't apply to this business.
+    if not wrong or len(wrong) > len(rows) * ctx.config.coherence_max_ratio:
+        return []
+    names = [quantity[0].name, price[0].name, total[0].name]
+    return [
+        Finding(
+            code=FindingCode.COHERENCE_TOTAL,
+            severity=Severity.HIGH,
+            columns=names,
+            affected_rows=len(wrong),
+            examples=[
+                Example(
+                    row=row,
+                    value=f"{q[row]:g} × {p[row]:g} ≠ {t[row]:g}",
+                    suggestion=f"{q[row] * p[row]:.2f}",
+                )
+                for row in wrong[: ctx.config.max_examples]
+            ],
+            params={
+                "quantity": display_name(quantity[0]),
+                "price": display_name(price[0]),
+                "total": display_name(total[0]),
+            },
+            options=[
+                FixOption(
+                    id=FixId.RECOMPUTE_TOTAL,
+                    sql=[fixes.recompute_total(names[0], names[1], names[2], tolerance)],
+                )
+            ],
+            confidence=0.8,
+            needs_question=True,
+            rows=frozenset(wrong),
+        )
+    ]
+
+
+def _check_date_order(ctx: TableContext) -> list[Finding]:
+    """Delivered before it was ordered."""
+    start = ctx.by_concept("order_date", "purchase_date")
+    end = ctx.by_concept("delivery_date")
+    if not (len(start) == len(end) == 1):
+        return []
+    starts = {row: parsed.date for row, _, parsed in ctx.dates(start[0])}
+    ends = {row: parsed.date for row, _, parsed in ctx.dates(end[0])}
+    wrong = [r for r in ctx.row_numbers if r in starts and r in ends and ends[r] < starts[r]]
+    if not wrong:
+        return []
+    return [
+        Finding(
+            code=FindingCode.COHERENCE_DATES,
+            severity=Severity.HIGH,
+            columns=[start[0].name, end[0].name],
+            affected_rows=len(wrong),
+            examples=[
+                Example(row=r, value=f"{starts[r].isoformat()} → {ends[r].isoformat()}")
+                for r in wrong[: ctx.config.max_examples]
+            ],
+            params={"start": display_name(start[0]), "end": display_name(end[0])},
+            confidence=0.9,
+            needs_question=True,
+            rows=frozenset(wrong),
+        )
+    ]
+
+
+def check_coherence(ctx: TableContext) -> list[Finding]:
+    """Columns of the same row that contradict each other."""
+    return [*_check_total(ctx), *_check_date_order(ctx)]

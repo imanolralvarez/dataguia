@@ -1,0 +1,32 @@
+{
+  "sales": {
+    "any_of": [["customer", "customer_id", "invoice", "quantity", "total"], ["price", "total", "quantity"], ["date", "order_date", "invoice"]],
+    "bonus": ["product", "product_code", "seller", "branch"],
+    "unless": ["supplier", "supplier_id", "expense", "stock"]
+  },
+  "inventory": {
+    "any_of": [["product", "product_code", "code"], ["stock"]],
+    "bonus": ["location", "branch"],
+    "unless": ["customer", "invoice"]
+  },
+  "customers": {
+    "any_of": [["customer", "customer_id", "national_id", "person_name"], ["phone", "email", "address", "national_id"]],
+    "bonus": ["province", "country"],
+    "unless": ["quantity", "price", "total", "supplier", "supplier_id"]
+  },
+  "products": {
+    "any_of": [["product", "product_code"], ["price", "cost", "category"]],
+    "bonus": ["category", "cost"],
+    "unless": ["date", "order_date", "purchase_date", "quantity", "customer", "invoice", "stock"]
+  },
+  "purchases": {
+    "any_of": [["supplier", "supplier_id", "purchase_date"], ["cost", "price", "quantity", "total"]],
+    "bonus": ["purchase_date", "delivery_date", "product_code"],
+    "unless": ["customer", "customer_id", "expense"]
+  },
+  "expenses": {
+    "any_of": [["expense"], ["total", "price", "cost"]],
+    "bonus": ["date", "category"],
+    "unless": ["customer", "quantity"]
+  }
+}

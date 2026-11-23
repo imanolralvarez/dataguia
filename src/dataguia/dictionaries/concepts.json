@@ -1,0 +1,85 @@
+{
+  "date": {"type": "date", "words": ["fecha", "date", "dia", "fecha_venta", "fecha_factura"]},
+  "order_date": {"type": "date", "words": ["fecha_pedido", "fecha_orden", "order_date"]},
+  "purchase_date": {"type": "date", "words": ["fecha_compra", "purchase_date"]},
+  "delivery_date": {
+    "type": "date",
+    "words": ["fecha_entrega", "fecha_recibido", "fecha_recepcion", "delivery_date", "received_date"]
+  },
+  "product_code": {
+    "type": "code",
+    "words": [
+      "sku", "cod_art", "codigo_art", "codigo_articulo", "cod_articulo", "codigo_producto",
+      "cod_producto", "cod_prod", "id_producto", "product_code", "product_id", "item_code",
+      "codigo_barras", "barcode", "upc", "ean"
+    ]
+  },
+  "customer_id": {
+    "type": "code",
+    "words": ["id_cliente", "cod_cliente", "codigo_cliente", "customer_id", "client_id", "customer_code"]
+  },
+  "supplier_id": {
+    "type": "code",
+    "words": ["id_proveedor", "cod_proveedor", "codigo_proveedor", "supplier_id", "vendor_id"]
+  },
+  "branch_id": {"type": "code", "words": ["id_sucursal", "id_tienda", "store_id", "branch_id"]},
+  "seller_id": {"type": "code", "words": ["id_vendedor", "seller_id", "salesperson_id"]},
+  "invoice": {
+    "type": "code",
+    "words": ["factura", "num_factura", "no_factura", "recibo", "ticket", "invoice", "receipt"]
+  },
+  "code": {"type": "code", "words": ["codigo", "cod", "code", "id", "referencia", "ref"]},
+  "phone": {
+    "type": "code",
+    "words": ["telefono", "tel", "celular", "movil", "whatsapp", "phone", "mobile"]
+  },
+  "national_id": {"type": "code", "words": ["cedula", "ruc", "dni", "pasaporte", "passport"]},
+  "postal_code": {
+    "type": "code",
+    "words": ["codigo_postal", "cod_postal", "postal_code", "zip", "zip_code"]
+  },
+  "email": {"type": "text", "words": ["correo", "correo_electronico", "email", "mail"]},
+  "person_name": {"type": "text", "words": ["nombre", "apellido", "name", "first_name", "last_name"]},
+  "address": {"type": "text", "words": ["direccion", "address"]},
+  "location": {"type": "text", "words": ["ubicacion", "bodega", "almacen", "location", "warehouse"]},
+  "product": {
+    "type": "text",
+    "words": [
+      "producto", "articulo", "descripcion", "nombre_producto", "nombre_articulo", "product",
+      "item", "description", "product_name"
+    ]
+  },
+  "category": {"type": "text", "words": ["categoria", "familia", "linea", "category"]},
+  "customer": {"type": "text", "words": ["cliente", "nombre_cliente", "customer", "client", "customer_name"]},
+  "supplier": {"type": "text", "words": ["proveedor", "nombre_proveedor", "supplier", "vendor"]},
+  "seller": {"type": "text", "words": ["vendedor", "vendedora", "seller", "salesperson"]},
+  "branch": {"type": "text", "words": ["sucursal", "tienda", "local", "store", "branch"]},
+  "province": {"type": "text", "words": ["provincia", "province"]},
+  "country": {"type": "text", "words": ["pais", "country"]},
+  "currency": {"type": "text", "words": ["moneda", "divisa", "currency"]},
+  "expense": {"type": "text", "words": ["gasto", "concepto", "tipo_gasto", "expense"]},
+  "quantity": {
+    "type": "decimal",
+    "words": ["cantidad", "cant", "unidades", "quantity", "qty", "units"]
+  },
+  "price": {
+    "type": "decimal",
+    "words": ["precio", "precio_unitario", "precio_venta", "price", "unit_price"]
+  },
+  "cost": {"type": "decimal", "words": ["costo", "coste", "costo_unitario", "cost", "unit_cost"]},
+  "total": {
+    "type": "decimal",
+    "words": ["total", "monto", "importe", "venta_total", "total_venta", "amount", "subtotal"]
+  },
+  "discount": {"type": "decimal", "words": ["descuento", "discount"]},
+  "tax": {"type": "decimal", "words": ["itbms", "impuesto", "iva", "tax"]},
+  "stock": {
+    "type": "decimal",
+    "words": ["existencia", "existencias", "stock", "inventario", "saldo", "on_hand", "inventory"]
+  },
+  "percent": {"type": "percent", "words": ["porcentaje", "pct", "percent", "percentage"]},
+  "flag": {
+    "type": "boolean",
+    "words": ["pagado", "pagada", "activo", "activa", "entregado", "paid", "active", "delivered"]
+  }
+}

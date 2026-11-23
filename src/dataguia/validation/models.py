@@ -1,0 +1,175 @@
+"""Structured findings: what was found, how serious it is and how to fix it."""
+
+import hashlib
+from enum import StrEnum
+
+from pydantic import BaseModel, Field, model_validator
+
+ParamValue = str | int | float
+
+
+class ValidationConfig(BaseModel):
+    """Every threshold of the validations. Set with ``DATAGUIA_VALIDATION__<NAME>``."""
+
+    type_threshold: float = Field(default=0.9, gt=0.5, le=1)
+    outlier_iqr_factor: float = Field(default=3.0, gt=0)
+    outlier_min_values: int = Field(default=20, ge=4)
+    zero_max_ratio: float = Field(default=0.1, ge=0, le=1)
+    max_future_days: int = Field(default=1, ge=0)
+    oldest_year: int = 1990
+    similarity: float = Field(default=0.85, gt=0, le=1)
+    similarity_max_distinct: int = 300
+    key_unique_ratio: float = Field(default=0.95, gt=0, le=1)
+    coherence_tolerance: float = Field(default=0.01, ge=0)
+    coherence_max_ratio: float = Field(default=0.5, gt=0, le=1)
+    max_examples: int = Field(default=6, ge=1)
+    max_rows_per_fix: int = Field(default=1000, ge=1)
+    weight_completeness: float = 0.35
+    weight_validity: float = 0.35
+    weight_uniqueness: float = 0.15
+    weight_consistency: float = 0.15
+
+    @model_validator(mode="after")
+    def _weights_add_up(self) -> "ValidationConfig":
+        total = (
+            self.weight_completeness
+            + self.weight_validity
+            + self.weight_uniqueness
+            + self.weight_consistency
+        )
+        if abs(total - 1) > 1e-9:
+            raise ValueError("The score weights must add up to 1")
+        return self
+
+
+class Severity(StrEnum):
+    """How serious a finding is, worst first."""
+
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+class FindingCode(StrEnum):
+    """Every problem the validations can detect."""
+
+    TYPE_CONVERSION = "type_conversion"
+    TYPE_MISMATCH = "type_mismatch"
+    TYPE_UNCLEAR = "type_unclear"
+    DATE_CONVERSION = "date_conversion"
+    DATE_MIXED_FORMATS = "date_mixed_formats"
+    DATE_EXCEL_SERIAL = "date_excel_serial"
+    DATE_IMPOSSIBLE = "date_impossible"
+    DATE_FUTURE = "date_future"
+    DATE_TOO_OLD = "date_too_old"
+    DATE_AMBIGUOUS = "date_ambiguous"
+    DATE_HAS_TIME = "date_has_time"
+    NUMBER_MIXED_FORMAT = "number_mixed_format"
+    NUMBER_NEGATIVE = "number_negative"
+    NUMBER_OUTLIER = "number_outlier"
+    NUMBER_ZERO = "number_zero"
+    TEXT_WHITESPACE = "text_whitespace"
+    TEXT_VARIANTS = "text_variants"
+    TEXT_SIMILAR = "text_similar"
+    CATALOG_UNKNOWN = "catalog_unknown"
+    DUPLICATE_ROWS = "duplicate_rows"
+    DUPLICATE_KEY = "duplicate_key"
+    EMPTY_KEY = "empty_key"
+    COHERENCE_TOTAL = "coherence_total"
+    COHERENCE_DATES = "coherence_dates"
+    NEGATIVE_STOCK = "negative_stock"
+
+
+class FixId(StrEnum):
+    """Every correction the app knows how to propose. Labels are ``fixes.<id>``."""
+
+    TRIM = "trim"
+    UNIFY = "unify"
+    USE_CATALOG = "use_catalog"
+    DROP_DUPLICATES = "drop_duplicates"
+    CLEAR = "clear"
+    CONVERT = "convert"
+    DAY_FIRST = "day_first"
+    MONTH_FIRST = "month_first"
+    POINT = "point"
+    COMMA = "comma"
+    MAKE_POSITIVE = "make_positive"
+    RECOMPUTE_TOTAL = "recompute_total"
+
+
+# Corrections run in this order, whatever order the user approves them: first the text
+# is tidied up, then duplicates go away, then types change, then numbers are computed.
+FIX_STAGE: dict[FixId, int] = {
+    FixId.TRIM: 1,
+    FixId.UNIFY: 2,
+    FixId.USE_CATALOG: 2,
+    FixId.DROP_DUPLICATES: 3,
+    FixId.CLEAR: 4,
+    FixId.CONVERT: 5,
+    FixId.DAY_FIRST: 5,
+    FixId.MONTH_FIRST: 5,
+    FixId.POINT: 5,
+    FixId.COMMA: 5,
+    FixId.MAKE_POSITIVE: 6,
+    FixId.RECOMPUTE_TOTAL: 6,
+}
+
+
+class Example(BaseModel):
+    """A real value and the row it comes from."""
+
+    row: int
+    value: str
+    suggestion: str | None = None
+
+
+class FixOption(BaseModel):
+    """One way to fix a finding, as SQL over a table called ``target``."""
+
+    id: FixId
+    sql: list[str]
+    params: dict[str, ParamValue] = {}
+    loses: list[str] = []
+    """Values that would become empty."""
+    is_default: bool = False
+    reusable: bool = True
+    """Whether the same fix makes sense on the next file. Row-specific fixes don't."""
+
+
+class Finding(BaseModel):
+    """A problem found in the data. Its text is ``findings.<code>``, translated by the UI."""
+
+    id: str = ""
+    code: FindingCode
+    severity: Severity
+    columns: list[str]
+    affected_rows: int
+    examples: list[Example] = []
+    params: dict[str, ParamValue] = {}
+    options: list[FixOption] = []
+    confidence: float = Field(default=1.0, ge=0, le=1)
+    needs_question: bool = False
+    rows: frozenset[int] = Field(default=frozenset(), exclude=True)
+    """Every affected row. Used for the score, never sent to the UI."""
+
+    @model_validator(mode="after")
+    def _set_id(self) -> "Finding":
+        key = "|".join([self.code.value, *self.columns])
+        self.id = hashlib.sha256(key.encode()).hexdigest()[:16]
+        return self
+
+    @property
+    def default_option(self) -> FixOption | None:
+        """The recommended fix, if the app dares to recommend one."""
+        return next((option for option in self.options if option.is_default), None)
+
+
+class QualityScore(BaseModel):
+    """Quality from 0 to 100 and its four parts (each from 0 to 1)."""
+
+    total: int
+    completeness: float
+    validity: float
+    uniqueness: float
+    consistency: float
