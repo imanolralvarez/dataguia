@@ -1,0 +1,31 @@
+"""Turn known errors into ``{"error": {"code", "params"}}``. The UI translates the code."""
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from dataguia.ingestion import IngestionError, IngestionErrorCode
+from dataguia.storage.metadata import NotFoundError
+from dataguia.storage.workspace import InvalidCompanyIdError
+
+_STATUS = {IngestionErrorCode.TOO_LARGE: 413}
+
+
+def error_response(status: int, code: str, **params: str | int) -> JSONResponse:
+    """Build the JSON body every error uses."""
+    return JSONResponse({"error": {"code": code, "params": params}}, status_code=status)
+
+
+def install_error_handlers(app: FastAPI) -> None:
+    """Register the handlers in the app."""
+
+    @app.exception_handler(IngestionError)
+    def ingestion_error(_: Request, exc: IngestionError) -> JSONResponse:
+        return error_response(_STATUS.get(exc.code, 422), exc.code.value, **exc.params)
+
+    @app.exception_handler(InvalidCompanyIdError)
+    def invalid_company(_: Request, __: InvalidCompanyIdError) -> JSONResponse:
+        return error_response(422, "invalid_company")
+
+    @app.exception_handler(NotFoundError)
+    def not_found(_: Request, __: NotFoundError) -> JSONResponse:
+        return error_response(404, "not_found")

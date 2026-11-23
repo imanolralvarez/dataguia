@@ -1,0 +1,80 @@
+"""Metadata tables (SQLite in development, Postgres in production).
+
+Every row belongs to a company, and every query must filter by ``company_id``.
+"""
+
+import datetime as dt
+import uuid
+from typing import Any
+
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, create_engine
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+def _new_id() -> str:
+    return uuid.uuid4().hex
+
+
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)
+
+
+class NotFoundError(LookupError):
+    """The requested item doesn't exist or belongs to another company."""
+
+
+class Base(DeclarativeBase):
+    """Base of every metadata table."""
+
+
+class SourceFile(Base):
+    """An uploaded file, kept byte by byte."""
+
+    __tablename__ = "source_files"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_new_id)
+    company_id: Mapped[str] = mapped_column(String(63), index=True)
+    original_name: Mapped[str] = mapped_column(String(255))
+    stored_name: Mapped[str] = mapped_column(String(64))
+    sha256: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int]
+    uploaded_by: Mapped[str] = mapped_column(String(255))
+    uploaded_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class BronzeTable(Base):
+    """A table of the bronze layer and where it came from."""
+
+    __tablename__ = "bronze_tables"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_new_id)
+    company_id: Mapped[str] = mapped_column(String(63), index=True)
+    file_id: Mapped[str] = mapped_column(ForeignKey("source_files.id"))
+    name: Mapped[str] = mapped_column(String(128))
+    sheet: Mapped[str | None] = mapped_column(String(255))
+    header_row: Mapped[int | None]
+    row_count: Mapped[int]
+    columns: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AuditEntry(Base):
+    """One line of the audit log. Entries are only added, never edited."""
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    company_id: Mapped[str] = mapped_column(String(63), index=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    user: Mapped[str] = mapped_column("user_name", String(255))
+    action: Mapped[str] = mapped_column(String(64))
+    sql: Mapped[str | None] = mapped_column(Text)
+    detail: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+
+
+def create_metadata_engine(url: str) -> Engine:
+    """Connect to the metadata database and create missing tables."""
+    engine = create_engine(url)
+    Base.metadata.create_all(engine)
+    return engine

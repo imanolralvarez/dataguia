@@ -71,10 +71,8 @@ def build_multi_sheet() -> None:
 def build_json() -> None:
     """JSON with nested values and rows that lack some keys."""
     (HERE / "clientes.json").write_bytes(
-
-            b'[{"id": "001", "nombre": "Ana", "contacto": {"correo": "ana@example.com"}},\n'
-            b' {"id": "002", "nombre": "Luis", "etiquetas": ["vip", "mayorista"]}]\n'
-
+        b'[{"id": "001", "nombre": "Ana", "contacto": {"correo": "ana@example.com"}},\n'
+        b' {"id": "002", "nombre": "Luis", "etiquetas": ["vip", "mayorista"]}]\n'
     )
 
 

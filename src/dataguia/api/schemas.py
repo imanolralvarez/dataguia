@@ -10,3 +10,10 @@ class HealthResponse(BaseModel):
 
     status: Literal["ok"]
     version: str
+
+
+class TablePreview(BaseModel):
+    """First rows of a table."""
+
+    columns: list[str]
+    rows: list[list[str | None]]

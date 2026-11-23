@@ -11,6 +11,8 @@ from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from dataguia.ingestion.models import IngestionLimits
+
 # Repository root when running from a source checkout (src/dataguia/settings.py -> repo).
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,6 +37,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_prefix="DATAGUIA_",
+        env_nested_delimiter="__",
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
@@ -55,6 +58,14 @@ class Settings(BaseSettings):
         description="URL the Streamlit UI uses to reach the API.",
     )
     log_level: str = "INFO"
+    metadata_url: str | None = Field(
+        default=None,
+        description="SQLAlchemy URL. Defaults to a SQLite file inside data_dir.",
+    )
+    max_upload_mb: int = Field(default=25, gt=0, description="Size limit per file.")
+    max_company_mb: int = Field(default=500, gt=0, description="Storage limit per company.")
+    ingestion: IngestionLimits = IngestionLimits()
+    duckdb_memory_limit: str = "1GB"
 
 
 @lru_cache
