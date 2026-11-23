@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "DataGuía",
+    "tagline": "Sube tus archivos y entiende tu negocio con tus propios datos."
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "health": {
+    "title": "Estado del sistema",
+    "check_button": "Revisar conexión",
+    "api_ok": "El servidor está funcionando.",
+    "api_down": "No pudimos conectar con el servidor en {url}. Revisa que esté encendido.",
+    "version": "Versión del servidor: {version}"
+  }
+}

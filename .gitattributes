@@ -1,0 +1,5 @@
+# Store text files with LF line endings so Docker and CI (Linux) see the same files as Windows.
+* text=auto eol=lf
+*.xlsx binary
+*.xls binary
+*.duckdb binary

@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "DataGuía",
+    "tagline": "Upload your files and understand your business with your own data."
+  },
+  "language": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "health": {
+    "title": "System status",
+    "check_button": "Check connection",
+    "api_ok": "The server is running.",
+    "api_down": "We couldn't reach the server at {url}. Make sure it is running.",
+    "version": "Server version: {version}"
+  }
+}
