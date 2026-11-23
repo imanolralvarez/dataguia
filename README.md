@@ -1,0 +1,98 @@
+# DataGuía
+
+**Español** · [English](README.en.md)
+
+DataGuía es una app de código abierto para pequeñas y medianas empresas. Subes tus archivos (Excel, CSV, JSON) y la app los revisa, los limpia, los analiza y te explica en lenguaje simple qué datos tienes y qué otros te conviene juntar.
+
+Funciona como un equipo de datos completo:
+
+- **Ingeniero de datos:** ordena, valida, limpia y modela tus datos.
+- **Científico de datos:** encuentra patrones, hace pronósticos y detecta cosas raras.
+- **Analista de BI:** convierte todo en indicadores y reportes para decidir.
+
+## Qué la hace distinta
+
+- **Es un asesor.** Si subes ventas, te recomienda subir inventario y te explica cómo se conectan.
+- **Es transparente.** La IA nunca toca tus datos: propone SQL, el sistema lo revisa y lo ejecuta. Puedes ver cada paso.
+- **Es privada.** La IA solo ve la estructura de tus tablas y unas pocas filas de ejemplo. También funciona con un modelo local.
+- **Es abierta y gratuita**, sostenida por donaciones.
+
+## Estado del proyecto
+
+En construcción. Hoy está listo el esqueleto del repositorio: configuración, textos en español e inglés, una API mínima y una página de prueba. El plan completo está en [docs/PLAN.md](docs/PLAN.md).
+
+| Fase | Contenido | Estado |
+| --- | --- | --- |
+| 0 | Esqueleto del repositorio | ✅ |
+| 1 | Carga de archivos y diagnóstico (sin IA) | Pendiente |
+| 2 | Asesor de datos y capa de IA | Pendiente |
+| 3 | Limpieza asistida y cambios de formato | Pendiente |
+| 4 | Preguntas en español | Pendiente |
+| 5 | BI y ciencia de datos | Pendiente |
+| 6 | Cuentas y multiempresa | Pendiente |
+| 7 | Seguridad y lanzamiento | Pendiente |
+
+## Cómo correrlo en tu máquina
+
+### Opción A: con uv (para desarrollar)
+
+Necesitas [uv](https://docs.astral.sh/uv/). uv instala Python 3.12 si no lo tienes.
+
+```bash
+uv sync                                   # instala dependencias
+cp .env.example .env                      # opcional: ajusta la configuración
+uv run uvicorn dataguia.api.main:app --reload   # API en http://localhost:8000
+```
+
+En otra terminal:
+
+```bash
+uv run streamlit run ui/app.py            # interfaz en http://localhost:8501
+```
+
+La documentación automática de la API queda en http://localhost:8000/docs.
+
+### Opción B: con Docker
+
+```bash
+docker compose up --build
+```
+
+- Interfaz: http://localhost:8501
+- API: http://localhost:8000
+
+## Verificaciones
+
+Antes de dar algo por terminado, todo esto debe pasar:
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src
+uv run pytest
+uv run bandit -c pyproject.toml -r src ui
+uv run pip-audit --skip-editable
+```
+
+GitHub Actions corre lo mismo en cada push y pull request.
+
+## Estructura
+
+```
+src/dataguia/   código de la app (API, validaciones, Guardián SQL, etc.)
+ui/             interfaz en Streamlit
+locales/        textos en español e inglés
+tests/          pruebas y archivos de ejemplo
+docker/         imagen de Docker
+docs/           plan y decisiones técnicas
+```
+
+Las reglas de arquitectura están en [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md).
+
+## Seguridad
+
+Si encuentras una vulnerabilidad, no abras un issue público. Lee [SECURITY.md](SECURITY.md).
+
+## Apoya el proyecto
+
+DataGuía es gratuita. Pronto habrá enlaces de donación en este repositorio.

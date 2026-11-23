@@ -1,0 +1,10 @@
+# Donation links shown in GitHub's "Sponsor" button.
+# Uncomment and fill in the platforms you use. Before choosing, check which ones
+# pay out to accounts in Panama and what fees they charge.
+# Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
+
+# github: [your-github-username]
+# ko_fi: your-ko-fi-username
+# buy_me_a_coffee: your-username
+# open_collective: your-collective
+# custom: ["https://your-donation-page.example"]

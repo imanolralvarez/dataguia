@@ -1,0 +1,98 @@
+# DataGuía
+
+[Español](README.md) · **English**
+
+DataGuía is an open-source app for small and medium businesses. You upload your files (Excel, CSV, JSON) and the app checks them, cleans them, analyzes them and explains in plain language what data you have and what other data you should bring together.
+
+It works like a full data team:
+
+- **Data engineer:** organizes, validates, cleans and models your data.
+- **Data scientist:** finds patterns, makes forecasts and spots unusual things.
+- **BI analyst:** turns everything into indicators and reports for decision-making.
+
+## What makes it different
+
+- **It's an advisor.** If you upload sales, it recommends uploading inventory and explains how they connect.
+- **It's transparent.** The AI never touches your data: it proposes SQL, the system checks it and runs it. You can see every step.
+- **It's private.** The AI only sees the structure of your tables and a few sample rows. It also works with a local model.
+- **It's open and free**, supported by donations.
+
+## Project status
+
+Under construction. The repository skeleton is ready today: configuration, texts in Spanish and English, a minimal API and a test page. The full plan (in Spanish) is in [docs/PLAN.md](docs/PLAN.md).
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 0 | Repository skeleton | ✅ |
+| 1 | File upload and diagnosis (no AI) | Pending |
+| 2 | Data advisor and AI layer | Pending |
+| 3 | Assisted cleaning and format changes | Pending |
+| 4 | Questions in plain language | Pending |
+| 5 | BI and data science | Pending |
+| 6 | Accounts and multi-company | Pending |
+| 7 | Security and launch | Pending |
+
+## Running it on your machine
+
+### Option A: with uv (for development)
+
+You need [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 if you don't have it.
+
+```bash
+uv sync                                   # install dependencies
+cp .env.example .env                      # optional: adjust configuration
+uv run uvicorn dataguia.api.main:app --reload   # API at http://localhost:8000
+```
+
+In another terminal:
+
+```bash
+uv run streamlit run ui/app.py            # UI at http://localhost:8501
+```
+
+Interactive API docs are at http://localhost:8000/docs.
+
+### Option B: with Docker
+
+```bash
+docker compose up --build
+```
+
+- UI: http://localhost:8501
+- API: http://localhost:8000
+
+## Checks
+
+Before anything is considered done, all of these must pass:
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src
+uv run pytest
+uv run bandit -c pyproject.toml -r src ui
+uv run pip-audit --skip-editable
+```
+
+GitHub Actions runs the same checks on every push and pull request.
+
+## Layout
+
+```
+src/dataguia/   app code (API, validations, SQL Guard, etc.)
+ui/             Streamlit interface
+locales/        Spanish and English texts
+tests/          tests and sample files
+docker/         Docker image
+docs/           plan and technical decisions
+```
+
+The architecture rules are in [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) (Spanish).
+
+## Security
+
+If you find a vulnerability, please don't open a public issue. Read [SECURITY.md](SECURITY.md).
+
+## Support the project
+
+DataGuía is free. Donation links will be added to this repository soon.
