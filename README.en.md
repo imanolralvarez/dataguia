@@ -19,12 +19,12 @@ It works like a full data team:
 
 ## Project status
 
-Under construction. The repository skeleton is ready today: configuration, texts in Spanish and English, a minimal API and a test page. The full plan (in Spanish) is in [docs/PLAN.md](docs/PLAN.md).
+Under construction. Phase 1 works today: you upload a file, the app diagnoses it and you approve each fix. The full plan (in Spanish) is in [docs/PLAN.md](docs/PLAN.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Repository skeleton | ✅ |
-| 1 | File upload and diagnosis (no AI) | Pending |
+| 1 | File upload and diagnosis (no AI) | ✅ |
 | 2 | Data advisor and AI layer | Pending |
 | 3 | Assisted cleaning and format changes | Pending |
 | 4 | Questions in plain language | Pending |
@@ -61,6 +61,17 @@ docker compose up --build
 - UI: http://localhost:8501
 - API: http://localhost:8000
 
+## Try phase 1
+
+1. Open http://localhost:8501 and upload `tests/fixtures/ventas_sucias.csv`.
+2. Look at the diagnosis: the quality score and why it looks like a sales table.
+3. Open a card. It says what it found, in which rows and what it suggests. “See what would change” tries the fix without applying it.
+4. Choose “Correct”, “Fix it like this” or “Ignore”. Everything can be undone.
+5. Press “Create the clean version” and compare before and after.
+6. In “Audit log” you see everything that happened and download it as a `.sql` script.
+
+Your original file never changes: fixes are made on a copy.
+
 ## Checks
 
 Before anything is considered done, all of these must pass:
@@ -87,7 +98,7 @@ docker/         Docker image
 docs/           plan and technical decisions
 ```
 
-The architecture rules are in [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) (Spanish).
+The architecture rules are in [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) and the phase 1 decisions in [docs/decisions/0002-fase-1.md](docs/decisions/0002-fase-1.md) (Spanish).
 
 ## Security
 

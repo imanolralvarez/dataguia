@@ -400,3 +400,32 @@ def test_file_names_can_not_inject_sql_in_the_exported_script(container: Contain
     container.uploads.load("acme", "ana", "x\nDROP TABLE y; --.csv", b"a,b\nx,1\n")
     script = export_sql(container.audit.list("acme"))
     assert all(line.startswith("--") or not line for line in script.splitlines())
+
+
+def test_the_same_number_written_differently_is_not_a_change(container: Container) -> None:
+    table = _upload(container, "Precio\n3.00\n1.50\n12.50 $\n7\n8\n9\n10\n11\n12\n13\n")
+    finding = _finding(container, table, FindingCode.TYPE_CONVERSION)
+    preview = container.cleaning.preview(
+        "acme", table, finding.id, DecisionRequest(action=Action.ACCEPT)
+    )
+    assert [s.before for s in preview.samples] == ["12.50 $"]
+    assert preview.changed_rows == 1
+
+
+def test_losing_leading_zeros_is_a_change(container: Container) -> None:
+    table = _upload(container, "Dato,N\n0012,a \n0013,b\n")
+    finding = _finding(container, table, FindingCode.TEXT_WHITESPACE)
+    sql = "ALTER TABLE target ALTER COLUMN dato TYPE BIGINT USING CAST(dato AS BIGINT)"
+    preview = container.cleaning.preview(
+        "acme", table, finding.id, DecisionRequest(action=Action.EDIT, sql=sql)
+    )
+    assert preview.changed_rows == 2
+
+
+def test_a_row_changed_by_two_fixes_counts_once(container: Container) -> None:
+    table = _upload(container)
+    _accept(container, table, FindingCode.TEXT_WHITESPACE)
+    _accept(container, table, FindingCode.DATE_MIXED_FORMATS)
+    summary = container.cleaning.build_silver("acme", "ana", table)
+    assert sum(step.changed_rows for step in summary.steps) > summary.rows_before - 1
+    assert summary.changed_rows == 24  # every row but the one already in ISO format

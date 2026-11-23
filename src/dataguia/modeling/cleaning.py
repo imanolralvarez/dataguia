@@ -365,6 +365,7 @@ class CleaningService:
                             **impact.model_dump(),
                         )
                     )
+                total = work.measure_total()
                 row_numbers, data = work.read_as_text()
                 work.publish()
         except GuardError as exc:
@@ -386,9 +387,9 @@ class CleaningService:
             table_name=table.name,
             rows_before=before.row_count,
             rows_after=after.row_count,
-            changed_rows=sum(s.changed_rows for s in done),
-            deleted_rows=sum(s.deleted_rows for s in done),
-            emptied_cells=sum(s.emptied_cells for s in done),
+            changed_rows=total.changed_rows,
+            deleted_rows=total.deleted_rows,
+            emptied_cells=total.emptied_cells,
             score_before=before.score,
             score_after=after.score,
             steps=done,

@@ -19,12 +19,12 @@ Funciona como un equipo de datos completo:
 
 ## Estado del proyecto
 
-En construcción. Hoy está listo el esqueleto del repositorio: configuración, textos en español e inglés, una API mínima y una página de prueba. El plan completo está en [docs/PLAN.md](docs/PLAN.md).
+En construcción. Hoy funciona la fase 1: subes un archivo, la app lo diagnostica y tú apruebas cada corrección. El plan completo está en [docs/PLAN.md](docs/PLAN.md).
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 0 | Esqueleto del repositorio | ✅ |
-| 1 | Carga de archivos y diagnóstico (sin IA) | Pendiente |
+| 1 | Carga de archivos y diagnóstico (sin IA) | ✅ |
 | 2 | Asesor de datos y capa de IA | Pendiente |
 | 3 | Limpieza asistida y cambios de formato | Pendiente |
 | 4 | Preguntas en español | Pendiente |
@@ -61,6 +61,17 @@ docker compose up --build
 - Interfaz: http://localhost:8501
 - API: http://localhost:8000
 
+## Prueba la fase 1
+
+1. Abre http://localhost:8501 y sube `tests/fixtures/ventas_sucias.csv`.
+2. Mira el diagnóstico: la nota de calidad y por qué parece una tabla de ventas.
+3. Abre una tarjeta. Dice qué encontró, en qué filas y qué propone. Con «Ver qué cambiaría» pruebas la corrección sin aplicarla.
+4. Elige «Correcto», «Corregir así» o «Ignorar». Todo se puede deshacer.
+5. Aprieta «Crear la versión limpia» y compara el antes y el después.
+6. En «Bitácora» ves todo lo que pasó y lo descargas como script `.sql`.
+
+Tu archivo original nunca cambia: las correcciones se hacen sobre una copia.
+
 ## Verificaciones
 
 Antes de dar algo por terminado, todo esto debe pasar:
@@ -87,7 +98,7 @@ docker/         imagen de Docker
 docs/           plan y decisiones técnicas
 ```
 
-Las reglas de arquitectura están en [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md).
+Las reglas de arquitectura están en [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) y las decisiones de la fase 1 en [docs/decisions/0002-fase-1.md](docs/decisions/0002-fase-1.md).
 
 ## Seguridad
 

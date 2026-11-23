@@ -35,6 +35,21 @@ def _text_column(table: str, name: str) -> str:
     return exp.cast(column, "VARCHAR", dialect="duckdb").sql("duckdb")
 
 
+def _changed(before: str, after: str, column: str) -> str:
+    """Condition that is true when a cell really changed.
+
+    Converting "3.00" to the number 3.0 only changes how it is written. Losing the zeros
+    of "0012" is different: that would be a real change.
+    """
+    number = exp.column(column, table="w", quoted=True).sql("duckdb")
+    same_number = (
+        f"TYPEOF({number}) IN ('DOUBLE', 'BIGINT', 'DECIMAL(18,4)') "
+        f"AND TRY_CAST({before} AS DOUBLE) = TRY_CAST({after} AS DOUBLE) "
+        f"AND NOT REGEXP_MATCHES({before}, '^[+-]?0[0-9]')"
+    )
+    return f"({before} IS DISTINCT FROM {after} AND NOT COALESCE({same_number}, FALSE))"
+
+
 class SilverWork:
     """A work copy of a bronze table, inside an open connection."""
 
@@ -66,14 +81,25 @@ class SilverWork:
 
     def apply_and_measure(self, statements: Sequence[str]) -> Impact:
         """Run a fix and report exactly what it changed."""
-        snapshot = exp.select("*").from_(_table(WORK))
-        create = exp.Create(this=_table(BEFORE), kind="TABLE", replace=True, expression=snapshot)
-        self._run(create.sql("duckdb"))
+        self._snapshot(_table(WORK))
         try:
             self.apply(statements)
             return self._measure()
         finally:
             self._drop(BEFORE)
+
+    def measure_total(self) -> Impact:
+        """Compare the work table with bronze, so a row changed twice counts once."""
+        self._snapshot(_table(self._name, BRONZE))
+        try:
+            return self._measure()
+        finally:
+            self._drop(BEFORE)
+
+    def _snapshot(self, source: exp.Table) -> None:
+        query = exp.select("*").from_(source)
+        create = exp.Create(this=_table(BEFORE), kind="TABLE", replace=True, expression=query)
+        self._run(create.sql("duckdb"))
 
     def _measure(self) -> Impact:
         row = exp.column(ROW_COLUMN, quoted=True).sql("duckdb")
@@ -83,7 +109,7 @@ class SilverWork:
             .from_(_table(BEFORE).as_("b"))
             .join(_table(WORK).as_("w"), on=f"b.{row} = w.{row}", dialect="duckdb")
         )
-        changed = " OR ".join(f"{b} IS DISTINCT FROM {w}" for _, b, w in pairs)
+        changed = " OR ".join(_changed(b, w, c) for c, b, w in pairs)
         emptied = " + ".join(
             f"COUNT(CASE WHEN {b} IS NOT NULL AND {w} IS NULL THEN 1 END)" for _, b, w in pairs
         )
@@ -107,7 +133,7 @@ class SilverWork:
                 condition = f"{w} IS NULL" if only_emptied else f"{w} IS NOT NULL"
                 query = (
                     joined.select(f"b.{row}", b, w, dialect="duckdb")
-                    .where(f"{b} IS DISTINCT FROM {w} AND {condition}", dialect="duckdb")
+                    .where(f"{_changed(b, w, column)} AND {condition}", dialect="duckdb")
                     .order_by(f"b.{row}", dialect="duckdb")
                     .limit(missing)
                 )

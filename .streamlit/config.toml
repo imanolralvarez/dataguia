@@ -1,4 +1,6 @@
 [server]
+# Only this computer can open the page. Docker overrides it inside its own network.
+address = "localhost"
 # Same limit as DATAGUIA_MAX_UPLOAD_MB.
 maxUploadSize = 25
 
