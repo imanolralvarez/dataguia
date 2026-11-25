@@ -23,12 +23,23 @@ def link_to(name: str, label: str) -> None:
     st.page_link(st.session_state[_PAGES][name], label=label, icon=":material/arrow_forward:")
 
 
-def draw_header(step: str) -> None:
-    """Title with the progress, also for people who use a screen reader."""
-    # The menu hides in narrow windows, so the steps are always here too.
+def draw_steps() -> None:
+    """The three steps, always visible. Streamlit's own menu hides in narrow windows."""
     links = st.container(horizontal=True)
     for index, name in enumerate(STEPS, start=1):
         links.page_link(st.session_state[_PAGES][name], label=f"{index}. {t(f'steps.{name}')}")
+
+
+def draw_menu() -> None:
+    """Everything that is not a step."""
+    st.caption(t("steps.more"))
+    for name, page in st.session_state[_PAGES].items():
+        if name not in STEPS:
+            st.page_link(page)
+
+
+def draw_header(step: str) -> None:
+    """Title with the progress, also for people who use a screen reader."""
     number = STEPS.index(step) + 1
     st.title(t("steps.title", number=number, total=len(STEPS), name=t(f"steps.{step}")))
     st.write(t(f"steps.{step}_help"))

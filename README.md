@@ -75,7 +75,7 @@ docker compose up --build
    Abajo está el resumen de lo que va a cambiar. Nada cambia hasta que aprietes «Aplicar».
 3. **Tus números.** Las métricas, las pruebas de calidad y el diccionario, que dice de dónde sale cada dato. Desde aquí puedes deshacer lo último que aplicaste.
 
-En el menú «Más» están el asesor, el detalle de cada tabla (todas las tarjetas, con su SQL), las reglas guardadas y la bitácora, que se descarga como script `.sql`.
+En «Más», a la izquierda, están el asesor, el detalle de cada tabla (todas las tarjetas, con su SQL), las reglas guardadas y la bitácora, que se descarga como script `.sql`.
 
 Tu archivo original nunca cambia: las correcciones se hacen sobre una copia.
 
@@ -86,7 +86,7 @@ Todo lo anterior funciona sin IA. Para que el asesor explique tus tablas con un 
 1. Instala [Ollama](https://ollama.com).
 2. Descarga un modelo: `ollama pull qwen2.5:7b` (varios GB).
 3. En tu archivo `.env` pon `DATAGUIA_LLM__PROVIDER=ollama` y reinicia la API.
-4. En el menú «Más», abre «Asesor» y aprieta «Explícame esta tabla».
+4. En «Más», a la izquierda, abre «Asesor» y aprieta «Explícame esta tabla».
 
 La IA solo ve los nombres de las columnas, datos generales y 20 filas como máximo, con los datos personales ocultos. Lo que se le mandó queda en la bitácora.
 

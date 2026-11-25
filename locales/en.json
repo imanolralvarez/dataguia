@@ -603,7 +603,7 @@
     "later": "Answer later",
     "leave": "Leave as it is",
     "detail": "See the detail",
-    "remember_where": "To remember it for similar files, decide from “Table details”, in the “More” menu.",
+    "remember_where": "To remember it for similar files, decide from “Table details”, on the left.",
     "stock_day": "What day is the inventory “{table}” from?",
     "stock_day_help": "It tells which date the stock belongs to.",
     "pick_day": "Pick the day",

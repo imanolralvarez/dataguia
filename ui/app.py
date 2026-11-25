@@ -119,10 +119,10 @@ def main() -> None:
     visited: set[str] = st.session_state.setdefault("visited", set())
     pages = build_pages(client, company, first_visit=company not in visited)
     steps.register(pages)
-    menu = [page for name, page in pages.items() if name not in steps.STEPS]
-    current = st.navigation(
-        {"": [pages[name] for name in steps.STEPS], t("steps.more"): menu}, position="top"
-    )
+    current = st.navigation(list(pages.values()), position="hidden")
+    with st.sidebar:
+        steps.draw_menu()
+    steps.draw_steps()
     if client.health() is None:
         st.error(t("health.api_down", url=settings.api_base_url))
         return

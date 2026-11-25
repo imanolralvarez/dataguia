@@ -75,7 +75,7 @@ docker compose up --build
    Below is the summary of what will change. Nothing changes until you press “Apply”.
 3. **Your numbers.** The metrics, the quality tests and the dictionary, which says where each item comes from. From here you can undo what you applied last.
 
-The “More” menu has the advisor, the detail of each table (every card, with its SQL), the saved rules and the audit log, which can be downloaded as a `.sql` script.
+“More”, on the left, has the advisor, the detail of each table (every card, with its SQL), the saved rules and the audit log, which can be downloaded as a `.sql` script.
 
 Your original file never changes: fixes are made on a copy.
 
@@ -86,7 +86,7 @@ Everything above works without AI. To let the advisor explain your tables with a
 1. Install [Ollama](https://ollama.com).
 2. Download a model: `ollama pull qwen2.5:7b` (several GB).
 3. In your `.env` file set `DATAGUIA_LLM__PROVIDER=ollama` and restart the API.
-4. In the “More” menu, open “Advisor” and press “Explain this table to me”.
+4. In “More”, on the left, open “Advisor” and press “Explain this table to me”.
 
 The AI only sees the column names, general facts and 20 rows at most, with personal data hidden. What was sent is kept in the audit log.
 
