@@ -20,14 +20,18 @@
     "help": "A short name in lowercase, without spaces. Each company has its own separate space."
   },
   "upload": {
-    "title": "1. Upload a file",
     "label": "Excel, CSV or JSON",
-    "button": "Upload",
-    "success": "Done. “{name}” was loaded as {count} table(s). Your original file is kept unchanged.",
-    "empty": "There is no data yet. Upload your first file to get started."
+    "success": "“{name}” was loaded as {count} table(s).",
+    "empty": "There is no data yet. Upload your first file to start.",
+    "instructions": "Drag your file here or find it with the button. All its sheets are read. You can drop several.",
+    "original_kept": "Your original file is kept unchanged.",
+    "working": "Reading your files…",
+    "diagnosing": "Looking for what can be improved…",
+    "have": "You already have: {names}",
+    "continue": "Continue with the review"
   },
   "tables": {
-    "title": "2. Pick a table",
+    "title": "Table details",
     "label": "Table",
     "origin": "{rows} rows. Header on row {header}.",
     "origin_no_header": "{rows} rows. The file has no headers, so we named the columns.",
@@ -48,7 +52,7 @@
     "exceptions": "Don't fit"
   },
   "score": {
-    "title": "3. Diagnosis",
+    "title": "Diagnosis",
     "label": "Data quality",
     "kind": "This looks like a {kind} table, because of these columns: {columns}.",
     "no_kind": "We didn't recognize what this table is about. You can still use it.",
@@ -64,7 +68,7 @@
     "explanation": "The score goes from 0 to 100. It adds four parts: how complete the data is ({completeness}), how many values are valid ({validity}), how many rows are not repeated ({uniqueness}) and how many are consistent ({consistency})."
   },
   "cards": {
-    "title": "4. What we found",
+    "title": "What we found",
     "none": "We found no problems. Good job!",
     "pending": "{pending} of {total} to decide",
     "affected": "{count} row(s)",
@@ -97,18 +101,13 @@
     "decided_ignore": "Ignored",
     "from_rule": "Decided by a rule you saved before. You can change it.",
     "accept_safe": "Accept the {count} that lose no data",
-    "accept_safe_help": "Accepts only the recommended fixes that leave no empty cells and need no answer from you. Nothing is applied until step 5, and you can undo each one."
+    "accept_safe_help": "Accepts only the recommended fixes that don't empty any cell and don't need your answer. Nothing changes until you press “Apply” in “Review”, and you can undo each one."
   },
   "silver": {
-    "title": "5. Apply your decisions",
-    "explanation": "We create a clean copy with what you approved. Your original file is not touched.",
-    "button": "Create the clean version",
-    "done": "Done. This is the comparison:",
     "score": "Quality",
     "rows": "Rows",
     "changed": "Changed rows",
     "emptied": "Cells left empty",
-    "steps": "See each step and its SQL",
     "no_steps": "You didn't approve any change, so the copy is identical to the original.",
     "step": "{title}: {changed} row(s) changed, {deleted} removed"
   },
@@ -385,7 +384,6 @@
     "negative_stock": "negative stock",
     "total_rows": "total rows"
   },
-  "data_tab": "My data",
   "advisor": {
     "title": "Advisor",
     "empty": "Upload a file and here we'll tell you what you can answer with it and what other data is worth bringing together.",
@@ -451,26 +449,17 @@
     "privacy_remote": "Model: {model}, on another computer. What it sees leaves yours: the column names, general facts and 20 rows at most."
   },
   "model": {
-    "title": "Model",
-    "intro": "Here we bring your clean tables together, so each number is calculated in only one way.",
-    "relations": "1. Confirm how your tables connect",
     "zeros": "One file lost the zeros at the start. If you confirm, 123 and 00123 are treated as the same code.",
     "confirmed": "✅ Confirmed",
     "rejected": "❌ Rejected",
     "yes": "Yes, they connect",
     "no": "No",
-    "build_title": "2. Create the model",
-    "build_explanation": "It is built aside and tested. It only replaces the previous one if it passes the important tests.",
-    "stock_date": "What day is the inventory from?",
-    "stock_date_help": "If you leave it empty, we use the day you uploaded the file.",
-    "build": "Create the model",
-    "outdated": "Your data or your decisions changed since last time. Create the model again.",
+    "outdated": "Your data or your decisions changed since last time. Apply again in “Review”.",
     "not_published": "The new model didn't pass the important tests, so it didn't replace the previous one.",
-    "tests": "3. Quality tests",
+    "tests": "Quality tests",
     "tests_summary": "{passed} of {total} tests passed.",
     "all_tests": "See every test",
     "test_line": "{test}: {table} {column}",
-    "metrics": "4. Your numbers",
     "formulas": "See how each number is calculated",
     "coverage": "Calculated with {percent} of the sales, because the cost of the rest is unknown.",
     "dictionary": "Dictionary: what each item means and where it comes from",
@@ -479,9 +468,9 @@
   },
   "model_problems": {
     "no_facts": "To create the model you need to upload sales, inventory or expenses.",
-    "no_silver": "The clean version of “{table}” is missing. Create it in “My data”, step 5.",
+    "no_silver": "Your decisions about “{table}” still have to be applied. Do it in “Review”.",
     "newer_not_clean": "You uploaded “{table}”, but it has no clean version yet. We use the previous file.",
-    "silver_outdated": "You changed decisions about “{table}”. Create its clean version again in “My data”.",
+    "silver_outdated": "You changed decisions about “{table}”. Apply again in “Review”.",
     "needs_number": "In “{table}”, the column “{column}” is still text. Accept converting it to a number.",
     "needs_date": "In “{table}”, the column “{column}” is still text. Accept converting it to a date.",
     "no_total": "“{table}” has no total column, nor quantity and price to calculate it.",
@@ -584,5 +573,54 @@
     "month": "month",
     "day": "day",
     "weekday": "day of the week (1 is Monday)"
+  },
+  "steps": {
+    "title": "Step {number} of {total}: {name}",
+    "upload": "Upload",
+    "review": "Review",
+    "numbers": "Your numbers",
+    "more": "More",
+    "upload_help": "Bring your files just as they are. The app reads them and tells you what it found.",
+    "review_help": "Decide what gets fixed. Nothing changes until you press “Apply”.",
+    "numbers_help": "Every number is calculated in only one way, with your clean data."
+  },
+  "review": {
+    "ready": "Ready to fix ({count})",
+    "ready_none": "There is nothing left to fix without asking you.",
+    "ready_help": "These fixes don't delete any value that isn't repeated or a total. You can undo each one.",
+    "ready_line": "{table}: {title}. {fix} ({count} row(s))",
+    "accept_ready": "Accept the {count} fixes",
+    "questions": "I need your answer ({count})",
+    "questions_none": "There are no pending questions.",
+    "questions_later": "You left {count} question(s) for later. Meanwhile, that data stays the same.",
+    "see_again": "See the questions",
+    "question_of": "{left} question(s) left",
+    "later": "Answer later",
+    "leave": "Leave as it is",
+    "detail": "See the detail",
+    "remember_where": "To remember it for similar files, decide from “Table details”, in the “More” menu.",
+    "stock_day": "What day is the inventory “{table}” from?",
+    "stock_day_help": "It tells which date the stock belongs to.",
+    "pick_day": "Pick the day",
+    "upload_day": "It is from the day I uploaded it",
+    "notices": "Good to know ({count})",
+    "unused_table": "“{table}” is not in the numbers yet: there is a newer table of the same kind.",
+    "summary": "What will change",
+    "no_changes": "There are no approved changes yet. The copy would be the same as the original.",
+    "own_sql": "Hand-written correction",
+    "ignored": "{count} finding(s) stay as they are, because you decided so.",
+    "stock_upload_day": "The inventory counts as from the day you uploaded it.",
+    "stock_is": "The inventory is from {day}.",
+    "unanswered": "{count} question(s) have no answer. That data stays the same.",
+    "applied": "All of this is already applied.",
+    "see_numbers": "See your numbers",
+    "apply_help": "A clean copy is created, and your numbers with it. Your original file is not touched.",
+    "apply": "Apply",
+    "applying": "Cleaning and calculating…"
+  },
+  "numbers": {
+    "none": "There are no numbers yet. Apply your decisions in “Review”.",
+    "review": "Review my decisions",
+    "changed": "See what changed in each table"
   }
 }

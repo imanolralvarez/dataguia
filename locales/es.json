@@ -20,14 +20,18 @@
     "help": "Un nombre corto en minúsculas, sin espacios. Cada empresa tiene su propio espacio separado."
   },
   "upload": {
-    "title": "1. Sube un archivo",
     "label": "Excel, CSV o JSON",
-    "button": "Subir",
-    "success": "Listo. «{name}» se cargó como {count} tabla(s). Tu archivo original queda guardado sin cambios.",
-    "empty": "Todavía no hay datos. Sube tu primer archivo para empezar."
+    "success": "«{name}» se cargó como {count} tabla(s).",
+    "empty": "Todavía no hay datos. Sube tu primer archivo para empezar.",
+    "instructions": "Arrastra aquí tu archivo o búscalo con el botón. Se leen todas sus hojas. Puedes soltar varios.",
+    "original_kept": "Tu archivo original queda guardado sin cambios.",
+    "working": "Leyendo tus archivos…",
+    "diagnosing": "Buscando qué se puede mejorar…",
+    "have": "Ya tienes: {names}",
+    "continue": "Seguir con la revisión"
   },
   "tables": {
-    "title": "2. Elige una tabla",
+    "title": "Detalle de tablas",
     "label": "Tabla",
     "origin": "{rows} filas. Encabezado en la fila {header}.",
     "origin_no_header": "{rows} filas. El archivo no tiene encabezados, así que les pusimos un nombre a las columnas.",
@@ -48,7 +52,7 @@
     "exceptions": "No encajan"
   },
   "score": {
-    "title": "3. Diagnóstico",
+    "title": "Diagnóstico",
     "label": "Calidad de los datos",
     "kind": "Parece una tabla de {kind}, por estas columnas: {columns}.",
     "no_kind": "No reconocimos de qué trata esta tabla. Puedes usarla igual.",
@@ -64,7 +68,7 @@
     "explanation": "La nota va de 0 a 100. Suma cuatro partes: qué tan completos están los datos ({completeness}), cuántos valores son válidos ({validity}), cuántas filas no están repetidas ({uniqueness}) y cuántas son coherentes ({consistency})."
   },
   "cards": {
-    "title": "4. Lo que encontramos",
+    "title": "Lo que encontramos",
     "none": "No encontramos problemas. ¡Buen trabajo!",
     "pending": "{pending} de {total} por decidir",
     "affected": "{count} fila(s)",
@@ -97,18 +101,13 @@
     "decided_ignore": "Ignorado",
     "from_rule": "Decidido por una regla que guardaste antes. Puedes cambiarlo.",
     "accept_safe": "Aceptar las {count} que no pierden datos",
-    "accept_safe_help": "Acepta solo las correcciones recomendadas que no dejan celdas vacías ni necesitan tu respuesta. Nada se aplica hasta el paso 5, y puedes deshacer cada una."
+    "accept_safe_help": "Acepta solo las correcciones recomendadas que no dejan celdas vacías ni necesitan tu respuesta. Nada cambia hasta que aprietes «Aplicar» en «Revisa», y puedes deshacer cada una."
   },
   "silver": {
-    "title": "5. Aplica tus decisiones",
-    "explanation": "Creamos una copia limpia con lo que aprobaste. Tu archivo original no se toca.",
-    "button": "Crear la versión limpia",
-    "done": "Listo. Esta es la comparación:",
     "score": "Calidad",
     "rows": "Filas",
     "changed": "Filas cambiadas",
     "emptied": "Celdas que quedaron vacías",
-    "steps": "Ver cada paso y su SQL",
     "no_steps": "No aprobaste ningún cambio, así que la copia es igual al original.",
     "step": "{title}: {changed} fila(s) cambiada(s), {deleted} quitada(s)"
   },
@@ -385,7 +384,6 @@
     "negative_stock": "existencias negativas",
     "total_rows": "filas de totales"
   },
-  "data_tab": "Mis datos",
   "advisor": {
     "title": "Asesor",
     "empty": "Sube un archivo y aquí te diremos qué puedes responder con él y qué otros datos te conviene juntar.",
@@ -451,26 +449,17 @@
     "privacy_remote": "Modelo: {model}, en otra computadora. Lo que se le muestra sale de la tuya: los nombres de las columnas, datos generales y 20 filas como máximo."
   },
   "model": {
-    "title": "Modelo",
-    "intro": "Aquí juntamos tus tablas limpias para que cada número se calcule de una sola manera.",
-    "relations": "1. Confirma cómo se conectan tus tablas",
     "zeros": "Un archivo perdió los ceros del inicio. Si confirmas, 123 y 00123 se tratan como el mismo código.",
     "confirmed": "✅ Confirmada",
     "rejected": "❌ Rechazada",
     "yes": "Sí, se conectan",
     "no": "No",
-    "build_title": "2. Crea el modelo",
-    "build_explanation": "Se arma aparte y se prueba. Solo reemplaza al anterior si pasa las pruebas importantes.",
-    "stock_date": "¿De qué día es el inventario?",
-    "stock_date_help": "Si lo dejas vacío, usamos el día en que subiste el archivo.",
-    "build": "Crear el modelo",
-    "outdated": "Tus datos o tus decisiones cambiaron desde la última vez. Crea el modelo de nuevo.",
+    "outdated": "Tus datos o tus decisiones cambiaron desde la última vez. Aplica de nuevo en «Revisa».",
     "not_published": "El modelo nuevo no pasó las pruebas importantes, así que no reemplazó al anterior.",
-    "tests": "3. Pruebas de calidad",
+    "tests": "Pruebas de calidad",
     "tests_summary": "Pasaron {passed} de {total} pruebas.",
     "all_tests": "Ver todas las pruebas",
     "test_line": "{test}: {table} {column}",
-    "metrics": "4. Tus números",
     "formulas": "Ver cómo se calcula cada número",
     "coverage": "Calculado con el {percent} de las ventas, porque del resto no se conoce el costo.",
     "dictionary": "Diccionario: qué significa cada dato y de dónde sale",
@@ -479,9 +468,9 @@
   },
   "model_problems": {
     "no_facts": "Para crear el modelo necesitas subir ventas, inventario o gastos.",
-    "no_silver": "Falta crear la versión limpia de «{table}». Hazlo en «Mis datos», paso 5.",
+    "no_silver": "Falta aplicar tus decisiones de «{table}». Hazlo en «Revisa».",
     "newer_not_clean": "Subiste «{table}», pero todavía no tiene versión limpia. Usamos el archivo anterior.",
-    "silver_outdated": "Cambiaste decisiones de «{table}». Crea otra vez su versión limpia en «Mis datos».",
+    "silver_outdated": "Cambiaste decisiones de «{table}». Aplica de nuevo en «Revisa».",
     "needs_number": "En «{table}», la columna «{column}» todavía es texto. Acepta convertirla a número.",
     "needs_date": "En «{table}», la columna «{column}» todavía es texto. Acepta convertirla a fecha.",
     "no_total": "«{table}» no tiene una columna de total, ni cantidad y precio para calcularlo.",
@@ -584,5 +573,54 @@
     "month": "mes",
     "day": "día",
     "weekday": "día de la semana (1 es lunes)"
+  },
+  "steps": {
+    "title": "Paso {number} de {total}: {name}",
+    "upload": "Sube",
+    "review": "Revisa",
+    "numbers": "Tus números",
+    "more": "Más",
+    "upload_help": "Trae tus archivos tal como los tienes. La app los lee y te dice qué encontró.",
+    "review_help": "Decide qué se arregla. Nada cambia hasta que aprietes «Aplicar».",
+    "numbers_help": "Cada número se calcula de una sola manera, con tus datos limpios."
+  },
+  "review": {
+    "ready": "Listo para arreglar ({count})",
+    "ready_none": "No queda nada por arreglar sin preguntarte.",
+    "ready_help": "Estos arreglos no borran ningún valor que no esté repetido o sea un total. Puedes deshacer cada uno.",
+    "ready_line": "{table}: {title}. {fix} ({count} fila(s))",
+    "accept_ready": "Aceptar los {count} arreglos",
+    "questions": "Necesito tu respuesta ({count})",
+    "questions_none": "No hay preguntas pendientes.",
+    "questions_later": "Dejaste {count} pregunta(s) para después. Mientras tanto, esos datos quedan igual.",
+    "see_again": "Ver las preguntas",
+    "question_of": "Quedan {left} pregunta(s)",
+    "later": "Responder después",
+    "leave": "Dejar como está",
+    "detail": "Ver el detalle",
+    "remember_where": "Para que se recuerde en archivos parecidos, decide desde «Detalle de tablas», en el menú «Más».",
+    "stock_day": "¿De qué día es el inventario «{table}»?",
+    "stock_day_help": "Sirve para saber a qué fecha corresponden las existencias.",
+    "pick_day": "Elige el día",
+    "upload_day": "Es del día en que lo subí",
+    "notices": "Para que sepas ({count})",
+    "unused_table": "«{table}» no entra en los números todavía: hay otra tabla más reciente del mismo tipo.",
+    "summary": "Lo que va a cambiar",
+    "no_changes": "Por ahora no hay cambios aprobados. La copia sería igual al original.",
+    "own_sql": "Corrección escrita a mano",
+    "ignored": "{count} hallazgo(s) se dejan como están, porque así lo decidiste.",
+    "stock_upload_day": "El inventario cuenta como del día en que lo subiste.",
+    "stock_is": "El inventario es del {day}.",
+    "unanswered": "Quedan {count} pregunta(s) sin responder. Esos datos quedan igual.",
+    "applied": "Todo esto ya está aplicado.",
+    "see_numbers": "Ver tus números",
+    "apply_help": "Se crea una copia limpia y con ella tus números. Tu archivo original no se toca.",
+    "apply": "Aplicar",
+    "applying": "Limpiando y calculando…"
+  },
+  "numbers": {
+    "none": "Todavía no hay números. Aplica tus decisiones en «Revisa».",
+    "review": "Revisar mis decisiones",
+    "changed": "Ver qué cambió en cada tabla"
   }
 }

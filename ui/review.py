@@ -1,0 +1,233 @@
+"""Step 2: what can be fixed, what needs an answer and what is worth knowing."""
+
+import datetime as dt
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import streamlit as st
+
+from cards import CardView, is_safe
+from dataguia.api.client import ApiClient, ApiError
+from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis
+from dataguia.modeling.gold_models import RelationStatus
+from dataguia.modeling.review_models import Review
+from relations import draw_relation
+from steps import draw_header, go_to, link_to
+from texts import error_text, finding_text, fix_label, plain, t
+
+_LATER = "review_later"
+APPLIED = "last_apply"
+UPLOAD_DAY = "upload_day"
+"""Answer to the stock question: use the day the file was uploaded."""
+
+
+@dataclass(frozen=True)
+class _Question:
+    """Something only the user can answer."""
+
+    key: str
+    draw: Callable[[], None]
+
+
+class ReviewScreen:
+    """Draws the review of a company."""
+
+    def __init__(self, client: ApiClient, company: str, review: Review) -> None:
+        self._client = client
+        self._company = company
+        self._review = review
+
+    def draw(self) -> None:
+        """Draw the four parts of the screen."""
+        self._draw_ready()
+        questions = self._questions()
+        self._draw_questions(questions)
+        self._draw_notices()
+        self._draw_apply(len(questions))
+
+    def _cards(self) -> list[tuple[Diagnosis, Card]]:
+        return [(table, card) for table in self._review.tables for card in table.cards]
+
+    # ------------------------------------------------------------ ready
+
+    def _draw_ready(self) -> None:
+        safe = [(table, card) for table, card in self._cards() if is_safe(card)]
+        st.subheader(t("review.ready", count=len(safe)))
+        if not safe:
+            st.caption(t("review.ready_none"))
+            return
+        st.write(t("review.ready_help"))
+        for table, card in safe:
+            option = card.finding.default_option
+            if option:
+                st.write(
+                    "- "
+                    + t(
+                        "review.ready_line",
+                        table=plain(table.table_name),
+                        title=finding_text(card.finding, "title"),
+                        fix=fix_label(option),
+                        count=card.finding.affected_rows,
+                    )
+                )
+        if st.button(t("review.accept_ready", count=len(safe)), key="accept_ready", type="primary"):
+            request = DecisionRequest(action=Action.ACCEPT)
+            try:
+                for table, card in safe:
+                    self._client.decide(self._company, table.table_id, card.finding.id, request)
+            except ApiError as error:
+                st.error(error_text(error))
+            else:
+                st.rerun()
+
+    # ------------------------------------------------------------ questions
+
+    def _questions(self) -> list[_Question]:
+        """Connections first, because the numbers need them."""
+        questions = [
+            _Question(self._relation_key(item), lambda item=item: self._ask_relation(item))
+            for item in self._review.relations
+            if item.accepted is None
+        ]
+        if self._needs_stock_day():
+            questions.append(_Question(self._stock_key(), self._ask_stock_day))
+        for table, card in self._cards():
+            if card.decision is None and card.finding.options and not is_safe(card):
+                view = CardView(self._client, self._company, table.table_id, card)
+                key = f"{table.table_id}_{card.finding.id}"
+                draw = lambda view=view, name=table.table_name: view.draw_question(name)  # noqa: E731
+                questions.append(_Question(key, draw))
+        return questions
+
+    def _draw_questions(self, questions: list[_Question]) -> None:
+        st.subheader(t("review.questions", count=len(questions)))
+        if not questions:
+            st.caption(t("review.questions_none"))
+            return
+        later: set[str] = st.session_state.setdefault(_LATER, set())
+        pending = [question for question in questions if question.key not in later]
+        if not pending:
+            st.info(t("review.questions_later", count=len(questions)))
+            if st.button(t("review.see_again"), key="see_again"):
+                later.clear()
+                st.rerun()
+            return
+        question = pending[0]
+        with st.container(border=True):
+            st.caption(t("review.question_of", left=len(pending)))
+            question.draw()
+            if st.button(t("review.later"), key=f"later_{question.key}"):
+                later.add(question.key)
+                st.rerun()
+
+    def _relation_key(self, item: RelationStatus) -> str:
+        link = item.relation
+        ends = (link.left_table, link.left_column, link.right_table, link.right_column)
+        return "_".join((self._company, *ends))
+
+    def _ask_relation(self, item: RelationStatus) -> None:
+        draw_relation(self._client, self._company, item, key="review")
+
+    def _stock_key(self) -> str:
+        return f"stock_{self._company}_{self._review.stock_table}"
+
+    def _stock_answer(self) -> dt.date | str | None:
+        answer: dt.date | str | None = st.session_state.get(self._stock_key())
+        return answer or self._review.stock_date
+
+    def _needs_stock_day(self) -> bool:
+        table = self._review.stock_table
+        out = any(
+            item.accepted is False
+            and table in (item.relation.left_table, item.relation.right_table)
+            for item in self._review.relations
+        )
+        return table is not None and not out and self._stock_answer() is None
+
+    def _ask_stock_day(self) -> None:
+        st.write(f"**{t('review.stock_day', table=plain(self._review.stock_table))}**")
+        st.caption(t("review.stock_day_help"))
+        day = st.date_input(t("review.pick_day"), value=None, key="stock_date", format="DD/MM/YYYY")
+        if day:
+            st.session_state[self._stock_key()] = day
+            st.rerun()
+        if st.button(t("review.upload_day"), key="stock_upload_day"):
+            st.session_state[self._stock_key()] = UPLOAD_DAY
+            st.rerun()
+
+    # ------------------------------------------------------------ notices
+
+    def _draw_notices(self) -> None:
+        notices = [
+            (table, card)
+            for table, card in self._cards()
+            if card.decision is None and not card.finding.options
+        ]
+        count = len(notices) + len(self._review.unused_tables)
+        if not count:
+            return
+        st.subheader(t("review.notices", count=count))
+        for name in self._review.unused_tables:
+            st.info(t("review.unused_table", table=plain(name)))
+        for table, card in notices:
+            title = f"{plain(table.table_name)}: {finding_text(card.finding, 'title')}"
+            with st.expander(title):
+                st.write(finding_text(card.finding, "message"))
+                st.caption(finding_text(card.finding, "why"))
+
+    # ------------------------------------------------------------ apply
+
+    def _draw_apply(self, unanswered: int) -> None:
+        st.subheader(t("review.summary"))
+        decided = [(table, card) for table, card in self._cards() if card.decision]
+        changes = [pair for pair in decided if pair[1].decision.action is not Action.IGNORE]
+        if not changes:
+            st.write(t("review.no_changes"))
+        for table, card in changes:
+            self._draw_change(table, card)
+        ignored = len(decided) - len(changes)
+        if ignored:
+            st.caption(t("review.ignored", count=ignored))
+        answer = self._stock_answer()
+        if answer == UPLOAD_DAY:
+            st.write(f"- {t('review.stock_upload_day')}")
+        elif isinstance(answer, dt.date):
+            st.write(f"- {t('review.stock_is', day=answer.strftime('%d/%m/%Y'))}")
+        if unanswered:
+            st.warning(t("review.unanswered", count=unanswered))
+        if self._review.applied and answer in (None, UPLOAD_DAY, self._review.stock_date):
+            st.success(t("review.applied"))
+            link_to("numbers", t("review.see_numbers"))
+            return
+        st.caption(t("review.apply_help"))
+        if st.button(t("review.apply"), key="apply", type="primary"):
+            self._apply(answer if isinstance(answer, dt.date) else None)
+
+    def _draw_change(self, table: Diagnosis, card: Card) -> None:
+        view = CardView(self._client, self._company, table.table_id, card)
+        text, button = st.columns([5, 1], vertical_alignment="center")
+        with text:
+            view.draw_change(table.table_name)
+        with button:
+            view.draw_undo()
+
+    def _apply(self, stock_date: dt.date | None) -> None:
+        try:
+            with st.status(t("review.applying")):
+                result = self._client.apply(self._company, stock_date)
+        except ApiError as error:
+            st.error(error_text(error))
+            return
+        st.session_state[APPLIED] = (self._company, result)
+        go_to("numbers")
+
+
+def draw_review(client: ApiClient, company: str) -> None:
+    """Draw the whole screen."""
+    draw_header("review")
+    review = client.review(company)
+    if not review.tables:
+        st.info(t("upload.empty"))
+        link_to("upload", t("steps.upload"))
+        return
+    ReviewScreen(client, company, review).draw()

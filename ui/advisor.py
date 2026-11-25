@@ -1,10 +1,9 @@
-"""Advisor tab: what the data can answer, how tables connect and what to upload next."""
+"""Advisor: what the data can answer, how tables connect and what to upload next."""
 
 import streamlit as st
 
 from dataguia.advisor import Advice, Recommendation, Relation
 from dataguia.api.client import ApiClient
-from dataguia.storage.uploads import TableInfo
 from explain import draw_explanation
 from texts import plain, t
 
@@ -57,8 +56,10 @@ def _draw_recommendation(item: Recommendation) -> None:
             st.caption(t("advisor.no_join", concept=concept, table=plain(item.from_table)))
 
 
-def draw_advisor(client: ApiClient, company: str, tables: list[TableInfo]) -> None:
-    """Draw the whole tab."""
+def draw_advisor(client: ApiClient, company: str) -> None:
+    """Draw the whole screen."""
+    st.title(t("advisor.title"))
+    tables = client.list_tables(company)
     if not tables:
         st.info(t("advisor.empty"))
         return

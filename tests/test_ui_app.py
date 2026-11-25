@@ -107,6 +107,9 @@ def test_only_the_open_screen_asks_for_data(
         "list_audit",
     )
     app = _run()
+    assert calls == ["model_status"]
+    calls.clear()
+    _open_page("tables", app)
     assert calls == ["diagnose"]
     calls.clear()
     _open_page("audit", app)
@@ -116,7 +119,6 @@ def test_only_the_open_screen_asks_for_data(
 def test_unreachable_api_shows_a_clear_message(monkeypatch: pytest.MonkeyPatch) -> None:
     _point_ui_to(UNREACHABLE_URL, monkeypatch)
     app = _run()
-    assert app.title[0].value == _t("app.title")
     assert app.error[0].value == _t("health.api_down", url=UNREACHABLE_URL)
 
 
@@ -136,7 +138,7 @@ def test_empty_company(api_url: str) -> None:
 def test_cards_are_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
     ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)
-    app = _run()
+    app = _open_page("tables")
     assert app.metric[0].label == _t("score.label")
     assert any(_t("findings.duplicate_rows.title") in e.label for e in app.expander)
     _choose_language(app, Locale.EN)
@@ -145,34 +147,14 @@ def test_cards_are_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> 
     assert any(title in e.label for e in app.expander)
 
 
-def test_accepting_a_card_and_building_the_clean_version(api_url: str, fixtures_dir: Path) -> None:
-    client = ApiClient(api_url)
-    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
-    table = client.upload("mi-empresa", "ventas.csv", content).tables[0].id
-    finding = next(
-        c.finding.id
-        for c in client.diagnose("mi-empresa", table).cards
-        if c.finding.code == "duplicate_rows"
-    )
-    app = _run()
-    app.button(key=f"accept_{table}_{finding}").click()
-    _choose_language(app, Locale.ES)
-    _run(app)
-    decided = [c for c in client.diagnose("mi-empresa", table).cards if c.decision]
-    assert [c.finding.id for c in decided] == [finding]
-    app.button(key=f"build_{table}").click()
-    _choose_language(app, Locale.ES)
-    _run(app)
-    assert any(m.label == _t("silver.rows") and m.value == "65" for m in app.metric)
-
-
 def test_text_from_files_is_never_rendered_as_markdown(api_url: str) -> None:
     csv = "Precio ![x](https://evil.example/pixel),Nombre\n1.5,a\n2.5,b\n"
     ApiClient(api_url).upload("mi-empresa", "v.csv", csv.encode())
-    app = _run()
-    texts = [m.value for m in app.markdown] + [e.label for e in app.expander]
-    assert any("evil" in text for text in texts)
-    assert not any("![x](" in text for text in texts)
+    for page in ("tables", "review"):
+        app = _open_page(page)
+        texts = [m.value for m in app.markdown] + [e.label for e in app.expander]
+        assert any("evil" in text for text in texts)
+        assert not any("![x](" in text for text in texts)
 
 
 def test_advisor_explains_connections_and_recommendations(api_url: str) -> None:
@@ -210,40 +192,12 @@ def test_text_written_by_the_ai_is_escaped(api_url: str, monkeypatch: pytest.Mon
     assert not any("![x](" in text or "[se vende](" in text for text in texts)
 
 
-def test_model_tab_from_connection_to_numbers(api_url: str, fixtures_dir: Path) -> None:
-    client = ApiClient(api_url)
-    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
-    for table in client.upload("mi-empresa", "abarroteria.xlsx", content).tables:
-        for card in client.diagnose("mi-empresa", table.id).cards:
-            if card.finding.default_option:
-                request = DecisionRequest(action=Action.ACCEPT)
-                client.decide("mi-empresa", table.id, card.finding.id, request)
-        client.build_silver("mi-empresa", table.id)
-    app = _open_page("model")
-    for key in ("rel_yes_0", "build_model"):
-        app.button(key=key).click()
-        _choose_language(app, Locale.ES)
-        _run(app)
-    metrics = {m.label: m.value for m in app.metric}
-    assert metrics[_t("metrics.net_sales.name")] == "B/. 2,092.20"
-    _choose_language(app, Locale.EN)
-    _run(app)
-    assert _t("metrics.net_sales.name", Locale.EN) in {m.label for m in app.metric}
-
-
-def test_model_tab_says_what_is_missing(api_url: str) -> None:
-    ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,SKU,Total\n15/03/2026,A1,5\n")
-    app = _open_page("model")
-    assert _t("model_problems.no_silver", table="v") in [e.value for e in app.error]
-    assert app.button(key="build_model").disabled
-
-
 def test_accepting_every_safe_card_at_once(api_url: str, fixtures_dir: Path) -> None:
     """Safe means recommended, without questions and without losing any value."""
     client = ApiClient(api_url)
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
     table = client.upload("mi-empresa", "ventas.csv", content).tables[0].id
-    app = _run()
+    app = _open_page("tables")
     app.button(key=f"accept_safe_{table}").click()
     _choose_language(app, Locale.ES)
     _run(app)
@@ -268,6 +222,151 @@ def test_currency_symbol_is_configurable(api_url: str, monkeypatch: pytest.Monke
         if card.finding.default_option:
             request = DecisionRequest(action=Action.ACCEPT)
             client.decide("mi-empresa", table.id, card.finding.id, request)
-    client.build_silver("mi-empresa", table.id)
-    client.build_model("mi-empresa", None)
-    assert "US$ 5.00" in {m.value for m in _open_page("model").metric}
+    client.apply("mi-empresa", None)
+    assert "US$ 5.00" in {m.value for m in _open_page("numbers").metric}
+
+
+# ---------------------------------------------------------------- the three steps
+
+
+def _click(app: AppTest, key: str, locale: Locale = Locale.ES) -> AppTest:
+    app.button(key=key).click()
+    _choose_language(app, locale)
+    return _run(app)
+
+
+def _drop_files(app: AppTest, *files: tuple[str, bytes]) -> AppTest:
+    app.file_uploader[0].set_value([(name, content, "") for name, content in files])
+    _choose_language(app, Locale.ES)
+    return _run(app)
+
+
+def _title(app: AppTest, step: str, number: int, locale: Locale = Locale.ES) -> bool:
+    title = _t("steps.title", locale, number=number, total=3, name=_t(f"steps.{step}", locale))
+    return app.title[0].value == title
+
+
+def test_from_upload_to_numbers_in_six_actions_or_fewer(api_url: str, fixtures_dir: Path) -> None:
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    app = _run()
+    assert _title(app, "upload", 1)
+    _drop_files(app, ("abarroteria.xlsx", content))
+    assert _title(app, "review", 2)
+    actions = ["drop the file"]
+    for key in ("accept_ready", "review_yes", "stock_upload_day"):
+        _click(app, key)
+        actions.append(key)
+    # One answer is needed until blocks of cards know about each other.
+    date = next(b.key for b in app.button if b.key and b.key.startswith("answer_"))
+    assert date
+    client = ApiClient(api_url)
+    audit = {entry.action for entry in client.list_audit("mi-empresa")}
+    assert not audit & {"silver_built", "gold_built"}
+    _answer_dates(client)
+    actions.append("accept the dates")
+    _click(app, "apply")
+    actions.append("apply")
+    assert _title(app, "numbers", 3)
+    metrics = {m.label: m.value for m in app.metric}
+    assert metrics[_t("metrics.net_sales.name")] == "B/. 2,092.20"
+    assert len(actions) <= 6
+    _choose_language(app, Locale.EN)
+    _run(app)
+    assert _title(app, "numbers", 3, Locale.EN)
+    assert _t("metrics.net_sales.name", Locale.EN) in {m.label for m in app.metric}
+
+
+def _answer_dates(client: ApiClient) -> None:
+    for table in client.review("mi-empresa").tables:
+        for card in table.cards:
+            if card.finding.code == "date_mixed_formats":
+                request = DecisionRequest(action=Action.ACCEPT)
+                client.decide("mi-empresa", table.table_id, card.finding.id, request)
+
+
+def test_review_is_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)
+    app = _open_page("review")
+    for locale in (Locale.ES, Locale.EN):
+        _choose_language(app, locale)
+        _run(app)
+        assert _title(app, "review", 2, locale)
+        title = _t("findings.duplicate_rows.title", locale)
+        assert any(title in m.value for m in app.markdown)
+
+
+def test_one_question_at_a_time_and_later_means_unchanged(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    client.upload("mi-empresa", "ventas.csv", content)
+    app = _open_page("review")
+    seen = []
+    while later := [b.key for b in app.button if b.key and b.key.startswith("later_")]:
+        assert len(later) == 1
+        seen += later
+        _click(app, later[0])
+    assert len(seen) == len(set(seen)) > 1
+    assert _t("review.questions_later", count=len(seen)) in [i.value for i in app.info]
+    assert not any(c.decision for c in client.review("mi-empresa").tables[0].cards)
+    _click(app, "see_again")
+    assert any(b.key == seen[0] for b in app.button)
+
+
+def test_answering_and_undoing_in_the_summary(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    client.upload("mi-empresa", "ventas.csv", content)
+    app = _open_page("review")
+    key = next(b.key for b in app.button if b.key and b.key.startswith("answer_"))
+    _click(app, key)
+    ((decided,),) = [[c for c in client.review("mi-empresa").tables[0].cards if c.decision]]
+    assert decided.finding.id in key
+    undo = next(b.key for b in app.button if b.key and b.key.startswith("undo_"))
+    _click(app, undo)
+    assert not any(c.decision for c in client.review("mi-empresa").tables[0].cards)
+
+
+def test_leaving_a_finding_as_it_is_counts_as_an_answer(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    client.upload("mi-empresa", "ventas.csv", content)
+    app = _open_page("review")
+    _click(app, next(b.key for b in app.button if b.key and b.key.startswith("leave_")))
+    (decided,) = [c for c in client.review("mi-empresa").tables[0].cards if c.decision]
+    assert decided.decision is not None
+    assert decided.decision.action is Action.IGNORE
+    assert _t("review.ignored", count=1) in [c.value for c in app.caption]
+
+
+def test_a_bad_file_does_not_stop_the_others(api_url: str) -> None:
+    app = _run()
+    _drop_files(app, ("malo.csv", b""), ("ventas.csv", b"Fecha,Total\n15/03/2026,5\n"))
+    assert _title(app, "upload", 1)
+    assert any(_t("errors.empty_file") in e.value for e in app.error)
+    assert [t.name for t in ApiClient(api_url).list_tables("mi-empresa")] == ["ventas"]
+    # Drawing the screen again must not read the files again.
+    _choose_language(app, Locale.ES)
+    _run(app)
+    assert len(ApiClient(api_url).list_tables("mi-empresa")) == 1
+
+
+def test_who_has_numbers_starts_there_only_once(api_url: str) -> None:
+    client = ApiClient(api_url)
+    sales = b"Fecha,SKU,Total\n15/03/2026,A1,5\n"
+    table = client.upload("mi-empresa", "v.csv", sales).tables[0]
+    for card in client.diagnose("mi-empresa", table.id).cards:
+        request = DecisionRequest(action=Action.ACCEPT)
+        client.decide("mi-empresa", table.id, card.finding.id, request)
+    client.apply("mi-empresa", None)
+    app = _run()
+    assert _title(app, "numbers", 3)
+    _open_page("", app)
+    assert _title(app, "upload", 1)
+
+
+def test_numbers_say_what_is_missing(api_url: str) -> None:
+    ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,SKU,Total\n15/03/2026,A1,5\n")
+    app = _open_page("numbers")
+    assert _t("numbers.none") in [i.value for i in app.info]
+    assert _t("model_problems.no_silver", table="v") in [e.value for e in app.error]

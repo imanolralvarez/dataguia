@@ -6,7 +6,7 @@ import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis
-from dataguia.validation import Finding, Severity
+from dataguia.validation import Finding, FixOption, Severity
 from texts import error_text, finding_text, fix_label, plain, t
 
 SEVERITY_ICONS = {
@@ -91,10 +91,66 @@ class CardView:
             # A remembered rule is changed by deciding again about this table.
             self._buttons()
             self._editor()
-        elif st.button(t("cards.undo"), key=f"undo_{self._key}") and _safely(
+        else:
+            self.draw_undo()
+
+    def draw_undo(self) -> None:
+        """Button that forgets the decision. A remembered rule is forgotten in its screen."""
+        decision = self._card.decision
+        if decision is None or decision.from_rule:
+            return
+        if st.button(t("cards.undo"), key=f"undo_{self._key}") and _safely(
             lambda: self._client.undo(self._company, self._table, self._finding.id)
         ):
             st.rerun()
+
+    def draw_change(self, table: str) -> None:
+        """One line of the summary: what will change, and what will be lost."""
+        decision = self._card.decision
+        if decision is None:
+            return
+        option = chosen_option(self._card)
+        fix = fix_label(option) if option else t("review.own_sql")
+        st.write(
+            "- "
+            + t(
+                "review.ready_line",
+                table=plain(table),
+                title=finding_text(self._finding, "title"),
+                fix=fix,
+                count=self._finding.affected_rows,
+            )
+        )
+        if decision.from_rule:
+            st.caption(t("cards.from_rule"))
+        if option and option.loses:
+            st.warning(t("cards.loses", values=plain(", ".join(option.loses[:10]))))
+
+    def draw_question(self, table: str) -> None:
+        """Ask about the finding: one button per answer, and the detail on demand."""
+        finding = self._finding
+        st.write(f"**{plain(table)}: {finding_text(finding, 'title')}**")
+        st.write(finding_text(finding, "message"))
+        st.caption(f"{t('cards.why')}: {finding_text(finding, 'why')}")
+        for option in finding.options:
+            if option.loses:
+                st.warning(
+                    f"{fix_label(option)}. "
+                    + t("cards.loses", values=plain(", ".join(option.loses[:10])))
+                )
+        buttons = st.container(horizontal=True)
+        for option in finding.options:
+            kind = "primary" if option.is_default else "secondary"
+            key = f"answer_{self._key}_{option.id}"
+            if buttons.button(fix_label(option), key=key, type=kind):
+                self._decide(DecisionRequest(action=Action.EDIT, option_id=option.id))
+        if buttons.button(t("review.leave"), key=f"leave_{self._key}"):
+            self._decide(DecisionRequest(action=Action.IGNORE))
+        with st.expander(t("review.detail")):
+            self._examples()
+            self._editor()
+            if any(option.reusable for option in finding.options):
+                st.caption(t("review.remember_where"))
 
     def _decide(self, request: DecisionRequest) -> None:
         if _safely(
@@ -178,7 +234,17 @@ class CardView:
                 self._decide(request)
 
 
-def _is_safe(card: Card) -> bool:
+def chosen_option(card: Card) -> FixOption | None:
+    """Correction the user approved, or ``None`` if they wrote their own SQL."""
+    decision, finding = card.decision, card.finding
+    if decision is None or decision.sql is not None:
+        return None
+    if decision.option_id is None:
+        return finding.default_option if decision.action is Action.ACCEPT else None
+    return next((o for o in finding.options if o.id == decision.option_id), None)
+
+
+def is_safe(card: Card) -> bool:
     """Recommended, without open questions and without leaving any cell empty."""
     option = card.finding.default_option
     return (
@@ -190,7 +256,7 @@ def _is_safe(card: Card) -> bool:
 
 
 def _draw_accept_safe(client: ApiClient, company: str, diagnosis: Diagnosis) -> None:
-    safe = [card.finding for card in diagnosis.cards if _is_safe(card)]
+    safe = [card.finding for card in diagnosis.cards if is_safe(card)]
     if not safe:
         return
     label = t("cards.accept_safe", count=len(safe))

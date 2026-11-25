@@ -1,17 +1,16 @@
-"""Model tab: connections, build, quality tests, metrics and dictionary."""
+"""Step 3: the numbers, the quality tests and where everything comes from."""
 
 import streamlit as st
 
-from dataguia.api.client import ApiClient, ApiError
-from dataguia.modeling.gold_models import (
-    GoldBuildInfo,
-    ModelStatus,
-    QualityResult,
-    RelationRequest,
-    RelationStatus,
-)
+from dataguia.api.client import ApiClient
+from dataguia.modeling.decisions import SilverSummary
+from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
+from dataguia.modeling.review_models import ApplyResult
 from dataguia.settings import get_settings
-from texts import error_text, plain, t
+from relations import draw_relation
+from review import APPLIED
+from steps import draw_header, link_to
+from texts import plain, t
 
 METRICS_PER_ROW = 3
 MONEY = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
@@ -25,48 +24,6 @@ def _draw_problems(status: ModelStatus) -> None:
             column=plain(problem.column),
         )
         (st.error if problem.blocking else st.warning)(text)
-
-
-def _draw_relation(client: ApiClient, company: str, item: RelationStatus, index: int) -> None:
-    relation = item.relation
-    with st.container(border=True):
-        left, right = plain(relation.left_table), plain(relation.right_table)
-        st.write(
-            t(
-                "advisor.relation",
-                left_column=plain(relation.left_column),
-                left_table=left,
-                right_column=plain(relation.right_column),
-                right_table=right,
-            )
-        )
-        percent = f"{relation.match_ratio:.0%}"
-        st.caption(t("advisor.match", percent=percent, left_table=left, right_table=right))
-        if relation.zeros_differ:
-            st.caption(t("model.zeros"))
-        if item.accepted is not None:
-            st.write(t("model.confirmed" if item.accepted else "model.rejected"))
-        yes, no, _ = st.columns([1, 1, 3])
-        answer: bool | None = None
-        if yes.button(t("model.yes"), key=f"rel_yes_{index}", type="primary"):
-            answer = True
-        if no.button(t("model.no"), key=f"rel_no_{index}"):
-            answer = False
-        if answer is None:
-            return
-        request = RelationRequest(
-            left_table=relation.left_table,
-            left_column=relation.left_column,
-            right_table=relation.right_table,
-            right_column=relation.right_column,
-            accepted=answer,
-        )
-        try:
-            client.decide_relation(company, request)
-        except ApiError as error:
-            st.error(error_text(error))
-        else:
-            st.rerun()
 
 
 def _draw_metrics(build: GoldBuildInfo) -> None:
@@ -141,45 +98,69 @@ def _draw_dictionary(build: GoldBuildInfo) -> None:
             )
 
 
-def _draw_build(client: ApiClient, company: str, status: ModelStatus) -> None:
-    st.subheader(t("model.build_title"))
-    st.write(t("model.build_explanation"))
-    day = None
-    if status.has_stock:
-        known = status.current.stock_date if status.current else None
-        day = st.date_input(
-            t("model.stock_date"), value=known, key="stock_date", format="DD/MM/YYYY"
+def _draw_summary(summary: SilverSummary) -> None:
+    """Before and after of a clean table."""
+    st.write(f"**{plain(summary.table_name)}**")
+    quality, rows, changed, emptied = st.columns(4)
+    before, after = summary.score_before.total, summary.score_after.total
+    quality.metric(t("silver.score"), f"{after} / 100", delta=after - before)
+    rows.metric(
+        t("silver.rows"), summary.rows_after, delta=summary.rows_after - summary.rows_before or None
+    )
+    changed.metric(t("silver.changed"), summary.changed_rows)
+    emptied.metric(t("silver.emptied"), summary.emptied_cells)
+    if not summary.steps:
+        st.caption(t("silver.no_steps"))
+    for step in summary.steps:
+        title = t(f"rule_names.{step.code}")
+        columns = plain(", ".join(step.columns))
+        st.write(
+            t(
+                "silver.step",
+                title=f"{title} ({columns})",
+                changed=step.changed_rows,
+                deleted=step.deleted_rows,
+            )
         )
-        st.caption(t("model.stock_date_help"))
-    blocked = any(problem.blocking for problem in status.problems)
-    if st.button(t("model.build"), key="build_model", type="primary", disabled=blocked):
-        try:
-            client.build_model(company, day)
-        except ApiError as error:
-            st.error(error_text(error))
-        else:
-            st.rerun()
+        st.code(";\n".join(step.sql), language="sql")
 
 
-def draw_model(client: ApiClient, company: str) -> None:
-    """Draw the whole tab."""
-    status = client.model_status(company)
-    st.write(t("model.intro"))
-    _draw_problems(status)
-    if status.relations:
-        st.subheader(t("model.relations"))
-        for index, item in enumerate(status.relations):
-            _draw_relation(client, company, item, index)
-    _draw_build(client, company, status)
-    if status.build is None:
+def _draw_last_apply(company: str) -> None:
+    """What the last "apply" of this session changed."""
+    applied: tuple[str, ApplyResult] | None = st.session_state.get(APPLIED)
+    if applied is None or applied[0] != company or not applied[1].tables:
         return
-    if status.outdated:
+    with st.expander(t("numbers.changed")):
+        for summary in applied[1].tables:
+            _draw_summary(summary)
+
+
+def _draw_missing(client: ApiClient, company: str, status: ModelStatus) -> None:
+    """Problems, and connections that only appeared after cleaning."""
+    _draw_problems(status)
+    for index, item in enumerate(status.relations):
+        if item.accepted is None:
+            with st.container(border=True):
+                draw_relation(client, company, item, key=f"rel_{index}")
+    if status.outdated and status.current:
         st.warning(t("model.outdated"))
-    if not status.build.published:
+    if status.build and not status.build.published:
         st.error(t("model.not_published"))
-    st.subheader(t("model.tests"))
-    _draw_tests(status.build)
+
+
+def draw_numbers(client: ApiClient, company: str) -> None:
+    """Draw the whole screen."""
+    draw_header("numbers")
+    status = client.model_status(company)
     if status.current:
-        st.subheader(t("model.metrics"))
         _draw_metrics(status.current)
+    else:
+        st.info(t("numbers.none"))
+    _draw_missing(client, company, status)
+    link_to("review", t("numbers.review"))
+    _draw_last_apply(company)
+    if status.build:
+        st.subheader(t("model.tests"))
+        _draw_tests(status.build)
+    if status.current:
         _draw_dictionary(status.current)
