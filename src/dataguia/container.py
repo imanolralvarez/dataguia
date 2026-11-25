@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from dataguia.advisor.explain import ExplainService
 from dataguia.advisor.service import AdvisorService
+from dataguia.agent.service import AgentService
 from dataguia.audit.log import AuditLog
 from dataguia.llm import LLMProvider, create_provider
 from dataguia.modeling.cleaning import CleaningService
@@ -122,4 +123,21 @@ class Container:
         """Copies to go back to."""
         return SnapshotService(
             self.sessions, self.audit, self.workspace, self.settings.query_timeout_seconds
+        )
+
+    @cached_property
+    def agent(self) -> AgentService:
+        """Agent that studies the pending questions."""
+        return AgentService(
+            sessions=self.sessions,
+            audit=self.audit,
+            uploads=self.uploads,
+            cleaning=self.cleaning,
+            gold=self.gold,
+            review=self.review,
+            provider=self.llm,
+            config=self.settings.agent,
+            llm_config=self.settings.llm,
+            validation=self.settings.validation,
+            sure_match=self.settings.advisor.sure_match,
         )

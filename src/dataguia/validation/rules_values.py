@@ -142,11 +142,11 @@ def _outliers(ctx: TableContext, profile: ColumnProfile) -> tuple[list[Cell], fl
     if ctx.total_columns and profile is ctx.total_columns[2]:
         # If quantity times price explains it, an error would be in one of those two.
         unusual = [number for number in unusual if number[0] not in ctx.explained_totals]
-    usual = _usual_for_product(ctx, unusual, numbers)
+    usual = usual_for_product(ctx, unusual, numbers)
     return [(r, t) for r, t, _ in unusual if r not in usual], low, high
 
 
-def _usual_for_product(
+def usual_for_product(
     ctx: TableContext,
     unusual: list[tuple[int, str, float]],
     numbers: list[tuple[int, str, float]],

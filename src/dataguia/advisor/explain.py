@@ -4,7 +4,6 @@ The model only writes explanations. What it may mention (columns, tables to reco
 is decided by code, and an answer that breaks the rules is never shown.
 """
 
-import re
 from collections.abc import Callable
 from typing import Annotated, Any
 
@@ -28,15 +27,12 @@ from dataguia.llm import (
     build_payload,
 )
 from dataguia.llm.glossary import load_glossary
-from dataguia.llm.language import is_wrong_language
+from dataguia.llm.language import LANGUAGES, LINK, is_wrong_language
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.profiling.concepts import find_concept
 from dataguia.profiling.table_kind import TableKind
 from dataguia.settings import Locale
 from dataguia.storage.uploads import UploadService
-
-LANGUAGES = {Locale.ES: "Spanish", Locale.EN: "English"}
-_LINK = re.compile(r"https?:|www\.|\S+@\S+|\b[\w-]+\.(com|net|org|io|example)\b", re.IGNORECASE)
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=300)]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=800)]
@@ -152,7 +148,7 @@ def build_check(
             problems.append("recommendations: use only the allowed kinds")
         if not keep_answerable(answer.questions, payload):
             problems.append("questions: ask only what the columns of this table can answer")
-        if any(_LINK.search(text) for text in _all_texts(answer)):
+        if any(LINK.search(text) for text in _all_texts(answer)):
             problems.append("do not write links")
         if any(is_wrong_language(text, locale) for text in _all_texts(answer)):
             problems.append(f"write everything in {LANGUAGES[locale]}")

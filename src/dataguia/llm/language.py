@@ -1,7 +1,12 @@
-"""Tell Spanish from English by their most common words."""
+"""Tell Spanish from English by their most common words, and find links."""
+
+import re
 
 from dataguia.profiling.values import normalize_text
 from dataguia.settings import Locale
+
+LANGUAGES = {Locale.ES: "Spanish", Locale.EN: "English"}
+LINK = re.compile(r"https?:|www\.|\S+@\S+|\b[\w-]+\.(com|net|org|io|example)\b", re.IGNORECASE)
 
 _WORDS = {
     Locale.ES: frozenset(

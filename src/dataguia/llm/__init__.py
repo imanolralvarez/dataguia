@@ -1,7 +1,7 @@
 """AI layer: interchangeable providers, private context and validated answers."""
 
 from dataguia.llm.config import MAX_SAMPLE_ROWS, LLMConfig, ProviderKind
-from dataguia.llm.context import TablePayload, build_payload
+from dataguia.llm.context import TablePayload, build_payload, safe_name
 from dataguia.llm.ollama import OllamaProvider
 from dataguia.llm.provider import LLMError, LLMErrorCode, LLMProvider, Message
 from dataguia.llm.structured import StructuredAnswer, ask_structured
@@ -30,4 +30,5 @@ __all__ = [
     "ask_structured",
     "build_payload",
     "create_provider",
+    "safe_name",
 ]

@@ -12,6 +12,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from dataguia.advisor.models import AdvisorConfig
+from dataguia.agent.models import AgentConfig
 from dataguia.ingestion.models import IngestionLimits
 from dataguia.llm.config import LLMConfig
 from dataguia.modeling.gold_models import GoldConfig
@@ -79,6 +80,7 @@ class Settings(BaseSettings):
     advisor: AdvisorConfig = AdvisorConfig()
     llm: LLMConfig = LLMConfig()
     gold: GoldConfig = GoldConfig()
+    agent: AgentConfig = AgentConfig()
     query_timeout_seconds: float = Field(default=30, gt=0)
     query_max_rows: int = Field(default=10_000, gt=0)
     rule_similarity: float = Field(

@@ -68,6 +68,11 @@ def _is_short(text: str, max_chars: int, max_words: int) -> bool:
     return len(text) <= max_chars and len(words) <= max_words and bool(_PLAIN.fullmatch(text))
 
 
+def safe_name(name: str, fallback: str) -> str:
+    """The name of a column, unless it is long enough to be a sentence."""
+    return name if _is_short(name, MAX_NAME_CHARS, MAX_NAME_WORDS) else fallback
+
+
 def _column(profile: ColumnProfile, name: str, *, masked: bool) -> ColumnPayload:
     has_range = profile.final_type in _TYPES_WITH_RANGE and not masked
     original = profile.original

@@ -162,6 +162,11 @@ class CleaningService:
                     self._reports.popitem(last=False)
         return report
 
+    @staticmethod
+    def today() -> dt.date:
+        """Day used by every rule about dates."""
+        return _today()
+
     def _finding(self, company_id: str, table: TableInfo, finding_id: str) -> Finding:
         for finding in self.report(company_id, table).findings:
             if finding.id == finding_id:
