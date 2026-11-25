@@ -145,7 +145,12 @@
     "apply_started": "Se guardó una copia antes de aplicar",
     "applied": "Se aplicaron las decisiones",
     "apply_failed": "Algo falló al aplicar y todo volvió a como estaba",
-    "apply_undone": "Se deshizo lo último aplicado"
+    "apply_undone": "Se deshizo lo último aplicado",
+    "agent_planned": "La IA propuso un plan",
+    "agent_step": "Se midió algo para la IA",
+    "agent_recommended": "La IA recomendó una respuesta",
+    "agent_stopped": "Se detuvo la ayuda de la IA",
+    "agent_failed": "La ayuda de la IA falló"
   },
   "severity": {
     "critical": "Muy importante",
@@ -360,7 +365,8 @@
     "ai_invalid_answer": "La IA no dio una respuesta confiable, así que no la mostramos. Intenta de nuevo.",
     "model_not_ready": "Todavía falta algo para crear el modelo. Revisa los avisos de arriba.",
     "review_changed": "Algo cambió desde que abriste esta pantalla. Mira el resumen otra vez y aplica de nuevo. No se cambió nada.",
-    "nothing_to_undo": "No hay nada que deshacer."
+    "nothing_to_undo": "No hay nada que deshacer.",
+    "agent_limit": "Se acabó el tiempo de esta revisión. Pide otro plan para seguir."
   },
   "rule_names": {
     "type_conversion": "tipo de la columna",
@@ -652,5 +658,50 @@
     "comma": "Leer la coma como decimal",
     "make_positive": "Quitar el signo negativo",
     "recompute_total": "Calcular el total de nuevo"
+  },
+  "agent": {
+    "title": "Ayúdame a responder (IA)",
+    "help": "La IA revisa las preguntas y te recomienda una respuesta con su prueba. No decide nada: tú aprietas el botón de cada una.",
+    "privacy": "{model} trabaja en tu computadora. Solo ve nombres de columnas y conteos, ninguna celda.",
+    "privacy_remote": "{model} trabaja fuera de tu computadora. Solo se le mandan nombres de columnas y conteos, ninguna celda.",
+    "off": "La ayuda para responder está apagada en la configuración.",
+    "make_plan": "Proponer un plan",
+    "planning": "Pensando qué conviene revisar…",
+    "nothing": "No hay preguntas pendientes.",
+    "left_out": "{count} pregunta(s) no caben en este plan. Puedes pedir otro después.",
+    "start": "Empezar",
+    "stop": "Detener",
+    "close": "Cerrar",
+    "studying": "Revisando: {done} de {total}",
+    "recommends": "La IA recomienda: {choice}"
+  },
+  "agent_steps": {
+    "measure_option": "probar cada arreglo en una copia",
+    "compare_product": "comparar con lo usual de su producto",
+    "check_connection": "contar cuánto coinciden las tablas",
+    "check_quality": "leer las pruebas de tus números"
+  },
+  "agent_choices": {
+    "leave": "dejar como está",
+    "yes": "sí, se conectan",
+    "no": "no se conectan",
+    "ask_user": "decidirlo tú"
+  },
+  "agent_evidence": {
+    "measured": "«{option}» cambiaría {changed} fila(s), quitaría {deleted} y dejaría {emptied} celda(s) vacía(s).",
+    "usual": "En {usual} de {rows} fila(s), «{column}» es lo usual para su producto.",
+    "return": "En {both} de {rows} fila(s), la cantidad y el total son negativos, como en una devolución.",
+    "connection": "Coincide el {percent} % de los valores.",
+    "quality": "Pasaron {passed} de {total} pruebas de tus números."
+  },
+  "agent_notes": {
+    "model_failed": "La IA no dio una respuesta confiable. Esto es lo que se midió.",
+    "not_measured": "La IA sugirió algo que no se probó, así que no lo recomendamos.",
+    "empties_cells": "Ese arreglo borra valores. Eso solo lo puedes decidir tú.",
+    "deletes_rows": "Ese arreglo quita filas. Eso solo lo puedes decidir tú.",
+    "changes_nothing": "Ese arreglo no cambiaría nada todavía.",
+    "looks_like_return": "Parece una devolución. Quitar el signo la convertiría en una venta.",
+    "only_you_know": "Los datos no alcanzan para saberlo. Solo tú conoces la respuesta.",
+    "weak_connection": "Las tablas coinciden poco. Revísalo antes de conectarlas."
   }
 }

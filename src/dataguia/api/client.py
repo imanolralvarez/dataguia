@@ -12,6 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from dataguia.advisor import Advice
 from dataguia.advisor.explain import Explanation
+from dataguia.agent.models import AgentRun, Recommendation
 from dataguia.api.ai import AIStatus, ExplainRequest
 from dataguia.api.review import UndoStatus
 from dataguia.api.schemas import HealthResponse, TablePreview
@@ -222,6 +223,23 @@ class ApiClient:
             json=request.model_dump(mode="json"),
             timeout=AI_TIMEOUT_SECONDS,
         )
+
+    def agent_plan(self, company: str, language: Locale) -> AgentRun:
+        """Ask the agent what it would check."""
+        body = {"language": language.value}
+        path = ("agent", "runs")
+        return self._get(AgentRun, "POST", company, *path, json=body, timeout=AI_TIMEOUT_SECONDS)
+
+    def agent_ask(self, company: str, run: str, key: str) -> Recommendation:
+        """Let the agent study a question of its plan."""
+        path = ("agent", "runs", run, "question")
+        return self._get(
+            Recommendation, "POST", company, *path, json={"key": key}, timeout=AI_TIMEOUT_SECONDS
+        )
+
+    def agent_stop(self, company: str, run: str) -> None:
+        """Stop and forget a run of the agent."""
+        self._send("DELETE", company, "agent", "runs", run)
 
     # ------------------------------------------------------------ rules and audit log
 

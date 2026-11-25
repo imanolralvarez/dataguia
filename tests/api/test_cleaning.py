@@ -110,6 +110,7 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
         client.post(f"{base}/findings/{finding}/preview", json=body),
         client.put(f"{base}/findings/{finding}/decision", json=body),
         client.delete(f"{base}/findings/{finding}/decision"),
+        client.delete("/companies/otra/agent/runs/unknown"),
         client.put(
             "/companies/otra/decisions",
             json=[{"table_id": table, "finding_id": finding, "request": body}],
@@ -161,6 +162,9 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("PUT", f"{company}/model/relations"),
         ("POST", f"{company}/model/build"),
         ("PUT", f"{company}/decisions"),
+        ("POST", f"{company}/agent/runs"),
+        ("POST", f"{company}/agent/runs/{{run_id}}/question"),
+        ("DELETE", f"{company}/agent/runs/{{run_id}}"),
         ("GET", f"{company}/review"),
         ("GET", f"{company}/review/changes"),
         ("POST", f"{company}/apply"),

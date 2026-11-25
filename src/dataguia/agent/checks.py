@@ -14,6 +14,9 @@ ONLY_THE_USER_KNOWS = frozenset(
     }
 )
 
+# Both readings fit the values, so measuring can't tell them apart.
+AMBIGUOUS = frozenset({FindingCode.DATE_AMBIGUOUS, FindingCode.NUMBER_MIXED_FORMAT})
+
 
 def _find(evidence: Sequence[Evidence], code: str, **params: object) -> Evidence | None:
     for item in evidence:
@@ -38,7 +41,7 @@ def check_finding(choice: str, code: FindingCode, evidence: Sequence[Evidence]) 
     """Say why a correction can't be recommended, or ``None`` if it can."""
     if choice in (ASK_USER, LEAVE, NO):
         return None
-    if (code, choice) in ONLY_THE_USER_KNOWS:
+    if code in AMBIGUOUS or (code, choice) in ONLY_THE_USER_KNOWS:
         return "only_you_know"
     measured = _find(evidence, "measured", option=choice)
     if measured is None:

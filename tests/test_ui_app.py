@@ -4,11 +4,13 @@ import socket
 import threading
 import time
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 import pytest
 import uvicorn
+from fastapi import FastAPI
 from streamlit.testing.v1 import AppTest
 from streamlit.util import calc_hash
 
@@ -19,6 +21,7 @@ from dataguia.api.main import create_app
 from dataguia.i18n import get_translator
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.settings import Locale, Settings, get_settings
+from tests.agent.test_agent import FakeModel
 
 APP_PATH = Path(__file__).resolve().parents[1] / "ui" / "app.py"
 UNREACHABLE_URL = "http://127.0.0.1:9"
@@ -36,13 +39,12 @@ def restore_settings() -> Iterator[None]:
     get_settings.cache_clear()
 
 
-@pytest.fixture
-def api_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
+@contextmanager
+def _serve(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     """A real API server on a free local port."""
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    app = create_app(Settings(data_dir=tmp_path))
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
@@ -53,6 +55,23 @@ def api_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     yield url
     server.should_exit = True
     thread.join(timeout=10)
+
+
+@pytest.fixture
+def api_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
+    with _serve(create_app(Settings(data_dir=tmp_path)), monkeypatch) as url:
+        yield url
+
+
+@pytest.fixture
+def model() -> FakeModel:
+    return FakeModel({"connection": "yes", "coherence_total": "recompute_total"})
+
+
+@pytest.fixture
+def ai_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model: FakeModel) -> Iterator[str]:
+    with _serve(create_app(Settings(data_dir=tmp_path), llm=model), monkeypatch) as url:
+        yield url
 
 
 def _t(key: str, locale: Locale = Locale.ES, **params: object) -> str:
@@ -404,3 +423,76 @@ def test_a_change_in_another_window_stops_the_apply(api_url: str) -> None:
     with pytest.raises(ApiError, match="review_changed"):
         client.apply("mi-empresa", stale.token, None)
     assert _title(app, "review", 2)
+
+
+# ---------------------------------------------------------------- the agent
+
+
+def _open_assistant(app: AppTest) -> AppTest:
+    app.session_state["agent_mi-empresa_es_panel"] = True
+    _choose_language(app, Locale.ES)
+    return _run(app)
+
+
+def test_the_ai_is_not_contacted_until_the_panel_is_open(
+    ai_url: str, fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    ApiClient(ai_url).upload("mi-empresa", "abarroteria.xlsx", content)
+    calls = _count_calls(monkeypatch, "ai_status", "agent_plan", "agent_ask")
+    app = _open_page("review")
+    assert calls == []
+    _open_assistant(app)
+    assert calls == ["ai_status"]
+
+
+def test_the_agent_shows_its_plan_and_then_recommends(
+    ai_url: str, fixtures_dir: Path, model: FakeModel
+) -> None:
+    client = ApiClient(ai_url)
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    client.upload("mi-empresa", "abarroteria.xlsx", content)
+    app = _open_assistant(_open_page("review"))
+    _click(app, "agent_plan")
+    # Only the plan was asked: nothing runs until the user starts it.
+    assert len(model.asked) == 1
+    steps = _t("agent_steps.check_connection")
+    assert any(steps in m.value for m in app.markdown)
+    _click(app, "agent_start")
+    text = _t("agent.recommends", choice=_t("agent_choices.yes"))
+    assert any(text in m.value for m in app.markdown)
+    assert any(_t("agent_evidence.connection", percent=100) in c.value for c in app.caption)
+    # It decided nothing: the question is still there, and the button is the user's.
+    review = client.review("mi-empresa")
+    assert review.relations[0].accepted is None
+    assert not any(card.decision for table in review.tables for card in table.cards)
+    _click(app, "review_yes")
+    _click(app, "later_" + next(b.key for b in app.button if b.key.startswith("later_"))[6:])
+    assert client.review("mi-empresa").relations[0].accepted is True
+    text = _t("agent.recommends", choice=_t("groups.recompute_total"))
+    assert any(text in m.value for m in app.markdown)
+
+
+def test_what_the_agent_writes_is_escaped(
+    ai_url: str, fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.agent import test_agent
+
+    evil = {Locale.ES: "Mira ![x](y) los datos que hay en la tabla."}
+    monkeypatch.setattr(test_agent, "WHY", evil)
+    monkeypatch.setattr(test_agent, "REASON", evil)
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    ApiClient(ai_url).upload("mi-empresa", "abarroteria.xlsx", content)
+    app = _open_assistant(_open_page("review"))
+    _click(app, "agent_plan")
+    _click(app, "agent_start")
+    texts = [m.value for m in app.markdown] + [c.value for c in app.caption]
+    assert any("los datos que hay" in text for text in texts)
+    assert not any("![x](" in text for text in texts)
+
+
+def test_without_ai_the_panel_says_how_to_turn_it_on(api_url: str, fixtures_dir: Path) -> None:
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    ApiClient(api_url).upload("mi-empresa", "abarroteria.xlsx", content)
+    app = _open_assistant(_open_page("review"))
+    assert _t("errors.ai_disabled") in [i.value for i in app.info]

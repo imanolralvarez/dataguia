@@ -16,7 +16,8 @@ CONNECTION = "connection"
 class AgentConfig(BaseModel):
     """Limits of the agent. Set with ``DATAGUIA_AGENT__<NAME>``."""
 
-    enabled: bool = False
+    enabled: bool = True
+    """It also needs the AI to be on."""
     max_steps: int = Field(default=12, ge=1)
     max_seconds: float = Field(default=900, gt=0)
     max_runs: int = Field(default=32, ge=1)

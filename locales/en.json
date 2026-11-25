@@ -145,7 +145,12 @@
     "apply_started": "A copy was kept before applying",
     "applied": "The decisions were applied",
     "apply_failed": "Something failed while applying and everything went back to how it was",
-    "apply_undone": "The last apply was undone"
+    "apply_undone": "The last apply was undone",
+    "agent_planned": "The AI suggested a plan",
+    "agent_step": "Something was measured for the AI",
+    "agent_recommended": "The AI recommended an answer",
+    "agent_stopped": "The AI help was stopped",
+    "agent_failed": "The AI help failed"
   },
   "severity": {
     "critical": "Very important",
@@ -360,7 +365,8 @@
     "ai_invalid_answer": "The AI didn't give a reliable answer, so we don't show it. Try again.",
     "model_not_ready": "Something is still missing to create the model. Check the notices above.",
     "review_changed": "Something changed since you opened this screen. Look at the summary again and apply again. Nothing was changed.",
-    "nothing_to_undo": "There is nothing to undo."
+    "nothing_to_undo": "There is nothing to undo.",
+    "agent_limit": "This review ran out of time. Ask for another plan to continue."
   },
   "rule_names": {
     "type_conversion": "column type",
@@ -652,5 +658,50 @@
     "comma": "Read the comma as decimal",
     "make_positive": "Remove the minus sign",
     "recompute_total": "Calculate the total again"
+  },
+  "agent": {
+    "title": "Help me answer (AI)",
+    "help": "The AI studies the questions and recommends an answer with its proof. It decides nothing: you press the button of each one.",
+    "privacy": "{model} works on your computer. It only sees column names and counts, no cells.",
+    "privacy_remote": "{model} works outside your computer. Only column names and counts are sent, no cells.",
+    "off": "The help to answer is turned off in the settings.",
+    "make_plan": "Suggest a plan",
+    "planning": "Thinking about what to check…",
+    "nothing": "There are no pending questions.",
+    "left_out": "{count} question(s) don't fit in this plan. You can ask for another one later.",
+    "start": "Start",
+    "stop": "Stop",
+    "close": "Close",
+    "studying": "Checking: {done} of {total}",
+    "recommends": "The AI recommends: {choice}"
+  },
+  "agent_steps": {
+    "measure_option": "try each fix on a copy",
+    "compare_product": "compare with what is usual for its product",
+    "check_connection": "count how much the tables match",
+    "check_quality": "read the tests of your numbers"
+  },
+  "agent_choices": {
+    "leave": "leave it as it is",
+    "yes": "yes, they connect",
+    "no": "they don't connect",
+    "ask_user": "you decide"
+  },
+  "agent_evidence": {
+    "measured": "“{option}” would change {changed} row(s), remove {deleted} and leave {emptied} cell(s) empty.",
+    "usual": "In {usual} of {rows} row(s), “{column}” is what is usual for its product.",
+    "return": "In {both} of {rows} row(s), the quantity and the total are negative, as in a return.",
+    "connection": "{percent}% of the values match.",
+    "quality": "{passed} of {total} tests of your numbers passed."
+  },
+  "agent_notes": {
+    "model_failed": "The AI gave no reliable answer. This is what was measured.",
+    "not_measured": "The AI suggested something that wasn't tried, so we don't recommend it.",
+    "empties_cells": "That fix deletes values. Only you can decide that.",
+    "deletes_rows": "That fix removes rows. Only you can decide that.",
+    "changes_nothing": "That fix wouldn't change anything yet.",
+    "looks_like_return": "It looks like a return. Removing the sign would turn it into a sale.",
+    "only_you_know": "The data isn't enough to know. Only you know the answer.",
+    "weak_connection": "The tables match very little. Check it before connecting them."
   }
 }

@@ -3,6 +3,7 @@
 import pytest
 
 from dataguia.advisor import RULES, Cardinality
+from dataguia.agent.models import ASK_USER, LEAVE, NO, YES, Tool
 from dataguia.i18n import get_translator, placeholders
 from dataguia.ingestion import IngestionErrorCode
 from dataguia.llm import LLMErrorCode
@@ -56,6 +57,25 @@ KEYS = [
     *(f"rule_names.{c.value}" for c in FindingCode),
     *(f"fixes.{f.value}" for f in FixId),
     *(f"groups.{f.value}" for f in FixId),
+    *(f"agent_steps.{tool.value}" for tool in Tool),
+    *(f"agent_choices.{choice}" for choice in (ASK_USER, LEAVE, NO, YES)),
+    *(
+        f"agent_evidence.{code}"
+        for code in ("measured", "usual", "return", "connection", "quality")
+    ),
+    *(
+        f"agent_notes.{note}"
+        for note in (
+            "model_failed",
+            "not_measured",
+            "empties_cells",
+            "deletes_rows",
+            "changes_nothing",
+            "looks_like_return",
+            "only_you_know",
+            "weak_connection",
+        )
+    ),
     *(f"advice.{r.have.value}_{r.suggest.value}" for r in RULES),
     *(f"join_concepts.{r.join_concepts[0]}" for r in RULES),
     *(f"questions.{k.value}" for k in TableKind),
@@ -77,6 +97,7 @@ KEYS = [
             "model_not_ready",
             "review_changed",
             "nothing_to_undo",
+            "agent_limit",
             "not_found",
             "choose_an_option",
             "edited_sql_not_remembered",
@@ -108,6 +129,11 @@ KEYS = [
             "applied",
             "apply_failed",
             "apply_undone",
+            "agent_planned",
+            "agent_step",
+            "agent_recommended",
+            "agent_stopped",
+            "agent_failed",
         )
     ),
 ]

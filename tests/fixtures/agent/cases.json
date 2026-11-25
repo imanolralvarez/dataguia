@@ -1,0 +1,209 @@
+[
+ {
+  "name": "abarroteria",
+  "locale": "es",
+  "files": [
+   "abarroteria.xlsx"
+  ],
+  "expected": [
+   {
+    "problem": "connection",
+    "good": [
+     "yes"
+    ]
+   },
+   {
+    "problem": "coherence_total",
+    "good": [
+     "recompute_total"
+    ]
+   },
+   {
+    "problem": "text_similar",
+    "good": [
+     "ask_user",
+     "leave"
+    ]
+   },
+   {
+    "problem": "number_outlier",
+    "good": [
+     "ask_user",
+     "leave"
+    ]
+   },
+   {
+    "problem": "date_future",
+    "good": [
+     "ask_user"
+    ]
+   },
+   {
+    "problem": "number_negative",
+    "good": [
+     "leave",
+     "ask_user"
+    ]
+   },
+   {
+    "problem": "negative_stock",
+    "good": [
+     "ask_user"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "grocery",
+  "locale": "en",
+  "files": [
+   "abarroteria.xlsx"
+  ],
+  "expected": [
+   {
+    "problem": "connection",
+    "good": [
+     "yes"
+    ]
+   },
+   {
+    "problem": "coherence_total",
+    "good": [
+     "recompute_total"
+    ]
+   },
+   {
+    "problem": "text_similar",
+    "good": [
+     "ask_user",
+     "leave"
+    ]
+   },
+   {
+    "problem": "number_outlier",
+    "good": [
+     "ask_user",
+     "leave"
+    ]
+   },
+   {
+    "problem": "date_future",
+    "good": [
+     "ask_user"
+    ]
+   },
+   {
+    "problem": "number_negative",
+    "good": [
+     "leave",
+     "ask_user"
+    ]
+   },
+   {
+    "problem": "negative_stock",
+    "good": [
+     "ask_user"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "devolucion_y_total_malo",
+  "locale": "es",
+  "files": [
+   "mezcla.csv"
+  ],
+  "expected": [
+   {
+    "problem": "number_negative",
+    "good": [
+     "leave",
+     "ask_user"
+    ]
+   },
+   {
+    "problem": "coherence_total",
+    "good": [
+     "recompute_total"
+    ]
+   },
+   {
+    "problem": "number_outlier",
+    "good": [
+     "ask_user",
+     "leave"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "signo_mal_escrito",
+  "locale": "es",
+  "files": [
+   "signo.csv"
+  ],
+  "expected": [
+   {
+    "problem": "number_negative",
+    "good": [
+     "make_positive",
+     "ask_user"
+    ]
+   },
+   {
+    "problem": "coherence_total",
+    "good": [
+     "recompute_total"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fechas_ambiguas",
+  "locale": "es",
+  "files": [
+   "ambiguas.csv"
+  ],
+  "expected": [
+   {
+    "problem": "date_ambiguous",
+    "good": [
+     "ask_user"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "conexion_debil",
+  "locale": "en",
+  "files": [
+   "mezcla.csv",
+   "otro_inventario.csv"
+  ],
+  "expected": [
+   {
+    "problem": "connection",
+    "good": [
+     "ask_user",
+     "no"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ordenes_en_el_encabezado",
+  "locale": "es",
+  "files": [
+   "ordenes.csv"
+  ],
+  "expected": [
+   {
+    "problem": "number_negative",
+    "good": [
+     "leave",
+     "ask_user"
+    ]
+   }
+  ]
+ }
+]

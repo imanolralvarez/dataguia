@@ -20,6 +20,8 @@ class AIStatus(BaseModel):
     problem: LLMErrorCode | None
     local: bool = True
     """Whether the data stays on this computer."""
+    agent: bool = False
+    """Whether the agent can be used now."""
 
 
 class ExplainRequest(BaseModel):
@@ -42,6 +44,7 @@ def ai_status(container: ContainerDep) -> AIStatus:
         model=provider.model,
         problem=problem,
         local=provider.is_local,
+        agent=problem is None and container.agent.is_enabled,
     )
 
 

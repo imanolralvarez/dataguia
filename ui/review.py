@@ -6,7 +6,9 @@ from dataclasses import dataclass
 
 import streamlit as st
 
+from assistant import Assistant
 from cards import CardView, chosen_option, draw_samples
+from dataguia.agent.models import finding_key, relation_key
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import (
     Action,
@@ -44,6 +46,7 @@ class ReviewScreen:
         self._client = client
         self._company = company
         self._review = review
+        self._assistant = Assistant(client, company, review)
         self._safe = [(table, card) for table in review.tables for card in safe_cards(table)]
         self._safe_ids = {(table.table_id, card.finding.id) for table, card in self._safe}
 
@@ -51,6 +54,8 @@ class ReviewScreen:
         """Draw the four parts of the screen."""
         self._draw_ready()
         questions = self._questions()
+        if questions:
+            self._assistant.draw()
         self._draw_questions(questions)
         self._draw_notices()
         self._draw_apply(len(questions))
@@ -102,8 +107,8 @@ class ReviewScreen:
             is_safe = (table.table_id, card.finding.id) in self._safe_ids
             if card.decision is None and card.finding.options and not is_safe:
                 view = CardView(self._client, self._company, table.table_id, card)
-                key = f"{table.table_id}_{card.finding.id}"
-                draw = lambda view=view, name=table.table_name: view.draw_question(name)  # noqa: E731
+                key = finding_key(table.table_id, card.finding.id)
+                draw = lambda view=view, table=table, key=key: self._ask(view, table, key)  # noqa: E731
                 questions.append(_Question(key, draw))
         return questions
 
@@ -128,12 +133,17 @@ class ReviewScreen:
                 later.add(question.key)
                 st.rerun()
 
+    def _ask(self, view: CardView, table: Diagnosis, key: str) -> None:
+        self._assistant.draw_recommendation(key, table)
+        view.draw_question(table.table_name)
+
     def _relation_key(self, item: RelationStatus) -> str:
         link = item.relation
         ends = (link.left_table, link.left_column, link.right_table, link.right_column)
         return "_".join((self._company, *ends))
 
     def _ask_relation(self, item: RelationStatus) -> None:
+        self._assistant.draw_recommendation(relation_key(item.relation))
         st.write(f"**{t('review.relation_question')}**")
         draw_relation(self._client, self._company, item, key="review")
 

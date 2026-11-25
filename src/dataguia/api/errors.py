@@ -3,6 +3,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from dataguia.agent.models import AgentLimitError
 from dataguia.ingestion import IngestionError, IngestionErrorCode
 from dataguia.llm import LLMError
 from dataguia.modeling.decisions import InvalidDecisionError
@@ -54,6 +55,10 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(NothingToUndoError)
     def nothing_to_undo(_: Request, __: NothingToUndoError) -> JSONResponse:
         return error_response(409, "nothing_to_undo")
+
+    @app.exception_handler(AgentLimitError)
+    def agent_limit(_: Request, __: AgentLimitError) -> JSONResponse:
+        return error_response(409, "agent_limit")
 
     @app.exception_handler(InvalidDecisionError)
     def invalid_decision(_: Request, exc: InvalidDecisionError) -> JSONResponse:
