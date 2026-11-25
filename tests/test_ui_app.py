@@ -5,10 +5,12 @@ import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 import uvicorn
 from streamlit.testing.v1 import AppTest
+from streamlit.util import calc_hash
 
 from dataguia.advisor.explain import Explanation
 from dataguia.api.ai import AIStatus
@@ -66,6 +68,49 @@ def _run(app: AppTest | None = None) -> AppTest:
     app = (app or AppTest.from_file(str(APP_PATH))).run(timeout=TIMEOUT)
     assert not app.exception
     return app
+
+
+def _open_page(page: str, app: AppTest | None = None) -> AppTest:
+    """Open a screen by its address. AppTest only knows how to switch file pages."""
+    app = app or _run()
+    _choose_language(app, Locale.ES)
+    app._page_hash = calc_hash(page)
+    return _run(app)
+
+
+def _count_calls(monkeypatch: pytest.MonkeyPatch, *names: str) -> list[str]:
+    """Record which API calls the page makes."""
+    calls: list[str] = []
+    for name in names:
+        original = getattr(ApiClient, name)
+
+        def spy(self: ApiClient, *args: object, _n: str = name, _o: Any = original) -> object:
+            calls.append(_n)
+            return _o(self, *args)
+
+        monkeypatch.setattr(ApiClient, name, spy)
+    return calls
+
+
+def test_only_the_open_screen_asks_for_data(
+    api_url: str, fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)
+    calls = _count_calls(
+        monkeypatch,
+        "diagnose",
+        "preview_table",
+        "model_status",
+        "advice",
+        "ai_status",
+        "list_audit",
+    )
+    app = _run()
+    assert calls == ["diagnose"]
+    calls.clear()
+    _open_page("audit", app)
+    assert calls == ["list_audit"]
 
 
 def test_unreachable_api_shows_a_clear_message(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -135,14 +180,14 @@ def test_advisor_explains_connections_and_recommendations(api_url: str) -> None:
     sales = "Fecha,SKU,Cantidad,Total\n15/03/2026,A01,1,5\n16/03/2026,A02,2,6\n"
     client.upload("mi-empresa", "ventas.csv", sales.encode())
     client.upload("mi-empresa", "inventario.csv", b"Cod_Art,Existencias\nA01,10\nA02,20\n")
-    texts = [m.value for m in _run().markdown]
+    texts = [m.value for m in _open_page("advisor").markdown]
     assert any(_t("advice.sales_customers") in text for text in texts)
     assert any("inventario" in text and "ventas" in text for text in texts)
 
 
 def test_without_ai_the_advisor_says_how_to_turn_it_on(api_url: str) -> None:
     ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
-    assert _t("errors.ai_disabled") in [i.value for i in _run().info]
+    assert _t("errors.ai_disabled") in [i.value for i in _open_page("advisor").info]
 
 
 def test_text_written_by_the_ai_is_escaped(api_url: str, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -156,7 +201,7 @@ def test_text_written_by_the_ai_is_escaped(api_url: str, monkeypatch: pytest.Mon
     monkeypatch.setattr(ApiClient, "ai_status", lambda _: status)
     monkeypatch.setattr(ApiClient, "explain", lambda *_: explanation)
     ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
-    app = _run()
+    app = _open_page("advisor")
     app.button(key="ai_button").click()
     _choose_language(app, Locale.ES)
     _run(app)
@@ -174,7 +219,7 @@ def test_model_tab_from_connection_to_numbers(api_url: str, fixtures_dir: Path) 
                 request = DecisionRequest(action=Action.ACCEPT)
                 client.decide("mi-empresa", table.id, card.finding.id, request)
         client.build_silver("mi-empresa", table.id)
-    app = _run()
+    app = _open_page("model")
     for key in ("rel_yes_0", "build_model"):
         app.button(key=key).click()
         _choose_language(app, Locale.ES)
@@ -188,7 +233,7 @@ def test_model_tab_from_connection_to_numbers(api_url: str, fixtures_dir: Path) 
 
 def test_model_tab_says_what_is_missing(api_url: str) -> None:
     ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,SKU,Total\n15/03/2026,A1,5\n")
-    app = _run()
+    app = _open_page("model")
     assert _t("model_problems.no_silver", table="v") in [e.value for e in app.error]
     assert app.button(key="build_model").disabled
 
@@ -225,4 +270,4 @@ def test_currency_symbol_is_configurable(api_url: str, monkeypatch: pytest.Monke
             client.decide("mi-empresa", table.id, card.finding.id, request)
     client.build_silver("mi-empresa", table.id)
     client.build_model("mi-empresa", None)
-    assert "US$ 5.00" in {m.value for m in _run().metric}
+    assert "US$ 5.00" in {m.value for m in _open_page("model").metric}

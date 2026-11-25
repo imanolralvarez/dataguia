@@ -1,7 +1,11 @@
 """Streamlit UI. Run with ``uv run streamlit run ui/app.py``.
 
+Each screen is a page with its own address, so only the open one asks the API for data.
+
 Every visible text comes from ``locales/``; data always comes from the API.
 """
+
+from collections.abc import Callable
 
 import streamlit as st
 
@@ -38,16 +42,23 @@ def draw_upload(client: ApiClient, company: str) -> None:
         st.success(t("upload.success", name=name, count=len(result.tables)))
 
 
+def draw_preview(client: ApiClient, company: str, table: TableInfo) -> None:
+    """First rows, exactly as they came in the file."""
+    preview = client.preview_table(company, table.id)
+    columns = zip(*preview.rows, strict=True) if preview.rows else [[]] * len(preview.columns)
+    st.dataframe(dict(zip(preview.columns, map(list, columns), strict=True)), hide_index=True)
+
+
 def draw_table(client: ApiClient, company: str, table: TableInfo, diagnosis: Diagnosis) -> None:
     """Origin, first rows and column details."""
     if table.header_row is None:
         st.caption(t("tables.origin_no_header", rows=table.row_count))
     else:
         st.caption(t("tables.origin", rows=table.row_count, header=table.header_row))
-    with st.expander(t("tables.preview")):
-        preview = client.preview_table(company, table.id)
-        columns = zip(*preview.rows, strict=True) if preview.rows else [[]] * len(preview.columns)
-        st.dataframe(dict(zip(preview.columns, map(list, columns), strict=True)), hide_index=True)
+    section = st.expander(t("tables.preview"), key=f"rows_{table.id}", on_change="rerun")
+    if section.open:
+        with section:
+            draw_preview(client, company, table)
     with st.expander(t("tables.columns")):
         st.caption(t("tables.renamed"))
         profiles = diagnosis.columns
@@ -180,8 +191,39 @@ def draw_audit(client: ApiClient, company: str) -> None:
         },
         hide_index=True,
     )
-    script = client.audit_sql(company)
-    st.download_button(t("audit_view.download"), script, file_name=f"{company}.sql")
+    # The script is only made when the user asks for it.
+    st.download_button(
+        t("audit_view.download"),
+        lambda: client.audit_sql(company),
+        file_name=f"{company}.sql",
+        mime="application/sql",
+        on_click="ignore",
+    )
+
+
+def build_pages(client: ApiClient, company: str) -> list[st.Page]:
+    """Every screen. The address is the same in every language."""
+
+    def page(path: str, title: str, draw: Callable[[], None], default: bool = False) -> st.Page:
+        def safe_draw() -> None:
+            try:
+                draw()
+            except ApiError as error:
+                st.error(error_text(error))
+
+        return st.Page(safe_draw, title=title, url_path=path, default=default)
+
+    return [
+        page("data", t("data_tab"), lambda: draw_data(client, company), default=True),
+        page("model", t("model.title"), lambda: draw_model(client, company)),
+        page(
+            "advisor",
+            t("advisor.title"),
+            lambda: draw_advisor(client, company, client.list_tables(company)),
+        ),
+        page("rules", t("rules.title"), lambda: draw_rules(client, company)),
+        page("audit", t("audit_view.title"), lambda: draw_audit(client, company)),
+    ]
 
 
 def main() -> None:
@@ -197,35 +239,14 @@ def main() -> None:
         company = st.text_input(
             t("company.label"), value=DEFAULT_COMPANY, help=t("company.help")
         ).strip()
+    client = ApiClient(settings.api_base_url)
+    current = st.navigation(build_pages(client, company), position="top")
     st.title(t("app.title"))
     st.write(t("app.tagline"))
-
-    client = ApiClient(settings.api_base_url)
     if client.health() is None:
         st.error(t("health.api_down", url=settings.api_base_url))
         return
-    data, model, advisor, rules, audit = st.tabs(
-        [
-            t("data_tab"),
-            t("model.title"),
-            t("advisor.title"),
-            t("rules.title"),
-            t("audit_view.title"),
-        ]
-    )
-    try:
-        with data:
-            draw_data(client, company)
-        with model:
-            draw_model(client, company)
-        with advisor:
-            draw_advisor(client, company, client.list_tables(company))
-        with rules:
-            draw_rules(client, company)
-        with audit:
-            draw_audit(client, company)
-    except ApiError as error:
-        st.error(error_text(error))
+    current.run()
 
 
 main()
