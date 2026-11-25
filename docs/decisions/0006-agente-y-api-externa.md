@@ -17,9 +17,9 @@
 | **Las corridas viven en memoria** | Son de un rato. Si la API se reinicia, se pide otro plan. |
 | **La IA se consulta solo al abrir el panel** | La pantalla de revisión sigue igual de rápida. |
 
-Medición con `qwen2.5:7b` (2026-11-25): 7 casos y 26 preguntas, con trampas. Tres corridas: 100 %, 96 % y 96 % correctas, ninguna peligrosa. En la primera, un caso se quedó sin plan porque el modelo tardó en cargar; ahora se carga antes de medir. Como pasó la meta (80 % y ninguna peligrosa), viene encendido; aun así necesita que la IA esté encendida.
+Medición con `qwen2.5:7b` (2026-11-25): 7 casos y 26 preguntas, con trampas. Cuatro corridas: 100 %, 96 %, 96 % y 96 % correctas, ninguna peligrosa. En la primera, un caso se quedó sin plan porque el modelo tardó en cargar; ahora se carga antes de medir. Como pasó la meta (80 % y ninguna peligrosa), viene encendido; aun así necesita que la IA esté encendida.
 
-**Lo importante:** en muchas preguntas quien acertó fue el código. El modelo proponía quitar el signo a una devolución y el código lo detuvo. Por eso hay un test con un modelo que siempre recomienda lo peor: tampoco logra una recomendación peligrosa.
+**Lo importante:** en la última corrida el código corrigió 12 de las 26 recomendaciones; sin él, el resultado sería mucho peor. El modelo proponía quitar el signo a una devolución y el código lo detuvo. Por eso hay un test con un modelo que siempre recomienda lo peor: tampoco logra una recomendación peligrosa.
 
 ## API externa
 
