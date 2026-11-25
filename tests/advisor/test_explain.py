@@ -231,3 +231,14 @@ def test_the_model_gets_the_facts_of_each_recommendation(tmp_path: Path, locale:
     container, table = _container(tmp_path, provider)
     _explain(container, table, locale=locale)
     assert get_translator().t("advice.sales_inventory", locale) in provider.asked[0][0].content
+
+
+def test_what_the_company_already_has_is_not_recommended(tmp_path: Path) -> None:
+    provider = FakeProvider(_answer(recommendations=[]))
+    container, table = _container(tmp_path, provider)
+    container.uploads.load("acme", "ana", "inv.csv", b"SKU,Existencias\nA001,5\nA002,6\n")
+    container.uploads.load("otra", "eva", "cli.csv", b"Cliente,Telefono\nAna,6000-1234\n")
+    _explain(container, table)
+    kinds = _schema(provider)["ExplainedRecommendation"]["properties"]["kind"]["enum"]
+    # Inventory is already there; the customers belong to another company.
+    assert kinds == ["products", "customers", "expenses"]

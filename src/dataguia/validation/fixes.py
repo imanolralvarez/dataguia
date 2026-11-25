@@ -85,6 +85,13 @@ def drop_duplicates(names: Sequence[str]) -> str:
     return exp.delete(TARGET, where=where, dialect=DIALECT).sql(DIALECT)
 
 
+def drop_rows(rows: Iterable[int]) -> str:
+    """Remove specific rows."""
+    numbers = ", ".join(str(int(row)) for row in sorted(rows))
+    where = f"{ROW_COLUMN} IN ({numbers})"
+    return exp.delete(TARGET, where=where, dialect=DIALECT).sql(DIALECT)
+
+
 def clear(name: str, rows: Iterable[int]) -> str:
     """Leave the cell empty in specific rows."""
     numbers = ", ".join(str(int(row)) for row in sorted(rows))

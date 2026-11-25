@@ -186,7 +186,11 @@ class ExplainService:
         data = self._uploads.read_rows(company_id, table_id).columns
         payload = build_payload(report, data, self._config, mask_sensitive=mask_sensitive)
         table = AdvisorTable(info.id, info.name, report.kind.kind, report.columns, data)
-        allowed = recommend([table])
+        kinds = {
+            self._cleaning.report(company_id, other).kind.kind
+            for other in self._uploads.list_tables(company_id)
+        }
+        allowed = recommend([table], kinds)
         sent = {
             "table": info.name,
             "provider": provider.name,

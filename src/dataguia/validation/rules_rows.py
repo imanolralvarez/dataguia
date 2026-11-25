@@ -39,6 +39,33 @@ def duplicate_row_numbers(ctx: TableContext) -> dict[int, int]:
     return copies
 
 
+def check_totals(ctx: TableContext) -> list[Finding]:
+    """Subtotals and totals mixed with the data: adding the column would count them."""
+    totals = ctx.total_rows
+    if not totals:
+        return []
+    labels = set(totals.values())
+    names = [p.name for p in ctx.profiles if any(value in labels for _, value in ctx.cells(p.name))]
+    option = FixOption(
+        id=FixId.DROP_TOTALS,
+        sql=[fixes.drop_rows(totals)],
+        is_default=True,
+        reusable=False,
+    )
+    return [
+        Finding(
+            code=FindingCode.TOTAL_ROWS,
+            severity=Severity.CRITICAL,
+            columns=names,
+            affected_rows=len(totals),
+            examples=ctx.examples(totals.items()),
+            options=[option] if len(totals) <= ctx.config.max_rows_per_fix else [],
+            confidence=0.9,
+            rows=frozenset(totals),
+        )
+    ]
+
+
 def check_duplicates(ctx: TableContext) -> list[Finding]:
     """Identical rows, shown side by side with the original."""
     copies = duplicate_row_numbers(ctx)
@@ -113,6 +140,7 @@ def check_keys(ctx: TableContext) -> list[Finding]:
                 )
             )
         present = {row for row, _ in ctx.cells(profile.name)}
+        present |= ctx.total_rows.keys()
         empty = [row for row in ctx.row_numbers if row not in present]
         if empty:
             findings.append(

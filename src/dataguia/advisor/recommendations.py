@@ -1,6 +1,6 @@
 """Which other tables are worth uploading, following the rules of the plan."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from dataguia.advisor.models import AdvisorTable, Recommendation
@@ -43,9 +43,14 @@ def _join_column(table: AdvisorTable, concepts: Sequence[str]) -> str | None:
     return None
 
 
-def recommend(tables: Sequence[AdvisorTable]) -> list[Recommendation]:
-    """Recommend only what the user doesn't have yet, each thing once."""
-    have = {table.kind for table in tables}
+def recommend(
+    tables: Sequence[AdvisorTable], already: Collection[TableKind | None] = ()
+) -> list[Recommendation]:
+    """Recommend only what the user doesn't have yet, each thing once.
+
+    ``already`` adds kinds the user has in tables that aren't being looked at.
+    """
+    have = {table.kind for table in tables} | set(already)
     advice: dict[tuple[TableKind, TableKind], Recommendation] = {}
     for rule in RULES:
         if rule.suggest in have:

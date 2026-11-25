@@ -178,7 +178,8 @@
     "point": "El punto separa los decimales (1,234.56)",
     "comma": "La coma separa los decimales (1.234,56)",
     "make_positive": "Quitar el signo negativo",
-    "recompute_total": "Calcular el total de nuevo (cantidad por precio)"
+    "recompute_total": "Calcular el total de nuevo (cantidad por precio)",
+    "drop_totals": "Quitar las filas de totales"
   },
   "findings": {
     "type_conversion": {
@@ -305,6 +306,11 @@
       "title": "{column} tiene existencias negativas",
       "message": "{affected} producto(s) tienen «{column}» por debajo de cero.",
       "why": "Suele indicar ventas registradas sin su compra o un conteo pendiente."
+    },
+    "total_rows": {
+      "title": "Hay filas de totales mezcladas con tus datos",
+      "message": "{affected} fila(s) son subtotales o totales, no datos.",
+      "why": "Si sumas la columna, esas filas se cuentan otra vez y el resultado sale mucho más alto."
     }
   },
   "errors": {
@@ -368,7 +374,8 @@
     "empty_key": "códigos vacíos",
     "coherence_total": "totales que no cuadran",
     "coherence_dates": "fechas en orden incorrecto",
-    "negative_stock": "existencias negativas"
+    "negative_stock": "existencias negativas",
+    "total_rows": "filas de totales"
   },
   "data_tab": "Mis datos",
   "advisor": {

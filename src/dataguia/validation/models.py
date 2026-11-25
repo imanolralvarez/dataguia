@@ -22,6 +22,7 @@ class ValidationConfig(BaseModel):
     key_unique_ratio: float = Field(default=0.95, gt=0, le=1)
     coherence_tolerance: float = Field(default=0.01, ge=0)
     coherence_max_ratio: float = Field(default=0.5, gt=0, le=1)
+    total_row_empty_ratio: float = Field(default=1 / 3, gt=0, le=1)
     max_examples: int = Field(default=6, ge=1)
     max_rows_per_fix: int = Field(default=1000, ge=1)
     weight_completeness: float = 0.35
@@ -78,6 +79,7 @@ class FindingCode(StrEnum):
     TEXT_VARIANTS = "text_variants"
     TEXT_SIMILAR = "text_similar"
     CATALOG_UNKNOWN = "catalog_unknown"
+    TOTAL_ROWS = "total_rows"
     DUPLICATE_ROWS = "duplicate_rows"
     DUPLICATE_KEY = "duplicate_key"
     EMPTY_KEY = "empty_key"
@@ -89,6 +91,7 @@ class FindingCode(StrEnum):
 class FixId(StrEnum):
     """Every correction the app knows how to propose. Labels are ``fixes.<id>``."""
 
+    DROP_TOTALS = "drop_totals"
     TRIM = "trim"
     UNIFY = "unify"
     USE_CATALOG = "use_catalog"
@@ -103,9 +106,11 @@ class FixId(StrEnum):
     RECOMPUTE_TOTAL = "recompute_total"
 
 
-# Corrections run in this order, whatever order the user approves them: first the text
-# is tidied up, then duplicates go away, then types change, then numbers are computed.
+# Corrections run in this order, whatever order the user approves them: first the rows
+# that aren't data go away, then the text is tidied up, then duplicates go away, then
+# types change, then numbers are computed.
 FIX_STAGE: dict[FixId, int] = {
+    FixId.DROP_TOTALS: 0,
     FixId.TRIM: 1,
     FixId.UNIFY: 2,
     FixId.USE_CATALOG: 2,

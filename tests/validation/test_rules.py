@@ -155,6 +155,22 @@ CASES: list[tuple[Code, str, Data, Data]] = [
         {"a": ["1", "2", "1"], "b": ["x", "y", "z"]},
     ),
     (
+        Code.TOTAL_ROWS,
+        "producto",
+        {
+            "fecha": ["15/03/2026", "16/03/2026", None],
+            "producto": ["Arroz", "Aceite", "SUBTOTAL"],
+            "cliente": ["Ana", "Luis", None],
+            "total": ["5", "6", "11"],
+        },
+        {
+            "fecha": ["15/03/2026", "16/03/2026"],
+            "producto": ["Total Cereal", "Subtotal"],
+            "cliente": ["Ana", "Luis"],
+            "total": ["5", "6"],
+        },
+    ),
+    (
         Code.DUPLICATE_KEY,
         "id",
         {"id": [f"A{i}" for i in range(40)] + ["A1"], "n": [str(i) for i in range(41)]},
@@ -364,3 +380,66 @@ def test_report_includes_profile_and_kind() -> None:
     report = validate({"fecha": ["15/03/2026"], "cliente": ["Ana"], "total": ["5"]})
     assert report.kind.kind is TableKind.SALES
     assert [c.name for c in report.columns] == ["fecha", "cliente", "total"]
+
+
+TOTAL_LABELS = [
+    "SUBTOTAL",
+    "Sub-total:",
+    "sub total",
+    "TOTAL GENERAL",
+    "Total",
+    "Totales",
+    "Gran Total",
+    "Grand total",
+    "Total enero",
+]
+
+
+@pytest.mark.parametrize("label", TOTAL_LABELS)
+def test_every_way_to_write_a_total(label: str) -> None:
+    data: Data = {"a": ["x", "y", label], "b": ["1", "2", None], "c": ["1", "2", "3"]}
+    assert find(validate(data), Code.TOTAL_ROWS) is not None
+
+
+@pytest.mark.parametrize("label", ["Totalmente", "Totem", "El total", "Arroz"])
+def test_other_words_are_not_totals(label: str) -> None:
+    data: Data = {"a": ["x", "y", label], "b": ["1", "2", None], "c": ["1", "2", "3"]}
+    assert find(validate(data), Code.TOTAL_ROWS) is None
+
+
+def test_removing_totals_leaves_the_real_rows() -> None:
+    data: Data = {"a": ["x", "TOTAL", "y"], "b": ["1", None, "2"], "c": ["1", "3", "2"]}
+    finding = find(validate(data), Code.TOTAL_ROWS)
+    assert finding is not None
+    assert finding.default_option is not None
+    assert run_sql(data, finding.default_option.sql) == [("x", "1", "1"), ("y", "2", "2")]
+    assert not finding.default_option.reusable
+
+
+def test_totals_are_not_reported_again_as_empty_keys() -> None:
+    data: Data = {
+        "id": [*[f"A{i}" for i in range(40)], None],
+        "nombre": [*[f"N{i}" for i in range(40)], "TOTAL"],
+        "x": [*["a"] * 40, None],
+        "n": [*[str(i) for i in range(40)], "9999"],
+    }
+    report = validate(data)
+    assert find(report, Code.TOTAL_ROWS) is not None
+    assert find(report, Code.EMPTY_KEY) is None
+    assert find(report, Code.NUMBER_OUTLIER) is None
+
+
+@pytest.mark.parametrize(
+    ("values", "spelling"),
+    [
+        (["ROSA", "ROSA", "ROSA", "Rosa"], "Rosa"),
+        (["rosa", "rosa", "Rosa"], "Rosa"),
+        (["ROSA", "ROSA", "rosa"], "ROSA"),
+    ],
+)
+def test_normal_capitals_are_preferred(values: list[str | None], spelling: str) -> None:
+    data: Data = {"vendedor": values}
+    finding = find(validate(data), Code.TEXT_VARIANTS)
+    assert finding is not None
+    assert finding.default_option is not None
+    assert set(column_after(data, finding.default_option.sql)) == {spelling}

@@ -20,6 +20,7 @@ from dataguia.validation.rules_rows import (
     check_coherence,
     check_duplicates,
     check_keys,
+    check_totals,
     duplicate_row_numbers,
 )
 from dataguia.validation.rules_types import check_types
@@ -32,6 +33,7 @@ from dataguia.validation.rules_values import (
 )
 
 RULES: tuple[Rule, ...] = (
+    check_totals,
     check_types,
     check_dates,
     check_numbers,
@@ -46,6 +48,7 @@ RULES: tuple[Rule, ...] = (
 # Findings that make the data inconsistent, even if each cell has a valid type.
 _INCONSISTENT = frozenset(
     {
+        FindingCode.TOTAL_ROWS,
         FindingCode.DATE_MIXED_FORMATS,
         FindingCode.DATE_EXCEL_SERIAL,
         FindingCode.DATE_FUTURE,

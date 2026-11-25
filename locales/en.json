@@ -178,7 +178,8 @@
     "point": "The point separates the decimals (1,234.56)",
     "comma": "The comma separates the decimals (1.234,56)",
     "make_positive": "Remove the minus sign",
-    "recompute_total": "Calculate the total again (quantity times price)"
+    "recompute_total": "Calculate the total again (quantity times price)",
+    "drop_totals": "Remove the total rows"
   },
   "findings": {
     "type_conversion": {
@@ -305,6 +306,11 @@
       "title": "{column} has negative stock",
       "message": "{affected} product(s) have “{column}” below zero.",
       "why": "It usually means sales recorded without their purchase, or a pending count."
+    },
+    "total_rows": {
+      "title": "There are total rows mixed with your data",
+      "message": "{affected} row(s) are subtotals or totals, not data.",
+      "why": "If you add up the column, those rows are counted again and the result is much higher."
     }
   },
   "errors": {
@@ -368,7 +374,8 @@
     "empty_key": "empty codes",
     "coherence_total": "totals that don't match",
     "coherence_dates": "dates in the wrong order",
-    "negative_stock": "negative stock"
+    "negative_stock": "negative stock",
+    "total_rows": "total rows"
   },
   "data_tab": "My data",
   "advisor": {

@@ -1,14 +1,19 @@
 """The table under validation, plus helpers every rule needs."""
 
 import datetime as dt
+import re
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from functools import cached_property
 
 from dataguia.profiling.column import ColumnProfile
 from dataguia.profiling.dates import ParsedDate, parse_date
 from dataguia.profiling.numbers import parse_number
 from dataguia.profiling.types import NUMERIC_TYPES, ValueType
+from dataguia.profiling.values import normalize_text
 from dataguia.validation.models import Example, Finding, ValidationConfig
+
+_TOTAL_LABEL = re.compile(r"(sub[ -]?|gran |grand )?total(es)?\b.*")
 
 Cell = tuple[int, str]
 """Row number and text of a non-empty cell."""
@@ -23,6 +28,25 @@ class TableContext:
     row_numbers: Sequence[int]
     config: ValidationConfig
     today: dt.date
+
+    @cached_property
+    def total_rows(self) -> dict[int, str]:
+        """Row number and label of the rows that only add up others.
+
+        They say "total" and leave many cells empty, unlike a product called that way.
+        """
+        minimum = len(self.profiles) * self.config.total_row_empty_ratio
+        found: dict[int, str] = {}
+        columns = [self.data[p.name] for p in self.profiles]
+        for number, row in zip(self.row_numbers, zip(*columns, strict=True), strict=True):
+            present = [value for value in row if value is not None and value.strip()]
+            if len(row) - len(present) < minimum:
+                continue
+            for value in present:
+                if _TOTAL_LABEL.fullmatch(normalize_text(value)):
+                    found[number] = value
+                    break
+        return found
 
     def cells(self, column: str) -> Iterator[Cell]:
         """Non-empty cells of a column with their row numbers."""

@@ -130,7 +130,7 @@ def check_dates(ctx: TableContext) -> list[Finding]:
 
 def _outliers(ctx: TableContext, profile: ColumnProfile) -> tuple[list[Cell], float, float]:
     """Values far outside the usual range (interquartile rule)."""
-    numbers = ctx.numbers(profile)
+    numbers = [n for n in ctx.numbers(profile) if n[0] not in ctx.total_rows]
     if len(numbers) < ctx.config.outlier_min_values:
         return [], 0.0, 0.0
     q1, _, q3 = statistics.quantiles((n for _, _, n in numbers), n=4)
@@ -264,14 +264,19 @@ def check_whitespace(ctx: TableContext) -> list[Finding]:
 
 
 def _choose_spelling(forms: Counter[str], catalog: Mapping[str, str]) -> str:
-    """Official spelling if there is one; otherwise the most used, preferring accents."""
+    """Official spelling if there is one; otherwise the most used.
+
+    Normal capitals ("Rosa") win over all capitals or none, even if they are less used.
+    """
     official = catalog.get(normalize_text(next(iter(forms))))
     if official:
         return official
     tidy: Counter[str] = Counter()
     for form, times in forms.items():
         tidy[" ".join(form.split())] += times
-    return max(tidy, key=lambda f: (tidy[f], not f.isascii(), not f.isupper(), f))
+    return max(
+        tidy, key=lambda f: (not f.isupper() and not f.islower(), tidy[f], not f.isascii(), f)
+    )
 
 
 def _unify_sql(column: str, spelling: str, forms: Iterable[str]) -> str | None:
