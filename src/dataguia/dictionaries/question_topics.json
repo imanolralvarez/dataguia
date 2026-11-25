@@ -1,0 +1,51 @@
+{
+  "advice": {
+    "words": ["reorden", "reabastec", "debo", "deberia", "conviene", "reorder", "restock", "should"],
+    "concepts": []
+  },
+  "future": {
+    "words": [
+      "proximo", "proxima", "futuro", "pronostic", "vendere", "ganare", "next", "future",
+      "forecast"
+    ],
+    "concepts": []
+  },
+  "will": {
+    "words": ["will"],
+    "exact": true,
+    "concepts": []
+  },
+  "stock": {
+    "words": ["inventario", "existencia", "stock", "bodega", "inventory", "queda", "quedan"],
+    "concepts": ["stock"]
+  },
+  "profit": {
+    "words": ["gananci", "margen", "utilidad", "rentab", "profit", "margin"],
+    "concepts": ["cost"]
+  },
+  "sales": {
+    "words": ["vend", "venta", "sell", "sold", "sale"],
+    "concepts": ["total", "quantity"]
+  },
+  "customer": {
+    "words": ["cliente", "comprador", "customer", "client", "buyer"],
+    "concepts": ["customer", "customer_id", "person_name"]
+  },
+  "seller": {
+    "words": ["vendedor", "seller", "salesperson"],
+    "concepts": ["seller", "seller_id"]
+  },
+  "supplier": {
+    "words": ["proveedor", "supplier", "vendor"],
+    "concepts": ["supplier"]
+  },
+  "branch": {
+    "words": ["sucursal", "branch"],
+    "concepts": ["branch", "branch_id"]
+  },
+  "month": {
+    "words": ["mes", "meses", "semana", "dia", "ano", "month", "week", "day", "year"],
+    "exact": true,
+    "concepts": ["date", "order_date", "purchase_date", "delivery_date"]
+  }
+}

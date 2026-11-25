@@ -76,6 +76,29 @@ class TableContext:
             if (parsed := parse_date(text, day_first=day_first)) is not None
         ]
 
+    @cached_property
+    def total_columns(self) -> tuple[ColumnProfile, ColumnProfile, ColumnProfile] | None:
+        """Quantity, price and total, if there is exactly one of each."""
+        quantity, price, total = (self.by_concept(n) for n in ("quantity", "price", "total"))
+        if not (len(quantity) == len(price) == len(total) == 1):
+            return None
+        return quantity[0], price[0], total[0]
+
+    @cached_property
+    def explained_totals(self) -> frozenset[int]:
+        """Rows whose total is exactly quantity times price."""
+        if self.total_columns is None:
+            return frozenset()
+        q, p, t = (
+            {row: number for row, _, number in self.numbers(profile)}
+            for profile in self.total_columns
+        )
+        # The tiny extra avoids false alarms from binary rounding.
+        tolerance = self.config.coherence_tolerance + 1e-9
+        return frozenset(
+            row for row in t if row in q and row in p and abs(t[row] - q[row] * p[row]) <= tolerance
+        )
+
     def numeric_profiles(self) -> list[ColumnProfile]:
         """Columns that hold numbers."""
         return [p for p in self.profiles if p.final_type in NUMERIC_TYPES]

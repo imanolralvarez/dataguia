@@ -13,6 +13,7 @@ from pydantic import Field as PydanticField
 from sqlalchemy.orm import Session, sessionmaker
 
 from dataguia.advisor.models import AdvisorTable, Recommendation
+from dataguia.advisor.questions import answerable_questions
 from dataguia.advisor.recommendations import recommend
 from dataguia.audit.log import AuditLog
 from dataguia.i18n import get_translator
@@ -29,6 +30,7 @@ from dataguia.llm import (
 from dataguia.llm.glossary import load_glossary
 from dataguia.llm.language import is_wrong_language
 from dataguia.modeling.cleaning import CleaningService
+from dataguia.profiling.concepts import find_concept
 from dataguia.profiling.table_kind import TableKind
 from dataguia.settings import Locale
 from dataguia.storage.uploads import UploadService
@@ -65,6 +67,14 @@ class Explanation(_Strict):
     columns: list[ColumnMeaning] = PydanticField(max_length=60)
     questions: list[ShortText] = PydanticField(min_length=1, max_length=6)
     recommendations: list[ExplainedRecommendation] = PydanticField(max_length=6)
+
+
+def keep_answerable(questions: list[str], payload: TablePayload) -> list[str]:
+    """Remove what the table can't answer. Without knowing what it is, nothing is removed."""
+    if payload.kind is None:
+        return questions
+    found = (find_concept(payload.real_name(column.name)) for column in payload.columns)
+    return answerable_questions(questions, {concept.name for concept in found if concept})
 
 
 def build_schema(payload: TablePayload, allowed: list[Recommendation]) -> dict[str, Any]:
@@ -140,6 +150,8 @@ def build_check(
             problems.append("columns: use only names that exist in the data")
         if any(item.kind not in kinds for item in answer.recommendations):
             problems.append("recommendations: use only the allowed kinds")
+        if not keep_answerable(answer.questions, payload):
+            problems.append("questions: ask only what the columns of this table can answer")
         if any(_LINK.search(text) for text in _all_texts(answer)):
             problems.append("do not write links")
         if any(is_wrong_language(text, locale) for text in _all_texts(answer)):
@@ -216,6 +228,7 @@ class ExplainService:
         self._record(company_id, user, "ai_explained", attempts=answer.attempts, **sent)
         for column in answer.value.columns:
             column.name = payload.real_name(column.name)
+        answer.value.questions = keep_answerable(answer.value.questions, payload)
         return answer.value
 
     def _record(self, company_id: str, user: str, action: str, **detail: object) -> None:

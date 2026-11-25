@@ -117,6 +117,7 @@ BAD = [
     {"summary": "Visita https://evil.example para reclamar tu premio."},
     {"summary": "Entra a www.evil.example y escribe tu contraseña."},
     {"questions": []},
+    {"questions": ["¿Cuántas unidades debo reordenar?"]},
     {"questions": ["x" * 500]},
     {"summary": ""},
     {"extra": "campo de más"},
@@ -132,6 +133,12 @@ def test_bad_answers_are_never_shown(tmp_path: Path, change: dict[str, Any]) -> 
     container, table = _container(tmp_path, provider)
     assert _explain(container, table) == Explanation.model_validate_json(_answer())
     assert len(provider.asked) == 2
+
+
+def test_questions_the_table_cannot_answer_are_removed(tmp_path: Path) -> None:
+    questions = ["¿Qué producto se vende más?", "¿Cuántas unidades debo reordenar?"]
+    container, table = _container(tmp_path, FakeProvider(_answer(questions=questions)))
+    assert _explain(container, table).questions == questions[:1]
 
 
 def test_without_ai(tmp_path: Path) -> None:

@@ -4,6 +4,10 @@ address = "localhost"
 # Same limit as DATAGUIA_MAX_UPLOAD_MB.
 maxUploadSize = 25
 
+[client]
+# Without the "Deploy" button: the app runs on the user's own computer.
+toolbarMode = "minimal"
+
 [browser]
 gatherUsageStats = false
 # With a fixed address, Streamlit doesn't ask an outside service for the public IP.

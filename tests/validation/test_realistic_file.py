@@ -15,6 +15,9 @@ def test_totals_do_not_double_the_sales(tmp_path: Path, fixtures_dir: Path) -> N
     sales, stock = container.uploads.load("acme", "ana", "abarroteria.xlsx", content).tables
     diagnosis = container.cleaning.diagnose("acme", sales.id)
     assert diagnosis.kind == TableKind.SALES
+    # Selling 12 coffees is normal; a total that doesn't add up isn't.
+    unusual = [c.finding for c in diagnosis.cards if c.finding.code is FindingCode.NUMBER_OUTLIER]
+    assert [(f.columns, [e.value for e in f.examples]) for f in unusual] == [(["total"], ["63"])]
     wanted = {FindingCode.TOTAL_ROWS, FindingCode.DUPLICATE_ROWS, FindingCode.TYPE_CONVERSION}
     for card in diagnosis.cards:
         if card.finding.code in wanted:

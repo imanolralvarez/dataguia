@@ -134,6 +134,7 @@ class ReviewScreen:
         return "_".join((self._company, *ends))
 
     def _ask_relation(self, item: RelationStatus) -> None:
+        st.write(f"**{t('review.relation_question')}**")
         draw_relation(self._client, self._company, item, key="review")
 
     def _stock_key(self) -> str:

@@ -138,7 +138,39 @@ def _outliers(ctx: TableContext, profile: ColumnProfile) -> tuple[list[Cell], fl
     if margin == 0:
         return [], 0.0, 0.0
     low, high = q1 - margin, q3 + margin
-    return [(r, t) for r, t, n in numbers if not low <= n <= high], low, high
+    unusual = [(r, t, n) for r, t, n in numbers if not low <= n <= high]
+    if ctx.total_columns and profile is ctx.total_columns[2]:
+        # If quantity times price explains it, an error would be in one of those two.
+        unusual = [number for number in unusual if number[0] not in ctx.explained_totals]
+    usual = _usual_for_product(ctx, unusual, numbers)
+    return [(r, t) for r, t, _ in unusual if r not in usual], low, high
+
+
+def _usual_for_product(
+    ctx: TableContext,
+    unusual: list[tuple[int, str, float]],
+    numbers: list[tuple[int, str, float]],
+) -> set[int]:
+    """Rows whose number is close to what the same product usually has."""
+    products = ctx.by_concept("product_code") or ctx.by_concept("product")
+    if not products or not unusual:
+        return set()
+    product = {row: normalize_text(text) for row, text in ctx.cells(products[0].name)}
+    by_product: dict[str, list[tuple[int, float]]] = {}
+    for row, _, number in numbers:
+        if row in product:
+            by_product.setdefault(product[row], []).append((row, number))
+    usual: set[int] = set()
+    for row, _, number in unusual:
+        peers = [n for r, n in by_product.get(product.get(row, ""), []) if r != row]
+        if len(peers) < ctx.config.outlier_min_peers:
+            continue
+        # The ratio is positive only if both have the same sign.
+        middle = statistics.median(peers)
+        ratio = number / middle if middle else 0.0
+        if 1 / ctx.config.outlier_peer_ratio <= ratio <= ctx.config.outlier_peer_ratio:
+            usual.add(row)
+    return usual
 
 
 def check_numbers(ctx: TableContext) -> list[Finding]:

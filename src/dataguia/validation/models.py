@@ -14,6 +14,10 @@ class ValidationConfig(BaseModel):
     type_threshold: float = Field(default=0.9, gt=0.5, le=1)
     outlier_iqr_factor: float = Field(default=3.0, gt=0)
     outlier_min_values: int = Field(default=20, ge=4)
+    outlier_min_peers: int = Field(default=2, ge=1)
+    """Other sales a product needs to know what is usual for it."""
+    outlier_peer_ratio: float = Field(default=3.0, ge=1)
+    """How many times the usual value of its product is still normal."""
     zero_max_ratio: float = Field(default=0.1, ge=0, le=1)
     max_future_days: int = Field(default=1, ge=0)
     oldest_year: int = 1990

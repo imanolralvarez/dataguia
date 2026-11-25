@@ -627,7 +627,8 @@
     "measure": "Ver el antes y el después",
     "measuring": "Probando en una copia…",
     "example": "Fila {row}: {value}",
-    "suggestion": "→ ¿{value}?"
+    "suggestion": "→ ¿{value}?",
+    "relation_question": "¿Estas dos tablas se conectan así?"
   },
   "numbers": {
     "none": "Todavía no hay números. Aplica tus decisiones en «Revisa».",

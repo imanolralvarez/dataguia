@@ -163,23 +163,17 @@ def check_keys(ctx: TableContext) -> list[Finding]:
 
 def _check_total(ctx: TableContext) -> list[Finding]:
     """Total different from quantity times price."""
-    quantity, price, total = (ctx.by_concept(n) for n in ("quantity", "price", "total"))
-    if not (len(quantity) == len(price) == len(total) == 1):
+    columns = ctx.total_columns
+    if columns is None or ctx.by_concept("discount", "tax"):
         return []
-    if ctx.by_concept("discount", "tax"):
-        return []
-    q, p, t = (
-        {row: number for row, _, number in ctx.numbers(profile)}
-        for profile in (quantity[0], price[0], total[0])
-    )
+    q, p, t = ({row: number for row, _, number in ctx.numbers(profile)} for profile in columns)
     rows = [row for row in ctx.row_numbers if row in q and row in p and row in t]
-    tolerance = ctx.config.coherence_tolerance
-    # The tiny extra avoids false alarms from binary rounding.
-    wrong = [row for row in rows if abs(t[row] - q[row] * p[row]) > tolerance + 1e-9]
+    wrong = [row for row in rows if row not in ctx.explained_totals]
     # If most rows disagree, the rule doesn't apply to this business.
     if not wrong or len(wrong) > len(rows) * ctx.config.coherence_max_ratio:
         return []
-    names = [quantity[0].name, price[0].name, total[0].name]
+    names = [profile.name for profile in columns]
+    tolerance = ctx.config.coherence_tolerance
     return [
         Finding(
             code=FindingCode.COHERENCE_TOTAL,
@@ -195,9 +189,9 @@ def _check_total(ctx: TableContext) -> list[Finding]:
                 for row in wrong[: ctx.config.max_examples]
             ],
             params={
-                "quantity": display_name(quantity[0]),
-                "price": display_name(price[0]),
-                "total": display_name(total[0]),
+                "quantity": display_name(columns[0]),
+                "price": display_name(columns[1]),
+                "total": display_name(columns[2]),
             },
             options=[
                 FixOption(

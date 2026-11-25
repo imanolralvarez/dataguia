@@ -627,7 +627,8 @@
     "measure": "See before and after",
     "measuring": "Trying it on a copy…",
     "example": "Row {row}: {value}",
-    "suggestion": "→ {value}?"
+    "suggestion": "→ {value}?",
+    "relation_question": "Do these two tables connect like this?"
   },
   "numbers": {
     "none": "There are no numbers yet. Apply your decisions in “Review”.",
