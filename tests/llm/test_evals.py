@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from dataguia.advisor.explain import Explanation
-from dataguia.llm import LLMConfig, LLMError, LLMErrorCode, Message
+from dataguia.llm import Completion, LLMConfig, LLMError, LLMErrorCode, Message
 from dataguia.llm.evals import EvalResult, grade, load_cases, run_case, score
 
 GOOD: dict[str, Any] = {
@@ -32,11 +32,11 @@ class Fixed:
         self.answer = answer
         self.seen = ""
 
-    def complete(self, messages: list[Message], schema: dict[str, Any]) -> str:
+    def complete(self, messages: list[Message], schema: dict[str, Any]) -> Completion:
         self.seen += messages[-1].content
         if self.answer is None:
             raise LLMError(LLMErrorCode.TIMEOUT)
-        return self.answer
+        return Completion(text=self.answer, model=self.model)
 
     def check(self) -> LLMErrorCode | None:
         return None

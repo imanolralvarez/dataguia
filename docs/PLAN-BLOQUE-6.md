@@ -1,6 +1,6 @@
 # Plan del bloque 6: completar la fase 2
 
-Escrito el 2026-11-25. **Pendiente de aprobación.** Son tres partes que se pueden aprobar por separado.
+Escrito el 2026-11-25. **6A y 6B aprobadas y hechas** (ver `decisions/0006-agente-y-api-externa.md`). Falta la prueba real de 6B, que necesita una clave, y 6C.
 
 ## 6A. Agente: «Ayúdame a responder»
 

@@ -9,7 +9,7 @@ import pytest
 from dataguia.advisor.explain import Explanation
 from dataguia.container import Container
 from dataguia.i18n import get_translator
-from dataguia.llm import LLMConfig, LLMError, LLMErrorCode, Message
+from dataguia.llm import Completion, LLMConfig, LLMError, LLMErrorCode, Message
 from dataguia.llm.glossary import load_glossary
 from dataguia.settings import Locale, Settings
 from dataguia.storage.metadata import NotFoundError
@@ -53,13 +53,13 @@ class FakeProvider:
         self.asked: list[list[Message]] = []
         self.schemas: list[dict[str, Any]] = []
 
-    def complete(self, messages: list[Message], schema: dict[str, Any]) -> str:
+    def complete(self, messages: list[Message], schema: dict[str, Any]) -> Completion:
         self.asked.append(list(messages))
         self.schemas.append(schema)
         answer = self.answers.pop(0)
         if isinstance(answer, LLMError):
             raise answer
-        return answer
+        return Completion(text=answer, model=self.model)
 
     def check(self) -> LLMErrorCode | None:
         return None

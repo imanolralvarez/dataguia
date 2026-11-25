@@ -1,9 +1,10 @@
 """Settings of the AI layer. Set with ``DATAGUIA_LLM__<NAME>``."""
 
 from enum import StrEnum
+from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 # The privacy rule of the project. It is a ceiling, not a default.
 MAX_SAMPLE_ROWS = 20
@@ -17,13 +18,31 @@ class ProviderKind(StrEnum):
 
     NONE = "none"
     OLLAMA = "ollama"
+    ANTHROPIC = "anthropic"
+
+
+DEFAULT_MODELS = {
+    ProviderKind.NONE: "qwen2.5:7b",
+    ProviderKind.OLLAMA: "qwen2.5:7b",
+    ProviderKind.ANTHROPIC: "claude-opus-5-5",
+}
 
 
 class LLMConfig(BaseModel):
     """Settings of the AI layer."""
 
+    # A configuration error must not print the key.
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     provider: ProviderKind = ProviderKind.NONE
-    model: str = "qwen2.5:7b"
+    model: str = ""
+    """Empty means the default of the provider."""
+    api_key: SecretStr | None = None
+    """Only for external providers. It is never written to the log or the screen."""
+    effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+    """How much an external model thinks. More effort costs more."""
+    max_calls_per_day: int = Field(default=50, ge=1)
+    """Calls outside this computer, per company."""
     base_url: str = "http://127.0.0.1:11434"
     """Not "localhost": Windows tries IPv6 first and each call takes one more second."""
     allow_remote: bool = False
@@ -37,6 +56,7 @@ class LLMConfig(BaseModel):
 
     @model_validator(mode="after")
     def _local_means_local(self) -> "LLMConfig":
+        self.model = self.model or DEFAULT_MODELS[self.provider]
         url = urlsplit(self.base_url)
         if url.scheme not in ("http", "https") or not url.hostname:
             raise ValueError("base_url must be an http(s) address")
@@ -47,6 +67,8 @@ class LLMConfig(BaseModel):
     @property
     def is_local(self) -> bool:
         """Whether the model runs on this computer."""
+        if self.provider is ProviderKind.ANTHROPIC:
+            return False
         # Ollama runs models tagged "cloud" on outside servers, even through localhost.
         is_cloud = self.model.lower().partition(":")[2].endswith("cloud")
         return not is_cloud and urlsplit(self.base_url).hostname in LOCAL_HOSTS

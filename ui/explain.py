@@ -35,8 +35,13 @@ def draw_explanation(client: ApiClient, company: str, tables: list[TableInfo]) -
     names = {table.id: table.name for table in reversed(tables)}
     table = st.selectbox(t("tables.label"), list(names), format_func=names.get, key="ai_table")
     privacy = "ai.privacy" if status.local else "ai.privacy_remote"
-    st.caption(t(privacy, model=plain(status.model)))
-    mask = st.checkbox(t("ai.mask"), value=True, key="ai_mask", help=t("ai.mask_help"))
+    provider = t(f"ai_providers.{status.provider}")
+    st.caption(t(privacy, model=plain(status.model), provider=provider))
+    if status.local:
+        mask = st.checkbox(t("ai.mask"), value=True, key="ai_mask", help=t("ai.mask_help"))
+    else:
+        mask = True
+        st.caption(t("ai.mask_forced"))
     key = f"explanation_{company}_{table}_{st.session_state.locale}"
     if st.button(t("ai.button"), key="ai_button", type="primary"):
         try:

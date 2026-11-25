@@ -8,6 +8,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from dataguia.llm import (
+    Completion,
     LLMConfig,
     LLMError,
     LLMErrorCode,
@@ -156,9 +157,9 @@ class Scripted:
         self.answers = list(answers)
         self.asked: list[list[Message]] = []
 
-    def complete(self, messages: list[Message], schema: dict[str, Any]) -> str:
+    def complete(self, messages: list[Message], schema: dict[str, Any]) -> Completion:
         self.asked.append(list(messages))
-        return self.answers.pop(0)
+        return Completion(text=self.answers.pop(0), model=self.model)
 
     def check(self) -> LLMErrorCode | None:
         return None

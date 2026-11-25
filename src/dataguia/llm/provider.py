@@ -14,6 +14,13 @@ class LLMErrorCode(StrEnum):
     MODEL_MISSING = "model_missing"
     TIMEOUT = "timeout"
     INVALID_ANSWER = "invalid_answer"
+    MISSING_KEY = "missing_key"
+    BAD_KEY = "bad_key"
+    NO_CREDIT = "no_credit"
+    RATE_LIMITED = "rate_limited"
+    REJECTED = "rejected"
+    REFUSED = "refused"
+    DAILY_LIMIT = "daily_limit"
 
 
 class LLMError(Exception):
@@ -31,6 +38,15 @@ class Message(BaseModel):
     content: str
 
 
+class Completion(BaseModel):
+    """What the model answered, which one did and how much it took."""
+
+    text: str
+    model: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
 class LLMProvider(Protocol):
     """What the app needs from an AI model."""
 
@@ -39,7 +55,7 @@ class LLMProvider(Protocol):
     is_local: bool
     """Whether the data stays on this computer."""
 
-    def complete(self, messages: list[Message], schema: dict[str, Any]) -> str:
+    def complete(self, messages: list[Message], schema: dict[str, Any]) -> Completion:
         """Answer with JSON text that follows the schema. Raises ``LLMError``."""
         ...
 

@@ -42,6 +42,7 @@ from dataguia.llm import (
     ask_structured,
     safe_name,
 )
+from dataguia.llm.metering import CallLedger
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.modeling.decisions import Action, DecisionRequest, Diagnosis, safe_cards
 from dataguia.modeling.gold import GoldService
@@ -100,6 +101,7 @@ class AgentService:
         gold: GoldService,
         review: ReviewService,
         provider: LLMProvider | None,
+        ledger: CallLedger,
         config: AgentConfig,
         llm_config: LLMConfig,
         validation: ValidationConfig,
@@ -112,6 +114,7 @@ class AgentService:
         self._gold = gold
         self._review = review
         self._provider = provider
+        self._ledger = ledger
         self._config = config
         self._llm_config = llm_config
         self._validation = validation
@@ -128,7 +131,7 @@ class AgentService:
 
     def plan(self, company_id: str, user: str, locale: Locale) -> AgentRun:
         """Let the model choose what to check. Nothing is measured yet."""
-        provider = self._ready()
+        provider = self._ready(company_id, user)
         questions = self._questions(company_id)
         chosen, left_out = self._within_limit(questions)
         run = AgentRun(id=uuid.uuid4().hex, items=[], left_out=left_out)
@@ -191,7 +194,7 @@ class AgentService:
 
     def ask(self, company_id: str, user: str, run_id: str, key: str) -> Recommendation:
         """Run the steps of a question and recommend an answer."""
-        provider = self._ready()
+        provider = self._ready(company_id, user)
         run = self._start_question(company_id, run_id, key)
         question = next((q for q in self._questions(company_id) if q.key == key), None)
         if question is None:
@@ -420,10 +423,10 @@ class AgentService:
 
     # ------------------------------------------------------------ runs
 
-    def _ready(self) -> LLMProvider:
+    def _ready(self, company_id: str, user: str) -> LLMProvider:
         if self._provider is None or not self._config.enabled:
             raise LLMError(LLMErrorCode.DISABLED)
-        return self._provider
+        return self._ledger.meter(self._provider, company_id, user)
 
     def _remember(self, run: AgentRun, company_id: str, locale: Locale) -> None:
         state = _Run(

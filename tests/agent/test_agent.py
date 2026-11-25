@@ -15,7 +15,7 @@ from dataguia.agent.models import (
     relation_key,
 )
 from dataguia.container import Container
-from dataguia.llm import LLMError, LLMErrorCode, Message
+from dataguia.llm import Completion, LLMError, LLMErrorCode, Message
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.settings import Locale, Settings
 from dataguia.storage.metadata import NotFoundError
@@ -45,7 +45,10 @@ class FakeModel:
         self.override: list[str | LLMError] = []
         self.skip: set[str] = set()
 
-    def complete(self, messages: list[Message], schema: dict[str, Any]) -> str:
+    def complete(self, messages: list[Message], schema: dict[str, Any]) -> Completion:
+        return Completion(text=self._text(messages, schema), model=self.model)
+
+    def _text(self, messages: list[Message], schema: dict[str, Any]) -> str:
         self.asked.append(list(messages))
         self.schemas.append(schema)
         if self.override:

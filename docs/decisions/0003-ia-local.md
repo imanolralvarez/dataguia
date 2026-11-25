@@ -26,4 +26,4 @@
 - Las evaluaciones revisan palabras y columnas, no si la explicación es cierta. El modelo a veces exagera (por ejemplo, confunde vender con ganar).
 - Tarda entre 13 y 25 s por tabla en una RTX 3060 de 6 GB; la primera vez, unos 150 s porque carga el modelo.
 - Ocultar datos por patrones no es perfecto: un nombre escrito dentro de una nota no se detecta.
-- Falta la segunda implementación de `LLMProvider` (API externa) que pide la regla 8.
+- La segunda implementación de `LLMProvider` que pide la regla 8 está en `0006-agente-y-api-externa.md`.

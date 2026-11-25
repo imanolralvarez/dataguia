@@ -134,15 +134,20 @@ def score(results: Sequence[QuestionResult], failed: int) -> AgentScore:
 
 def main() -> int:
     """Run every case with the configured model and print the score."""
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "tests/fixtures/agent")
+    folders = [argument for argument in sys.argv[1:] if not argument.startswith("--")]
+    folder = Path(folders[0] if folders else "tests/fixtures/agent")
     provider = create_provider(get_settings().llm)
     problem = provider.check() if provider else None
     if provider is None or problem:
         sys.stderr.write(f"The model is not ready: {problem.value if problem else 'off'}\n")
         return 2
+    if not provider.is_local and "--pay" not in sys.argv:
+        sys.stderr.write("This model costs money. Add --pay to accept it.\n")
+        return 2
     # Loading a local model takes minutes, and it isn't part of what is measured.
     with contextlib.suppress(LLMError):
-        provider.complete([Message(role="user", content="{}")], {"type": "object"})
+        if provider.is_local:
+            provider.complete([Message(role="user", content="{}")], {"type": "object"})
     results: list[QuestionResult] = []
     failed = 0
     for case in load_cases(folder):

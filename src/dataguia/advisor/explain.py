@@ -28,6 +28,7 @@ from dataguia.llm import (
 )
 from dataguia.llm.glossary import load_glossary
 from dataguia.llm.language import LANGUAGES, LINK, is_wrong_language
+from dataguia.llm.metering import CallLedger
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.profiling.concepts import find_concept
 from dataguia.profiling.table_kind import TableKind
@@ -167,6 +168,7 @@ class ExplainService:
         uploads: UploadService,
         cleaning: CleaningService,
         provider: LLMProvider | None,
+        ledger: CallLedger,
         config: LLMConfig,
     ) -> None:
         self._sessions = sessions
@@ -174,6 +176,7 @@ class ExplainService:
         self._uploads = uploads
         self._cleaning = cleaning
         self._provider = provider
+        self._ledger = ledger
         self._config = config
 
     def explain(
@@ -190,6 +193,9 @@ class ExplainService:
         provider = self._provider
         if provider is None:
             raise LLMError(LLMErrorCode.DISABLED)
+        provider = self._ledger.meter(provider, company_id, user)
+        # What leaves this computer never carries personal data.
+        mask_sensitive = mask_sensitive or not provider.is_local
         report = self._cleaning.report(company_id, info)
         data = self._uploads.read_rows(company_id, table_id).columns
         payload = build_payload(report, data, self._config, mask_sensitive=mask_sensitive)

@@ -5,7 +5,7 @@ from typing import Any
 import httpx
 
 from dataguia.llm.config import LLMConfig
-from dataguia.llm.provider import LLMError, LLMErrorCode, Message
+from dataguia.llm.provider import Completion, LLMError, LLMErrorCode, Message
 
 CHECK_TIMEOUT_SECONDS = 3.0
 
@@ -28,7 +28,7 @@ class OllamaProvider:
             trust_env=False,
         )
 
-    def complete(self, messages: list[Message], schema: dict[str, Any]) -> str:
+    def complete(self, messages: list[Message], schema: dict[str, Any]) -> Completion:
         """Ask the model. Ollama forces the answer to follow the JSON schema."""
         body = {
             "model": self.model,
@@ -49,10 +49,16 @@ class OllamaProvider:
         if not response.is_success:
             raise LLMError(LLMErrorCode.UNREACHABLE)
         try:
-            content = response.json()["message"]["content"]
+            data = response.json()
+            content = data["message"]["content"]
         except (ValueError, KeyError, TypeError) as exc:
             raise LLMError(LLMErrorCode.INVALID_ANSWER) from exc
-        return str(content)
+        return Completion(
+            text=str(content),
+            model=self.model,
+            input_tokens=data.get("prompt_eval_count") or 0,
+            output_tokens=data.get("eval_count") or 0,
+        )
 
     def check(self) -> LLMErrorCode | None:
         """Tell whether Ollama is on and has the model."""

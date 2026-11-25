@@ -20,7 +20,8 @@ Te responderemos en un plazo de 7 días para confirmar que lo recibimos. Cuando 
 - SQL generado por la IA que logre saltarse el Guardián SQL (escritura, lectura de archivos del servidor, acceso a internet).
 - Inyección de instrucciones a la IA a través del contenido de un archivo subido.
 - Archivos subidos que permitan leer o escribir fuera de la carpeta de la empresa.
-- Secretos expuestos en el código, en logs o en respuestas de la API.
+- Secretos expuestos en el código, en logs o en respuestas de la API, incluida la clave de la IA externa.
+- Datos personales enviados a una IA externa, o datos enviados sin que el usuario la haya encendido.
 
 ## Versiones con soporte
 
@@ -48,7 +49,8 @@ We will acknowledge your report within 7 days. Once a fix is ready we will publi
 - AI-generated SQL that bypasses the SQL Guard (writes, reading server files, internet access).
 - Prompt injection through the contents of an uploaded file.
 - Uploaded files that allow reading or writing outside the company's folder.
-- Secrets exposed in code, logs or API responses.
+- Secrets exposed in code, logs or API responses, including the key of the external AI.
+- Personal data sent to an external AI, or data sent without the user having turned it on.
 
 ### Supported versions
 

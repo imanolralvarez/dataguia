@@ -25,7 +25,7 @@ En construcción. Hoy subes tus archivos, la app los diagnostica, tú apruebas l
 | --- | --- | --- |
 | 0 | Esqueleto del repositorio | ✅ |
 | 1 | Carga de archivos y diagnóstico (sin IA) | ✅ |
-| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local y capa oro listas; faltan el agente y la API externa |
+| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local y capa oro listas; el agente y la API externa están listos; falta probar en Docker y con una clave real |
 | 3 | Limpieza asistida y cambios de formato | Pendiente |
 | 4 | Preguntas en español | Pendiente |
 | 5 | BI y ciencia de datos | Pendiente |
@@ -90,11 +90,27 @@ Todo lo anterior funciona sin IA. Para que el asesor explique tus tablas con un 
 
 La IA solo ve los nombres de las columnas, datos generales y 20 filas como máximo, con los datos personales ocultos. Lo que se le mandó queda en la bitácora.
 
+En «Revisa», el panel «Ayúdame a responder» estudia las preguntas pendientes. Primero muestra su plan; cuando aprietas «Empezar», prueba cada arreglo en una copia y recomienda una respuesta con su prueba. No decide nada: tú aprietas el botón. Ahí la IA no ve ninguna celda, solo nombres de columnas y conteos.
+
 Para medir qué tan bien responde un modelo, antes y después de un cambio:
 
 ```bash
 uv run python -m dataguia.llm.evals
+uv run python -m dataguia.agent.evals tests/fixtures/agent
 ```
+
+## IA externa (opcional)
+
+Manda datos fuera de tu computadora y cuesta dinero, así que viene apagada. Los datos personales siempre van ocultos. Para usar Claude, pon en tu archivo `.env`:
+
+```
+DATAGUIA_LLM__PROVIDER=anthropic
+DATAGUIA_LLM__MODEL=
+DATAGUIA_LLM__ALLOW_REMOTE=true
+DATAGUIA_LLM__API_KEY=tu-clave
+```
+
+La clave se crea en https://platform.claude.com. No la compartas ni la subas al repositorio. Hay un tope de 50 consultas por empresa y día (`DATAGUIA_LLM__MAX_CALLS_PER_DAY`), y cada una queda en la bitácora con sus tokens.
 
 ## Verificaciones
 

@@ -150,7 +150,9 @@
     "agent_step": "Something was measured for the AI",
     "agent_recommended": "The AI recommended an answer",
     "agent_stopped": "The AI help was stopped",
-    "agent_failed": "The AI help failed"
+    "agent_failed": "The AI help failed",
+    "ai_called": "An external AI was asked",
+    "ai_answered": "An external AI answered"
   },
   "severity": {
     "critical": "Very important",
@@ -366,7 +368,14 @@
     "model_not_ready": "Something is still missing to create the model. Check the notices above.",
     "review_changed": "Something changed since you opened this screen. Look at the summary again and apply again. Nothing was changed.",
     "nothing_to_undo": "There is nothing to undo.",
-    "agent_limit": "This review ran out of time. Ask for another plan to continue."
+    "agent_limit": "This review ran out of time. Ask for another plan to continue.",
+    "ai_missing_key": "The key of the AI service is missing. Put it in your .env file; the README explains how.",
+    "ai_bad_key": "The AI service didn't accept the key. Check that it is right and active.",
+    "ai_no_credit": "The account of the AI service has no credit.",
+    "ai_rate_limited": "The AI service is busy or you reached its limit. Try again in a while.",
+    "ai_rejected": "The AI service didn't accept the request. Check that the model is spelled right and the account has credit.",
+    "ai_refused": "The model declined to answer. The rest of the app keeps working.",
+    "ai_daily_limit": "You reached today's limit of AI calls. You can change it in the settings."
   },
   "rule_names": {
     "type_conversion": "column type",
@@ -458,7 +467,8 @@
     "columns": "What each column means",
     "questions": "Questions you can answer",
     "warning": "The AI can be wrong. Use it as support and check what matters.",
-    "privacy_remote": "Model: {model}, on another computer. What it sees leaves yours: the column names, general facts and 20 rows at most."
+    "privacy_remote": "Model: {model}, from {provider}, outside your computer. It gets the column names, general facts and 20 rows at most, always with personal data hidden.",
+    "mask_forced": "Outside your computer, personal data is always hidden."
   },
   "model": {
     "zeros": "One file lost the zeros at the start. If you confirm, 123 and 00123 are treated as the same code.",
@@ -663,7 +673,7 @@
     "title": "Help me answer (AI)",
     "help": "The AI studies the questions and recommends an answer with its proof. It decides nothing: you press the button of each one.",
     "privacy": "{model} works on your computer. It only sees column names and counts, no cells.",
-    "privacy_remote": "{model} works outside your computer. Only column names and counts are sent, no cells.",
+    "privacy_remote": "{model}, from {provider}, works outside your computer. Only column names and counts are sent, no cells.",
     "off": "The help to answer is turned off in the settings.",
     "make_plan": "Suggest a plan",
     "planning": "Thinking about what to check…",
@@ -703,5 +713,9 @@
     "looks_like_return": "It looks like a return. Removing the sign would turn it into a sale.",
     "only_you_know": "The data isn't enough to know. Only you know the answer.",
     "weak_connection": "The tables match very little. Check it before connecting them."
+  },
+  "ai_providers": {
+    "ollama": "Ollama",
+    "anthropic": "Anthropic"
   }
 }

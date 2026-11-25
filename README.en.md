@@ -25,7 +25,7 @@ Under construction. Today you upload your files, the app diagnoses them, you app
 | --- | --- | --- |
 | 0 | Repository skeleton | ✅ |
 | 1 | File upload and diagnosis (no AI) | ✅ |
-| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; local AI explanation and gold layer are ready; agent and external API missing |
+| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; local AI explanation and gold layer are ready; agent and external API are ready; testing in Docker and with a real key is missing |
 | 3 | Assisted cleaning and format changes | Pending |
 | 4 | Questions in plain language | Pending |
 | 5 | BI and data science | Pending |
@@ -94,7 +94,23 @@ To measure how well a model answers, before and after a change:
 
 ```bash
 uv run python -m dataguia.llm.evals
+uv run python -m dataguia.agent.evals tests/fixtures/agent
 ```
+
+In “Review”, the “Help me answer” panel studies the pending questions. It shows its plan first; when you press “Start”, it tries each fix on a copy and recommends an answer with its proof. It decides nothing: you press the button. There the AI sees no cells, only column names and counts.
+
+## External AI (optional)
+
+It sends data outside your computer and costs money, so it is off by default. Personal data is always hidden. To use Claude, put this in your `.env` file:
+
+```
+DATAGUIA_LLM__PROVIDER=anthropic
+DATAGUIA_LLM__MODEL=
+DATAGUIA_LLM__ALLOW_REMOTE=true
+DATAGUIA_LLM__API_KEY=your-key
+```
+
+The key is created at https://platform.claude.com. Don't share it or upload it to the repository. There is a limit of 50 calls per company and day (`DATAGUIA_LLM__MAX_CALLS_PER_DAY`), and each one is in the audit log with its tokens.
 
 ## Checks
 

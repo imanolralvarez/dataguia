@@ -48,7 +48,8 @@ class Assistant:
                 return
             st.write(t("agent.help"))
             privacy = "agent.privacy" if status.local else "agent.privacy_remote"
-            st.caption(t(privacy, model=plain(status.model)))
+            provider = t(f"ai_providers.{status.provider}")
+            st.caption(t(privacy, model=plain(status.model), provider=provider))
             if self._run is None:
                 self._draw_start()
             else:

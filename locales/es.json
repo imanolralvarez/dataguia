@@ -150,7 +150,9 @@
     "agent_step": "Se midió algo para la IA",
     "agent_recommended": "La IA recomendó una respuesta",
     "agent_stopped": "Se detuvo la ayuda de la IA",
-    "agent_failed": "La ayuda de la IA falló"
+    "agent_failed": "La ayuda de la IA falló",
+    "ai_called": "Se consultó una IA externa",
+    "ai_answered": "Respondió una IA externa"
   },
   "severity": {
     "critical": "Muy importante",
@@ -366,7 +368,14 @@
     "model_not_ready": "Todavía falta algo para crear el modelo. Revisa los avisos de arriba.",
     "review_changed": "Algo cambió desde que abriste esta pantalla. Mira el resumen otra vez y aplica de nuevo. No se cambió nada.",
     "nothing_to_undo": "No hay nada que deshacer.",
-    "agent_limit": "Se acabó el tiempo de esta revisión. Pide otro plan para seguir."
+    "agent_limit": "Se acabó el tiempo de esta revisión. Pide otro plan para seguir.",
+    "ai_missing_key": "Falta la clave del servicio de IA. Ponla en tu archivo .env; el README explica cómo.",
+    "ai_bad_key": "El servicio de IA no aceptó la clave. Revisa que sea correcta y esté activa.",
+    "ai_no_credit": "La cuenta del servicio de IA no tiene saldo.",
+    "ai_rate_limited": "El servicio de IA está ocupado o llegaste a su límite. Intenta en un rato.",
+    "ai_rejected": "El servicio de IA no aceptó el pedido. Revisa que el modelo esté bien escrito y que la cuenta tenga saldo.",
+    "ai_refused": "El modelo no quiso responder. El resto de la app sigue funcionando.",
+    "ai_daily_limit": "Llegaste al tope de consultas de IA de hoy. Puedes cambiarlo en la configuración."
   },
   "rule_names": {
     "type_conversion": "tipo de la columna",
@@ -458,7 +467,8 @@
     "columns": "Qué significa cada columna",
     "questions": "Preguntas que puedes responder",
     "warning": "La IA puede equivocarse. Úsala como apoyo y revisa lo importante.",
-    "privacy_remote": "Modelo: {model}, en otra computadora. Lo que se le muestra sale de la tuya: los nombres de las columnas, datos generales y 20 filas como máximo."
+    "privacy_remote": "Modelo: {model}, de {provider}, fuera de tu computadora. Se le mandan los nombres de las columnas, datos generales y 20 filas como máximo, siempre con los datos personales ocultos.",
+    "mask_forced": "Fuera de tu computadora los datos personales siempre van ocultos."
   },
   "model": {
     "zeros": "Un archivo perdió los ceros del inicio. Si confirmas, 123 y 00123 se tratan como el mismo código.",
@@ -663,7 +673,7 @@
     "title": "Ayúdame a responder (IA)",
     "help": "La IA revisa las preguntas y te recomienda una respuesta con su prueba. No decide nada: tú aprietas el botón de cada una.",
     "privacy": "{model} trabaja en tu computadora. Solo ve nombres de columnas y conteos, ninguna celda.",
-    "privacy_remote": "{model} trabaja fuera de tu computadora. Solo se le mandan nombres de columnas y conteos, ninguna celda.",
+    "privacy_remote": "{model}, de {provider}, trabaja fuera de tu computadora. Solo se le mandan nombres de columnas y conteos, ninguna celda.",
     "off": "La ayuda para responder está apagada en la configuración.",
     "make_plan": "Proponer un plan",
     "planning": "Pensando qué conviene revisar…",
@@ -703,5 +713,9 @@
     "looks_like_return": "Parece una devolución. Quitar el signo la convertiría en una venta.",
     "only_you_know": "Los datos no alcanzan para saberlo. Solo tú conoces la respuesta.",
     "weak_connection": "Las tablas coinciden poco. Revísalo antes de conectarlas."
+  },
+  "ai_providers": {
+    "ollama": "Ollama",
+    "anthropic": "Anthropic"
   }
 }

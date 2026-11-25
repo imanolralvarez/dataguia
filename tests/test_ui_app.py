@@ -198,7 +198,7 @@ def test_text_written_by_the_ai_is_escaped(api_url: str, monkeypatch: pytest.Mon
         questions=["¿Qué [se vende](z) más?"],
         recommendations=[],
     )
-    status = AIStatus(enabled=True, ready=True, model="m", problem=None)
+    status = AIStatus(enabled=True, ready=True, provider="ollama", model="m", problem=None)
     monkeypatch.setattr(ApiClient, "ai_status", lambda _: status)
     monkeypatch.setattr(ApiClient, "explain", lambda *_: explanation)
     ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
@@ -496,3 +496,17 @@ def test_without_ai_the_panel_says_how_to_turn_it_on(api_url: str, fixtures_dir:
     ApiClient(api_url).upload("mi-empresa", "abarroteria.xlsx", content)
     app = _open_assistant(_open_page("review"))
     assert _t("errors.ai_disabled") in [i.value for i in app.info]
+
+
+def test_outside_this_computer_personal_data_is_always_hidden(
+    api_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    status = AIStatus(
+        enabled=True, ready=True, provider="anthropic", model="m", problem=None, local=False
+    )
+    monkeypatch.setattr(ApiClient, "ai_status", lambda _: status)
+    ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _open_page("advisor")
+    assert _t("ai.mask_forced") in [c.value for c in app.caption]
+    assert not app.checkbox
+    assert any("Anthropic" in c.value for c in app.caption)

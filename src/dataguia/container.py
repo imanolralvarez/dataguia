@@ -9,6 +9,7 @@ from dataguia.advisor.service import AdvisorService
 from dataguia.agent.service import AgentService
 from dataguia.audit.log import AuditLog
 from dataguia.llm import LLMProvider, create_provider
+from dataguia.llm.metering import CallLedger
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.modeling.gold import GoldService
 from dataguia.modeling.review import ReviewService
@@ -87,6 +88,11 @@ class Container:
         return self._llm or create_provider(self.settings.llm)
 
     @cached_property
+    def ledger(self) -> CallLedger:
+        """Daily limit of the calls that leave this computer."""
+        return CallLedger(self.sessions, self.audit, self.settings.llm.max_calls_per_day)
+
+    @cached_property
     def explainer(self) -> ExplainService:
         """Service that explains tables with AI."""
         return ExplainService(
@@ -95,6 +101,7 @@ class Container:
             uploads=self.uploads,
             cleaning=self.cleaning,
             provider=self.llm,
+            ledger=self.ledger,
             config=self.settings.llm,
         )
 
@@ -136,6 +143,7 @@ class Container:
             gold=self.gold,
             review=self.review,
             provider=self.llm,
+            ledger=self.ledger,
             config=self.settings.agent,
             llm_config=self.settings.llm,
             validation=self.settings.validation,

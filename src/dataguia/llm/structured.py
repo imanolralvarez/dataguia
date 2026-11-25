@@ -44,7 +44,7 @@ def ask_structured[T: BaseModel](
     """
     conversation = list(messages)
     for attempt in range(1, max_attempts + 1):
-        text = provider.complete(conversation, schema or kind.model_json_schema())
+        text = provider.complete(conversation, schema or kind.model_json_schema()).text
         value, problems = _problems(text, kind, check)
         if value is not None and not problems:
             return StructuredAnswer(value, attempt)

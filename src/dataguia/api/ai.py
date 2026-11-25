@@ -16,6 +16,8 @@ class AIStatus(BaseModel):
 
     enabled: bool
     ready: bool
+    provider: str | None = None
+    """Code of the provider. Its name is ``ai_providers.<code>``."""
     model: str | None
     problem: LLMErrorCode | None
     local: bool = True
@@ -41,6 +43,7 @@ def ai_status(container: ContainerDep) -> AIStatus:
     return AIStatus(
         enabled=True,
         ready=problem is None,
+        provider=provider.name,
         model=provider.model,
         problem=problem,
         local=provider.is_local,
