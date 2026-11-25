@@ -95,7 +95,9 @@
     "decided_accept": "Aceptado",
     "decided_edit": "Corregido",
     "decided_ignore": "Ignorado",
-    "from_rule": "Decidido por una regla que guardaste antes. Puedes cambiarlo."
+    "from_rule": "Decidido por una regla que guardaste antes. Puedes cambiarlo.",
+    "accept_safe": "Aceptar las {count} que no pierden datos",
+    "accept_safe_help": "Acepta solo las correcciones recomendadas que no dejan celdas vacías ni necesitan tu respuesta. Nada se aplica hasta el paso 5, y puedes deshacer cada una."
   },
   "silver": {
     "title": "5. Aplica tus decisiones",

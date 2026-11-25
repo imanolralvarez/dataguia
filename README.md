@@ -25,7 +25,7 @@ En construcción. Hoy funciona la fase 1: subes un archivo, la app lo diagnostic
 | --- | --- | --- |
 | 0 | Esqueleto del repositorio | ✅ |
 | 1 | Carga de archivos y diagnóstico (sin IA) | ✅ |
-| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local lista; falta la capa oro |
+| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local y capa oro listas; faltan el agente y la API externa |
 | 3 | Limpieza asistida y cambios de formato | Pendiente |
 | 4 | Preguntas en español | Pendiente |
 | 5 | BI y ciencia de datos | Pendiente |
@@ -33,6 +33,10 @@ En construcción. Hoy funciona la fase 1: subes un archivo, la app lo diagnostic
 | 7 | Seguridad y lanzamiento | Pendiente |
 
 ## Cómo correrlo en tu máquina
+
+### Opción rápida en Windows
+
+Con [uv](https://docs.astral.sh/uv/) instalado, haz doble clic en `iniciar.bat`. Enciende todo y abre la página. Para apagar la app, cierra las dos ventanas minimizadas.
 
 ### Opción A: con uv (para desarrollar)
 
@@ -71,6 +75,13 @@ docker compose up --build
 6. En «Bitácora» ves todo lo que pasó y lo descargas como script `.sql`.
 
 Tu archivo original nunca cambia: las correcciones se hacen sobre una copia.
+
+## Prueba la capa oro
+
+1. Sube `tests/fixtures/abarroteria_realista.xlsx`, que trae ventas e inventario.
+2. En cada tabla, aprieta «Aceptar las que no pierden datos», revisa el resto y crea la versión limpia.
+3. En la pestaña «Modelo», confirma cómo se conectan y aprieta «Crear el modelo».
+4. Mira las pruebas de calidad, tus números y el diccionario, que dice de dónde sale cada dato.
 
 ## IA local (opcional)
 
@@ -115,7 +126,7 @@ docker/         imagen de Docker
 docs/           plan y decisiones técnicas
 ```
 
-Las reglas de arquitectura están en [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) y las decisiones de la fase 1 en [docs/decisions/0002-fase-1.md](docs/decisions/0002-fase-1.md).
+Las reglas de arquitectura están en [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) y las demás decisiones en [docs/decisions/](docs/decisions/).
 
 ## Seguridad
 

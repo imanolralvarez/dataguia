@@ -24,7 +24,8 @@ class LLMConfig(BaseModel):
 
     provider: ProviderKind = ProviderKind.NONE
     model: str = "qwen2.5:7b"
-    base_url: str = "http://localhost:11434"
+    base_url: str = "http://127.0.0.1:11434"
+    """Not "localhost": Windows tries IPv6 first and each call takes one more second."""
     allow_remote: bool = False
     """Must be turned on to send data to another computer."""
     timeout_seconds: float = Field(default=180, gt=0)

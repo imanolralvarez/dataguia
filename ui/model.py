@@ -10,6 +10,7 @@ from dataguia.modeling.gold_models import (
     RelationRequest,
     RelationStatus,
 )
+from dataguia.settings import get_settings
 from texts import error_text, plain, t
 
 METRICS_PER_ROW = 3
@@ -77,7 +78,7 @@ def _draw_metrics(build: GoldBuildInfo) -> None:
             if metric.value is None:
                 text = "—"
             elif metric.id in MONEY:
-                text = f"B/. {metric.value:,.2f}"
+                text = f"{get_settings().currency_symbol} {metric.value:,.2f}"
             else:
                 text = f"{metric.value:,.0f}"
             help_text = t(f"metrics.{metric.id}.help")

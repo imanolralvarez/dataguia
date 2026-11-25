@@ -178,6 +178,34 @@ class CardView:
                 self._decide(request)
 
 
+def _is_safe(card: Card) -> bool:
+    """Recommended, without open questions and without leaving any cell empty."""
+    option = card.finding.default_option
+    return (
+        card.decision is None
+        and option is not None
+        and not option.loses
+        and not card.finding.needs_question
+    )
+
+
+def _draw_accept_safe(client: ApiClient, company: str, diagnosis: Diagnosis) -> None:
+    safe = [card.finding for card in diagnosis.cards if _is_safe(card)]
+    if not safe:
+        return
+    label = t("cards.accept_safe", count=len(safe))
+    if st.button(label, key=f"accept_safe_{diagnosis.table_id}", help=t("cards.accept_safe_help")):
+        request = DecisionRequest(action=Action.ACCEPT)
+        for finding in safe:
+            if not _safely(
+                lambda finding=finding: client.decide(
+                    company, diagnosis.table_id, finding.id, request
+                )
+            ):
+                return
+        st.rerun()
+
+
 def draw_cards(client: ApiClient, company: str, diagnosis: Diagnosis) -> None:
     """Draw every card, worst first, pending ones before decided ones."""
     st.subheader(t("cards.title"))
@@ -187,5 +215,6 @@ def draw_cards(client: ApiClient, company: str, diagnosis: Diagnosis) -> None:
     pending = [card for card in diagnosis.cards if card.decision is None]
     decided = [card for card in diagnosis.cards if card.decision is not None]
     st.caption(t("cards.pending", pending=len(pending), total=len(diagnosis.cards)))
+    _draw_accept_safe(client, company, diagnosis)
     for card in [*pending, *decided]:
         CardView(client, company, diagnosis.table_id, card).draw()

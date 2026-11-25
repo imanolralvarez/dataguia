@@ -95,7 +95,9 @@
     "decided_accept": "Accepted",
     "decided_edit": "Fixed",
     "decided_ignore": "Ignored",
-    "from_rule": "Decided by a rule you saved before. You can change it."
+    "from_rule": "Decided by a rule you saved before. You can change it.",
+    "accept_safe": "Accept the {count} that lose no data",
+    "accept_safe_help": "Accepts only the recommended fixes that leave no empty cells and need no answer from you. Nothing is applied until step 5, and you can undo each one."
   },
   "silver": {
     "title": "5. Apply your decisions",

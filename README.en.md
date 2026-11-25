@@ -25,7 +25,7 @@ Under construction. Phase 1 works today: you upload a file, the app diagnoses it
 | --- | --- | --- |
 | 0 | Repository skeleton | ✅ |
 | 1 | File upload and diagnosis (no AI) | ✅ |
-| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; local AI explanation is ready; gold layer missing |
+| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; local AI explanation and gold layer are ready; agent and external API missing |
 | 3 | Assisted cleaning and format changes | Pending |
 | 4 | Questions in plain language | Pending |
 | 5 | BI and data science | Pending |
@@ -33,6 +33,10 @@ Under construction. Phase 1 works today: you upload a file, the app diagnoses it
 | 7 | Security and launch | Pending |
 
 ## Running it on your machine
+
+### Quick option on Windows
+
+With [uv](https://docs.astral.sh/uv/) installed, double-click `iniciar.bat`. It turns everything on and opens the page. To turn the app off, close the two minimized windows.
 
 ### Option A: with uv (for development)
 
@@ -71,6 +75,13 @@ docker compose up --build
 6. In “Audit log” you see everything that happened and download it as a `.sql` script.
 
 Your original file never changes: fixes are made on a copy.
+
+## Try the gold layer
+
+1. Upload `tests/fixtures/abarroteria_realista.xlsx`, which has sales and inventory.
+2. On each table, press “Accept the ones that lose no data”, review the rest and create the clean version.
+3. In the “Model” tab, confirm how they connect and press “Create the model”.
+4. Look at the quality tests, your numbers and the dictionary, which says where each item comes from.
 
 ## Local AI (optional)
 
@@ -115,7 +126,7 @@ docker/         Docker image
 docs/           plan and technical decisions
 ```
 
-The architecture rules are in [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) and the phase 1 decisions in [docs/decisions/0002-fase-1.md](docs/decisions/0002-fase-1.md) (Spanish).
+The architecture rules are in [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) and the other decisions in [docs/decisions/](docs/decisions/) (Spanish).
 
 ## Security
 

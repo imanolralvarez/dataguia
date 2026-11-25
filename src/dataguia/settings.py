@@ -57,8 +57,13 @@ class Settings(BaseSettings):
         description="Folder that holds es.json and en.json.",
     )
     default_locale: Locale = Locale.ES
+    currency_symbol: str = Field(
+        default="B/.",
+        max_length=8,
+        description="Symbol shown before money. Not tied to the language.",
+    )
     api_base_url: str = Field(
-        default="http://localhost:8000",
+        default="http://127.0.0.1:8000",
         description="URL the Streamlit UI uses to reach the API.",
     )
     log_level: str = "INFO"

@@ -47,7 +47,7 @@ def test_request_follows_the_ollama_protocol() -> None:
     _ollama(handler).complete([Message(role="user", content="hola")], Answer.model_json_schema())
     (request,) = seen
     body = json.loads(request.content)
-    assert str(request.url) == "http://localhost:11434/api/chat"
+    assert str(request.url) == "http://127.0.0.1:11434/api/chat"
     assert body["model"] == "modelo"
     assert body["stream"] is False
     assert body["format"] == Answer.model_json_schema()

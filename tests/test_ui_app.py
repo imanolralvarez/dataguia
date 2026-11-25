@@ -191,3 +191,38 @@ def test_model_tab_says_what_is_missing(api_url: str) -> None:
     app = _run()
     assert _t("model_problems.no_silver", table="v") in [e.value for e in app.error]
     assert app.button(key="build_model").disabled
+
+
+def test_accepting_every_safe_card_at_once(api_url: str, fixtures_dir: Path) -> None:
+    """Safe means recommended, without questions and without losing any value."""
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    table = client.upload("mi-empresa", "ventas.csv", content).tables[0].id
+    app = _run()
+    app.button(key=f"accept_safe_{table}").click()
+    _choose_language(app, Locale.ES)
+    _run(app)
+    cards = client.diagnose("mi-empresa", table).cards
+    accepted = {c.finding.code for c in cards if c.decision}
+    assert {"duplicate_rows", "text_variants", "text_whitespace"} <= accepted
+    for card in cards:
+        option = card.finding.default_option
+        is_safe = option is not None and not option.loses and not card.finding.needs_question
+        assert (card.decision is not None) == is_safe
+    # Nothing is applied until the user asks for the clean version.
+    actions = [entry.action for entry in client.list_audit("mi-empresa")]
+    assert "silver_built" not in actions
+
+
+def test_currency_symbol_is_configurable(api_url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATAGUIA_CURRENCY_SYMBOL", "US$")
+    get_settings.cache_clear()
+    client = ApiClient(api_url)
+    table = client.upload("mi-empresa", "v.csv", b"Fecha,SKU,Total\n15/03/2026,A1,5\n").tables[0]
+    for card in client.diagnose("mi-empresa", table.id).cards:
+        if card.finding.default_option:
+            request = DecisionRequest(action=Action.ACCEPT)
+            client.decide("mi-empresa", table.id, card.finding.id, request)
+    client.build_silver("mi-empresa", table.id)
+    client.build_model("mi-empresa", None)
+    assert "US$ 5.00" in {m.value for m in _run().metric}
