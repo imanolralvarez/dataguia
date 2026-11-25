@@ -1,0 +1,39 @@
+"""Routes of the gold layer: connections, build, tests, metrics and dictionary."""
+
+import datetime as dt
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.modeling.gold_models import ModelStatus, RelationRequest
+
+router = APIRouter(prefix="/companies/{company_id}/model", tags=["model"])
+
+
+class BuildRequest(BaseModel):
+    """Day of the stock count. Without it, the day the file was uploaded."""
+
+    stock_date: dt.date | None = None
+
+
+@router.get("")
+def model_status(company_id: CompanyDep, container: ContainerDep) -> ModelStatus:
+    """Say what is ready, what is missing and how the last build went."""
+    return container.gold.status(company_id)
+
+
+@router.put("/relations", status_code=204)
+def decide_relation(
+    company_id: CompanyDep, request: RelationRequest, container: ContainerDep
+) -> None:
+    """Confirm or reject a connection between two tables."""
+    container.gold.decide_relation(company_id, LOCAL_USER, request)
+
+
+@router.post("/build")
+def build_model(
+    company_id: CompanyDep, request: BuildRequest, container: ContainerDep
+) -> ModelStatus:
+    """Build, test and publish the gold layer."""
+    return container.gold.build(company_id, LOCAL_USER, request.stock_date)

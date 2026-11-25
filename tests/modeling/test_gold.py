@@ -1,0 +1,477 @@
+"""Gold layer: the star model, its quality tests and its metrics."""
+
+import datetime as dt
+from pathlib import Path
+from typing import Any
+
+import duckdb
+import polars as pl
+import pytest
+
+from dataguia.audit.export import export_sql
+from dataguia.container import Container
+from dataguia.modeling.decisions import Action, DecisionRequest
+from dataguia.modeling.gold_models import ModelNotReadyError, ModelStatus, RelationRequest
+from dataguia.settings import Settings
+from dataguia.validation import FindingCode
+
+SALES = (
+    "Fecha,Factura,SKU,Producto,Cliente,Vendedor,Cantidad,Precio,Total\n"
+    "15/03/2026,F1,A1,Arroz,Ana,Rosa,2,1.50,3.00\n"
+    "16/03/2026,F1,A2,Aceite,Ana,Rosa,1,4.00,4.00\n"
+    "17/03/2026,F2,A9,Café,Luis,Luis,1,5.00,5.00\n"
+    "18/03/2026,F3,,Varios,Luis,Rosa,1,2.00,2.00\n"
+    "19/03/2026,F4,A1,Arroz,Ana,Rosa,-1,1.50,-1.50\n"
+)
+STOCK = (
+    "SKU,Producto,Existencias,Costo\n"
+    "A1,Arroz 5 lb,10,1.00\n"
+    "A2,Aceite 1 L,4,3.00\n"
+    "A3,Azúcar,7,0.50\n"
+)
+
+
+@pytest.fixture
+def container(tmp_path: Path) -> Container:
+    return Container(Settings(data_dir=tmp_path))
+
+
+def _clean(container: Container, name: str, content: bytes, company: str = "acme") -> list[str]:
+    """Upload, accept every recommended fix and build silver."""
+    ids = []
+    for table in container.uploads.load(company, "ana", name, content).tables:
+        for card in container.cleaning.diagnose(company, table.id).cards:
+            if card.finding.default_option and card.finding.code is not FindingCode.TEXT_SIMILAR:
+                request = DecisionRequest(action=Action.ACCEPT)
+                container.cleaning.decide(company, "ana", table.id, card.finding.id, request)
+        container.cleaning.build_silver(company, "ana", table.id)
+        ids.append(table.id)
+    return ids
+
+
+def _confirm(container: Container, *, accepted: bool = True, company: str = "acme") -> None:
+    for item in container.gold.status(company).relations:
+        r = item.relation
+        request = RelationRequest(
+            left_table=r.left_table,
+            left_column=r.left_column,
+            right_table=r.right_table,
+            right_column=r.right_column,
+            accepted=accepted,
+        )
+        container.gold.decide_relation(company, "ana", request)
+
+
+def _ready(container: Container) -> None:
+    _clean(container, "ventas.csv", SALES.encode())
+    _clean(container, "inventario.csv", STOCK.encode())
+    _confirm(container)
+
+
+def _query(container: Container, sql: str, company: str = "acme") -> list[tuple[Any, ...]]:
+    with container.workspace(company).connect() as con:
+        return con.execute(sql).fetchall()
+
+
+def _metric(status: ModelStatus, name: str) -> float | None:
+    assert status.build is not None
+    return next(m.value for m in status.build.metrics if m.id == name)
+
+
+# ---------------------------------------------------------------- before building
+
+
+def test_gold_needs_a_clean_version(container: Container) -> None:
+    container.uploads.load("acme", "ana", "ventas.csv", SALES.encode())
+    status = container.gold.status("acme")
+    assert [p.code for p in status.problems if p.blocking] == ["no_silver"]
+    with pytest.raises(ModelNotReadyError):
+        container.gold.build("acme", "ana")
+
+
+def test_gold_needs_numbers(container: Container) -> None:
+    table = container.uploads.load("acme", "ana", "ventas.csv", SALES.encode()).tables[0]
+    container.cleaning.build_silver("acme", "ana", table.id)
+    codes = {p.code for p in container.gold.status("acme").problems if p.blocking}
+    assert codes == {"needs_number", "needs_date"}
+
+
+def test_gold_notices_that_cleaning_decisions_changed(container: Container) -> None:
+    (table,) = _clean(container, "ventas.csv", SALES.encode())
+    card = next(c for c in container.cleaning.diagnose("acme", table).cards if c.decision)
+    container.cleaning.undo("acme", "ana", table, card.finding.id)
+    codes = {p.code for p in container.gold.status("acme").problems if p.blocking}
+    assert "silver_outdated" in codes
+
+
+def test_company_without_tables(container: Container) -> None:
+    status = container.gold.status("acme")
+    assert [p.code for p in status.problems] == ["no_facts"]
+    assert status.build is None
+
+
+def test_relations_are_measured_on_the_clean_version(
+    container: Container, fixtures_dir: Path
+) -> None:
+    """Total rows lower the match in bronze; in silver they are gone."""
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    _clean(container, "abarroteria.xlsx", content)
+    ratios = {
+        (i.relation.left_column, i.relation.right_column): i.relation.match_ratio
+        for i in container.gold.status("acme").relations
+    }
+    assert ratios == {("cod_art", "sku"): 1.0, ("descripcion", "producto"): 1.0}
+
+
+# ---------------------------------------------------------------- the model
+
+
+def test_star_model(container: Container) -> None:
+    _ready(container)
+    status = container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    assert status.build is not None
+    assert status.build.published
+    assert set(status.build.tables) == {
+        "fact_sales",
+        "fact_stock",
+        "dim_product",
+        "dim_customer",
+        "dim_seller",
+        "dim_date",
+    }
+    assert _query(
+        container, "SELECT product_key, name, in_catalog FROM gold.dim_product ORDER BY 1"
+    ) == [
+        ("?", None, False),
+        ("A1", "Arroz 5 lb", True),
+        ("A2", "Aceite 1 L", True),
+        ("A3", "Azúcar", True),
+        ("A9", "Café", False),
+    ]
+    assert _query(container, "SELECT DISTINCT stock_date FROM gold.fact_stock") == [
+        (dt.date(2026, 3, 31),)
+    ]
+    assert _query(container, "SELECT count(*), min(date), max(date) FROM gold.dim_date") == [
+        (17, dt.date(2026, 3, 15), dt.date(2026, 3, 31))
+    ]
+
+
+def test_every_fact_finds_its_dimension(container: Container) -> None:
+    _ready(container)
+    container.gold.build("acme", "ana")
+    for dimension, key in (("product", "product_key"), ("customer", "customer_key")):
+        orphans = _query(
+            container,
+            f"SELECT count(*) FROM gold.fact_sales f LEFT JOIN gold.dim_{dimension} d "
+            f"ON f.{key} = d.{key} WHERE d.{key} IS NULL",
+        )
+        assert orphans == [(0,)]
+
+
+def test_totals_never_change(container: Container) -> None:
+    _ready(container)
+    container.gold.build("acme", "ana")
+    joined = _query(
+        container,
+        "SELECT count(*), sum(total) FROM gold.fact_sales JOIN gold.dim_product "
+        "USING (product_key) JOIN gold.dim_customer USING (customer_key)",
+    )
+    assert joined == [(5, 12.5)]
+
+
+def test_realistic_shop_matches_silver(container: Container, fixtures_dir: Path) -> None:
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    _clean(container, "abarroteria.xlsx", content)
+    _confirm(container)
+    status = container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    assert _metric(status, "net_sales") == 2092.2
+    assert _query(container, "SELECT count(*) FROM gold.dim_product WHERE in_catalog") == [(8,)]
+    # The inventory lost the zeros; the code keeps them and both tables meet.
+    assert _query(container, "SELECT code FROM gold.dim_product WHERE name LIKE 'Arroz%'") == [
+        ("00123",)
+    ]
+    sold = _query(
+        container,
+        "SELECT count(DISTINCT f.product_key) FROM gold.fact_sales f "
+        "JOIN gold.fact_stock s USING (product_key)",
+    )
+    assert sold == [(8,)]
+
+
+def test_bronze_and_silver_never_change(container: Container) -> None:
+    _ready(container)
+    tables = ["bronze.ventas", "silver.ventas", "bronze.inventario", "silver.inventario"]
+    before = [_query(container, f"SELECT * FROM {t} ORDER BY _dg_row") for t in tables]
+    container.gold.build("acme", "ana")
+    assert [_query(container, f"SELECT * FROM {t} ORDER BY _dg_row") for t in tables] == before
+
+
+def test_unconfirmed_relation_leaves_stock_out_and_says_so(container: Container) -> None:
+    _clean(container, "ventas.csv", SALES.encode())
+    _clean(container, "inventario.csv", STOCK.encode())
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert "fact_stock" not in status.build.tables
+    assert "relation_pending" in {p.code for p in status.problems}
+    assert _metric(status, "net_sales") == 12.5
+
+
+def test_rejected_relation_is_respected(container: Container) -> None:
+    _clean(container, "ventas.csv", SALES.encode())
+    _clean(container, "inventario.csv", STOCK.encode())
+    _confirm(container, accepted=False)
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert "fact_stock" not in status.build.tables
+    assert "relation_pending" not in {p.code for p in status.problems}
+
+
+def test_stripping_zeros_never_merges_different_codes(container: Container) -> None:
+    sales = "Fecha,SKU,Total\n15/03/2026,012,5\n16/03/2026,0012,6\n17/03/2026,013,1\n"
+    stock = "SKU,Existencias\n12,5\n13,6\n"
+    _clean(container, "ventas.csv", sales.encode())
+    _clean(container, "inventario.csv", stock.encode())
+    _confirm(container)
+    status = container.gold.status("acme")
+    assert "zeros_collide" in {p.code for p in status.problems}
+    built = container.gold.build("acme", "ana").build
+    assert built is not None
+    assert "fact_stock" not in built.tables
+
+
+def test_inventory_alone_is_enough(container: Container) -> None:
+    _clean(container, "inventario.csv", STOCK.encode())
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert set(status.build.tables) == {"fact_stock", "dim_product", "dim_date"}
+    assert _metric(status, "stock_units") == 21
+
+
+def test_expenses(container: Container) -> None:
+    csv = "Fecha,Gasto,Monto\n15/03/2026,Luz,82.40\n16/03/2026,Agua,20.10\n"
+    _clean(container, "gastos.csv", csv.encode())
+    status = container.gold.build("acme", "ana")
+    assert _metric(status, "expenses") == 102.5
+
+
+def test_reserved_words_as_column_names(container: Container) -> None:
+    csv = "Date,Order,Product,Total\n2026-03-15,1,Rice,5\n2026-03-16,2,Oil,6\n"
+    _clean(container, "sales.csv", csv.encode())
+    assert container.gold.build("acme", "ana").build is not None
+
+
+# ---------------------------------------------------------------- quality tests
+
+
+def test_two_tables_are_never_joined_without_permission(container: Container) -> None:
+    """The stock name must not reach the model before the user confirms."""
+    _clean(container, "ventas.csv", SALES.encode())
+    _clean(container, "inventario.csv", STOCK.encode())
+    container.gold.build("acme", "ana")
+    assert _query(container, "SELECT name FROM gold.dim_product WHERE product_key = 'A1'") == [
+        ("Arroz",)
+    ]
+
+
+def _tests(status: ModelStatus) -> dict[str, bool]:
+    assert status.build is not None
+    return {f"{t.code}:{t.table}.{t.column}": t.passed for t in status.build.tests}
+
+
+def test_a_good_model_passes_every_blocking_test(container: Container) -> None:
+    _ready(container)
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert all(t.passed for t in status.build.tests if t.blocking)
+    codes = {t.code for t in status.build.tests}
+    assert codes >= {"not_null", "unique", "relationship", "same_rows", "same_total", "fresh"}
+
+
+def test_a_blocking_failure_is_not_published(
+    container: Container, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(container)
+    container.gold.build("acme", "ana")
+    before = _query(container, "SELECT * FROM gold.fact_sales ORDER BY 1")
+    star = container.gold.star
+    original = star.fact_sales
+
+    def duplicated(*args: Any, **kwargs: Any) -> str:
+        sql = original(*args, **kwargs)
+        head, _, select = sql.partition(" AS SELECT ")
+        return f"{head} AS SELECT {select} UNION ALL SELECT {select}"
+
+    monkeypatch.setattr(star, "fact_sales", duplicated)
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert not status.build.published
+    # The good model is still there, and so are its numbers.
+    assert status.current is not None
+    assert next(m.value for m in status.current.metrics if m.id == "net_sales") == 12.5
+    failed = {t.code for t in status.build.tests if t.blocking and not t.passed}
+    assert {"same_rows", "same_total"} <= failed
+    assert _query(container, "SELECT * FROM gold.fact_sales ORDER BY 1") == before
+    names = _query(container, "SELECT table_name FROM duckdb_tables() WHERE schema_name = 'gold'")
+    assert not any(name.startswith("_") for (name,) in names)
+
+
+@pytest.mark.parametrize(
+    ("csv", "code"),
+    [
+        (SALES.replace("15/03/2026,F1", "15/03/2041,F1"), "date_range"),
+        (SALES.replace("2,1.50,3.00", "2,1.50,"), "not_null"),
+        (SALES.replace("A2,Aceite", "A1,Aceite"), "one_name"),
+        (SALES.replace("2026", "2024"), "fresh"),
+    ],
+)
+def test_warnings_do_not_block(container: Container, csv: str, code: str) -> None:
+    _clean(container, "ventas.csv", csv.encode())
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert status.build.published
+    assert code in {t.code for t in status.build.tests if not t.passed and not t.blocking}
+
+
+def test_negative_stock_is_a_warning(container: Container) -> None:
+    _clean(container, "inventario.csv", STOCK.replace(",10,", ",-10,").encode())
+    status = container.gold.build("acme", "ana")
+    assert not _tests(status)["non_negative:fact_stock.stock"]
+
+
+def test_volume_warns_when_half_of_the_rows_disappear(container: Container) -> None:
+    rows = "".join(f"{d:02d}/03/2026,A{d},5\n" for d in range(1, 21))
+    _clean(container, "ventas.csv", f"Fecha,SKU,Total\n{rows}".encode())
+    container.gold.build("acme", "ana")
+    short = "Fecha,SKU,Total\n" + "".join(f"{d:02d}/04/2026,A{d},5\n" for d in range(1, 6))
+    _clean(container, "ventas_abril.csv", short.encode())
+    status = container.gold.build("acme", "ana")
+    assert not _tests(status)["volume:fact_sales.None"]
+
+
+# ---------------------------------------------------------------- metrics and lineage
+
+
+def test_metrics(container: Container) -> None:
+    _ready(container)
+    status = container.gold.build("acme", "ana")
+    assert _metric(status, "net_sales") == 12.5
+    assert _metric(status, "returns") == -1.5
+    assert _metric(status, "units") == 4
+    assert _metric(status, "invoices") == 4
+    assert _metric(status, "average_ticket") == 3.13
+    assert _metric(status, "stock_units") == 21
+    # A1: (3.00 - 2x1) + (-1.50 + 1x1); A2: 4 - 3. The rest has no known cost.
+    assert _metric(status, "gross_margin") == 1.5
+
+
+def test_margin_needs_cost(container: Container) -> None:
+    _clean(container, "ventas.csv", SALES.encode())
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert "gross_margin" not in {m.id for m in status.build.metrics}
+
+
+def test_margin_says_how_much_of_the_sales_it_covers(container: Container) -> None:
+    _ready(container)
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    margin = next(m for m in status.build.metrics if m.id == "gross_margin")
+    assert margin.coverage == 0.44
+
+
+def test_lineage_goes_back_to_the_file(container: Container) -> None:
+    _ready(container)
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    total = next(
+        c for c in status.build.dictionary if (c.table, c.column) == ("fact_sales", "total")
+    )
+    assert [(s.file, s.original) for s in total.sources] == [("ventas.csv", "Total")]
+    name = next(
+        c for c in status.build.dictionary if (c.table, c.column) == ("dim_product", "name")
+    )
+    assert {s.file for s in name.sources} == {"ventas.csv", "inventario.csv"}
+    sales = next(m for m in status.build.metrics if m.id == "net_sales")
+    assert sales.columns == ["fact_sales.total"]
+
+
+def test_every_real_column_is_in_the_dictionary(container: Container) -> None:
+    _ready(container)
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    real = _query(
+        container,
+        "SELECT table_name, column_name FROM duckdb_columns() WHERE schema_name = 'gold'",
+    )
+    assert set(real) == {(c.table, c.column) for c in status.build.dictionary}
+
+
+# ---------------------------------------------------------------- state, audit, isolation
+
+
+def test_status_says_when_gold_is_outdated(container: Container) -> None:
+    _ready(container)
+    assert not container.gold.build("acme", "ana").outdated
+    (table, _) = [t.id for t in container.uploads.list_tables("acme")]
+    container.cleaning.build_silver("acme", "ana", table)
+    assert container.gold.status("acme").outdated
+
+
+def test_everything_is_in_the_audit_log(container: Container) -> None:
+    _ready(container)
+    container.gold.build("acme", "ana")
+    entries = container.audit.list("acme")
+    actions = [e.action for e in entries]
+    assert "relation_decided" in actions
+    assert actions[-1] == "gold_built"
+    steps = [e for e in entries if e.action == "gold_step"]
+    assert len(steps) == 5
+    assert all(e.sql and e.sql.startswith("CREATE") and "_next" not in e.sql for e in steps)
+
+
+def test_companies_are_isolated(container: Container) -> None:
+    _ready(container)
+    container.gold.build("acme", "ana")
+    other = container.gold.status("otra")
+    assert other.build is None
+    assert other.relations == []
+    request = RelationRequest(
+        left_table="ventas",
+        left_column="sku",
+        right_table="inventario",
+        right_column="sku",
+        accepted=True,
+    )
+    with pytest.raises(LookupError):
+        container.gold.decide_relation("otra", "eva", request)
+
+
+def test_exported_script_rebuilds_gold(container: Container) -> None:
+    _ready(container)
+    container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    script = export_sql(container.audit.list("acme"))
+    con = duckdb.connect()
+    con.execute("CREATE SCHEMA bronze; CREATE SCHEMA silver; CREATE SCHEMA gold")
+    for table in ("ventas", "inventario"):
+        with container.workspace("acme").connect() as source:
+            result = source.execute(f"SELECT * FROM bronze.{table}")
+            names = [column[0] for column in result.description]
+            frame = pl.DataFrame(result.fetchall(), schema=names, orient="row")
+        con.register("frame", frame)
+        con.execute(f"CREATE TABLE bronze.{table} AS SELECT * FROM frame")
+        con.unregister("frame")
+    con.execute(script)
+    for table in ("fact_sales", "fact_stock", "dim_product", "dim_customer", "dim_seller"):
+        query = f"SELECT * FROM gold.{table} ORDER BY 1"
+        assert con.execute(query).fetchall() == _query(container, query)
+
+
+def test_relations_are_not_measured_again_if_nothing_changed(
+    container: Container, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(container)
+    expected = container.gold.status("acme").relations
+    monkeypatch.setattr("dataguia.modeling.gold.find_relations", lambda *_: [])
+    assert container.gold.status("acme").relations == expected
+    assert container.gold.status("otra").relations == []

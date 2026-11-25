@@ -9,6 +9,7 @@ from dataguia.advisor.service import AdvisorService
 from dataguia.audit.log import AuditLog
 from dataguia.llm import LLMProvider, create_provider
 from dataguia.modeling.cleaning import CleaningService
+from dataguia.modeling.gold import GoldService
 from dataguia.settings import Settings
 from dataguia.sql_guard import SqlGuard
 from dataguia.storage.metadata import create_metadata_engine
@@ -92,4 +93,19 @@ class Container:
             cleaning=self.cleaning,
             provider=self.llm,
             config=self.settings.llm,
+        )
+
+    @cached_property
+    def gold(self) -> GoldService:
+        """Gold layer service."""
+        return GoldService(
+            sessions=self.sessions,
+            audit=self.audit,
+            uploads=self.uploads,
+            cleaning=self.cleaning,
+            workspace=self.workspace,
+            guard=self.guard,
+            config=self.settings.gold,
+            advisor_config=self.settings.advisor,
+            timeout_seconds=self.settings.query_timeout_seconds,
         )

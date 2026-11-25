@@ -5,7 +5,7 @@ a whitelist. What runs is the SQL written again from the checked tree, so nothin
 the parser didn't understand can slip through.
 """
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from enum import StrEnum
 
 import sqlglot
@@ -13,7 +13,7 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
 from dataguia.sql_guard.whitelist import FUNCTIONS, NAMED_FUNCTIONS, STRUCTURE
-from dataguia.storage.workspace import ROW_COLUMN
+from dataguia.storage.workspace import GOLD, ROW_COLUMN, SILVER
 
 DIALECT = "duckdb"
 TARGET = "target"
@@ -68,6 +68,13 @@ def _check_table(table: exp.Table, allowed: Collection[str]) -> None:
     """Only plain names. Files, functions and other schemas are not plain names."""
     is_plain = isinstance(table.this, exp.Identifier) and not table.db and not table.catalog
     if not is_plain or table.name.lower() not in allowed:
+        raise GuardError(GuardErrorCode.TABLE_NOT_ALLOWED, table.name)
+
+
+def _check_place(table: exp.Table, allowed: Mapping[str, Collection[str]]) -> None:
+    """Check schema and name. The schema ``""`` is for names without schema."""
+    is_plain = isinstance(table.this, exp.Identifier) and not table.catalog
+    if not is_plain or table.name not in allowed.get(table.db, ()):
         raise GuardError(GuardErrorCode.TABLE_NOT_ALLOWED, table.name)
 
 
@@ -142,6 +149,36 @@ class SqlGuard:
         for found in list(tree.find_all(exp.Table)):
             found.set("this", exp.to_identifier(table, quoted=True))
             found.set("db", exp.to_identifier(schema, quoted=True))
+        return _to_sql(tree)
+
+    # ------------------------------------------------------------ gold
+
+    def check_model(
+        self,
+        sql: str,
+        sources: Collection[str],
+        targets: Collection[str],
+        views: Collection[str],
+    ) -> str:
+        """Accept only ``CREATE TABLE gold.x AS SELECT`` over approved silver tables.
+
+        This SQL is written by our code, never by the user or the AI. It is checked
+        anyway, so a mistake in our code can't touch anything else.
+        """
+        tree = _parse_one(sql)
+        query = tree.args.get("expression")
+        if not (
+            isinstance(tree, exp.Create)
+            and tree.kind == "TABLE"
+            and _only_args(tree, {"this", "kind", "expression", "replace"})
+            and isinstance(tree.this, exp.Table)
+            and isinstance(query, exp.Select | exp.SetOperation)
+        ):
+            raise GuardError(GuardErrorCode.OPERATION_NOT_ALLOWED)
+        _check_place(tree.this, {GOLD: targets})
+        for table in query.find_all(exp.Table):
+            _check_place(table, {SILVER: sources, "": views})
+        _check_nodes(query, STRUCTURE - {exp.With, exp.CTE})
         return _to_sql(tree)
 
     @staticmethod

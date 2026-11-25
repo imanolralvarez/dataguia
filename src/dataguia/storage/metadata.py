@@ -102,6 +102,48 @@ class Rule(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class SilverBuild(Base):
+    """The last clean version of a table, and the decisions it was made with."""
+
+    __tablename__ = "silver_builds"
+
+    table_id: Mapped[str] = mapped_column(ForeignKey("bronze_tables.id"), primary_key=True)
+    company_id: Mapped[str] = mapped_column(String(63), index=True)
+    build_id: Mapped[str] = mapped_column(String(32), default=_new_id)
+    signature: Mapped[str] = mapped_column(String(64))
+    built_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class RelationDecision(Base):
+    """Whether the user confirmed a connection between two tables."""
+
+    __tablename__ = "relation_decisions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_new_id)
+    company_id: Mapped[str] = mapped_column(String(63), index=True)
+    left_table: Mapped[str] = mapped_column(String(128))
+    left_column: Mapped[str] = mapped_column(String(128))
+    right_table: Mapped[str] = mapped_column(String(128))
+    right_column: Mapped[str] = mapped_column(String(128))
+    accepted: Mapped[bool]
+    decided_by: Mapped[str] = mapped_column(String(255))
+    decided_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class GoldBuild(Base):
+    """An attempt to build the gold layer and its result."""
+
+    __tablename__ = "gold_builds"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    company_id: Mapped[str] = mapped_column(String(63), index=True)
+    signature: Mapped[str] = mapped_column(String(64))
+    published: Mapped[bool]
+    result: Mapped[dict[str, Any]] = mapped_column(JSON)
+    built_by: Mapped[str] = mapped_column(String(255))
+    built_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class AuditEntry(Base):
     """One line of the audit log. Entries are only added, never edited."""
 

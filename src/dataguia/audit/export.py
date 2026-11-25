@@ -7,7 +7,7 @@ from dataguia.audit.log import AuditRecord
 
 # Only these entries are runnable. The rest are explained as comments: for example, the
 # original load reads the uploaded file, which a SQL script can't see.
-RUNNABLE_ACTIONS = frozenset({"silver_started", "silver_step"})
+RUNNABLE_ACTIONS = frozenset({"silver_started", "silver_step", "gold_step"})
 
 
 def _comment(text: str) -> str:

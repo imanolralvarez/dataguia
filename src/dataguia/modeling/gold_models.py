@@ -1,0 +1,114 @@
+"""Data structures of the gold layer."""
+
+import datetime as dt
+
+from pydantic import BaseModel, Field
+
+from dataguia.advisor.models import Relation
+
+
+class GoldConfig(BaseModel):
+    """Thresholds of the gold layer. Set with ``DATAGUIA_GOLD__<NAME>``."""
+
+    total_tolerance: float = Field(default=0.01, ge=0)
+    fresh_days: int = Field(default=60, ge=1)
+    oldest_year: int = 1990
+    max_future_days: int = Field(default=1, ge=0)
+    min_volume_ratio: float = Field(default=0.5, gt=0, le=1)
+    max_calendar_days: int = Field(default=36_525, ge=1)
+
+
+class ModelNotReadyError(Exception):
+    """Something blocks the model. The UI shows the problems of the status."""
+
+
+class Problem(BaseModel):
+    """Something missing or doubtful. Its text is ``model_problems.<code>``."""
+
+    code: str
+    blocking: bool
+    table: str = ""
+    column: str = ""
+
+
+class RelationRequest(BaseModel):
+    """The user confirms or rejects a connection."""
+
+    left_table: str
+    left_column: str
+    right_table: str
+    right_column: str
+    accepted: bool
+
+
+class RelationStatus(BaseModel):
+    """A connection and what the user decided about it."""
+
+    relation: Relation
+    accepted: bool | None
+
+
+class QualityResult(BaseModel):
+    """Result of a quality test. Its text is ``quality_tests.<code>``."""
+
+    code: str
+    table: str
+    column: str | None
+    blocking: bool
+    passed: bool
+    failed_rows: int
+
+
+class Source(BaseModel):
+    """Where a gold column comes from."""
+
+    file: str
+    table: str
+    column: str
+    original: str | None
+
+
+class DictionaryEntry(BaseModel):
+    """A gold column and its origin. Its text is ``dictionary.<column>``."""
+
+    table: str
+    column: str
+    type: str
+    sources: list[Source]
+
+
+class MetricValue(BaseModel):
+    """A metric, defined only once. Its texts are ``metrics.<id>``."""
+
+    id: str
+    value: float | None
+    sql: str
+    columns: list[str]
+    coverage: float | None = None
+    """Share of the sales it could be calculated for, when it isn't all of them."""
+
+
+class GoldBuildInfo(BaseModel):
+    """Result of building the gold layer."""
+
+    built_at: dt.datetime
+    published: bool
+    stock_date: dt.date | None
+    tables: dict[str, int]
+    """Table -> number of rows."""
+    tests: list[QualityResult]
+    metrics: list[MetricValue]
+    dictionary: list[DictionaryEntry]
+
+
+class ModelStatus(BaseModel):
+    """Everything the user sees about the model."""
+
+    problems: list[Problem]
+    relations: list[RelationStatus]
+    has_stock: bool
+    build: GoldBuildInfo | None
+    """Last attempt to build, published or not."""
+    current: GoldBuildInfo | None
+    """The model that is published now."""
+    outdated: bool

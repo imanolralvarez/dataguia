@@ -1,6 +1,7 @@
 """Diagnosis, user decisions, remembered rules and the silver layer."""
 
 import datetime as dt
+import hashlib
 import threading
 from collections import OrderedDict
 from collections.abc import Callable, Iterator
@@ -26,7 +27,7 @@ from dataguia.modeling.decisions import (
 )
 from dataguia.modeling.silver import SilverWork, copy_sql
 from dataguia.sql_guard import GuardError, SqlGuard
-from dataguia.storage.metadata import Decision, NotFoundError, Rule
+from dataguia.storage.metadata import Decision, NotFoundError, Rule, SilverBuild
 from dataguia.storage.uploads import TableInfo, UploadService
 from dataguia.storage.workspace import SILVER, Workspace
 from dataguia.validation import (
@@ -431,10 +432,24 @@ class CleaningService:
         ]
         return sorted(steps, key=lambda step: step.stage)
 
+    def signature(self, company_id: str, table: TableInfo) -> str:
+        """Fingerprint of the decisions in force, to know if silver is up to date."""
+        steps = self._steps(company_id, table)
+        text = "\n".join(sql for step in steps for sql in step.sql)
+        return hashlib.sha256(text.encode()).hexdigest()
+
     def _record_build(
         self, company_id: str, user: str, table: TableInfo, done: list[StepSummary]
     ) -> None:
         with self._sessions.begin() as session:
+            session.execute(delete(SilverBuild).where(SilverBuild.table_id == table.id))
+            session.add(
+                SilverBuild(
+                    table_id=table.id,
+                    company_id=company_id,
+                    signature=self.signature(company_id, table),
+                )
+            )
             start = copy_sql(table.name, table.name)
             self._audit.record(session, company_id, user, "silver_started", start, table=table.name)
             for step in done:
