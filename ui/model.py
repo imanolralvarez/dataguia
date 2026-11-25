@@ -12,7 +12,7 @@ from dataguia.modeling.gold_models import (
 )
 from texts import error_text, plain, t
 
-METRICS_PER_ROW = 4
+METRICS_PER_ROW = 3
 MONEY = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
 
 

@@ -395,6 +395,9 @@ class GoldService:
         first, *others = candidates
         by_code = first.column(*codes) is not None
         concepts = codes if by_code else names
+        # Connections through the other kind of column will never be used: don't ask.
+        unused = {(t.info.name, t.column(*(names if by_code else codes))) for t in candidates}
+        plan.relations = [i for i in plan.relations if not _ends(i.relation) <= unused]
         members = [first]
         strip = False
         for other in others:
@@ -661,7 +664,9 @@ class GoldService:
             coverage = None
             if metric.coverage:
                 share = self._rows(con, metric.sql(metric.coverage))[0][0]
-                coverage = None if share is None else float(str(share))
+                # Only worth saying when something is missing.
+                known = None if share is None else float(str(share))
+                coverage = None if known == 1 else known
             values.append(
                 MetricValue(
                     id=metric.id,

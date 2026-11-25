@@ -120,7 +120,8 @@ def test_relations_are_measured_on_the_clean_version(
         (i.relation.left_column, i.relation.right_column): i.relation.match_ratio
         for i in container.gold.status("acme").relations
     }
-    assert ratios == {("cod_art", "sku"): 1.0, ("descripcion", "producto"): 1.0}
+    # The product's name matches too, but with a code it would never be used.
+    assert ratios == {("cod_art", "sku"): 1.0}
 
 
 # ---------------------------------------------------------------- the model
@@ -475,3 +476,13 @@ def test_relations_are_not_measured_again_if_nothing_changed(
     monkeypatch.setattr("dataguia.modeling.gold.find_relations", lambda *_: [])
     assert container.gold.status("acme").relations == expected
     assert container.gold.status("otra").relations == []
+
+
+def test_full_coverage_is_not_mentioned(container: Container) -> None:
+    _clean(container, "ventas.csv", b"Fecha,SKU,Cantidad,Total\n15/03/2026,A1,1,5\n")
+    _clean(container, "inventario.csv", STOCK.encode())
+    _confirm(container)
+    build = container.gold.build("acme", "ana").build
+    assert build is not None
+    margin = next(m for m in build.metrics if m.id == "gross_margin")
+    assert (margin.value, margin.coverage) == (4, None)
