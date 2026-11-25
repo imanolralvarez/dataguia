@@ -103,7 +103,9 @@ def _test_text(result: QualityResult) -> str:
 
 def _draw_tests(build: GoldBuildInfo) -> None:
     failed = [result for result in build.tests if not result.passed]
-    st.write(t("model.tests_summary", passed=len(build.tests) - len(failed), total=len(build.tests)))
+    st.write(
+        t("model.tests_summary", passed=len(build.tests) - len(failed), total=len(build.tests))
+    )
     for result in failed:
         show = st.error if result.blocking else st.warning
         show(_test_text(result))
@@ -144,7 +146,9 @@ def _draw_build(client: ApiClient, company: str, status: ModelStatus) -> None:
     day = None
     if status.has_stock:
         known = status.current.stock_date if status.current else None
-        day = st.date_input(t("model.stock_date"), value=known, key="stock_date", format="DD/MM/YYYY")
+        day = st.date_input(
+            t("model.stock_date"), value=known, key="stock_date", format="DD/MM/YYYY"
+        )
         st.caption(t("model.stock_date_help"))
     blocked = any(problem.blocking for problem in status.problems)
     if st.button(t("model.build"), key="build_model", type="primary", disabled=blocked):

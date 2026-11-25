@@ -11,6 +11,7 @@ from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import Diagnosis, SilverSummary
 from dataguia.settings import Locale, get_settings
 from dataguia.storage.uploads import TableInfo
+from model import draw_model
 from texts import error_text, finding_text, plain, t
 
 DEFAULT_COMPANY = "mi-empresa"
@@ -203,12 +204,20 @@ def main() -> None:
     if client.health() is None:
         st.error(t("health.api_down", url=settings.api_base_url))
         return
-    data, advisor, rules, audit = st.tabs(
-        [t("data_tab"), t("advisor.title"), t("rules.title"), t("audit_view.title")]
+    data, model, advisor, rules, audit = st.tabs(
+        [
+            t("data_tab"),
+            t("model.title"),
+            t("advisor.title"),
+            t("rules.title"),
+            t("audit_view.title"),
+        ]
     )
     try:
         with data:
             draw_data(client, company)
+        with model:
+            draw_model(client, company)
         with advisor:
             draw_advisor(client, company, client.list_tables(company))
         with rules:

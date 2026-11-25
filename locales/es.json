@@ -135,7 +135,12 @@
     "silver_built": "Se publicó la versión limpia",
     "silver_failed": "Falló una corrección y no se cambió nada",
     "ai_explained": "La IA explicó una tabla",
-    "ai_failed": "La IA no pudo responder"
+    "ai_failed": "La IA no pudo responder",
+    "relation_decided": "Se decidió una conexión",
+    "gold_step": "Se creó una tabla del modelo",
+    "gold_built": "Se publicó el modelo",
+    "gold_rejected": "El modelo no pasó las pruebas y no se publicó",
+    "gold_failed": "Falló la creación del modelo y no se cambió nada"
   },
   "severity": {
     "critical": "Muy importante",
@@ -347,7 +352,8 @@
     "ai_unreachable": "No pudimos conectar con Ollama. Revisa que esté abierto en tu computadora.",
     "ai_model_missing": "Ollama está abierto, pero falta descargar el modelo. El README explica cómo.",
     "ai_timeout": "La IA tardó demasiado. Intenta de nuevo o usa un modelo más pequeño.",
-    "ai_invalid_answer": "La IA no dio una respuesta confiable, así que no la mostramos. Intenta de nuevo."
+    "ai_invalid_answer": "La IA no dio una respuesta confiable, así que no la mostramos. Intenta de nuevo.",
+    "model_not_ready": "Todavía falta algo para crear el modelo. Revisa los avisos de arriba."
   },
   "rule_names": {
     "type_conversion": "tipo de la columna",
@@ -441,5 +447,140 @@
     "questions": "Preguntas que puedes responder",
     "warning": "La IA puede equivocarse. Úsala como apoyo y revisa lo importante.",
     "privacy_remote": "Modelo: {model}, en otra computadora. Lo que se le muestra sale de la tuya: los nombres de las columnas, datos generales y 20 filas como máximo."
+  },
+  "model": {
+    "title": "Modelo",
+    "intro": "Aquí juntamos tus tablas limpias para que cada número se calcule de una sola manera.",
+    "relations": "1. Confirma cómo se conectan tus tablas",
+    "zeros": "Un archivo perdió los ceros del inicio. Si confirmas, 123 y 00123 se tratan como el mismo código.",
+    "confirmed": "✅ Confirmada",
+    "rejected": "❌ Rechazada",
+    "yes": "Sí, se conectan",
+    "no": "No",
+    "build_title": "2. Crea el modelo",
+    "build_explanation": "Se arma aparte y se prueba. Solo reemplaza al anterior si pasa las pruebas importantes.",
+    "stock_date": "¿De qué día es el inventario?",
+    "stock_date_help": "Si lo dejas vacío, usamos el día en que subiste el archivo.",
+    "build": "Crear el modelo",
+    "outdated": "Tus datos o tus decisiones cambiaron desde la última vez. Crea el modelo de nuevo.",
+    "not_published": "El modelo nuevo no pasó las pruebas importantes, así que no reemplazó al anterior.",
+    "tests": "3. Pruebas de calidad",
+    "tests_summary": "Pasaron {passed} de {total} pruebas.",
+    "all_tests": "Ver todas las pruebas",
+    "test_line": "{test}: {table} {column}",
+    "metrics": "4. Tus números",
+    "formulas": "Ver cómo se calcula cada número",
+    "coverage": "Calculado con el {percent} de las ventas, porque del resto no se conoce el costo.",
+    "dictionary": "Diccionario: qué significa cada dato y de dónde sale",
+    "meaning": "Qué significa",
+    "source": "De dónde sale"
+  },
+  "model_problems": {
+    "no_facts": "Para crear el modelo necesitas subir ventas, inventario o gastos.",
+    "no_silver": "Falta crear la versión limpia de «{table}». Hazlo en «Mis datos», paso 5.",
+    "newer_not_clean": "Subiste «{table}», pero todavía no tiene versión limpia. Usamos el archivo anterior.",
+    "silver_outdated": "Cambiaste decisiones de «{table}». Crea otra vez su versión limpia en «Mis datos».",
+    "needs_number": "En «{table}», la columna «{column}» todavía es texto. Acepta convertirla a número.",
+    "needs_date": "En «{table}», la columna «{column}» todavía es texto. Acepta convertirla a fecha.",
+    "no_total": "«{table}» no tiene una columna de total, ni cantidad y precio para calcularlo.",
+    "relation_missing": "No encontramos cómo conectar «{table}» con tus otras tablas, así que queda fuera.",
+    "relation_pending": "Confirma cómo se conecta «{table}». Mientras tanto queda fuera del modelo.",
+    "zeros_collide": "En «{table}» hay códigos que solo se diferencian por los ceros del inicio. No los juntamos para no mezclar productos.",
+    "joined_by_name": "«{table}» se conecta por nombre, no por código. Dos personas con el mismo nombre contarían como una."
+  },
+  "quality_names": {
+    "not_null": "Sin vacíos",
+    "unique": "Sin repetidos",
+    "relationship": "Conexiones válidas",
+    "same_rows": "Mismas filas que la versión limpia",
+    "same_total": "Misma suma que la versión limpia",
+    "one_name": "Un solo nombre por código",
+    "non_negative": "Sin negativos",
+    "date_range": "Fechas razonables",
+    "fresh": "Datos recientes",
+    "volume": "Cantidad de filas normal"
+  },
+  "quality_tests": {
+    "not_null": "{table}: {rows} fila(s) sin «{column}».",
+    "unique": "{table}: «{column}» se repite en {rows} fila(s).",
+    "relationship": "{table}: {rows} fila(s) tienen un valor de «{column}» que no existe.",
+    "same_rows": "{table}: no tiene las mismas filas que la versión limpia. Diferencia: {rows}.",
+    "same_total": "{table}: la suma de «{column}» no coincide con la versión limpia.",
+    "one_name": "{table}: {rows} código(s) tienen más de un nombre.",
+    "non_negative": "{table}: {rows} fila(s) tienen «{column}» por debajo de cero.",
+    "date_range": "{table}: {rows} fecha(s) en el futuro o muy antiguas.",
+    "fresh": "{table}: el dato más reciente tiene más tiempo de lo normal.",
+    "volume": "{table}: hay {rows} fila(s) menos que la vez anterior."
+  },
+  "metrics": {
+    "net_sales": {
+      "name": "Venta neta",
+      "help": "Suma de los totales, con las devoluciones ya restadas."
+    },
+    "returns": {
+      "name": "Devoluciones",
+      "help": "Suma de las ventas negativas."
+    },
+    "units": {
+      "name": "Unidades",
+      "help": "Suma de las cantidades vendidas, menos las devueltas."
+    },
+    "invoices": {
+      "name": "Facturas",
+      "help": "Cuántas facturas distintas hay."
+    },
+    "average_ticket": {
+      "name": "Ticket promedio",
+      "help": "Venta neta dividida entre el número de facturas."
+    },
+    "gross_margin": {
+      "name": "Margen bruto",
+      "help": "Ventas menos el costo de lo vendido."
+    },
+    "stock_units": {
+      "name": "Existencias",
+      "help": "Unidades en el inventario."
+    },
+    "expenses": {
+      "name": "Gastos",
+      "help": "Suma de los gastos."
+    }
+  },
+  "gold_tables": {
+    "fact_sales": "Ventas",
+    "fact_stock": "Inventario",
+    "fact_expenses": "Gastos",
+    "dim_product": "Productos",
+    "dim_customer": "Clientes",
+    "dim_seller": "Vendedores",
+    "dim_branch": "Sucursales",
+    "dim_date": "Calendario"
+  },
+  "dictionary": {
+    "source_row": "fila del archivo original",
+    "date": "fecha",
+    "product_key": "producto",
+    "customer_key": "cliente",
+    "seller_key": "vendedor",
+    "branch_key": "sucursal",
+    "invoice": "factura",
+    "quantity": "cantidad",
+    "unit_price": "precio por unidad",
+    "total": "total",
+    "is_return": "si es devolución",
+    "stock_date": "día del inventario",
+    "stock": "existencias",
+    "expense": "gasto",
+    "amount": "monto",
+    "code": "código",
+    "name": "nombre",
+    "category": "categoría",
+    "cost": "costo",
+    "in_catalog": "si aparece en tu inventario o catálogo",
+    "year": "año",
+    "quarter": "trimestre",
+    "month": "mes",
+    "day": "día",
+    "weekday": "día de la semana (1 es lunes)"
   }
 }

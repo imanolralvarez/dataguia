@@ -135,7 +135,12 @@
     "silver_built": "The clean version was published",
     "silver_failed": "A fix failed and nothing was changed",
     "ai_explained": "The AI explained a table",
-    "ai_failed": "The AI couldn't answer"
+    "ai_failed": "The AI couldn't answer",
+    "relation_decided": "A connection was decided",
+    "gold_step": "A table of the model was created",
+    "gold_built": "The model was published",
+    "gold_rejected": "The model didn't pass the tests and wasn't published",
+    "gold_failed": "Creating the model failed and nothing was changed"
   },
   "severity": {
     "critical": "Very important",
@@ -347,7 +352,8 @@
     "ai_unreachable": "We couldn't reach Ollama. Make sure it is open on your computer.",
     "ai_model_missing": "Ollama is open, but the model is not downloaded. The README explains how.",
     "ai_timeout": "The AI took too long. Try again or use a smaller model.",
-    "ai_invalid_answer": "The AI didn't give a reliable answer, so we don't show it. Try again."
+    "ai_invalid_answer": "The AI didn't give a reliable answer, so we don't show it. Try again.",
+    "model_not_ready": "Something is still missing to create the model. Check the notices above."
   },
   "rule_names": {
     "type_conversion": "column type",
@@ -441,5 +447,140 @@
     "questions": "Questions you can answer",
     "warning": "The AI can be wrong. Use it as support and check what matters.",
     "privacy_remote": "Model: {model}, on another computer. What it sees leaves yours: the column names, general facts and 20 rows at most."
+  },
+  "model": {
+    "title": "Model",
+    "intro": "Here we bring your clean tables together, so each number is calculated in only one way.",
+    "relations": "1. Confirm how your tables connect",
+    "zeros": "One file lost the zeros at the start. If you confirm, 123 and 00123 are treated as the same code.",
+    "confirmed": "✅ Confirmed",
+    "rejected": "❌ Rejected",
+    "yes": "Yes, they connect",
+    "no": "No",
+    "build_title": "2. Create the model",
+    "build_explanation": "It is built aside and tested. It only replaces the previous one if it passes the important tests.",
+    "stock_date": "What day is the inventory from?",
+    "stock_date_help": "If you leave it empty, we use the day you uploaded the file.",
+    "build": "Create the model",
+    "outdated": "Your data or your decisions changed since last time. Create the model again.",
+    "not_published": "The new model didn't pass the important tests, so it didn't replace the previous one.",
+    "tests": "3. Quality tests",
+    "tests_summary": "{passed} of {total} tests passed.",
+    "all_tests": "See every test",
+    "test_line": "{test}: {table} {column}",
+    "metrics": "4. Your numbers",
+    "formulas": "See how each number is calculated",
+    "coverage": "Calculated with {percent} of the sales, because the cost of the rest is unknown.",
+    "dictionary": "Dictionary: what each item means and where it comes from",
+    "meaning": "What it means",
+    "source": "Where it comes from"
+  },
+  "model_problems": {
+    "no_facts": "To create the model you need to upload sales, inventory or expenses.",
+    "no_silver": "The clean version of “{table}” is missing. Create it in “My data”, step 5.",
+    "newer_not_clean": "You uploaded “{table}”, but it has no clean version yet. We use the previous file.",
+    "silver_outdated": "You changed decisions about “{table}”. Create its clean version again in “My data”.",
+    "needs_number": "In “{table}”, the column “{column}” is still text. Accept converting it to a number.",
+    "needs_date": "In “{table}”, the column “{column}” is still text. Accept converting it to a date.",
+    "no_total": "“{table}” has no total column, nor quantity and price to calculate it.",
+    "relation_missing": "We didn't find how to connect “{table}” with your other tables, so it is left out.",
+    "relation_pending": "Confirm how “{table}” connects. Meanwhile it is left out of the model.",
+    "zeros_collide": "In “{table}” some codes only differ in the zeros at the start. We don't merge them, to avoid mixing products.",
+    "joined_by_name": "“{table}” connects by name, not by code. Two people with the same name would count as one."
+  },
+  "quality_names": {
+    "not_null": "No empty cells",
+    "unique": "Nothing repeated",
+    "relationship": "Valid connections",
+    "same_rows": "Same rows as the clean version",
+    "same_total": "Same sum as the clean version",
+    "one_name": "One name per code",
+    "non_negative": "No negatives",
+    "date_range": "Reasonable dates",
+    "fresh": "Recent data",
+    "volume": "Normal number of rows"
+  },
+  "quality_tests": {
+    "not_null": "{table}: {rows} row(s) without “{column}”.",
+    "unique": "{table}: “{column}” is repeated in {rows} row(s).",
+    "relationship": "{table}: {rows} row(s) have a value of “{column}” that doesn't exist.",
+    "same_rows": "{table}: it doesn't have the same rows as the clean version. Difference: {rows}.",
+    "same_total": "{table}: the sum of “{column}” doesn't match the clean version.",
+    "one_name": "{table}: {rows} code(s) have more than one name.",
+    "non_negative": "{table}: {rows} row(s) have “{column}” below zero.",
+    "date_range": "{table}: {rows} date(s) in the future or very old.",
+    "fresh": "{table}: the most recent data is older than usual.",
+    "volume": "{table}: there are {rows} row(s) fewer than last time."
+  },
+  "metrics": {
+    "net_sales": {
+      "name": "Net sales",
+      "help": "Sum of the totals, with returns already subtracted."
+    },
+    "returns": {
+      "name": "Returns",
+      "help": "Sum of the negative sales."
+    },
+    "units": {
+      "name": "Units",
+      "help": "Sum of the quantities sold, minus the returned ones."
+    },
+    "invoices": {
+      "name": "Invoices",
+      "help": "How many different invoices there are."
+    },
+    "average_ticket": {
+      "name": "Average ticket",
+      "help": "Net sales divided by the number of invoices."
+    },
+    "gross_margin": {
+      "name": "Gross margin",
+      "help": "Sales minus the cost of what was sold."
+    },
+    "stock_units": {
+      "name": "Stock",
+      "help": "Units in the inventory."
+    },
+    "expenses": {
+      "name": "Expenses",
+      "help": "Sum of the expenses."
+    }
+  },
+  "gold_tables": {
+    "fact_sales": "Sales",
+    "fact_stock": "Inventory",
+    "fact_expenses": "Expenses",
+    "dim_product": "Products",
+    "dim_customer": "Customers",
+    "dim_seller": "Sellers",
+    "dim_branch": "Branches",
+    "dim_date": "Calendar"
+  },
+  "dictionary": {
+    "source_row": "row of the original file",
+    "date": "date",
+    "product_key": "product",
+    "customer_key": "customer",
+    "seller_key": "seller",
+    "branch_key": "branch",
+    "invoice": "invoice",
+    "quantity": "quantity",
+    "unit_price": "price per unit",
+    "total": "total",
+    "is_return": "whether it is a return",
+    "stock_date": "day of the inventory",
+    "stock": "stock",
+    "expense": "expense",
+    "amount": "amount",
+    "code": "code",
+    "name": "name",
+    "category": "category",
+    "cost": "cost",
+    "in_catalog": "whether it appears in your inventory or catalog",
+    "year": "year",
+    "quarter": "quarter",
+    "month": "month",
+    "day": "day",
+    "weekday": "day of the week (1 is Monday)"
   }
 }

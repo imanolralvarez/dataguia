@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from dataguia.ingestion import IngestionError, IngestionErrorCode
 from dataguia.llm import LLMError
 from dataguia.modeling.decisions import InvalidDecisionError
+from dataguia.modeling.gold_models import ModelNotReadyError
 from dataguia.sql_guard import GuardError
 from dataguia.storage.metadata import NotFoundError
 from dataguia.storage.workspace import InvalidCompanyIdError
@@ -40,6 +41,10 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(LLMError)
     def llm_error(_: Request, exc: LLMError) -> JSONResponse:
         return error_response(503, f"ai_{exc.code.value}")
+
+    @app.exception_handler(ModelNotReadyError)
+    def not_ready(_: Request, __: ModelNotReadyError) -> JSONResponse:
+        return error_response(409, "model_not_ready")
 
     @app.exception_handler(InvalidDecisionError)
     def invalid_decision(_: Request, exc: InvalidDecisionError) -> JSONResponse:

@@ -6,6 +6,7 @@ from dataguia.advisor import RULES, Cardinality
 from dataguia.i18n import get_translator, placeholders
 from dataguia.ingestion import IngestionErrorCode
 from dataguia.llm import LLMErrorCode
+from dataguia.modeling.metrics import METRICS
 from dataguia.profiling.table_kind import TableKind
 from dataguia.profiling.types import ValueType
 from dataguia.settings import Locale
@@ -13,6 +14,42 @@ from dataguia.sql_guard import GuardErrorCode
 from dataguia.validation import FindingCode, FixId, Severity
 from tests.validation.helpers import find, validate
 from tests.validation.test_rules import CASES
+
+MODEL_PROBLEMS = [
+    "no_facts",
+    "no_silver",
+    "newer_not_clean",
+    "silver_outdated",
+    "needs_number",
+    "needs_date",
+    "no_total",
+    "relation_missing",
+    "relation_pending",
+    "zeros_collide",
+    "joined_by_name",
+]
+QUALITY = [
+    "not_null",
+    "unique",
+    "relationship",
+    "same_rows",
+    "same_total",
+    "one_name",
+    "non_negative",
+    "date_range",
+    "fresh",
+    "volume",
+]
+GOLD_TABLES = [
+    "fact_sales",
+    "fact_stock",
+    "fact_expenses",
+    "dim_product",
+    "dim_customer",
+    "dim_seller",
+    "dim_branch",
+    "dim_date",
+]
 
 KEYS = [
     *(f"findings.{c.value}.{part}" for c in FindingCode for part in ("title", "message", "why")),
@@ -26,12 +63,17 @@ KEYS = [
     *(f"types.{v.value}" for v in ValueType),
     *(f"kinds.{k.value}" for k in TableKind),
     *(f"errors.{e.value}" for e in IngestionErrorCode),
+    *(f"metrics.{m.id}.{part}" for m in METRICS for part in ("name", "help")),
+    *(f"model_problems.{code}" for code in MODEL_PROBLEMS),
+    *(f"{part}.{code}" for code in QUALITY for part in ("quality_names", "quality_tests")),
+    *(f"gold_tables.{table}" for table in GOLD_TABLES),
     *(f"errors.ai_{e.value}" for e in LLMErrorCode),
     *(f"errors.sql_{e.value}" for e in GuardErrorCode),
     *(
         f"errors.{code}"
         for code in (
             "invalid_company",
+            "model_not_ready",
             "not_found",
             "choose_an_option",
             "edited_sql_not_remembered",
@@ -54,6 +96,11 @@ KEYS = [
             "silver_failed",
             "ai_explained",
             "ai_failed",
+            "relation_decided",
+            "gold_step",
+            "gold_built",
+            "gold_rejected",
+            "gold_failed",
         )
     ),
 ]

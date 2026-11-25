@@ -3,6 +3,7 @@
 The UI never opens DuckDB directly: everything goes through these calls.
 """
 
+import datetime as dt
 from typing import Any
 from urllib.parse import quote
 
@@ -21,6 +22,7 @@ from dataguia.modeling.decisions import (
     RuleInfo,
     SilverSummary,
 )
+from dataguia.modeling.gold_models import ModelStatus, RelationRequest
 from dataguia.settings import Locale
 from dataguia.storage.uploads import TableInfo, UploadResult
 
@@ -146,6 +148,22 @@ class ApiClient:
     def advice(self, company: str) -> Advice:
         """Return how the tables connect and what else to upload."""
         return self._get(Advice, "GET", company, "advice")
+
+    # ------------------------------------------------------------ model
+
+    def model_status(self, company: str) -> ModelStatus:
+        """Return the state of the gold layer."""
+        return self._get(ModelStatus, "GET", company, "model")
+
+    def decide_relation(self, company: str, request: RelationRequest) -> None:
+        """Confirm or reject a connection."""
+        body = request.model_dump(mode="json")
+        self._send("PUT", company, "model", "relations", json=body)
+
+    def build_model(self, company: str, stock_date: dt.date | None) -> ModelStatus:
+        """Build the gold layer."""
+        body = {"stock_date": stock_date.isoformat() if stock_date else None}
+        return self._get(ModelStatus, "POST", company, "model", "build", json=body)
 
     # ------------------------------------------------------------ AI
 

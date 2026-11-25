@@ -15,6 +15,7 @@ from dataguia.api.ai import AIStatus
 from dataguia.api.client import ApiClient
 from dataguia.api.main import create_app
 from dataguia.i18n import get_translator
+from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.settings import Locale, Settings, get_settings
 
 APP_PATH = Path(__file__).resolve().parents[1] / "ui" / "app.py"
@@ -162,3 +163,31 @@ def test_text_written_by_the_ai_is_escaped(api_url: str, monkeypatch: pytest.Mon
     texts = [m.value for m in app.markdown]
     assert any("esta tabla de ventas" in text for text in texts)
     assert not any("![x](" in text or "[se vende](" in text for text in texts)
+
+
+def test_model_tab_from_connection_to_numbers(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    for table in client.upload("mi-empresa", "abarroteria.xlsx", content).tables:
+        for card in client.diagnose("mi-empresa", table.id).cards:
+            if card.finding.default_option:
+                request = DecisionRequest(action=Action.ACCEPT)
+                client.decide("mi-empresa", table.id, card.finding.id, request)
+        client.build_silver("mi-empresa", table.id)
+    app = _run()
+    for key in ("rel_yes_0", "build_model"):
+        app.button(key=key).click()
+        _choose_language(app, Locale.ES)
+        _run(app)
+    metrics = {m.label: m.value for m in app.metric}
+    assert metrics[_t("metrics.net_sales.name")] == "B/. 2,092.20"
+    _choose_language(app, Locale.EN)
+    _run(app)
+    assert _t("metrics.net_sales.name", Locale.EN) in {m.label for m in app.metric}
+
+
+def test_model_tab_says_what_is_missing(api_url: str) -> None:
+    ApiClient(api_url).upload("mi-empresa", "v.csv", b"Fecha,SKU,Total\n15/03/2026,A1,5\n")
+    app = _run()
+    assert _t("model_problems.no_silver", table="v") in [e.value for e in app.error]
+    assert app.button(key="build_model").disabled
