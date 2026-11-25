@@ -6,14 +6,15 @@ from dataclasses import dataclass
 
 import streamlit as st
 
-from cards import CardView, is_safe
+from cards import CardView, chosen_option
 from dataguia.api.client import ApiClient, ApiError
-from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis
+from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, safe_cards
 from dataguia.modeling.gold_models import RelationStatus
 from dataguia.modeling.review_models import Review
+from groups import Group, group_cards
 from relations import draw_relation
 from steps import draw_header, go_to, link_to
-from texts import error_text, finding_text, fix_label, plain, t
+from texts import error_text, finding_text, plain, t
 
 _LATER = "review_later"
 APPLIED = "last_apply"
@@ -36,6 +37,8 @@ class ReviewScreen:
         self._client = client
         self._company = company
         self._review = review
+        self._safe = [(table, card) for table in review.tables for card in safe_cards(table)]
+        self._safe_ids = {(table.table_id, card.finding.id) for table, card in self._safe}
 
     def draw(self) -> None:
         """Draw the four parts of the screen."""
@@ -51,25 +54,15 @@ class ReviewScreen:
     # ------------------------------------------------------------ ready
 
     def _draw_ready(self) -> None:
-        safe = [(table, card) for table, card in self._cards() if is_safe(card)]
+        safe = self._safe
         st.subheader(t("review.ready", count=len(safe)))
         if not safe:
             st.caption(t("review.ready_none"))
             return
         st.write(t("review.ready_help"))
-        for table, card in safe:
-            option = card.finding.default_option
-            if option:
-                st.write(
-                    "- "
-                    + t(
-                        "review.ready_line",
-                        table=plain(table.table_name),
-                        title=finding_text(card.finding, "title"),
-                        fix=fix_label(option),
-                        count=card.finding.affected_rows,
-                    )
-                )
+        options = [(table, card, card.finding.default_option) for table, card in safe]
+        for group in group_cards((tb, card, option.id) for tb, card, option in options if option):
+            st.write(f"- {group.text()}")
         if st.button(t("review.accept_ready", count=len(safe)), key="accept_ready", type="primary"):
             request = DecisionRequest(action=Action.ACCEPT)
             try:
@@ -92,7 +85,8 @@ class ReviewScreen:
         if self._needs_stock_day():
             questions.append(_Question(self._stock_key(), self._ask_stock_day))
         for table, card in self._cards():
-            if card.decision is None and card.finding.options and not is_safe(card):
+            is_safe = (table.table_id, card.finding.id) in self._safe_ids
+            if card.decision is None and card.finding.options and not is_safe:
                 view = CardView(self._client, self._company, table.table_id, card)
                 key = f"{table.table_id}_{card.finding.id}"
                 draw = lambda view=view, name=table.table_name: view.draw_question(name)  # noqa: E731
@@ -183,8 +177,9 @@ class ReviewScreen:
         changes = [pair for pair in decided if pair[1].decision.action is not Action.IGNORE]
         if not changes:
             st.write(t("review.no_changes"))
-        for table, card in changes:
-            self._draw_change(table, card)
+        chosen = [(table, card, chosen_option(card)) for table, card in changes]
+        for group in group_cards((tb, card, o.id if o else None) for tb, card, o in chosen):
+            self._draw_group(group)
         ignored = len(decided) - len(changes)
         if ignored:
             st.caption(t("review.ignored", count=ignored))
@@ -203,13 +198,25 @@ class ReviewScreen:
         if st.button(t("review.apply"), key="apply", type="primary"):
             self._apply(answer if isinstance(answer, dt.date) else None)
 
-    def _draw_change(self, table: Diagnosis, card: Card) -> None:
-        view = CardView(self._client, self._company, table.table_id, card)
-        text, button = st.columns([5, 1], vertical_alignment="center")
-        with text:
-            view.draw_change(table.table_name)
-        with button:
-            view.draw_undo()
+    def _draw_group(self, group: Group) -> None:
+        """What will change, what will be lost and how to undo it."""
+        st.write(f"- {group.text()}")
+        for card in group.cards:
+            option = chosen_option(card)
+            if option and option.loses:
+                st.warning(t("cards.loses", values=plain(", ".join(option.loses[:10]))))
+        if any(card.decision and card.decision.from_rule for card in group.cards):
+            st.caption(t("cards.from_rule"))
+        own = [card for card in group.cards if card.decision and not card.decision.from_rule]
+        key = f"{group.table.table_id}_{group.cards[0].finding.id}"
+        if own and st.button(t("cards.undo"), key=f"undo_{key}", type="tertiary"):
+            try:
+                for card in own:
+                    self._client.undo(self._company, group.table.table_id, card.finding.id)
+            except ApiError as error:
+                st.error(error_text(error))
+            else:
+                st.rerun()
 
     def _apply(self, stock_date: dt.date | None) -> None:
         try:

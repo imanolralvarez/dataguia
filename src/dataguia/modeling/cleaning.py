@@ -24,6 +24,8 @@ from dataguia.modeling.decisions import (
     RuleInfo,
     SilverSummary,
     StepSummary,
+    after_totals,
+    removes_totals,
 )
 from dataguia.modeling.silver import SilverWork, copy_sql
 from dataguia.sql_guard import GuardError, SqlGuard
@@ -110,6 +112,11 @@ class CleaningService:
         table = self._uploads.get_table(company_id, table_id)
         report = self.report(company_id, table)
         decisions = self._decisions(company_id, table, report)
+        cards = [Card(finding=f, decision=decisions.get(f.id)) for f in report.findings]
+        if any(removes_totals(card) for card in cards):
+            cards = [
+                Card(finding=after_totals(card.finding), decision=card.decision) for card in cards
+            ]
         return Diagnosis(
             table_id=table.id,
             table_name=table.name,
@@ -135,7 +142,7 @@ class CleaningService:
                 )
                 for p in report.columns
             ],
-            cards=[Card(finding=f, decision=decisions.get(f.id)) for f in report.findings],
+            cards=cards,
         )
 
     def report(self, company_id: str, table: TableInfo) -> TableReport:

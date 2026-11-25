@@ -588,7 +588,6 @@
     "ready": "Listo para arreglar ({count})",
     "ready_none": "No queda nada por arreglar sin preguntarte.",
     "ready_help": "Estos arreglos no borran ningún valor que no esté repetido o sea un total. Puedes deshacer cada uno.",
-    "ready_line": "{table}: {title}. {fix} ({count} fila(s))",
     "accept_ready": "Aceptar los {count} arreglos",
     "questions": "Necesito tu respuesta ({count})",
     "questions_none": "No hay preguntas pendientes.",
@@ -616,11 +615,28 @@
     "see_numbers": "Ver tus números",
     "apply_help": "Se crea una copia limpia y con ella tus números. Tu archivo original no se toca.",
     "apply": "Aplicar",
-    "applying": "Limpiando y calculando…"
+    "applying": "Limpiando y calculando…",
+    "group_line": "{table}: {what} · {where}",
+    "rows": "{count} fila(s)"
   },
   "numbers": {
     "none": "Todavía no hay números. Aplica tus decisiones en «Revisa».",
     "review": "Revisar mis decisiones",
     "changed": "Ver qué cambió en cada tabla"
+  },
+  "groups": {
+    "drop_totals": "Quitar las filas de totales",
+    "trim": "Quitar los espacios que sobran",
+    "unify": "Escribir igual lo que es lo mismo",
+    "use_catalog": "Usar el nombre de la lista",
+    "drop_duplicates": "Dejar solo la primera de cada fila repetida",
+    "clear": "Dejar esas celdas vacías",
+    "convert": "Convertir a su tipo",
+    "day_first": "Leer las fechas con el día primero",
+    "month_first": "Leer las fechas con el mes primero",
+    "point": "Leer el punto como decimal",
+    "comma": "Leer la coma como decimal",
+    "make_positive": "Quitar el signo negativo",
+    "recompute_total": "Calcular el total de nuevo"
   }
 }

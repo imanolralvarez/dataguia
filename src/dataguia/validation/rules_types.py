@@ -1,5 +1,7 @@
 """Type of each column. Produces at most one conversion card per column."""
 
+from collections.abc import Container
+
 from dataguia.profiling.column import ColumnProfile
 from dataguia.profiling.dates import parse_date
 from dataguia.profiling.numbers import NumberStyle, parse_number
@@ -22,6 +24,7 @@ def _option(
     profile: ColumnProfile,
     value_type: ValueType,
     misfits: list[Cell],
+    total_rows: Container[int],
     *,
     fix: FixId = FixId.CONVERT,
     is_default: bool = True,
@@ -29,6 +32,7 @@ def _option(
     day_first: bool | None = None,
 ) -> FixOption:
     vote = profile.vote
+    kept = [cell for cell in misfits if cell[0] not in total_rows]
     sql = convert(
         profile.name,
         value_type,
@@ -39,9 +43,14 @@ def _option(
         id=fix,
         sql=[sql],
         params={"type": value_type.value, "lost_rows": len(misfits)},
-        loses=sorted({value.strip() for _, value in misfits}),
+        loses=_values(misfits),
+        loses_without_totals=_values(kept) if len(kept) < len(misfits) else None,
         is_default=is_default,
     )
+
+
+def _values(cells: list[Cell]) -> list[str]:
+    return sorted({value.strip() for _, value in cells})
 
 
 def _finding(
@@ -90,7 +99,7 @@ def _question(ctx: TableContext, profile: ColumnProfile) -> Finding | None:
     else:
         return None
     misfits = _misfits(ctx, profile, value_type, vote)
-    option = _option(profile, value_type, misfits, is_default=False)
+    option = _option(profile, value_type, misfits, ctx.total_rows, is_default=False)
     return _finding(
         ctx,
         profile,
@@ -119,6 +128,7 @@ def _dates(ctx: TableContext, profile: ColumnProfile) -> Finding:
                     profile,
                     ValueType.DATE,
                     lost,
+                    ctx.total_rows,
                     fix=fix,
                     is_default=day_first,
                     day_first=day_first,
@@ -136,7 +146,7 @@ def _dates(ctx: TableContext, profile: ColumnProfile) -> Finding:
     by_format: dict[str, list[Cell]] = {}
     for row, text, parsed in ctx.dates(profile):
         by_format.setdefault(parsed.format.value, []).append((row, text))
-    option = _option(profile, ValueType.DATE, misfits)
+    option = _option(profile, ValueType.DATE, misfits, ctx.total_rows)
     if len(by_format) <= 1:
         severity = Severity.MEDIUM if misfits else Severity.LOW
         code = FindingCode.DATE_CONVERSION
@@ -164,7 +174,7 @@ def _numbers(ctx: TableContext, profile: ColumnProfile) -> Finding:
     if not vote.number_style.mixed:
         severity = Severity.MEDIUM if misfits else Severity.LOW
         code = FindingCode.TYPE_CONVERSION
-        option = _option(profile, vote.winner, misfits)
+        option = _option(profile, vote.winner, misfits, ctx.total_rows)
         return _finding(ctx, profile, code, vote.winner, misfits, [option], severity)
     options = []
     for fix, style in ((FixId.POINT, NumberStyle.POINT), (FixId.COMMA, NumberStyle.COMMA)):
@@ -174,6 +184,7 @@ def _numbers(ctx: TableContext, profile: ColumnProfile) -> Finding:
                 profile,
                 ValueType.CURRENCY if vote.winner is ValueType.CURRENCY else ValueType.DECIMAL,
                 lost,
+                ctx.total_rows,
                 fix=fix,
                 is_default=style is vote.number_style.style,
                 style=style,

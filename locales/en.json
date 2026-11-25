@@ -588,7 +588,6 @@
     "ready": "Ready to fix ({count})",
     "ready_none": "There is nothing left to fix without asking you.",
     "ready_help": "These fixes don't delete any value that isn't repeated or a total. You can undo each one.",
-    "ready_line": "{table}: {title}. {fix} ({count} row(s))",
     "accept_ready": "Accept the {count} fixes",
     "questions": "I need your answer ({count})",
     "questions_none": "There are no pending questions.",
@@ -616,11 +615,28 @@
     "see_numbers": "See your numbers",
     "apply_help": "A clean copy is created, and your numbers with it. Your original file is not touched.",
     "apply": "Apply",
-    "applying": "Cleaning and calculating…"
+    "applying": "Cleaning and calculating…",
+    "group_line": "{table}: {what} · {where}",
+    "rows": "{count} row(s)"
   },
   "numbers": {
     "none": "There are no numbers yet. Apply your decisions in “Review”.",
     "review": "Review my decisions",
     "changed": "See what changed in each table"
+  },
+  "groups": {
+    "drop_totals": "Remove the total rows",
+    "trim": "Remove extra spaces",
+    "unify": "Write the same thing the same way",
+    "use_catalog": "Use the name from the list",
+    "drop_duplicates": "Keep only the first of each repeated row",
+    "clear": "Leave those cells empty",
+    "convert": "Convert to its type",
+    "day_first": "Read dates with the day first",
+    "month_first": "Read dates with the month first",
+    "point": "Read the point as decimal",
+    "comma": "Read the comma as decimal",
+    "make_positive": "Remove the minus sign",
+    "recompute_total": "Calculate the total again"
   }
 }

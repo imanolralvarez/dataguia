@@ -142,6 +142,8 @@ class FixOption(BaseModel):
     params: dict[str, ParamValue] = {}
     loses: list[str] = []
     """Values that would become empty."""
+    loses_without_totals: list[str] | None = None
+    """The same, if the total rows are removed first. ``None`` if they change nothing."""
     is_default: bool = False
     reusable: bool = True
     """Whether the same fix makes sense on the next file. Row-specific fixes don't."""

@@ -99,6 +99,43 @@ class Diagnosis(BaseModel):
     cards: list[Card]
 
 
+def removes_totals(card: Card) -> bool:
+    """Whether the user approved removing the total rows."""
+    decision = card.decision
+    if card.finding.code is not FindingCode.TOTAL_ROWS or decision is None:
+        return False
+    return decision.action is Action.ACCEPT or decision.option_id is FixId.DROP_TOTALS
+
+
+def after_totals(finding: Finding) -> Finding:
+    """The same finding, with what it would lose once the total rows are gone."""
+    options = [
+        option
+        if option.loses_without_totals is None
+        else option.model_copy(update={"loses": option.loses_without_totals})
+        for option in finding.options
+    ]
+    return finding.model_copy(update={"options": options})
+
+
+def safe_cards(diagnosis: Diagnosis) -> list[Card]:
+    """Cards that can be accepted together without losing values or answering anything.
+
+    Removing the total rows goes first: the rest counts on it.
+    """
+
+    def is_safe(card: Card) -> bool:
+        option = card.finding.default_option
+        return option is not None and not option.loses and not card.finding.needs_question
+
+    pending = [card for card in diagnosis.cards if card.decision is None]
+    safe = [card for card in pending if is_safe(card)]
+    totals = [card for card in safe if card.finding.code is FindingCode.TOTAL_ROWS]
+    if totals:
+        safe = [c for c in pending if is_safe(Card(finding=after_totals(c.finding), decision=None))]
+    return [*totals, *(card for card in safe if card not in totals)]
+
+
 class CellChange(BaseModel):
     """A cell before and after a fix."""
 

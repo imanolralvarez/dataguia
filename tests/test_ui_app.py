@@ -246,7 +246,7 @@ def _title(app: AppTest, step: str, number: int, locale: Locale = Locale.ES) -> 
     return app.title[0].value == title
 
 
-def test_from_upload_to_numbers_in_six_actions_or_fewer(api_url: str, fixtures_dir: Path) -> None:
+def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path) -> None:
     content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
     app = _run()
     assert _title(app, "upload", 1)
@@ -256,32 +256,19 @@ def test_from_upload_to_numbers_in_six_actions_or_fewer(api_url: str, fixtures_d
     for key in ("accept_ready", "review_yes", "stock_upload_day"):
         _click(app, key)
         actions.append(key)
-    # One answer is needed until blocks of cards know about each other.
-    date = next(b.key for b in app.button if b.key and b.key.startswith("answer_"))
-    assert date
     client = ApiClient(api_url)
     audit = {entry.action for entry in client.list_audit("mi-empresa")}
     assert not audit & {"silver_built", "gold_built"}
-    _answer_dates(client)
-    actions.append("accept the dates")
     _click(app, "apply")
     actions.append("apply")
     assert _title(app, "numbers", 3)
     metrics = {m.label: m.value for m in app.metric}
     assert metrics[_t("metrics.net_sales.name")] == "B/. 2,092.20"
-    assert len(actions) <= 6
+    assert len(actions) == 5
     _choose_language(app, Locale.EN)
     _run(app)
     assert _title(app, "numbers", 3, Locale.EN)
     assert _t("metrics.net_sales.name", Locale.EN) in {m.label for m in app.metric}
-
-
-def _answer_dates(client: ApiClient) -> None:
-    for table in client.review("mi-empresa").tables:
-        for card in table.cards:
-            if card.finding.code == "date_mixed_formats":
-                request = DecisionRequest(action=Action.ACCEPT)
-                client.decide("mi-empresa", table.table_id, card.finding.id, request)
 
 
 def test_review_is_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:
@@ -292,8 +279,8 @@ def test_review_is_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> 
         _choose_language(app, locale)
         _run(app)
         assert _title(app, "review", 2, locale)
-        title = _t("findings.duplicate_rows.title", locale)
-        assert any(title in m.value for m in app.markdown)
+        line = _t("groups.drop_duplicates", locale)
+        assert any(line in m.value for m in app.markdown)
 
 
 def test_one_question_at_a_time_and_later_means_unchanged(api_url: str, fixtures_dir: Path) -> None:
@@ -370,3 +357,23 @@ def test_numbers_say_what_is_missing(api_url: str) -> None:
     app = _open_page("numbers")
     assert _t("numbers.none") in [i.value for i in app.info]
     assert _t("model_problems.no_silver", table="v") in [e.value for e in app.error]
+
+
+def test_similar_cards_are_one_line(api_url: str, fixtures_dir: Path) -> None:
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    ApiClient(api_url).upload("mi-empresa", "abarroteria.xlsx", content)
+    app = _open_page("review")
+    lines = [m.value for m in app.markdown if _t("groups.convert") in m.value]
+    sales = [line for line in lines if "ventas" in line]
+    assert len(sales) == 1
+    for column in ("Fecha", "Total", "Cant"):
+        assert column in sales[0]
+    # Undoing the line in the summary undoes all its cards.
+    _click(app, "accept_ready")
+    client = ApiClient(api_url)
+    before = [c for t in client.review("mi-empresa").tables for c in t.cards if c.decision]
+    for key in [b.key for b in app.button if b.key and b.key.startswith("undo_")]:
+        _click(app, key)
+    after = [c for t in client.review("mi-empresa").tables for c in t.cards if c.decision]
+    assert len(before) > 8
+    assert after == []

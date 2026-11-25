@@ -5,7 +5,7 @@ from collections.abc import Callable
 import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
-from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis
+from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, safe_cards
 from dataguia.validation import Finding, FixOption, Severity
 from texts import error_text, finding_text, fix_label, plain, t
 
@@ -103,28 +103,6 @@ class CardView:
             lambda: self._client.undo(self._company, self._table, self._finding.id)
         ):
             st.rerun()
-
-    def draw_change(self, table: str) -> None:
-        """One line of the summary: what will change, and what will be lost."""
-        decision = self._card.decision
-        if decision is None:
-            return
-        option = chosen_option(self._card)
-        fix = fix_label(option) if option else t("review.own_sql")
-        st.write(
-            "- "
-            + t(
-                "review.ready_line",
-                table=plain(table),
-                title=finding_text(self._finding, "title"),
-                fix=fix,
-                count=self._finding.affected_rows,
-            )
-        )
-        if decision.from_rule:
-            st.caption(t("cards.from_rule"))
-        if option and option.loses:
-            st.warning(t("cards.loses", values=plain(", ".join(option.loses[:10]))))
 
     def draw_question(self, table: str) -> None:
         """Ask about the finding: one button per answer, and the detail on demand."""
@@ -244,19 +222,8 @@ def chosen_option(card: Card) -> FixOption | None:
     return next((o for o in finding.options if o.id == decision.option_id), None)
 
 
-def is_safe(card: Card) -> bool:
-    """Recommended, without open questions and without leaving any cell empty."""
-    option = card.finding.default_option
-    return (
-        card.decision is None
-        and option is not None
-        and not option.loses
-        and not card.finding.needs_question
-    )
-
-
 def _draw_accept_safe(client: ApiClient, company: str, diagnosis: Diagnosis) -> None:
-    safe = [card.finding for card in diagnosis.cards if is_safe(card)]
+    safe = [card.finding for card in safe_cards(diagnosis)]
     if not safe:
         return
     label = t("cards.accept_safe", count=len(safe))

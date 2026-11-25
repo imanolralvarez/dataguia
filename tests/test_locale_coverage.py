@@ -55,6 +55,7 @@ KEYS = [
     *(f"findings.{c.value}.{part}" for c in FindingCode for part in ("title", "message", "why")),
     *(f"rule_names.{c.value}" for c in FindingCode),
     *(f"fixes.{f.value}" for f in FixId),
+    *(f"groups.{f.value}" for f in FixId),
     *(f"advice.{r.have.value}_{r.suggest.value}" for r in RULES),
     *(f"join_concepts.{r.join_concepts[0]}" for r in RULES),
     *(f"questions.{k.value}" for k in TableKind),
