@@ -23,6 +23,7 @@ from dataguia.modeling.decisions import (
     SilverSummary,
 )
 from dataguia.modeling.gold_models import ModelStatus, RelationRequest
+from dataguia.modeling.review_models import ApplyResult, Review
 from dataguia.settings import Locale
 from dataguia.storage.uploads import TableInfo, UploadResult
 
@@ -164,6 +165,17 @@ class ApiClient:
         """Build the gold layer."""
         body = {"stock_date": stock_date.isoformat() if stock_date else None}
         return self._get(ModelStatus, "POST", company, "model", "build", json=body)
+
+    # ------------------------------------------------------------ review
+
+    def review(self, company: str) -> Review:
+        """Return everything there is to decide."""
+        return self._get(Review, "GET", company, "review")
+
+    def apply(self, company: str, stock_date: dt.date | None) -> ApplyResult:
+        """Create the clean tables and the model with what was approved."""
+        body = {"stock_date": stock_date.isoformat() if stock_date else None}
+        return self._get(ApplyResult, "POST", company, "apply", json=body)
 
     # ------------------------------------------------------------ AI
 

@@ -10,6 +10,7 @@ from dataguia.audit.log import AuditLog
 from dataguia.llm import LLMProvider, create_provider
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.modeling.gold import GoldService
+from dataguia.modeling.review import ReviewService
 from dataguia.settings import Settings
 from dataguia.sql_guard import SqlGuard
 from dataguia.storage.metadata import create_metadata_engine
@@ -109,3 +110,8 @@ class Container:
             advisor_config=self.settings.advisor,
             timeout_seconds=self.settings.query_timeout_seconds,
         )
+
+    @cached_property
+    def review(self) -> ReviewService:
+        """Review of every table and single apply."""
+        return ReviewService(self.uploads, self.cleaning, self.gold)

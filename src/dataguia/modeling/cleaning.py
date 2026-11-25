@@ -438,6 +438,12 @@ class CleaningService:
         text = "\n".join(sql for step in steps for sql in step.sql)
         return hashlib.sha256(text.encode()).hexdigest()
 
+    def built_signatures(self, company_id: str) -> dict[str, str]:
+        """Table -> fingerprint of the decisions its clean version was made with."""
+        with self._sessions() as session:
+            query = select(SilverBuild).where(SilverBuild.company_id == company_id)
+            return {build.table_id: build.signature for build in session.scalars(query)}
+
     def _record_build(
         self, company_id: str, user: str, table: TableInfo, done: list[StepSummary]
     ) -> None:

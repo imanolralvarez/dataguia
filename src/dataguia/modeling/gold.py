@@ -92,6 +92,30 @@ class _Plan:
         return any(problem.blocking for problem in self.problems)
 
 
+@dataclass(frozen=True)
+class ModelQuestions:
+    """What the model needs to know, asked before anything is cleaned."""
+
+    tables: list[TableInfo]
+    relations: list[RelationStatus]
+    stock_table: str | None
+
+
+def _unused_columns(
+    tables: Sequence[SourceTable], codes: tuple[str, ...], names: tuple[str, ...]
+) -> set[tuple[str, str | None]]:
+    """Columns that won't join these tables: the names if there are codes, or the codes."""
+    candidates = [table for table in tables if table.column(*codes, *names)]
+    if not candidates:
+        return set()
+    unused = names if candidates[0].column(*codes) is not None else codes
+    return {(table.info.name, table.column(*unused)) for table in candidates}
+
+
+def _present(*tables: SourceTable | None) -> list[SourceTable]:
+    return [table for table in tables if table]
+
+
 def _today() -> dt.date:
     return dt.datetime.now(dt.UTC).date()
 
@@ -131,6 +155,7 @@ class GoldService:
         self._timeout = timeout_seconds
         self.star = StarSql()
         self._last_relations: tuple[tuple[str, tuple[str, ...]], list[Relation]] | None = None
+        self._last_proposals: tuple[tuple[str, tuple[str, ...]], list[Relation]] | None = None
 
     # ------------------------------------------------------------ status
 
@@ -162,8 +187,8 @@ class GoldService:
                 (request.right_table, request.right_column),
             }
         )
-        plan = self._plan(company_id)
-        if not any(_ends(item.relation) == wanted for item in plan.relations):
+        known = [*self.questions(company_id).relations, *self._plan(company_id).relations]
+        if not any(_ends(item.relation) == wanted for item in known):
             raise NotFoundError(request.left_table)
         with self._sessions.begin() as session:
             for old in session.scalars(
@@ -179,6 +204,74 @@ class GoldService:
             self._audit.record(
                 session, company_id, user, "relation_decided", None, **request.model_dump()
             )
+
+    # ------------------------------------------------------------ questions
+
+    def questions(self, company_id: str) -> ModelQuestions:
+        """Connections between the newest tables, found before cleaning them.
+
+        Cleaning can reveal others; ``status`` still reports those.
+        """
+        sources = {
+            kind: self._bronze_source(company_id, tables[-1])
+            for kind, tables in self._tables_by_kind(company_id).items()
+        }
+        key = (company_id, tuple(sorted(source.info.id for source in sources.values())))
+        last = self._last_proposals
+        if last is not None and last[0] == key:
+            found = last[1]
+        else:
+            found = self._measure_relations(
+                company_id,
+                sources,
+                lambda source: self._uploads.read_rows(company_id, source.info.id).columns,
+            )
+            self._last_proposals = (key, found)
+        sales = sources.get(TableKind.SALES)
+        stock = sources.get(TableKind.INVENTORY)
+        products = sources.get(TableKind.PRODUCTS)
+        customers = sources.get(TableKind.CUSTOMERS) if sales else None
+        unused = _unused_columns(_present(sales, products, stock), PRODUCT_CODES, PRODUCT_NAMES)
+        unused |= _unused_columns(_present(sales, customers), CUSTOMER_CODES, CUSTOMER_NAMES)
+        decided = self._relation_decisions(company_id)
+        return ModelQuestions(
+            tables=[source.info for source in sources.values()],
+            relations=[
+                RelationStatus(relation=relation, accepted=decided.get(_ends(relation)))
+                for relation in found
+                if not _ends(relation) <= unused
+            ],
+            stock_table=stock.info.name if stock else None,
+        )
+
+    def _bronze_source(self, company_id: str, info: TableInfo) -> SourceTable:
+        types = {column.technical: "VARCHAR" for column in info.columns}
+        return SourceTable(info, self._concepts(company_id, info, types), types)
+
+    def _concepts(self, company_id: str, info: TableInfo, types: dict[str, str]) -> dict[str, str]:
+        concepts: dict[str, str] = {}
+        for profile in self._cleaning.report(company_id, info).columns:
+            if profile.concept and profile.name in types:
+                concepts.setdefault(profile.concept.name, profile.name)
+        return concepts
+
+    def _relation_decisions(self, company_id: str) -> dict[frozenset[End], bool]:
+        with self._sessions() as session:
+            query = select(RelationDecision).where(RelationDecision.company_id == company_id)
+            return {
+                frozenset({(d.left_table, d.left_column), (d.right_table, d.right_column)}): (
+                    d.accepted
+                )
+                for d in session.scalars(query)
+            }
+
+    def _tables_by_kind(self, company_id: str) -> dict[TableKind, list[TableInfo]]:
+        by_kind: dict[TableKind, list[TableInfo]] = {}
+        for info in self._uploads.list_tables(company_id):
+            kind = self._cleaning.report(company_id, info).kind.kind
+            if kind in _KINDS:
+                by_kind.setdefault(kind, []).append(info)
+        return by_kind
 
     # ------------------------------------------------------------ plan
 
@@ -210,13 +303,8 @@ class GoldService:
         self, company_id: str, plan: _Plan, builds: dict[str, SilverBuild]
     ) -> dict[TableKind, TableInfo]:
         """Use the most recent clean table of each kind."""
-        by_kind: dict[TableKind, list[TableInfo]] = {}
-        for info in self._uploads.list_tables(company_id):
-            kind = self._cleaning.report(company_id, info).kind.kind
-            if kind in _KINDS:
-                by_kind.setdefault(kind, []).append(info)
         chosen: dict[TableKind, TableInfo] = {}
-        for kind, tables in by_kind.items():
+        for kind, tables in self._tables_by_kind(company_id).items():
             clean = [table for table in tables if table.id in builds]
             newest = tables[-1]
             if not clean:
@@ -243,11 +331,7 @@ class GoldService:
             )
         )
         types = {str(r[0]): str(r[1]) for r in self._rows(con, query.sql(DIALECT))}
-        concepts: dict[str, str] = {}
-        for profile in self._cleaning.report(company_id, info).columns:
-            if profile.concept and profile.name in types:
-                concepts.setdefault(profile.concept.name, profile.name)
-        return SourceTable(info, concepts, types)
+        return SourceTable(info, self._concepts(company_id, info, types), types)
 
     @staticmethod
     def _check_source(plan: _Plan, kind: TableKind, source: SourceTable) -> bool:
@@ -295,23 +379,21 @@ class GoldService:
         if last is not None and last[0] == key:
             found = last[1]
         else:
-            found = self._measure_relations(company_id, con, plan)
+            found = self._measure_relations(
+                company_id, plan.sources, lambda source: self._silver_text(con, source)
+            )
             self._last_relations = (key, found)
-        with self._sessions() as session:
-            query = select(RelationDecision).where(RelationDecision.company_id == company_id)
-            decided = {
-                frozenset({(d.left_table, d.left_column), (d.right_table, d.right_column)}): (
-                    d.accepted
-                )
-                for d in session.scalars(query)
-            }
+        decided = self._relation_decisions(company_id)
         plan.relations = [
             RelationStatus(relation=relation, accepted=decided.get(_ends(relation)))
             for relation in found
         ]
 
     def _measure_relations(
-        self, company_id: str, con: duckdb.DuckDBPyConnection, plan: _Plan
+        self,
+        company_id: str,
+        sources: dict[TableKind, SourceTable],
+        read: Callable[[SourceTable], dict[str, list[str | None]]],
     ) -> list[Relation]:
         tables = [
             AdvisorTable(
@@ -323,15 +405,15 @@ class GoldService:
                     for p in self._cleaning.report(company_id, source.info).columns
                     if p.name in source.types
                 ],
-                data=self._silver_text(con, source),
+                data=read(source),
             )
-            for kind, source in plan.sources.items()
+            for kind, source in sources.items()
             if kind is not TableKind.EXPENSES
         ]
         useful = {*PRODUCT_CODES, *PRODUCT_NAMES, *CUSTOMER_CODES, *CUSTOMER_NAMES}
         columns = {
             (source.info.name, column)
-            for source in plan.sources.values()
+            for source in sources.values()
             for concept, column in source.concepts.items()
             if concept in useful
         }
@@ -396,7 +478,7 @@ class GoldService:
         by_code = first.column(*codes) is not None
         concepts = codes if by_code else names
         # Connections through the other kind of column will never be used: don't ask.
-        unused = {(t.info.name, t.column(*(names if by_code else codes))) for t in candidates}
+        unused = _unused_columns(candidates, codes, names)
         plan.relations = [i for i in plan.relations if not _ends(i.relation) <= unused]
         members = [first]
         strip = False
