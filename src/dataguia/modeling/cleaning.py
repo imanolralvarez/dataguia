@@ -24,6 +24,7 @@ from dataguia.modeling.decisions import (
     RuleInfo,
     SilverSummary,
     StepSummary,
+    TableDecision,
     after_totals,
     removes_totals,
 )
@@ -178,6 +179,28 @@ class CleaningService:
         request: DecisionRequest,
     ) -> None:
         """Save a decision. Nothing is applied until the silver layer is built."""
+        self.decide_many(
+            company_id,
+            user,
+            [TableDecision(table_id=table_id, finding_id=finding_id, request=request)],
+        )
+
+    def decide_many(self, company_id: str, user: str, decisions: list[TableDecision]) -> None:
+        """Save several decisions: all of them, or none if one is not valid."""
+        checked = [(item, *self._check(company_id, item)) for item in decisions]
+        with self._sessions.begin() as session:
+            for item, table, finding, option in checked:
+                self._save_decision(session, company_id, user, item, table, finding, option)
+
+    def _check(
+        self, company_id: str, decision: TableDecision
+    ) -> tuple[TableInfo, Finding, FixOption | None]:
+        """Make sure the decision fits the finding, and find its correction."""
+        table_id, finding_id, request = (
+            decision.table_id,
+            decision.finding_id,
+            decision.request,
+        )
         table = self._uploads.get_table(company_id, table_id)
         finding = self._finding(company_id, table, finding_id)
         sql = request.sql if request.action is Action.EDIT else None
@@ -189,33 +212,46 @@ class CleaningService:
         option = _choose_option(finding, request)
         if request.remember and option and not option.reusable:
             raise InvalidDecisionError("fix_not_reusable")
-        with self._sessions.begin() as session:
-            self._delete_decision(session, company_id, table_id, finding_id)
-            session.add(
-                Decision(
-                    company_id=company_id,
-                    table_id=table_id,
-                    finding_id=finding_id,
-                    action=request.action.value,
-                    option_id=option.id.value if option else None,
-                    sql=sql,
-                    decided_by=user,
-                )
+        return table, finding, option
+
+    def _save_decision(
+        self,
+        session: Session,
+        company_id: str,
+        user: str,
+        decision: TableDecision,
+        table: TableInfo,
+        finding: Finding,
+        option: FixOption | None,
+    ) -> None:
+        request = decision.request
+        sql = request.sql if request.action is Action.EDIT else None
+        self._delete_decision(session, company_id, decision.table_id, decision.finding_id)
+        session.add(
+            Decision(
+                company_id=company_id,
+                table_id=decision.table_id,
+                finding_id=decision.finding_id,
+                action=request.action.value,
+                option_id=option.id.value if option else None,
+                sql=sql,
+                decided_by=user,
             )
-            self._audit.record(
-                session,
-                company_id,
-                user,
-                "finding_decided",
-                table=table.name,
-                finding=finding.code.value,
-                columns=finding.columns,
-                decision=request.action.value,
-                option=option.id.value if option else None,
-                proposed_sql=option.sql if option else ([sql] if sql else []),
-            )
-            if request.remember:
-                self._save_rule(session, company_id, user, table, finding, request, option)
+        )
+        self._audit.record(
+            session,
+            company_id,
+            user,
+            "finding_decided",
+            table=table.name,
+            finding=finding.code.value,
+            columns=finding.columns,
+            decision=request.action.value,
+            option=option.id.value if option else None,
+            proposed_sql=option.sql if option else ([sql] if sql else []),
+        )
+        if request.remember:
+            self._save_rule(session, company_id, user, table, finding, request, option)
 
     def undo(self, company_id: str, user: str, table_id: str, finding_id: str) -> None:
         """Forget a decision. The next build of the silver layer won't apply it."""

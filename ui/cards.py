@@ -125,6 +125,11 @@ class CardView:
         st.write(f"**{plain(table)}: {finding_text(finding, 'title')}**")
         st.write(finding_text(finding, "message"))
         st.caption(f"{t('cards.why')}: {finding_text(finding, 'why')}")
+        for example in finding.examples:
+            line = t("review.example", row=example.row, value=plain(example.value))
+            if example.suggestion:
+                line += " " + t("review.suggestion", value=plain(example.suggestion))
+            st.write(f"- {line}")
         for option in finding.options:
             if option.loses:
                 st.warning(
@@ -140,7 +145,6 @@ class CardView:
         if buttons.button(t("review.leave"), key=f"leave_{self._key}"):
             self._decide(DecisionRequest(action=Action.IGNORE))
         with st.expander(t("review.detail")):
-            self._examples()
             self._editor()
             if any(option.reusable for option in finding.options):
                 st.caption(t("review.remember_where"))

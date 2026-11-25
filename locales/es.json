@@ -625,7 +625,9 @@
     "group_line": "{table}: {what} · {where}",
     "rows": "{count} fila(s)",
     "measure": "Ver el antes y el después",
-    "measuring": "Probando en una copia…"
+    "measuring": "Probando en una copia…",
+    "example": "Fila {row}: {value}",
+    "suggestion": "→ ¿{value}?"
   },
   "numbers": {
     "none": "Todavía no hay números. Aplica tus decisiones en «Revisa».",

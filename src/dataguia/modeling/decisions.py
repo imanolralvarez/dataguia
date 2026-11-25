@@ -35,6 +35,14 @@ class DecisionRequest(BaseModel):
     remember: bool = False
 
 
+class TableDecision(BaseModel):
+    """A decision and the finding it is about."""
+
+    table_id: str
+    finding_id: str
+    request: DecisionRequest
+
+
 class DecisionInfo(BaseModel):
     """A decision that is in force."""
 

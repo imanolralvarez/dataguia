@@ -10,6 +10,7 @@ from dataguia.modeling.decisions import (
     Impact,
     RuleInfo,
     SilverSummary,
+    TableDecision,
 )
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["cleaning"])
@@ -43,6 +44,14 @@ def decide(
 ) -> None:
     """Save what the user decided about a finding."""
     container.cleaning.decide(company_id, LOCAL_USER, table_id, finding_id, request)
+
+
+@router.put("/decisions", status_code=204)
+def decide_many(
+    company_id: CompanyDep, decisions: list[TableDecision], container: ContainerDep
+) -> None:
+    """Save several decisions: all of them, or none."""
+    container.cleaning.decide_many(company_id, LOCAL_USER, decisions)
 
 
 @router.delete("/tables/{table_id}/findings/{finding_id}/decision", status_code=204)

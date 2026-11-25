@@ -8,7 +8,14 @@ import streamlit as st
 
 from cards import CardView, chosen_option, draw_samples
 from dataguia.api.client import ApiClient, ApiError
-from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, safe_cards
+from dataguia.modeling.decisions import (
+    Action,
+    Card,
+    DecisionRequest,
+    Diagnosis,
+    TableDecision,
+    safe_cards,
+)
 from dataguia.modeling.gold_models import RelationStatus
 from dataguia.modeling.review_models import Review
 from groups import Group, group_cards
@@ -66,8 +73,15 @@ class ReviewScreen:
         if st.button(t("review.accept_ready", count=len(safe)), key="accept_ready", type="primary"):
             request = DecisionRequest(action=Action.ACCEPT)
             try:
-                for table, card in safe:
-                    self._client.decide(self._company, table.table_id, card.finding.id, request)
+                self._client.decide_many(
+                    self._company,
+                    [
+                        TableDecision(
+                            table_id=table.table_id, finding_id=card.finding.id, request=request
+                        )
+                        for table, card in safe
+                    ],
+                )
             except ApiError as error:
                 st.error(error_text(error))
             else:

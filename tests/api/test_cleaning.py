@@ -82,6 +82,19 @@ def test_rules_and_audit_script(client: TestClient, table: str) -> None:
     assert "DELETE FROM" in response.text
 
 
+def test_several_decisions_are_saved_together_or_not_at_all(client: TestClient, table: str) -> None:
+    good = _card(client, table, "duplicate_rows")["finding"]["id"]
+    accept = {"action": "accept"}
+    items = [
+        {"table_id": table, "finding_id": good, "request": accept},
+        {"table_id": table, "finding_id": "missing", "request": accept},
+    ]
+    assert client.put("/companies/acme/decisions", json=items).status_code == 404
+    assert _card(client, table, "duplicate_rows")["decision"] is None
+    assert client.put("/companies/acme/decisions", json=items[:1]).status_code == 204
+    assert _card(client, table, "duplicate_rows")["decision"]["action"] == "accept"
+
+
 def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: str) -> None:
     finding = _card(client, table, "duplicate_rows")["finding"]["id"]
     client.put(
@@ -97,6 +110,10 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
         client.post(f"{base}/findings/{finding}/preview", json=body),
         client.put(f"{base}/findings/{finding}/decision", json=body),
         client.delete(f"{base}/findings/{finding}/decision"),
+        client.put(
+            "/companies/otra/decisions",
+            json=[{"table_id": table, "finding_id": finding, "request": body}],
+        ),
         client.post(f"{base}/silver"),
         client.post(f"{base}/explanation", json={"language": "es"}),
         client.delete(f"/companies/otra/rules/{rule['id']}"),
@@ -143,6 +160,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("GET", f"{company}/model"),
         ("PUT", f"{company}/model/relations"),
         ("POST", f"{company}/model/build"),
+        ("PUT", f"{company}/decisions"),
         ("GET", f"{company}/review"),
         ("GET", f"{company}/review/changes"),
         ("POST", f"{company}/apply"),

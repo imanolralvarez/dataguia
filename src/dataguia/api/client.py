@@ -22,6 +22,7 @@ from dataguia.modeling.decisions import (
     Impact,
     RuleInfo,
     SilverSummary,
+    TableDecision,
 )
 from dataguia.modeling.gold_models import ModelStatus, RelationRequest
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
@@ -138,6 +139,11 @@ class ApiClient:
         """Save a decision."""
         path = ("tables", table, "findings", finding, "decision")
         self._send("PUT", company, *path, json=request.model_dump(mode="json"))
+
+    def decide_many(self, company: str, decisions: list[TableDecision]) -> None:
+        """Save several decisions: all of them, or none."""
+        body = [decision.model_dump(mode="json") for decision in decisions]
+        self._send("PUT", company, "decisions", json=body)
 
     def undo(self, company: str, table: str, finding: str) -> None:
         """Undo a decision."""
