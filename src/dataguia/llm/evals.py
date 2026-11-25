@@ -12,24 +12,19 @@ from importlib import resources
 
 from pydantic import BaseModel, ValidationError
 
-from dataguia.advisor.explain import Explanation, build_check, build_messages
+from dataguia.advisor.explain import Explanation, build_check, build_messages, build_schema
 from dataguia.advisor.models import AdvisorTable
 from dataguia.advisor.recommendations import recommend
 from dataguia.ingestion import IngestionLimits, read_file
 from dataguia.llm.config import LLMConfig
 from dataguia.llm.context import build_payload
+from dataguia.llm.language import is_wrong_language
 from dataguia.llm.ollama import OllamaProvider
 from dataguia.llm.provider import LLMError, LLMProvider
 from dataguia.llm.structured import ask_structured
 from dataguia.profiling.values import normalize_text
 from dataguia.settings import Locale, get_settings
 from dataguia.validation import ValidationConfig, validate_table
-
-# Very common words that tell the two languages apart.
-_WORDS = {
-    Locale.ES: {"de", "la", "que", "el", "los", "cada", "una", "por", "cuanto"},
-    Locale.EN: {"the", "of", "and", "each", "which", "what", "how", "is", "you"},
-}
 
 
 class EvalCase(BaseModel):
@@ -62,19 +57,15 @@ def load_cases() -> list[EvalCase]:
     return [EvalCase.model_validate(c) for c in json.loads(path.read_text(encoding="utf-8"))]
 
 
-def _is_language(text: str, locale: Locale) -> bool:
-    words = set(normalize_text(text).split())
-    other = Locale.EN if locale is Locale.ES else Locale.ES
-    return len(words & _WORDS[locale]) > len(words & _WORDS[other])
-
-
 def grade(case: EvalCase, answer: Explanation, allowed: Sequence[str]) -> dict[str, bool]:
     """Check one answer."""
     everything = normalize_text(answer.model_dump_json())
     summary = normalize_text(answer.summary)
     explained = {column.name for column in answer.columns}
     return {
-        "language": _is_language(" ".join([answer.summary, *answer.questions]), case.locale),
+        "language": not is_wrong_language(
+            " ".join([answer.summary, *answer.questions]), case.locale
+        ),
         "explains_columns": set(case.explains) <= explained,
         "understands_table": any(normalize_text(w) in summary for w in case.mentions_any),
         "uses_recommendations": bool(answer.recommendations) == bool(allowed),
@@ -90,9 +81,9 @@ def run_case(case: EvalCase, provider: LLMProvider, config: LLMConfig) -> EvalRe
     report = validate_table(
         raw.columns, data, raw.row_numbers, ValidationConfig(), dt.date(2026, 11, 23)
     )
-    payload = build_payload(case.name, report, data, config, mask_sensitive=True)
+    payload = build_payload(report, data, config, mask_sensitive=True)
     table = AdvisorTable(case.name, case.name, report.kind.kind, report.columns, data)
-    allowed = [item.kind for item in recommend([table])]
+    allowed = recommend([table])
     start = time.monotonic()
     try:
         answer = ask_structured(
@@ -100,13 +91,14 @@ def run_case(case: EvalCase, provider: LLMProvider, config: LLMConfig) -> EvalRe
             build_messages(payload, allowed, case.locale),
             Explanation,
             config.max_attempts,
-            build_check(payload, allowed),
+            build_check(payload, allowed, case.locale),
+            build_schema(payload, allowed),
         )
     except LLMError as exc:
         return EvalResult(name=case.name, checks={"answers": False}, error=exc.code.value)
     return EvalResult(
         name=case.name,
-        checks={"answers": True, **grade(case, answer.value, allowed)},
+        checks={"answers": True, **grade(case, answer.value, [item.kind for item in allowed])},
         attempts=answer.attempts,
         seconds=round(time.monotonic() - start, 1),
     )

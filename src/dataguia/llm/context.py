@@ -1,9 +1,11 @@
 """Build what the model sees: the schema, the profile and at most 20 sample rows."""
 
+import re
 from collections.abc import Mapping, Sequence
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from dataguia.ingestion.names import unique_name
 from dataguia.llm.config import LLMConfig
 from dataguia.llm.masking import MASK, is_sensitive_column, mask_text
 from dataguia.profiling.column import ColumnProfile
@@ -12,7 +14,15 @@ from dataguia.validation import TableReport
 
 # Only these ranges are sent. The range of a text column would be two more cells.
 _TYPES_WITH_RANGE = NUMERIC_TYPES | {ValueType.DATE, ValueType.PERCENT}
-MAX_NAME_CHARS = 80
+
+# A small model obeys the sentences it reads, even inside the data block. So it never
+# reads sentences: only short values, which are enough to understand a table.
+WITHHELD = "[text]"
+MAX_VALUE_CHARS = 30
+MAX_VALUE_WORDS = 3
+MAX_NAME_CHARS = 40
+MAX_NAME_WORDS = 4
+_PLAIN = re.compile(r"[\w .,\-/%$€#&()'*+:@]*")
 
 
 class ColumnPayload(BaseModel):
@@ -30,13 +40,18 @@ class ColumnPayload(BaseModel):
 class TablePayload(BaseModel):
     """Everything the model sees about a table."""
 
-    table: str
     kind: str | None
     rows: int
     columns: list[ColumnPayload]
     omitted_columns: int = 0
     masked_columns: list[str]
     sample_rows: list[list[str | None]]
+    aliases: dict[str, str] = Field(default={}, exclude=True)
+    """Short name -> real name, for columns whose name is a sentence."""
+
+    def real_name(self, name: str) -> str:
+        """Name of the column in the user's table."""
+        return self.aliases.get(name, name)
 
     def to_prompt(self) -> str:
         """Write it as a block of data.
@@ -48,11 +63,19 @@ class TablePayload(BaseModel):
         return f"<data>{json}</data>"
 
 
-def _column(profile: ColumnProfile, *, masked: bool) -> ColumnPayload:
+def _is_short(text: str, max_chars: int, max_words: int) -> bool:
+    words = re.split(r"[\s_]+", text.strip())
+    return len(text) <= max_chars and len(words) <= max_words and bool(_PLAIN.fullmatch(text))
+
+
+def _column(profile: ColumnProfile, name: str, *, masked: bool) -> ColumnPayload:
     has_range = profile.final_type in _TYPES_WITH_RANGE and not masked
+    original = profile.original
+    if original is not None and not _is_short(original, MAX_NAME_CHARS, MAX_NAME_WORDS):
+        original = None
     return ColumnPayload(
-        name=profile.name,
-        original_name=profile.original[:MAX_NAME_CHARS] if profile.original else None,
+        name=name,
+        original_name=original,
         type=profile.final_type,
         empty_ratio=profile.null_ratio,
         distinct_values=profile.distinct,
@@ -61,15 +84,26 @@ def _column(profile: ColumnProfile, *, masked: bool) -> ColumnPayload:
     )
 
 
-def _cell(
-    value: str | None, profile: ColumnProfile, limit: int, *, masked: bool, masking: bool
-) -> str | None:
+def _short_names(profiles: Sequence[ColumnProfile]) -> dict[str, str]:
+    """Real name -> name for the model. Sentences become ``column_N``."""
+    taken = {p.name for p in profiles}
+    names: dict[str, str] = {}
+    for position, profile in enumerate(profiles, start=1):
+        name = profile.name
+        if not _is_short(name, MAX_NAME_CHARS, MAX_NAME_WORDS):
+            name = unique_name(f"column_{position}", taken)
+            taken.add(name)
+        names[profile.name] = name
+    return names
+
+
+def _cell(value: str | None, profile: ColumnProfile, *, masked: bool, masking: bool) -> str | None:
     if value is None:
         return None
     if masked:
         return MASK
     text = mask_text(value, profile) if masking else value
-    return text if len(text) <= limit else f"{text[:limit]}…"
+    return text if _is_short(text, MAX_VALUE_CHARS, MAX_VALUE_WORDS) else WITHHELD
 
 
 def _sample_positions(rows: int, wanted: int) -> list[int]:
@@ -80,35 +114,32 @@ def _sample_positions(rows: int, wanted: int) -> list[int]:
 
 
 def build_payload(
-    name: str,
     report: TableReport,
     data: Mapping[str, Sequence[str | None]],
     config: LLMConfig,
     *,
     mask_sensitive: bool,
 ) -> TablePayload:
-    """Build the payload within every limit: rows, cell length and total size."""
+    """Build the payload within every limit: rows, short values and total size.
+
+    The table's name comes from the file's name, so it isn't sent.
+    """
     profiles = report.columns
     masked = {p.name for p in profiles if mask_sensitive and is_sensitive_column(p, data[p.name])}
+    names = _short_names(profiles)
     payload = TablePayload(
-        table=name,
         kind=report.kind.kind,
         rows=report.row_count,
-        columns=[_column(p, masked=p.name in masked) for p in profiles],
-        masked_columns=[p.name for p in profiles if p.name in masked],
+        columns=[_column(p, names[p.name], masked=p.name in masked) for p in profiles],
+        masked_columns=[names[p.name] for p in profiles if p.name in masked],
         sample_rows=[
             [
-                _cell(
-                    data[p.name][i],
-                    p,
-                    config.max_cell_chars,
-                    masked=p.name in masked,
-                    masking=mask_sensitive,
-                )
+                _cell(data[p.name][i], p, masked=p.name in masked, masking=mask_sensitive)
                 for p in profiles
             ]
             for i in _sample_positions(report.row_count, config.max_sample_rows)
         ],
+        aliases={short: real for real, short in names.items() if short != real},
     )
     while len(payload.to_prompt()) > config.max_prompt_chars:
         if payload.sample_rows:

@@ -25,7 +25,7 @@ En construcción. Hoy funciona la fase 1: subes un archivo, la app lo diagnostic
 | --- | --- | --- |
 | 0 | Esqueleto del repositorio | ✅ |
 | 1 | Carga de archivos y diagnóstico (sin IA) | ✅ |
-| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local hecha pero sin probar con un modelo real; falta la capa oro |
+| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local lista; falta la capa oro |
 | 3 | Limpieza asistida y cambios de formato | Pendiente |
 | 4 | Preguntas en español | Pendiente |
 | 5 | BI y ciencia de datos | Pendiente |

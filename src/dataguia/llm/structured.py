@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
@@ -35,11 +36,15 @@ def ask_structured[T: BaseModel](
     kind: type[T],
     max_attempts: int,
     check: Callable[[T], list[str]],
+    schema: dict[str, Any] | None = None,
 ) -> StructuredAnswer[T]:
-    """Ask until the answer is valid, telling the model what was wrong."""
+    """Ask until the answer is valid, telling the model what was wrong.
+
+    ``schema`` can be stricter than the one of ``kind``, for rules known only at run time.
+    """
     conversation = list(messages)
     for attempt in range(1, max_attempts + 1):
-        text = provider.complete(conversation, kind.model_json_schema())
+        text = provider.complete(conversation, schema or kind.model_json_schema())
         value, problems = _problems(text, kind, check)
         if value is not None and not problems:
             return StructuredAnswer(value, attempt)

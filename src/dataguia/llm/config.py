@@ -31,7 +31,6 @@ class LLMConfig(BaseModel):
     max_attempts: int = Field(default=3, ge=1, le=5)
     context_tokens: int = Field(default=8192, ge=8192)
     max_sample_rows: int = Field(default=MAX_SAMPLE_ROWS, ge=0, le=MAX_SAMPLE_ROWS)
-    max_cell_chars: int = Field(default=100, ge=10)
     max_prompt_chars: int = Field(default=14_000, ge=2_000)
     """Longer prompts don't fit in the context, and Ollama would cut them silently."""
 

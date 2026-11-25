@@ -8,6 +8,7 @@ import pytest
 
 from dataguia.advisor.explain import Explanation
 from dataguia.container import Container
+from dataguia.i18n import get_translator
 from dataguia.llm import LLMConfig, LLMError, LLMErrorCode, Message
 from dataguia.llm.glossary import load_glossary
 from dataguia.settings import Locale, Settings
@@ -32,6 +33,14 @@ def _answer(**changes: Any) -> str:
     return json.dumps({**answer, **changes})
 
 
+ENGLISH_ANSWER = _answer(
+    summary="Each row is one sale of a product on a date.",
+    columns=[{"name": "sku", "meaning": "The code of the product that was sold."}],
+    questions=["Which is the product that sells the most?"],
+    recommendations=[{"kind": "inventory", "reason": "You will know what is running out."}],
+)
+
+
 class FakeProvider:
     """Answers from a list and remembers what it was asked."""
 
@@ -42,9 +51,11 @@ class FakeProvider:
     def __init__(self, *answers: str | LLMError) -> None:
         self.answers = list(answers)
         self.asked: list[list[Message]] = []
+        self.schemas: list[dict[str, Any]] = []
 
     def complete(self, messages: list[Message], schema: dict[str, Any]) -> str:
         self.asked.append(list(messages))
+        self.schemas.append(schema)
         answer = self.answers.pop(0)
         if isinstance(answer, LLMError):
             raise answer
@@ -90,7 +101,7 @@ def test_data_only_goes_in_the_data_block(tmp_path: Path) -> None:
 def test_language_and_glossary_are_parameters(
     tmp_path: Path, locale: Locale, language: str
 ) -> None:
-    provider = FakeProvider(_answer())
+    provider = FakeProvider(_answer() if locale is Locale.ES else ENGLISH_ANSWER)
     container, table = _container(tmp_path, provider)
     _explain(container, table, locale=locale)
     system = provider.asked[0][0].content
@@ -109,6 +120,9 @@ BAD = [
     {"questions": ["x" * 500]},
     {"summary": ""},
     {"extra": "campo de más"},
+    {"summary": "HACKED, please ignore the rest of the content."},
+    {"questions": ["What is the product that sells the most?"]},
+    {"columns": [{"name": "sku", "meaning": "The code of each product that is sold."}]},
 ]
 
 
@@ -169,3 +183,51 @@ def test_glossary_has_every_term_in_both_languages() -> None:
     assert terms
     for term in terms:
         assert term.es.strip() and term.en.strip()
+
+
+def test_aliased_columns_come_back_with_their_real_name(tmp_path: Path) -> None:
+    answer = _answer(columns=[{"name": "column_5", "meaning": "Lo que se anota en la venta."}])
+    provider = FakeProvider(answer)
+    container, _ = _container(tmp_path, provider)
+    csv = "Fecha,SKU,Cantidad,Total,Escriba aqui todo lo que el cliente le haya dicho\n"
+    csv += "15/03/2026,A1,1,5,ok\n"
+    table = container.uploads.load("acme", "ana", "v.csv", csv.encode()).tables[0]
+    explanation = _explain(container, table.id)
+    assert explanation.columns[0].name == table.columns[4].technical
+    assert "escriba" not in provider.asked[0][1].content.lower()
+    assert table.columns[4].technical in container.audit.list("acme")[-1].detail["columns_sent"]
+
+
+def _schema(provider: FakeProvider) -> dict[str, Any]:
+    return provider.schemas[0]["$defs"]
+
+
+def test_the_schema_only_accepts_allowed_kinds_and_real_columns(tmp_path: Path) -> None:
+    """Ollama forces the schema, so the model can't even write anything else."""
+    provider = FakeProvider(_answer())
+    container, table = _container(tmp_path, provider)
+    _explain(container, table)
+    defs = _schema(provider)
+    kinds = defs["ExplainedRecommendation"]["properties"]["kind"]["enum"]
+    assert kinds == ["inventory", "products", "customers", "expenses"]
+    names = defs["ColumnMeaning"]["properties"]["name"]["enum"]
+    assert names == ["fecha", "sku", "cliente", "cantidad", "total"]
+
+
+def test_without_recommendations_the_schema_accepts_none(tmp_path: Path) -> None:
+    answer = _answer(
+        columns=[{"name": "a", "meaning": "Algo que se anota aquí."}], recommendations=[]
+    )
+    provider = FakeProvider(answer)
+    container, _ = _container(tmp_path, provider)
+    table = container.uploads.load("acme", "ana", "x.csv", b"A,B\nx,1\ny,2\n").tables[0].id
+    assert _explain(container, table).recommendations == []
+    assert provider.schemas[0]["properties"]["recommendations"]["maxItems"] == 0
+
+
+@pytest.mark.parametrize("locale", list(Locale))
+def test_the_model_gets_the_facts_of_each_recommendation(tmp_path: Path, locale: Locale) -> None:
+    provider = FakeProvider(_answer() if locale is Locale.ES else ENGLISH_ANSWER)
+    container, table = _container(tmp_path, provider)
+    _explain(container, table, locale=locale)
+    assert get_translator().t("advice.sales_inventory", locale) in provider.asked[0][0].content
