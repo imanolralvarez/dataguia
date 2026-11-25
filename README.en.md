@@ -19,7 +19,7 @@ It works like a full data team:
 
 ## Project status
 
-Under construction. Phase 1 works today: you upload a file, the app diagnoses it and you approve each fix. The full plan (in Spanish) is in [docs/PLAN.md](docs/PLAN.md).
+Under construction. Today you upload your files, the app diagnoses them, you approve the fixes and you see your numbers. The full plan (in Spanish) is in [docs/PLAN.md](docs/PLAN.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -65,23 +65,19 @@ docker compose up --build
 - UI: http://localhost:8501
 - API: http://localhost:8000
 
-## Try phase 1
+## Try it
 
-1. Open http://localhost:8501 and upload `tests/fixtures/ventas_sucias.csv`.
-2. Look at the diagnosis: the quality score and why it looks like a sales table.
-3. Open a card. It says what it found, in which rows and what it suggests. “See what would change” tries the fix without applying it.
-4. Choose “Correct”, “Fix it like this” or “Ignore”. Everything can be undone.
-5. Press “Create the clean version” and compare before and after.
-6. In “Audit log” you see everything that happened and download it as a `.sql` script.
+1. **Upload.** Open http://localhost:8501 and drop `tests/fixtures/abarroteria_realista.xlsx`, which has sales and inventory.
+2. **Review.** Everything that was found, in three groups:
+   - *Ready to fix:* loses no data. Accepted with one button.
+   - *I need your answer:* one question at a time. You can leave them for later.
+   - *Good to know:* notices that ask for nothing.
+   Below is the summary of what will change. Nothing changes until you press “Apply”.
+3. **Your numbers.** The metrics, the quality tests and the dictionary, which says where each item comes from. From here you can undo what you applied last.
+
+The “More” menu has the advisor, the detail of each table (every card, with its SQL), the saved rules and the audit log, which can be downloaded as a `.sql` script.
 
 Your original file never changes: fixes are made on a copy.
-
-## Try the gold layer
-
-1. Upload `tests/fixtures/abarroteria_realista.xlsx`, which has sales and inventory.
-2. On each table, press “Accept the ones that lose no data”, review the rest and create the clean version.
-3. In the “Model” tab, confirm how they connect and press “Create the model”.
-4. Look at the quality tests, your numbers and the dictionary, which says where each item comes from.
 
 ## Local AI (optional)
 
@@ -90,7 +86,7 @@ Everything above works without AI. To let the advisor explain your tables with a
 1. Install [Ollama](https://ollama.com).
 2. Download a model: `ollama pull qwen2.5:7b` (several GB).
 3. In your `.env` file set `DATAGUIA_LLM__PROVIDER=ollama` and restart the API.
-4. Open the “Advisor” tab and press “Explain this table to me”.
+4. In the “More” menu, open “Advisor” and press “Explain this table to me”.
 
 The AI only sees the column names, general facts and 20 rows at most, with personal data hidden. What was sent is kept in the audit log.
 

@@ -1,6 +1,6 @@
 # Siguiente trabajo: un flujo más fluido
 
-Escrito el 2026-11-24, sobre la rama `phase-2-gold`. Es una reflexión, no una decisión tomada.
+Escrito el 2026-11-24, sobre la rama `phase-2-gold`. Los bloques 1 a 5 están hechos en la rama `smooth-flow`.
 Se basa en lo que se vio al usar la app. La investigación y la medición están abajo.
 
 ## Qué estorba hoy
@@ -81,17 +81,32 @@ No se encontró una fuente de Airtable útil; no cambia nada.
 Un clic que no hace nada tarda 0.3 s porque se dibujan las 5 pestañas. Con la IA encendida se suman unos 0.28 s. Venta neta: B/. 2,092.20.
 Quedan 7 preguntas sin responder; son opcionales y sin respuesta no cambian nada.
 
-**Ajuste a la meta:** «menos de 0.5 s» vale para cada clic, salvo los dos que trabajan sobre el archivo (subir y «Aplicar»), que muestran su avance.
+**Ajuste a la meta (aprobado):** «menos de 0.5 s» vale para cada clic, salvo los dos que trabajan sobre el archivo (subir y «Aplicar»), que muestran su avance.
+
+## Medición de después (2026-11-25)
+
+Mismo archivo y misma forma de medir. Son **5 acciones** y la venta neta sigue en B/. 2,092.20.
+
+| # | Acción | Segundos |
+| --- | --- | --- |
+| 1 | Soltar el archivo | 1.02 |
+| 2 | Aceptar los 11 arreglos | 0.30 |
+| 3 | Confirmar la conexión | 0.36 |
+| 4 | Decir de qué día es el inventario | 0.26 |
+| 5 | «Aplicar» | 5.8 |
+
+Un clic que no hace nada baja de 0.3 s a entre 0.05 y 0.2 s. La primera carga de la app tarda unos 2 s. Abrir otra pantalla tarda 0.3 s o menos.
+Las decisiones de diseño están en `docs/decisions/0005-flujo-fluido.md`.
 
 ## Orden de trabajo
 
 Cada bloque termina con tests, commit y algo que se puede probar.
 
-1. **Rapidez.** Cargar solo lo que se mira. Guardar respuestas que no cambian, siempre separadas por empresa.
-2. **Tres pantallas** en Streamlit, en los dos idiomas.
-3. **Agrupar tarjetas** y resolver dependencias (totales antes que tipos).
-4. **«Aplicar» único** para varias tablas, con resumen previo y deshacer.
-5. **Menos ruido:** valores atípicos por producto y preguntas de la IA que la tabla sí responda.
+1. ✅ **Rapidez.** Cargar solo lo que se mira. Guardar respuestas que no cambian, siempre separadas por empresa.
+2. ✅ **Tres pantallas** en Streamlit, en los dos idiomas.
+3. ✅ **Agrupar tarjetas** y resolver dependencias (totales antes que tipos).
+4. ✅ **«Aplicar» único** para varias tablas, con resumen previo y deshacer.
+5. ✅ **Menos ruido:** valores atípicos por producto y preguntas de la IA que la tabla sí responda.
 6. **Completar la fase 2:** API externa como segundo proveedor, agente (planear, actuar, verificar) y prueba en Docker.
 7. **Fase 3:** huella por fuente, cambios entre cargas y juntar varios meses.
 8. Después, las fases 4 a 7 de `docs/PLAN.md`, una a la vez.

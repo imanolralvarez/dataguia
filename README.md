@@ -19,7 +19,7 @@ Funciona como un equipo de datos completo:
 
 ## Estado del proyecto
 
-En construcción. Hoy funciona la fase 1: subes un archivo, la app lo diagnostica y tú apruebas cada corrección. El plan completo está en [docs/PLAN.md](docs/PLAN.md).
+En construcción. Hoy subes tus archivos, la app los diagnostica, tú apruebas las correcciones y ves tus números. El plan completo está en [docs/PLAN.md](docs/PLAN.md).
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
@@ -65,23 +65,19 @@ docker compose up --build
 - Interfaz: http://localhost:8501
 - API: http://localhost:8000
 
-## Prueba la fase 1
+## Pruébalo
 
-1. Abre http://localhost:8501 y sube `tests/fixtures/ventas_sucias.csv`.
-2. Mira el diagnóstico: la nota de calidad y por qué parece una tabla de ventas.
-3. Abre una tarjeta. Dice qué encontró, en qué filas y qué propone. Con «Ver qué cambiaría» pruebas la corrección sin aplicarla.
-4. Elige «Correcto», «Corregir así» o «Ignorar». Todo se puede deshacer.
-5. Aprieta «Crear la versión limpia» y compara el antes y el después.
-6. En «Bitácora» ves todo lo que pasó y lo descargas como script `.sql`.
+1. **Sube.** Abre http://localhost:8501 y suelta `tests/fixtures/abarroteria_realista.xlsx`, que trae ventas e inventario.
+2. **Revisa.** Todo lo que se encontró, en tres grupos:
+   - *Listo para arreglar:* no pierde datos. Se acepta con un botón.
+   - *Necesito tu respuesta:* una pregunta a la vez. Puedes dejarlas para después.
+   - *Para que sepas:* avisos que no piden nada.
+   Abajo está el resumen de lo que va a cambiar. Nada cambia hasta que aprietes «Aplicar».
+3. **Tus números.** Las métricas, las pruebas de calidad y el diccionario, que dice de dónde sale cada dato. Desde aquí puedes deshacer lo último que aplicaste.
+
+En el menú «Más» están el asesor, el detalle de cada tabla (todas las tarjetas, con su SQL), las reglas guardadas y la bitácora, que se descarga como script `.sql`.
 
 Tu archivo original nunca cambia: las correcciones se hacen sobre una copia.
-
-## Prueba la capa oro
-
-1. Sube `tests/fixtures/abarroteria_realista.xlsx`, que trae ventas e inventario.
-2. En cada tabla, aprieta «Aceptar las que no pierden datos», revisa el resto y crea la versión limpia.
-3. En la pestaña «Modelo», confirma cómo se conectan y aprieta «Crear el modelo».
-4. Mira las pruebas de calidad, tus números y el diccionario, que dice de dónde sale cada dato.
 
 ## IA local (opcional)
 
@@ -90,7 +86,7 @@ Todo lo anterior funciona sin IA. Para que el asesor explique tus tablas con un 
 1. Instala [Ollama](https://ollama.com).
 2. Descarga un modelo: `ollama pull qwen2.5:7b` (varios GB).
 3. En tu archivo `.env` pon `DATAGUIA_LLM__PROVIDER=ollama` y reinicia la API.
-4. Abre la pestaña «Asesor» y aprieta «Explícame esta tabla».
+4. En el menú «Más», abre «Asesor» y aprieta «Explícame esta tabla».
 
 La IA solo ve los nombres de las columnas, datos generales y 20 filas como máximo, con los datos personales ocultos. Lo que se le mandó queda en la bitácora.
 
