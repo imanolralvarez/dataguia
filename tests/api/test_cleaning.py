@@ -107,6 +107,13 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
     model = client.get("/companies/otra/model").json()
     assert (model["relations"], model["build"], model["current"]) == ([], None, None)
     assert client.post("/companies/otra/model/build", json={}).status_code == 409
+    review = client.get("/companies/otra/review").json()
+    assert (review["tables"], review["relations"], review["stock_table"]) == ([], [], None)
+    assert client.get("/companies/otra/review/changes").json() == []
+    token = client.get("/companies/acme/review").json()["token"]
+    assert client.post("/companies/otra/apply", json={"token": token}).status_code == 409
+    assert client.get("/companies/otra/apply").json() == {"can_undo": False}
+    assert client.delete("/companies/otra/apply").status_code == 409
     assert client.get("/companies/otra/rules").json() == []
     assert client.get("/companies/otra/audit").json() == []
     assert client.get("/companies/otra/audit.sql").text.strip() == ""
@@ -136,6 +143,11 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("GET", f"{company}/model"),
         ("PUT", f"{company}/model/relations"),
         ("POST", f"{company}/model/build"),
+        ("GET", f"{company}/review"),
+        ("GET", f"{company}/review/changes"),
+        ("POST", f"{company}/apply"),
+        ("GET", f"{company}/apply"),
+        ("DELETE", f"{company}/apply"),
         ("GET", f"{company}/rules"),
         ("DELETE", f"{company}/rules/{{rule_id}}"),
         ("GET", f"{company}/audit"),

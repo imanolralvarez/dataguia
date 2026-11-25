@@ -6,15 +6,25 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
-from dataguia.modeling.review_models import ApplyResult, Review
+from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["review"])
 
 
 class ApplyRequest(BaseModel):
-    """Day of the stock count. Without it, the day the file was uploaded."""
+    """What the user saw (the token of the review) and the day of the stock count.
 
+    Without a day, it is the day the file was uploaded.
+    """
+
+    token: str
     stock_date: dt.date | None = None
+
+
+class UndoStatus(BaseModel):
+    """Whether the last apply can be undone."""
+
+    can_undo: bool
 
 
 @router.get("/review")
@@ -26,4 +36,22 @@ def review(company_id: CompanyDep, container: ContainerDep) -> Review:
 @router.post("/apply")
 def apply(company_id: CompanyDep, request: ApplyRequest, container: ContainerDep) -> ApplyResult:
     """Create the clean tables and the model with what the user approved."""
-    return container.review.apply(company_id, LOCAL_USER, request.stock_date)
+    return container.review.apply(company_id, LOCAL_USER, request.stock_date, request.token)
+
+
+@router.get("/review/changes")
+def changes(company_id: CompanyDep, container: ContainerDep) -> list[TableChange]:
+    """Measure what applying would change. Changes nothing."""
+    return container.review.changes(company_id)
+
+
+@router.get("/apply")
+def undo_status(company_id: CompanyDep, container: ContainerDep) -> UndoStatus:
+    """Say whether the last apply can be undone."""
+    return UndoStatus(can_undo=container.review.can_undo(company_id))
+
+
+@router.delete("/apply", status_code=204)
+def undo_apply(company_id: CompanyDep, container: ContainerDep) -> None:
+    """Go back to how things were before the last apply."""
+    container.review.undo(company_id, LOCAL_USER)

@@ -13,6 +13,7 @@ from pydantic import TypeAdapter, ValidationError
 from dataguia.advisor import Advice
 from dataguia.advisor.explain import Explanation
 from dataguia.api.ai import AIStatus, ExplainRequest
+from dataguia.api.review import UndoStatus
 from dataguia.api.schemas import HealthResponse, TablePreview
 from dataguia.audit.log import AuditRecord
 from dataguia.modeling.decisions import (
@@ -23,7 +24,7 @@ from dataguia.modeling.decisions import (
     SilverSummary,
 )
 from dataguia.modeling.gold_models import ModelStatus, RelationRequest
-from dataguia.modeling.review_models import ApplyResult, Review
+from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 from dataguia.settings import Locale
 from dataguia.storage.uploads import TableInfo, UploadResult
 
@@ -172,10 +173,22 @@ class ApiClient:
         """Return everything there is to decide."""
         return self._get(Review, "GET", company, "review")
 
-    def apply(self, company: str, stock_date: dt.date | None) -> ApplyResult:
+    def changes(self, company: str) -> list[TableChange]:
+        """Measure what applying would change."""
+        return self._get(list[TableChange], "GET", company, "review", "changes")
+
+    def apply(self, company: str, token: str, stock_date: dt.date | None) -> ApplyResult:
         """Create the clean tables and the model with what was approved."""
-        body = {"stock_date": stock_date.isoformat() if stock_date else None}
+        body = {"token": token, "stock_date": stock_date.isoformat() if stock_date else None}
         return self._get(ApplyResult, "POST", company, "apply", json=body)
+
+    def can_undo(self, company: str) -> bool:
+        """Say whether the last apply can be undone."""
+        return self._get(UndoStatus, "GET", company, "apply").can_undo
+
+    def undo_apply(self, company: str) -> None:
+        """Go back to how things were before the last apply."""
+        self._send("DELETE", company, "apply")
 
     # ------------------------------------------------------------ AI
 

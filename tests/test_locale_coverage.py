@@ -75,6 +75,8 @@ KEYS = [
         for code in (
             "invalid_company",
             "model_not_ready",
+            "review_changed",
+            "nothing_to_undo",
             "not_found",
             "choose_an_option",
             "edited_sql_not_remembered",
@@ -102,6 +104,10 @@ KEYS = [
             "gold_built",
             "gold_rejected",
             "gold_failed",
+            "apply_started",
+            "applied",
+            "apply_failed",
+            "apply_undone",
         )
     ),
 ]

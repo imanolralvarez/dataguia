@@ -8,7 +8,7 @@ import pytest
 from dataguia.container import Container
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.modeling.gold_models import RelationRequest
-from dataguia.modeling.review_models import Review
+from dataguia.modeling.review_models import ApplyResult, Review
 from dataguia.settings import Settings
 
 SALES = b"Fecha,SKU,Cantidad,Total\n15/03/2026,A1,1,5.00\n16/03/2026,A2,2,6.50\n"
@@ -38,6 +38,10 @@ def _answer(container: Container, review: Review, company: str = "acme") -> None
         fields = item.relation.model_dump(include=set(RelationRequest.model_fields))
         request = RelationRequest(**fields, accepted=True)
         container.gold.decide_relation(company, "ana", request)
+
+
+def _apply(container: Container, day: dt.date | None = None, company: str = "acme") -> ApplyResult:
+    return container.review.apply(company, "ana", day, container.review.review(company).token)
 
 
 def _names(review: Review) -> set[str]:
@@ -90,7 +94,7 @@ def test_apply_cleans_every_table_and_builds_the_model(container: Container) -> 
     _accept_all(container)
     _answer(container, container.review.review("acme"))
     day = dt.date(2026, 3, 31)
-    result = container.review.apply("acme", "ana", day)
+    result = _apply(container, day)
     assert {summary.table_name for summary in result.tables} == {"ventas", "inventario"}
     assert result.model.problems == []
     current = result.model.current
@@ -105,17 +109,17 @@ def test_apply_again_only_rebuilds_what_changed(container: Container) -> None:
     _load(container, "ventas.csv", SALES)
     table = _load(container, "inventario.csv", STOCK)
     _accept_all(container)
-    container.review.apply("acme", "ana", None)
+    _apply(container)
     card = next(c for c in container.cleaning.diagnose("acme", table).cards if c.decision)
     container.cleaning.undo("acme", "ana", table, card.finding.id)
     assert not container.review.review("acme").applied
-    result = container.review.apply("acme", "ana", None)
+    result = _apply(container)
     assert [summary.table_name for summary in result.tables] == ["inventario"]
 
 
 def test_apply_without_enough_for_a_model_says_what_is_missing(container: Container) -> None:
     _load(container, "ventas.csv", SALES)
-    result = container.review.apply("acme", "ana", None)
+    result = _apply(container)
     # Without approving the types, the totals are still text.
     assert {p.code for p in result.model.problems} >= {"needs_number", "needs_date"}
     assert result.model.current is None
@@ -126,7 +130,7 @@ def test_a_date_of_another_stock_file_is_not_reused(container: Container) -> Non
     _load(container, "inventario.csv", STOCK)
     _accept_all(container)
     _answer(container, container.review.review("acme"))
-    container.review.apply("acme", "ana", dt.date(2026, 3, 31))
+    _apply(container, dt.date(2026, 3, 31))
     _load(container, "inventario_abril.csv", STOCK)
     assert container.review.review("acme").stock_date is None
 
@@ -136,7 +140,7 @@ def test_companies_never_see_each_other(container: Container) -> None:
     _load(container, "inventario.csv", STOCK)
     other = container.review.review("otra")
     assert (other.tables, other.relations, other.stock_table) == ([], [], None)
-    assert container.review.apply("otra", "ana", None).tables == []
+    assert _apply(container, company="otra").tables == []
 
 
 def test_realistic_file_asks_one_connection(container: Container, fixtures_dir: Path) -> None:

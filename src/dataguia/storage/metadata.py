@@ -144,6 +144,20 @@ class GoldBuild(Base):
     built_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class Snapshot(Base):
+    """What was published before the last apply. One per company."""
+
+    __tablename__ = "snapshots"
+
+    company_id: Mapped[str] = mapped_column(String(63), primary_key=True)
+    silver: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    gold_id: Mapped[int]
+    """Last attempt to build the model, or 0."""
+    after: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    """How things ended. Empty while it hasn't finished."""
+    taken_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class AuditEntry(Base):
     """One line of the audit log. Entries are only added, never edited."""
 

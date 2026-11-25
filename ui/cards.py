@@ -5,7 +5,7 @@ from collections.abc import Callable
 import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
-from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, safe_cards
+from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, Impact, safe_cards
 from dataguia.validation import Finding, FixOption, Severity
 from texts import error_text, finding_text, fix_label, plain, t
 
@@ -25,6 +25,21 @@ def _safely(action: Callable[[], None]) -> bool:
         st.error(error_text(error))
         return False
     return True
+
+
+def draw_samples(impact: Impact) -> None:
+    """Some cells, before and after."""
+    if not impact.samples:
+        return
+    st.dataframe(
+        {
+            t("cards.row"): [s.row for s in impact.samples],
+            t("cards.column"): [s.column for s in impact.samples],
+            t("cards.before"): [s.before for s in impact.samples],
+            t("cards.after"): [s.after for s in impact.samples],
+        },
+        hide_index=True,
+    )
 
 
 class CardView:
@@ -150,16 +165,7 @@ class CardView:
                 emptied=impact.emptied_cells,
             )
         )
-        if impact.samples:
-            st.dataframe(
-                {
-                    t("cards.row"): [s.row for s in impact.samples],
-                    t("cards.column"): [s.column for s in impact.samples],
-                    t("cards.before"): [s.before for s in impact.samples],
-                    t("cards.after"): [s.after for s in impact.samples],
-                },
-                hide_index=True,
-            )
+        draw_samples(impact)
 
     def _buttons(self) -> None:
         option = self._finding.default_option

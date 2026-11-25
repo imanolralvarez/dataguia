@@ -357,6 +357,13 @@ class CleaningService:
                 work.apply(previous.sql)
             return work.apply_and_measure(step.sql)
 
+    def measure(self, company_id: str, table: TableInfo) -> Impact:
+        """Try every approved fix on a throwaway copy and report what they would change."""
+        with self._work(company_id, table) as work:
+            for step in self._steps(company_id, table):
+                work.apply(step.sql)
+            return work.measure_total()
+
     def build_silver(self, company_id: str, user: str, table_id: str) -> SilverSummary:
         """Apply every approved fix to a copy and publish it as the silver table."""
         table = self._uploads.get_table(company_id, table_id)

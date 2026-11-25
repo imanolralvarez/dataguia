@@ -141,7 +141,11 @@
     "gold_step": "A table of the model was created",
     "gold_built": "The model was published",
     "gold_rejected": "The model didn't pass the tests and wasn't published",
-    "gold_failed": "Creating the model failed and nothing was changed"
+    "gold_failed": "Creating the model failed and nothing was changed",
+    "apply_started": "A copy was kept before applying",
+    "applied": "The decisions were applied",
+    "apply_failed": "Something failed while applying and everything went back to how it was",
+    "apply_undone": "The last apply was undone"
   },
   "severity": {
     "critical": "Very important",
@@ -354,7 +358,9 @@
     "ai_model_missing": "Ollama is open, but the model is not downloaded. The README explains how.",
     "ai_timeout": "The AI took too long. Try again or use a smaller model.",
     "ai_invalid_answer": "The AI didn't give a reliable answer, so we don't show it. Try again.",
-    "model_not_ready": "Something is still missing to create the model. Check the notices above."
+    "model_not_ready": "Something is still missing to create the model. Check the notices above.",
+    "review_changed": "Something changed since you opened this screen. Look at the summary again and apply again. Nothing was changed.",
+    "nothing_to_undo": "There is nothing to undo."
   },
   "rule_names": {
     "type_conversion": "column type",
@@ -617,12 +623,17 @@
     "apply": "Apply",
     "applying": "Cleaning and calculating…",
     "group_line": "{table}: {what} · {where}",
-    "rows": "{count} row(s)"
+    "rows": "{count} row(s)",
+    "measure": "See before and after",
+    "measuring": "Trying it on a copy…"
   },
   "numbers": {
     "none": "There are no numbers yet. Apply your decisions in “Review”.",
     "review": "Review my decisions",
-    "changed": "See what changed in each table"
+    "changed": "See what changed in each table",
+    "undo": "Undo what I applied last",
+    "undo_help": "Goes back to the previous version. If it was the first one, it removes the clean copy and the numbers. Your decisions and your original file are kept.",
+    "undone": "Done, everything is as it was before."
   },
   "groups": {
     "drop_totals": "Remove the total rows",

@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from dataguia.api.client import ApiClient
+from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import SilverSummary
 from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
 from dataguia.modeling.review_models import ApplyResult
@@ -10,7 +10,7 @@ from dataguia.settings import get_settings
 from relations import draw_relation
 from review import APPLIED
 from steps import draw_header, link_to
-from texts import plain, t
+from texts import error_text, plain, t
 
 METRICS_PER_ROW = 3
 MONEY = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
@@ -135,6 +135,21 @@ def _draw_last_apply(company: str) -> None:
             _draw_summary(summary)
 
 
+def _draw_undo(client: ApiClient, company: str) -> None:
+    """Go back to how things were before the last apply."""
+    if not client.can_undo(company):
+        return
+    if st.button(t("numbers.undo"), key="undo_apply", help=t("numbers.undo_help")):
+        try:
+            client.undo_apply(company)
+        except ApiError as error:
+            st.error(error_text(error))
+            return
+        st.session_state.pop(APPLIED, None)
+        st.toast(t("numbers.undone"))
+        st.rerun()
+
+
 def _draw_missing(client: ApiClient, company: str, status: ModelStatus) -> None:
     """Problems, and connections that only appeared after cleaning."""
     _draw_problems(status)
@@ -158,6 +173,7 @@ def draw_numbers(client: ApiClient, company: str) -> None:
         st.info(t("numbers.none"))
     _draw_missing(client, company, status)
     link_to("review", t("numbers.review"))
+    _draw_undo(client, company)
     _draw_last_apply(company)
     if status.build:
         st.subheader(t("model.tests"))

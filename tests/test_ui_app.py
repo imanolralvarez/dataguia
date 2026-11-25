@@ -14,7 +14,7 @@ from streamlit.util import calc_hash
 
 from dataguia.advisor.explain import Explanation
 from dataguia.api.ai import AIStatus
-from dataguia.api.client import ApiClient
+from dataguia.api.client import ApiClient, ApiError
 from dataguia.api.main import create_app
 from dataguia.i18n import get_translator
 from dataguia.modeling.decisions import Action, DecisionRequest
@@ -222,7 +222,7 @@ def test_currency_symbol_is_configurable(api_url: str, monkeypatch: pytest.Monke
         if card.finding.default_option:
             request = DecisionRequest(action=Action.ACCEPT)
             client.decide("mi-empresa", table.id, card.finding.id, request)
-    client.apply("mi-empresa", None)
+    client.apply("mi-empresa", client.review("mi-empresa").token, None)
     assert "US$ 5.00" in {m.value for m in _open_page("numbers").metric}
 
 
@@ -345,7 +345,7 @@ def test_who_has_numbers_starts_there_only_once(api_url: str) -> None:
     for card in client.diagnose("mi-empresa", table.id).cards:
         request = DecisionRequest(action=Action.ACCEPT)
         client.decide("mi-empresa", table.id, card.finding.id, request)
-    client.apply("mi-empresa", None)
+    client.apply("mi-empresa", client.review("mi-empresa").token, None)
     app = _run()
     assert _title(app, "numbers", 3)
     _open_page("", app)
@@ -377,3 +377,30 @@ def test_similar_cards_are_one_line(api_url: str, fixtures_dir: Path) -> None:
     after = [c for t in client.review("mi-empresa").tables for c in t.cards if c.decision]
     assert len(before) > 8
     assert after == []
+
+
+def test_undo_from_the_numbers(api_url: str) -> None:
+    client = ApiClient(api_url)
+    table = client.upload("mi-empresa", "v.csv", b"Fecha,SKU,Total\n15/03/2026,A1,5\n").tables[0]
+    for card in client.diagnose("mi-empresa", table.id).cards:
+        request = DecisionRequest(action=Action.ACCEPT)
+        client.decide("mi-empresa", table.id, card.finding.id, request)
+    app = _open_page("review")
+    _click(app, "apply")
+    assert _title(app, "numbers", 3)
+    _click(_open_page("numbers", app), "undo_apply")
+    assert _t("numbers.none") in [i.value for i in app.info]
+    assert not any(b.key == "undo_apply" for b in app.button)
+
+
+def test_a_change_in_another_window_stops_the_apply(api_url: str) -> None:
+    client = ApiClient(api_url)
+    table = client.upload("mi-empresa", "v.csv", b"Fecha,SKU,Total\n15/03/2026,A1,5\n").tables[0]
+    app = _open_page("review")
+    stale = client.review("mi-empresa")
+    card = client.diagnose("mi-empresa", table.id).cards[0]
+    request = DecisionRequest(action=Action.ACCEPT)
+    client.decide("mi-empresa", table.id, card.finding.id, request)
+    with pytest.raises(ApiError, match="review_changed"):
+        client.apply("mi-empresa", stale.token, None)
+    assert _title(app, "review", 2)

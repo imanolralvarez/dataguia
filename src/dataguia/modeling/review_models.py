@@ -4,8 +4,23 @@ import datetime as dt
 
 from pydantic import BaseModel
 
-from dataguia.modeling.decisions import Diagnosis, SilverSummary
+from dataguia.modeling.decisions import Diagnosis, Impact, SilverSummary
 from dataguia.modeling.gold_models import ModelStatus, RelationStatus
+
+
+class ReviewChangedError(Exception):
+    """Something changed after the user looked. They have to look again."""
+
+
+class NothingToUndoError(Exception):
+    """There is no apply to undo, or something newer happened after it."""
+
+
+class TableChange(Impact):
+    """What applying would change in a table."""
+
+    table_name: str
+    rows_before: int
 
 
 class Review(BaseModel):
@@ -22,6 +37,8 @@ class Review(BaseModel):
     """Tables that won't enter the model, because a newer one of the same kind will."""
     applied: bool
     """Whether the clean tables and the model already match the decisions."""
+    token: str
+    """Fingerprint of everything that would be applied. Applying needs it."""
 
 
 class ApplyResult(BaseModel):

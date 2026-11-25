@@ -12,6 +12,8 @@ import duckdb
 BRONZE = "bronze"
 SILVER = "silver"
 GOLD = "gold"
+PREVIOUS = "previous"
+"""Copy of silver and gold from before the last apply."""
 ROW_COLUMN = "_dg_row"
 """Column with the row number in the source file. User columns never start with ``_``."""
 
@@ -65,7 +67,7 @@ class Workspace:
             )
             try:
                 con.execute("SET lock_configuration = true")
-                for schema in (BRONZE, SILVER, GOLD):
+                for schema in (BRONZE, SILVER, GOLD, PREVIOUS):
                     con.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
                 yield con
             finally:

@@ -141,7 +141,11 @@
     "gold_step": "Se creó una tabla del modelo",
     "gold_built": "Se publicó el modelo",
     "gold_rejected": "El modelo no pasó las pruebas y no se publicó",
-    "gold_failed": "Falló la creación del modelo y no se cambió nada"
+    "gold_failed": "Falló la creación del modelo y no se cambió nada",
+    "apply_started": "Se guardó una copia antes de aplicar",
+    "applied": "Se aplicaron las decisiones",
+    "apply_failed": "Algo falló al aplicar y todo volvió a como estaba",
+    "apply_undone": "Se deshizo lo último aplicado"
   },
   "severity": {
     "critical": "Muy importante",
@@ -354,7 +358,9 @@
     "ai_model_missing": "Ollama está abierto, pero falta descargar el modelo. El README explica cómo.",
     "ai_timeout": "La IA tardó demasiado. Intenta de nuevo o usa un modelo más pequeño.",
     "ai_invalid_answer": "La IA no dio una respuesta confiable, así que no la mostramos. Intenta de nuevo.",
-    "model_not_ready": "Todavía falta algo para crear el modelo. Revisa los avisos de arriba."
+    "model_not_ready": "Todavía falta algo para crear el modelo. Revisa los avisos de arriba.",
+    "review_changed": "Algo cambió desde que abriste esta pantalla. Mira el resumen otra vez y aplica de nuevo. No se cambió nada.",
+    "nothing_to_undo": "No hay nada que deshacer."
   },
   "rule_names": {
     "type_conversion": "tipo de la columna",
@@ -617,12 +623,17 @@
     "apply": "Aplicar",
     "applying": "Limpiando y calculando…",
     "group_line": "{table}: {what} · {where}",
-    "rows": "{count} fila(s)"
+    "rows": "{count} fila(s)",
+    "measure": "Ver el antes y el después",
+    "measuring": "Probando en una copia…"
   },
   "numbers": {
     "none": "Todavía no hay números. Aplica tus decisiones en «Revisa».",
     "review": "Revisar mis decisiones",
-    "changed": "Ver qué cambió en cada tabla"
+    "changed": "Ver qué cambió en cada tabla",
+    "undo": "Deshacer lo último que apliqué",
+    "undo_help": "Vuelve a la versión anterior. Si era la primera, quita la copia limpia y los números. Tus decisiones y tu archivo original se conservan.",
+    "undone": "Listo, volvimos a como estaba antes."
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import streamlit as st
 
-from cards import CardView, chosen_option
+from cards import CardView, chosen_option, draw_samples
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, safe_cards
 from dataguia.modeling.gold_models import RelationStatus
@@ -194,9 +194,30 @@ class ReviewScreen:
             st.success(t("review.applied"))
             link_to("numbers", t("review.see_numbers"))
             return
+        self._draw_measure()
         st.caption(t("review.apply_help"))
         if st.button(t("review.apply"), key="apply", type="primary"):
             self._apply(answer if isinstance(answer, dt.date) else None)
+
+    def _draw_measure(self) -> None:
+        """Exact effect on each table. It takes a moment, so only on demand."""
+        section = st.expander(
+            t("review.measure"), key=f"measure_{self._review.token}", on_change="rerun"
+        )
+        if not section.open:
+            return
+        with section, st.spinner(t("review.measuring")):
+            for change in self._client.changes(self._company):
+                st.write(f"**{plain(change.table_name)}**")
+                st.write(
+                    t(
+                        "cards.preview_result",
+                        changed=change.changed_rows,
+                        deleted=change.deleted_rows,
+                        emptied=change.emptied_cells,
+                    )
+                )
+                draw_samples(change)
 
     def _draw_group(self, group: Group) -> None:
         """What will change, what will be lost and how to undo it."""
@@ -221,7 +242,7 @@ class ReviewScreen:
     def _apply(self, stock_date: dt.date | None) -> None:
         try:
             with st.status(t("review.applying")):
-                result = self._client.apply(self._company, stock_date)
+                result = self._client.apply(self._company, self._review.token, stock_date)
         except ApiError as error:
             st.error(error_text(error))
             return
