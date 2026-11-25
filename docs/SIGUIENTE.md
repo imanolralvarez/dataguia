@@ -1,7 +1,7 @@
 # Siguiente trabajo: un flujo más fluido
 
 Escrito el 2026-11-24, sobre la rama `phase-2-gold`. Es una reflexión, no una decisión tomada.
-Se basa en lo que se vio al usar la app. **La investigación en internet está pendiente.**
+Se basa en lo que se vio al usar la app. La investigación y la medición están abajo.
 
 ## Qué estorba hoy
 
@@ -42,6 +42,46 @@ La regla 5 se mantiene: «Aplicar» es la aprobación, y antes muestra qué camb
 2. Formularios por pasos y revelación progresiva (Nielsen Norman Group), y accesibilidad (WCAG).
 3. Streamlit actual: `st.fragment`, `st.navigation`, `st.cache_data`, `st.status`, `st.toast`.
 4. Si conviene seguir en Streamlit o pasar a React. El plan dice «React después» y la API ya está separada.
+
+## Investigación (2026-11-25)
+
+| Qué dice la fuente | Qué cambia en el plan |
+| --- | --- |
+| [NN/g, asistentes por pasos](https://www.nngroup.com/articles/wizards/): sirven a quien los usa poco; mostrar la lista de pasos, botones con nombre propio (no «Siguiente») y poder salir y volver | Las tres pantallas se confirman. El botón dice lo que hace («Revisar», «Aplicar»). Al volver, la app abre donde quedó: las respuestas ya se guardan |
+| [NN/g, revelación progresiva](https://www.nngroup.com/articles/progressive-disclosure/): más de dos niveles confunde | En «Revisa» solo hay dos: la pregunta y «ver detalle». El SQL a mano pasa al segundo |
+| [W3C, formularios de varias páginas](https://www.w3.org/WAI/tutorials/forms/multi-page/): decir «Paso X de N» en el título y dejar volver a los pasos hechos | El título dice «Paso 2 de 3». Sin límites de tiempo |
+| [WCAG 2.2, 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html): un cambio de datos debe poder deshacerse, revisarse o confirmarse | «Aplicar» cumple las tres: resumen, confirmación y deshacer |
+| [WCAG 2.2, 3.3.7](https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html): no pedir dos veces lo mismo | La conexión y la fecha del inventario se preguntan una vez y se recuerdan para esa tabla |
+| [OpenRefine](https://openrefine.org/docs/manual/cellediting): agrupa valores parecidos y la persona aprueba cada unión | Igual que hoy. «Se parece a» sigue siendo una pregunta, nunca automático |
+| [Power Query](https://learn.microsoft.com/en-us/power-query/applied-steps): lista de pasos que se pueden ver y quitar | El resumen de «Aplicar» es esa lista, en palabras simples |
+| [Flatfile](https://flatfile.com/docs/): subir, preparar, conectar, validar, exportar. Su conexión automática acepta solo lo muy seguro | Mismo orden. Aquí una conexión siempre se pregunta, por segura que parezca |
+| [Streamlit 1.67](https://docs.streamlit.io/develop/quick-reference/release-notes/2026) (ya instalado): `st.tabs(on_change="rerun")` corre solo la pestaña abierta; `st.navigation` da una dirección a cada pantalla | Bloque 1 con pestañas; bloque 2 con `st.navigation`. Se comprobó en la versión instalada |
+| [Selector de archivos de Streamlit](https://docs.streamlit.io/develop/api-reference/widgets/st.file_uploader): no se puede traducir | El problema 10 no tiene arreglo limpio. Una instrucción propia queda junto al botón |
+| Comparaciones con React: solo blogs y foros, sin mediciones | Seguir en Streamlit: medido, el problema es cargar de más, no Streamlit. Se vuelve a ver al terminar el bloque 2 |
+
+No se encontró una fuente de Airtable útil; no cambia nada.
+
+## Medición de antes (2026-11-25)
+
+`abarroteria_realista.xlsx`, interfaz sin navegador contra la API real, IA apagada. Son 12 acciones:
+
+| # | Acción | Segundos |
+| --- | --- | --- |
+| 1–2 | Elegir archivo y «Subir» | 1.27 (solo la API) |
+| 3 | Inventario: aceptar lo seguro | 0.42 |
+| 4 | Inventario: crear versión limpia | 1.12 |
+| 5 | Elegir la tabla de ventas | 0.35 |
+| 6 | Ventas: aceptar lo seguro | 0.67 |
+| 7–8 | Abrir «Fecha» y aceptar | 0.50 |
+| 9 | Ventas: crear versión limpia | 2.95 |
+| 10 | Pestaña Modelo | 0 (ya estaba cargada) |
+| 11 | Confirmar la conexión | 0.70 |
+| 12 | Crear el modelo | 1.63 |
+
+Un clic que no hace nada tarda 0.3 s porque se dibujan las 5 pestañas. Con la IA encendida se suman unos 0.28 s. Venta neta: B/. 2,092.20.
+Quedan 7 preguntas sin responder; son opcionales y sin respuesta no cambian nada.
+
+**Ajuste a la meta:** «menos de 0.5 s» vale para cada clic, salvo los dos que trabajan sobre el archivo (subir y «Aplicar»), que muestran su avance.
 
 ## Orden de trabajo
 
