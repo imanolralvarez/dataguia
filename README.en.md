@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0B6E79">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0B6E79">
   <img alt="Tests" src="https://img.shields.io/badge/tests-1340%2B-2F9E44">
