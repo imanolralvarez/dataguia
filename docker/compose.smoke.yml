@@ -1,0 +1,20 @@
+# Overrides used only by docker/smoke.py. They keep the test away from your setup:
+# its own image tag, ports and data volume (the project is "dataguia-smoke"),
+# and it never reads your .env, so no key or setting of yours is used.
+
+services:
+  api:
+    image: dataguia:smoke
+    env_file: !reset []
+    ports: !override
+      - "127.0.0.1:18000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+
+  ui:
+    image: dataguia:smoke
+    env_file: !reset []
+    ports: !override
+      - "127.0.0.1:18501:8501"
+    restart: "no"
