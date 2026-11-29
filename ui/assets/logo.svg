@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-label="DataGuía">
+  <rect width="64" height="64" rx="14" fill="#0B6E79"/>
+  <rect x="14" y="34" width="8" height="16" rx="2.5" fill="#FFFFFF" opacity="0.65"/>
+  <rect x="28" y="26" width="8" height="24" rx="2.5" fill="#FFFFFF" opacity="0.85"/>
+  <rect x="42" y="18" width="8" height="32" rx="2.5" fill="#FFFFFF"/>
+  <circle cx="46" cy="11" r="4" fill="#F2A65A"/>
+  <text x="78" y="43" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700" fill="#1B2733">Data<tspan fill="#0B6E79">Guía</tspan></text>
+</svg>

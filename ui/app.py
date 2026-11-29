@@ -6,6 +6,7 @@ Every visible text comes from ``locales/``; data always comes from the API.
 """
 
 from collections.abc import Callable
+from pathlib import Path
 
 import streamlit as st
 
@@ -21,10 +22,16 @@ from texts import audit_detail, error_text, plain, remember_tables, t
 from upload import draw_upload
 
 DEFAULT_COMPANY = "mi-empresa"
+ASSETS = Path(__file__).resolve().parent / "assets"
+LOGO = ASSETS / "logo.svg"
+ICON = ASSETS / "icon.svg"
 
 settings = get_settings()
 if "locale" not in st.session_state:
-    st.session_state.locale = settings.default_locale.value
+    # A shared link can choose the language: ...?lang=en
+    asked = st.query_params.get("lang")
+    known = {locale.value for locale in Locale}
+    st.session_state.locale = asked if asked in known else settings.default_locale.value
 
 
 def draw_rules(client: ApiClient, company: str) -> None:
@@ -106,9 +113,9 @@ def build_pages(client: ApiClient, company: str, *, first_visit: bool) -> dict[s
 
 def main() -> None:
     """Draw the page."""
-    st.set_page_config(page_title=t("app.title"), page_icon="📊", layout="wide")
+    st.set_page_config(page_title=t("app.title"), page_icon=str(ICON), layout="wide")
+    st.logo(str(LOGO), icon_image=str(ICON), size="large")
     with st.sidebar:
-        st.header(t("app.title"))
         st.caption(t("app.tagline"))
         st.selectbox(
             t("language.label"),

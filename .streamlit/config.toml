@@ -12,3 +12,30 @@ toolbarMode = "minimal"
 gatherUsageStats = false
 # With a fixed address, Streamlit doesn't ask an outside service for the public IP.
 serverAddress = "localhost"
+
+# DataGuía's look: light and calm, one brand color (petrol blue). No outside fonts:
+# the page never asks another server for anything.
+[theme]
+base = "light"
+primaryColor = "#0B6E79"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6F8"
+textColor = "#1B2733"
+linkColor = "#0B6E79"
+borderColor = "#E2E8EE"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "0.6rem"
+buttonRadius = "0.6rem"
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+metricValueFontSize = "1.85rem"
+metricValueFontWeight = 650
+dataframeHeaderBackgroundColor = "#F3F6F8"
+chartCategoricalColors = ["#0B6E79", "#E07A3F", "#4263EB", "#2F9E44", "#AE3EC9", "#868E96"]
+chartSequentialColors = ["#E6F2F3", "#C2E0E3", "#9BCDD2", "#73B9C0", "#4CA5AE", "#2B8F99", "#0B6E79", "#095C65", "#074A51", "#05383D"]
+greenColor = "#2F9E44"
+blueColor = "#4263EB"
+
+[theme.sidebar]
+backgroundColor = "#F7F9FA"
+secondaryBackgroundColor = "#FFFFFF"
