@@ -277,7 +277,12 @@ class AgentService:
             safe = {card.finding.id for card in safe_cards(table)}
             for card in table.cards:
                 finding = card.finding
-                if card.decision is None and finding.options and finding.id not in safe:
+                if (
+                    card.decision is None
+                    and not card.settled
+                    and finding.options
+                    and finding.id not in safe
+                ):
                     found.append(
                         self._about_finding(company_id, f"q{next(number)}", table, finding)
                     )

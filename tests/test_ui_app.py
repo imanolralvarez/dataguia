@@ -22,6 +22,7 @@ from dataguia.api.main import create_app
 from dataguia.i18n import get_translator
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.settings import Locale, Settings, get_settings
+from dataguia.validation import FindingCode, FixId
 from tests.agent.test_agent import FakeModel
 
 APP_PATH = Path(__file__).resolve().parents[1] / "ui" / "app.py"
@@ -361,6 +362,31 @@ def test_which_name_is_shown(
     from texts import table_labels
 
     assert [table_labels(sheets).get(name, name) for name, _ in sheets] == expected
+
+
+def test_a_recomputed_total_is_not_asked_about_again(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    client.upload("mi-empresa", "abarroteria_realista.xlsx", content)
+    sales = next(t for t in client.review("mi-empresa").tables if "ventas" in t.table_name)
+    unusual = _t("findings.number_outlier.title", column="Total")
+
+    def asked() -> list[str]:
+        app = _open_page("review")
+        for _ in range(12):
+            buttons = [b for b in app.button if b.key and b.key.startswith("later_")]
+            if not buttons:
+                break
+            if any(unusual in m.value for m in app.markdown):
+                return [unusual]
+            _click(app, str(buttons[0].key))
+        return []
+
+    assert asked() == [unusual]
+    wrong = next(c for c in sales.cards if c.finding.code is FindingCode.COHERENCE_TOTAL)
+    recompute = DecisionRequest(action=Action.EDIT, option_id=FixId.RECOMPUTE_TOTAL)
+    client.decide("mi-empresa", sales.table_id, wrong.finding.id, recompute)
+    assert asked() == []
 
 
 def test_review_is_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:

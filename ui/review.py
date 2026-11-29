@@ -105,7 +105,7 @@ class ReviewScreen:
             questions.append(_Question(self._stock_key(), self._ask_stock_day))
         for table, card in self._cards():
             is_safe = (table.table_id, card.finding.id) in self._safe_ids
-            if card.decision is None and card.finding.options and not is_safe:
+            if card.decision is None and card.finding.options and not is_safe and not card.settled:
                 view = CardView(self._client, self._company, table.table_id, card)
                 key = finding_key(table.table_id, card.finding.id)
                 draw = lambda view=view, table=table, key=key: self._ask(view, table, key)  # noqa: E731
@@ -180,7 +180,7 @@ class ReviewScreen:
         notices = [
             (table, card)
             for table, card in self._cards()
-            if card.decision is None and not card.finding.options
+            if card.decision is None and not card.finding.options and not card.settled
         ]
         count = len(notices) + len(self._review.unused_tables)
         if not count:

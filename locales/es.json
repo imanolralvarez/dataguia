@@ -101,7 +101,8 @@
     "decided_ignore": "Ignorado",
     "from_rule": "Decidido por una regla que guardaste antes. Puedes cambiarlo.",
     "accept_safe": "Aceptar las {count} que no pierden datos",
-    "accept_safe_help": "Acepta solo las correcciones recomendadas que no dejan celdas vacías ni necesitan tu respuesta. Nada cambia hasta que aprietes «Aplicar» en «Revisa», y puedes deshacer cada una."
+    "accept_safe_help": "Acepta solo las correcciones recomendadas que no dejan celdas vacías ni necesitan tu respuesta. Nada cambia hasta que aprietes «Aplicar» en «Revisa», y puedes deshacer cada una.",
+    "settled": "Ya no hace falta decidirlo: otra respuesta tuya reemplaza estos valores."
   },
   "silver": {
     "score": "Calidad",

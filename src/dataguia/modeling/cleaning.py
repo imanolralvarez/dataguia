@@ -26,6 +26,7 @@ from dataguia.modeling.decisions import (
     StepSummary,
     TableDecision,
     after_totals,
+    mark_settled,
     removes_totals,
 )
 from dataguia.modeling.silver import SilverWork, copy_sql
@@ -115,6 +116,7 @@ class CleaningService:
             cards = [
                 Card(finding=after_totals(card.finding), decision=card.decision) for card in cards
             ]
+        cards = mark_settled(cards)
         return Diagnosis(
             table_id=table.id,
             table_name=table.name,

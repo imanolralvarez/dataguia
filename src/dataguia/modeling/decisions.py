@@ -1,6 +1,7 @@
 """What the user decides about each finding."""
 
 import datetime as dt
+from collections import defaultdict
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
@@ -74,6 +75,8 @@ class Card(BaseModel):
 
     finding: Finding
     decision: DecisionInfo | None
+    settled: bool = False
+    """Another answer already replaces every value this card asks about."""
 
 
 class ColumnSummary(BaseModel):
@@ -136,12 +139,48 @@ def safe_cards(diagnosis: Diagnosis) -> list[Card]:
         option = card.finding.default_option
         return option is not None and not option.loses and not card.finding.needs_question
 
-    pending = [card for card in diagnosis.cards if card.decision is None]
+    pending = [card for card in diagnosis.cards if card.decision is None and not card.settled]
     safe = [card for card in pending if is_safe(card)]
     totals = [card for card in safe if card.finding.code is FindingCode.TOTAL_ROWS]
     if totals:
         safe = [c for c in pending if is_safe(Card(finding=after_totals(c.finding), decision=None))]
     return [*totals, *(card for card in safe if card not in totals)]
+
+
+def _replaced(card: Card) -> tuple[str, frozenset[int]] | None:
+    """The column whose old values an approved answer throws away, and in which rows."""
+    decision = card.decision
+    if decision is None or decision.action is Action.IGNORE:
+        return None
+    default = card.finding.default_option
+    option = decision.option_id or (default.id if default else None)
+    columns = card.finding.columns
+    if option is FixId.RECOMPUTE_TOTAL:
+        # Quantity, price and total: only the total is written.
+        return columns[-1], card.finding.rows
+    if option is FixId.CLEAR and len(columns) == 1:
+        return columns[0], card.finding.rows
+    return None
+
+
+def mark_settled(cards: list[Card]) -> list[Card]:
+    """Don't ask about values that another answer already replaces.
+
+    For example, a total that is recomputed doesn't need a question about being unusual.
+    """
+    replaced: defaultdict[str, set[int]] = defaultdict(set)
+    for card in cards:
+        if found := _replaced(card):
+            replaced[found[0]] |= found[1]
+    return [
+        card.model_copy(update={"settled": True})
+        if card.decision is None
+        and len(card.finding.columns) == 1
+        and card.finding.rows
+        and card.finding.rows <= replaced[card.finding.columns[0]]
+        else card
+        for card in cards
+    ]
 
 
 class CellChange(BaseModel):

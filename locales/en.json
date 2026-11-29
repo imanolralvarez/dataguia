@@ -101,7 +101,8 @@
     "decided_ignore": "Ignored",
     "from_rule": "Decided by a rule you saved before. You can change it.",
     "accept_safe": "Accept the {count} that lose no data",
-    "accept_safe_help": "Accepts only the recommended fixes that don't empty any cell and don't need your answer. Nothing changes until you press “Apply” in “Review”, and you can undo each one."
+    "accept_safe_help": "Accepts only the recommended fixes that don't empty any cell and don't need your answer. Nothing changes until you press “Apply” in “Review”, and you can undo each one.",
+    "settled": "No need to decide this anymore: another answer of yours replaces these values."
   },
   "silver": {
     "score": "Quality",

@@ -65,6 +65,8 @@ class CardView:
             self._examples()
             if decision:
                 self._decided()
+            elif self._card.settled:
+                st.info(t("cards.settled"))
             else:
                 self._proposal()
                 self._buttons()
@@ -255,8 +257,8 @@ def draw_cards(client: ApiClient, company: str, diagnosis: Diagnosis) -> None:
     if not diagnosis.cards:
         st.success(t("cards.none"))
         return
-    pending = [card for card in diagnosis.cards if card.decision is None]
-    decided = [card for card in diagnosis.cards if card.decision is not None]
+    pending = [card for card in diagnosis.cards if card.decision is None and not card.settled]
+    decided = [card for card in diagnosis.cards if card.decision is not None or card.settled]
     st.caption(t("cards.pending", pending=len(pending), total=len(diagnosis.cards)))
     _draw_accept_safe(client, company, diagnosis)
     for card in [*pending, *decided]:

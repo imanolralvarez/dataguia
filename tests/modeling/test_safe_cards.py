@@ -7,7 +7,7 @@ import pytest
 from dataguia.container import Container
 from dataguia.modeling.decisions import Action, Card, DecisionRequest, safe_cards
 from dataguia.settings import Settings
-from dataguia.validation import FindingCode
+from dataguia.validation import FindingCode, FixId
 
 COMPANY = "acme"
 LOST = ["TOTAL GENERAL"]
@@ -101,3 +101,30 @@ def test_a_value_that_is_also_outside_the_totals_still_counts(container: Contain
     info = container.uploads.load(COMPANY, "ana", "v.csv", csv.encode()).tables[0]
     _decide(container, info.id, FindingCode.TOTAL_ROWS, Action.ACCEPT)
     assert _loses(_card(container, info.id, FindingCode.DATE_CONVERSION)) == ["TOTAL"]
+
+
+# ---------------------------------------------------------------- settled by another answer
+
+
+def test_recomputing_a_total_settles_the_question_about_that_total(
+    container: Container, table: str
+) -> None:
+    """Row 193's total is wrong and also unusual: once it is recomputed, don't ask twice."""
+    outlier = _card(container, table, FindingCode.NUMBER_OUTLIER)
+    assert not outlier.settled
+    finding = _card(container, table, FindingCode.COHERENCE_TOTAL).finding.id
+    recompute = DecisionRequest(action=Action.EDIT, option_id=FixId.RECOMPUTE_TOTAL)
+    container.cleaning.decide(COMPANY, "ana", table, finding, recompute)
+    assert _card(container, table, FindingCode.NUMBER_OUTLIER).settled
+    # The other questions still need an answer.
+    assert not _card(container, table, FindingCode.NUMBER_NEGATIVE).settled
+    assert FindingCode.NUMBER_OUTLIER not in {
+        card.finding.code for card in safe_cards(container.cleaning.diagnose(COMPANY, table))
+    }
+
+
+def test_a_question_is_settled_only_if_every_row_is_rewritten(
+    container: Container, table: str
+) -> None:
+    _decide(container, table, FindingCode.COHERENCE_TOTAL, Action.IGNORE)
+    assert not _card(container, table, FindingCode.NUMBER_OUTLIER).settled
