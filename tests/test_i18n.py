@@ -121,6 +121,14 @@ def test_singular_and_plural(tmp_path: Path, count: int, expected: str) -> None:
     assert find_catalog_problems(translator.catalogs) == []
 
 
+def test_a_number_written_as_text_counts_too(tmp_path: Path) -> None:
+    # The interface escapes every value from a file, so numbers can arrive as text.
+    folder = _write_catalogs(tmp_path, {"x": "{n:fila|filas}"}, {"x": "{n:row|rows}"})
+    translator = Translator(folder)
+    assert translator.t("x", Locale.ES, n="1") == "fila"
+    assert translator.t("x", Locale.ES, n="12") == "filas"
+
+
 def test_a_plural_needs_its_number(tmp_path: Path) -> None:
     folder = _write_catalogs(tmp_path, {"x": "{n:fila|filas}"}, {"x": "{n:row|rows}"})
     with pytest.raises(MissingTranslationError):

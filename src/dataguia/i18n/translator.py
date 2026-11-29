@@ -89,7 +89,8 @@ class Translator:
             name, one, many = match.groups()
             if name not in params:
                 raise KeyError(name)
-            return one if params[name] == 1 else many
+            # Numbers can arrive as text, already escaped by the interface.
+            return one if str(params[name]).strip() in ("1", "1.0") else many
 
         return _PLURAL.sub(choose, text)
 
