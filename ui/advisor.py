@@ -5,11 +5,11 @@ import streamlit as st
 from dataguia.advisor import Advice, Recommendation, Relation
 from dataguia.api.client import ApiClient
 from explain import draw_explanation
-from texts import plain, t
+from texts import plain, t, table_name
 
 
 def _draw_relation(relation: Relation) -> None:
-    left, right = plain(relation.left_table), plain(relation.right_table)
+    left, right = table_name(relation.left_table), table_name(relation.right_table)
     with st.container(border=True):
         st.write(
             t(
@@ -53,7 +53,7 @@ def _draw_recommendation(item: Recommendation) -> None:
             st.caption(t("advisor.join", column=plain(item.join_column)))
         else:
             concept = t(f"join_concepts.{item.join_concept}")
-            st.caption(t("advisor.no_join", concept=concept, table=plain(item.from_table)))
+            st.caption(t("advisor.no_join", concept=concept, table=table_name(item.from_table)))
 
 
 def draw_advisor(client: ApiClient, company: str) -> None:

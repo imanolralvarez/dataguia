@@ -10,7 +10,7 @@ from dataguia.settings import get_settings
 from relations import draw_relation
 from review import APPLIED
 from steps import draw_header, link_to
-from texts import error_text, plain, t
+from texts import error_text, plain, t, table_name
 
 METRICS_PER_ROW = 3
 MONEY = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
@@ -20,7 +20,7 @@ def _draw_problems(status: ModelStatus) -> None:
     for problem in status.problems:
         text = t(
             f"model_problems.{problem.code}",
-            table=plain(problem.table),
+            table=table_name(problem.table),
             column=plain(problem.column),
         )
         (st.error if problem.blocking else st.warning)(text)
@@ -100,7 +100,7 @@ def _draw_dictionary(build: GoldBuildInfo) -> None:
 
 def _draw_summary(summary: SilverSummary) -> None:
     """Before and after of a clean table."""
-    st.write(f"**{plain(summary.table_name)}**")
+    st.write(f"**{table_name(summary.table_name)}**")
     quality, rows, changed, emptied = st.columns(4)
     before, after = summary.score_before.total, summary.score_after.total
     quality.metric(t("silver.score"), f"{after} / 100", delta=after - before)

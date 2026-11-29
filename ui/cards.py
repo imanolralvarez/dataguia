@@ -7,7 +7,7 @@ import streamlit as st
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, Impact, safe_cards
 from dataguia.validation import Finding, FixOption, Severity
-from texts import error_text, finding_text, fix_label, plain, t
+from texts import error_text, finding_text, fix_label, plain, t, table_name
 
 SEVERITY_ICONS = {
     Severity.CRITICAL: "🔴",
@@ -122,7 +122,7 @@ class CardView:
     def draw_question(self, table: str) -> None:
         """Ask about the finding: one button per answer, and the detail on demand."""
         finding = self._finding
-        st.write(f"**{plain(table)}: {finding_text(finding, 'title')}**")
+        st.write(f"**{table_name(table)}: {finding_text(finding, 'title')}**")
         st.write(finding_text(finding, "message"))
         st.caption(f"{t('cards.why')}: {finding_text(finding, 'why')}")
         for example in finding.examples:

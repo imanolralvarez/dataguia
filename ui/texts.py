@@ -1,6 +1,8 @@
 """Translated texts for the UI, safe to render."""
 
 import re
+from collections import Counter
+from collections.abc import Iterable
 
 import streamlit as st
 
@@ -9,6 +11,11 @@ from dataguia.i18n import get_translator
 from dataguia.validation import Finding, FixOption
 
 _MARKDOWN = re.compile(r"([\\`*_{}\[\]()<>#+\-.!|~$:&])")
+
+
+_LABELS = "_table_labels"
+# Excel's own names say nothing about the table, so those keep the file's name.
+_GENERIC_SHEET = re.compile(r"^(hoja|sheet|tabla|table|libro|book)\s*\d*$", re.IGNORECASE)
 
 
 def t(key: str, **params: object) -> str:
@@ -54,6 +61,29 @@ def audit_detail(detail: dict[str, object]) -> str:
         parts.append(f"{label}: {_audit_value(value)}")
     text = " · ".join(parts)
     return text if len(text) <= _AUDIT_MAX_CHARS else text[: _AUDIT_MAX_CHARS - 1] + "…"
+
+
+def table_labels(tables: Iterable[tuple[str, str | None]]) -> dict[str, str]:
+    """For each table (name, sheet), the sheet's name when it says what the table is."""
+    tables = list(tables)
+    repeated = Counter(sheet.strip().casefold() for _, sheet in tables if sheet)
+    return {
+        name: sheet.strip()
+        for name, sheet in tables
+        if sheet
+        and not _GENERIC_SHEET.match(sheet.strip())
+        and repeated[sheet.strip().casefold()] == 1
+    }
+
+
+def remember_tables(tables: Iterable[tuple[str, str | None]]) -> None:
+    """Keep the names to show for this company's tables."""
+    st.session_state[_LABELS] = table_labels(tables)
+
+
+def table_name(name: str) -> str:
+    """A table as its owner calls it, safe to render."""
+    return plain(st.session_state.get(_LABELS, {}).get(name, name))
 
 
 def plain(text: object) -> str:

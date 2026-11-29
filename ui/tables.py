@@ -6,7 +6,7 @@ from cards import draw_cards
 from dataguia.api.client import ApiClient
 from dataguia.modeling.decisions import Diagnosis
 from dataguia.storage.uploads import TableInfo
-from texts import plain, t
+from texts import plain, t, table_labels
 
 
 def draw_preview(client: ApiClient, company: str, table: TableInfo) -> None:
@@ -73,10 +73,11 @@ def draw_tables(client: ApiClient, company: str) -> None:
         st.info(t("upload.empty"))
         return
     by_id = {table.id: table for table in reversed(tables)}
+    labels = table_labels((table.name, table.sheet) for table in tables)
     selected = st.selectbox(
         t("tables.label"),
         list(by_id),
-        format_func=lambda table_id: by_id[table_id].name,
+        format_func=lambda table_id: labels.get(by_id[table_id].name, by_id[table_id].name),
         key="table",
     )
     diagnosis = client.diagnose(company, selected)

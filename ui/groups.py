@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from dataguia.modeling.decisions import Card, Diagnosis
 from dataguia.validation import FixId, FixOption
 from dataguia.validation.models import FindingCode
-from texts import plain, t
+from texts import plain, t, table_name
 
 # These describe whole rows, so naming their columns would only confuse.
 _WHOLE_ROWS = frozenset({FixId.DROP_TOTALS, FixId.DROP_DUPLICATES})
@@ -23,7 +23,7 @@ class Group:
 
     def text(self) -> str:
         """One line for people: the table, what is done and where."""
-        name = plain(self.table.table_name)
+        name = table_name(self.table.table_name)
         what = t(f"groups.{self.fix}") if self.fix else t("review.own_sql")
         return t("review.group_line", table=name, what=what, where=self._where())
 

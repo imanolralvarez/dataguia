@@ -17,7 +17,7 @@ from dataguia.settings import Locale, get_settings
 from model import draw_numbers
 from review import draw_review
 from tables import draw_tables
-from texts import audit_detail, error_text, plain, t
+from texts import audit_detail, error_text, plain, remember_tables, t
 from upload import draw_upload
 
 DEFAULT_COMPANY = "mi-empresa"
@@ -132,6 +132,11 @@ def main() -> None:
         st.error(t("health.api_down", url=settings.api_base_url))
         return
     visited.add(company)
+    if company:
+        try:
+            remember_tables((table.name, table.sheet) for table in client.list_tables(company))
+        except ApiError:
+            remember_tables([])
     current.run()
 
 

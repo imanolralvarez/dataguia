@@ -4,13 +4,13 @@ import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.gold_models import RelationRequest, RelationStatus
-from texts import error_text, plain, t
+from texts import error_text, plain, t, table_name
 
 
 def draw_relation(client: ApiClient, company: str, item: RelationStatus, key: str) -> None:
     """Explain the connection, and ask whether it is right."""
     relation = item.relation
-    left, right = plain(relation.left_table), plain(relation.right_table)
+    left, right = table_name(relation.left_table), table_name(relation.right_table)
     st.write(
         t(
             "advisor.relation",

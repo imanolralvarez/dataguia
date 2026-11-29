@@ -331,6 +331,38 @@ def test_a_new_screen_starts_at_its_top(api_url: str) -> None:
     assert _scrolls_up(_open_page("numbers", app))
 
 
+def test_tables_go_by_the_name_the_owner_gave_them(api_url: str, fixtures_dir: Path) -> None:
+    """A sheet is called by its name, as in Excel, not by our internal name."""
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    ApiClient(api_url).upload("mi-empresa", "abarroteria_realista.xlsx", content)
+    app = _open_page("review")
+    texts = " ".join(m.value for m in app.markdown)
+    assert "abarroteria\\_realista" not in texts
+    assert "abarroteria_realista" not in texts
+    assert "Ventas" in texts
+    assert "Inventario" in texts
+
+
+@pytest.mark.parametrize(
+    ("sheets", "expected"),
+    [
+        ((("ventas", "Ventas"), ("inv", "Inventario")), ["Ventas", "Inventario"]),
+        ((("a_hoja1", "Hoja1"),), ["a_hoja1"]),
+        ((("a_ventas", "Ventas"), ("b_ventas", "Ventas")), ["a_ventas", "b_ventas"]),
+        ((("ventas", None),), ["ventas"]),
+    ],
+)
+def test_which_name_is_shown(
+    sheets: tuple[tuple[str, str | None], ...], expected: list[str]
+) -> None:
+    import sys
+
+    sys.path.insert(0, str(APP_PATH.parent))
+    from texts import table_labels
+
+    assert [table_labels(sheets).get(name, name) for name, _ in sheets] == expected
+
+
 def test_review_is_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
     ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)
@@ -424,7 +456,7 @@ def test_similar_cards_are_one_line(api_url: str, fixtures_dir: Path) -> None:
     ApiClient(api_url).upload("mi-empresa", "abarroteria.xlsx", content)
     app = _open_page("review")
     lines = [m.value for m in app.markdown if _t("groups.convert") in m.value]
-    sales = [line for line in lines if "ventas" in line]
+    sales = [line for line in lines if "Ventas" in line]
     assert len(sales) == 1
     for column in ("Fecha", "Total", "Cant"):
         assert column in sales[0]

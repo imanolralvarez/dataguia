@@ -8,7 +8,7 @@ from dataguia.modeling.decisions import Diagnosis
 from dataguia.modeling.review_models import Review
 from dataguia.settings import Locale
 from dataguia.validation import FixId
-from texts import error_text, finding_text, plain, provider_name, t
+from texts import error_text, finding_text, plain, provider_name, t, table_name
 
 _FIXES = frozenset(fix.value for fix in FixId)
 
@@ -114,7 +114,7 @@ class Assistant:
             for card in table.cards:
                 if finding_key(table.table_id, card.finding.id) == key:
                     title = finding_text(card.finding, "title")
-                    return f"{plain(table.table_name)}: {title}"
+                    return f"{table_name(table.table_name)}: {title}"
         return t("review.relation_question")
 
     # ------------------------------------------------------------ recommendation

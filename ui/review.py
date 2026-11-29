@@ -23,7 +23,7 @@ from dataguia.modeling.review_models import Review
 from groups import Group, group_cards
 from relations import draw_relation
 from steps import draw_header, go_to, link_to
-from texts import error_text, finding_text, plain, t
+from texts import error_text, finding_text, plain, t, table_name
 
 _LATER = "review_later"
 APPLIED = "last_apply"
@@ -164,7 +164,7 @@ class ReviewScreen:
         return table is not None and not out and self._stock_answer() is None
 
     def _ask_stock_day(self) -> None:
-        st.write(f"**{t('review.stock_day', table=plain(self._review.stock_table))}**")
+        st.write(f"**{t('review.stock_day', table=table_name(self._review.stock_table))}**")
         st.caption(t("review.stock_day_help"))
         day = st.date_input(t("review.pick_day"), value=None, key="stock_date", format="DD/MM/YYYY")
         if day:
@@ -187,9 +187,9 @@ class ReviewScreen:
             return
         st.subheader(t("review.notices", count=count))
         for name in self._review.unused_tables:
-            st.info(t("review.unused_table", table=plain(name)))
+            st.info(t("review.unused_table", table=table_name(name)))
         for table, card in notices:
-            title = f"{plain(table.table_name)}: {finding_text(card.finding, 'title')}"
+            title = f"{table_name(table.table_name)}: {finding_text(card.finding, 'title')}"
             with st.expander(title):
                 st.write(finding_text(card.finding, "message"))
                 st.caption(finding_text(card.finding, "why"))
@@ -233,7 +233,7 @@ class ReviewScreen:
             return
         with section, st.spinner(t("review.measuring")):
             for change in self._client.changes(self._company):
-                st.write(f"**{plain(change.table_name)}**")
+                st.write(f"**{table_name(change.table_name)}**")
                 st.write(
                     t(
                         "cards.preview_result",
