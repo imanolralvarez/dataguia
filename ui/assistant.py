@@ -8,7 +8,7 @@ from dataguia.modeling.decisions import Diagnosis
 from dataguia.modeling.review_models import Review
 from dataguia.settings import Locale
 from dataguia.validation import FixId
-from texts import error_text, finding_text, plain, t
+from texts import error_text, finding_text, plain, provider_name, t
 
 _FIXES = frozenset(fix.value for fix in FixId)
 
@@ -48,7 +48,7 @@ class Assistant:
                 return
             st.write(t("agent.help"))
             privacy = "agent.privacy" if status.local else "agent.privacy_remote"
-            provider = t(f"ai_providers.{status.provider}")
+            provider = provider_name(status.provider)
             st.caption(t(privacy, model=plain(status.model), provider=provider))
             if self._run is None:
                 self._draw_start()

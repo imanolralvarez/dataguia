@@ -64,6 +64,8 @@ def test_status(tmp_path: Path) -> None:
         "model": "modelo",
         "problem": None,
         "local": True,
+        "provider": "ollama",
+        "agent": True,
     }
 
 

@@ -16,6 +16,14 @@ def t(key: str, **params: object) -> str:
     return get_translator().t(key, st.session_state.locale, **params)
 
 
+def provider_name(code: str | None) -> str:
+    """Name of an AI provider. One without a text is shown as it is, escaped."""
+    key = f"ai_providers.{code}"
+    if key in get_translator().catalogs[st.session_state.locale]:
+        return t(key)
+    return plain(code or "")
+
+
 def plain(text: object) -> str:
     """Escape markdown. Text from files is data: it must never become links or images."""
     return _MARKDOWN.sub(r"\\\1", " ".join(str(text).split()))

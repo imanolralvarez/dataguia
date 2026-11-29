@@ -6,7 +6,7 @@ from dataguia.advisor.explain import Explanation
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.settings import Locale
 from dataguia.storage.uploads import TableInfo
-from texts import error_text, plain, t
+from texts import error_text, plain, provider_name, t
 
 
 def _draw_explanation(explanation: Explanation) -> None:
@@ -35,7 +35,7 @@ def draw_explanation(client: ApiClient, company: str, tables: list[TableInfo]) -
     names = {table.id: table.name for table in reversed(tables)}
     table = st.selectbox(t("tables.label"), list(names), format_func=names.get, key="ai_table")
     privacy = "ai.privacy" if status.local else "ai.privacy_remote"
-    provider = t(f"ai_providers.{status.provider}")
+    provider = provider_name(status.provider)
     st.caption(t(privacy, model=plain(status.model), provider=provider))
     if status.local:
         mask = st.checkbox(t("ai.mask"), value=True, key="ai_mask", help=t("ai.mask_help"))
