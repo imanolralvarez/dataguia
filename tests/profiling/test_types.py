@@ -93,6 +93,8 @@ def test_excel_serials_only_count_next_to_real_dates() -> None:
         ("pagado", "flag", V.BOOLEAN),
         ("cantidad", "quantity", V.DECIMAL),
         ("provincia", "province", V.TEXT),
+        ("cajera", "seller", V.TEXT),
+        ("cashier", "seller", V.TEXT),
     ],
 )
 def test_expected_type_by_name(name: str, concept: str, expected: ValueType) -> None:

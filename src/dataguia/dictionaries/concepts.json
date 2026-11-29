@@ -52,7 +52,7 @@
   "category": {"type": "text", "words": ["categoria", "familia", "linea", "category"]},
   "customer": {"type": "text", "words": ["cliente", "nombre_cliente", "customer", "client", "customer_name"]},
   "supplier": {"type": "text", "words": ["proveedor", "nombre_proveedor", "supplier", "vendor"]},
-  "seller": {"type": "text", "words": ["vendedor", "vendedora", "seller", "salesperson"]},
+  "seller": {"type": "text", "words": ["vendedor", "vendedora", "cajero", "cajera", "seller", "salesperson", "cashier"]},
   "branch": {"type": "text", "words": ["sucursal", "tienda", "local", "store", "branch"]},
   "province": {"type": "text", "words": ["provincia", "province"]},
   "country": {"type": "text", "words": ["pais", "country"]},
