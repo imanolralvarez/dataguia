@@ -329,8 +329,12 @@ def test_the_log_is_in_the_business_hour_and_in_words(
     client = ApiClient(api_url)
     table_id = client.upload("mi-empresa", "ventas.csv", content).tables[0].id
     cards = client.diagnose("mi-empresa", table_id).cards
-    card = next(c for c in cards if c.finding.default_option)
-    client.decide("mi-empresa", table_id, card.finding.id, DecisionRequest(action=Action.ACCEPT))
+    # Every kind of decision, also those whose name needs details, such as a conversion.
+    for each in [c for c in cards if c.finding.default_option]:
+        client.decide(
+            "mi-empresa", table_id, each.finding.id, DecisionRequest(action=Action.ACCEPT)
+        )
+    assert any(c.finding.code == "type_conversion" for c in cards if c.finding.default_option)
     evening = dt.datetime(2026, 11, 29, 4, 30, tzinfo=dt.UTC)
     original = ApiClient.list_audit
 
@@ -350,8 +354,10 @@ def test_the_log_is_in_the_business_hour_and_in_words(
     assert "{" not in detail and "'" not in detail
     decisions = [d for d in table[_t("audit_view.detail")] if _t("audit_keys.finding") in d]
     assert decisions
-    assert all(f": {card.finding.code}" not in d for d in decisions)
-    assert all(_t(f"rule_names.{card.finding.code}") in d for d in decisions)
+    names = {_t(f"rule_names.{c.finding.code}") for c in cards}
+    label = f"{_t('audit_keys.finding')}: "
+    for line in decisions:
+        assert line.split(label)[1].split(" · ")[0] in names
 
 
 def _scrolls_up(app: AppTest) -> bool:

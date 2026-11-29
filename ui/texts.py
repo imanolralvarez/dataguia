@@ -7,7 +7,7 @@ from collections.abc import Iterable
 import streamlit as st
 
 from dataguia.api.client import ApiError
-from dataguia.i18n import get_translator
+from dataguia.i18n import MissingTranslationError, get_translator
 from dataguia.storage.uploads import TableInfo
 from dataguia.validation import Finding, FixOption
 
@@ -61,7 +61,11 @@ def _audit_text(key: str, value: object) -> str:
     if key in _AUDIT_TABLES and isinstance(value, str):
         return str(st.session_state.get(_LABELS, {}).get(value, value))
     if key in _AUDIT_CODES and isinstance(value, str) and _has_text(f"{_AUDIT_CODES[key]}.{value}"):
-        return t(f"{_AUDIT_CODES[key]}.{value}")
+        try:
+            return t(f"{_AUDIT_CODES[key]}.{value}")
+        except MissingTranslationError:
+            # Some names need details the log doesn't keep, such as the type to convert to.
+            return value.replace("_", " ")
     return _audit_value(value)
 
 
