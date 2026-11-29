@@ -21,7 +21,7 @@
   },
   "upload": {
     "label": "Excel, CSV o JSON",
-    "success": "«{name}» se cargó como {count} tabla(s).",
+    "success": "«{name}» se cargó como {count} {count:tabla|tablas}.",
     "empty": "Todavía no hay datos. Sube tu primer archivo para empezar.",
     "instructions": "Arrastra aquí tu archivo o búscalo con el botón. Se leen todas sus hojas. Puedes soltar varios.",
     "original_kept": "Tu archivo original queda guardado sin cambios.",
@@ -71,7 +71,7 @@
     "title": "Lo que encontramos",
     "none": "No encontramos problemas. ¡Buen trabajo!",
     "pending": "{pending} de {total} por decidir",
-    "affected": "{count} fila(s)",
+    "affected": "{count} {count:fila|filas}",
     "why": "Por qué importa",
     "examples": "Ejemplos",
     "row": "Fila",
@@ -83,7 +83,7 @@
     "loses": "Quedarían vacíos para que los revises: {values}",
     "confidence": "Seguridad de la app: {percent} %",
     "preview": "Ver qué cambiaría",
-    "preview_result": "Cambiaría {changed} fila(s), quitaría {deleted} y dejaría {emptied} celda(s) vacía(s).",
+    "preview_result": "Cambiaría {changed} {changed:fila|filas}, quitaría {deleted} y dejaría {emptied} {emptied:celda vacía|celdas vacías}.",
     "before": "Antes",
     "after": "Después",
     "column": "Columna",
@@ -109,7 +109,7 @@
     "changed": "Filas cambiadas",
     "emptied": "Celdas que quedaron vacías",
     "no_steps": "No aprobaste ningún cambio, así que la copia es igual al original.",
-    "step": "{title}: {changed} fila(s) cambiada(s), {deleted} quitada(s)"
+    "step": "{title}: {changed} {changed:fila cambiada|filas cambiadas}, {deleted} {deleted:quitada|quitadas}"
   },
   "rules": {
     "title": "Reglas guardadas",
@@ -258,22 +258,22 @@
     },
     "date_excel_serial": {
       "title": "{column} tiene números en vez de fechas",
-      "message": "{affected} valor(es) de «{column}» son el número interno que usa Excel para las fechas.",
+      "message": "{affected} {affected:valor|valores} de «{column}» {affected:es|son} el número interno que usa Excel para las fechas.",
       "why": "Pasa cuando una celda pierde su formato. Al convertir la columna los pasamos a fecha."
     },
     "date_impossible": {
       "title": "{column} tiene fechas que no existen",
-      "message": "{affected} fecha(s) de «{column}» no existen en el calendario.",
+      "message": "{affected} {affected:fecha|fechas} de «{column}» {affected:no existe|no existen} en el calendario.",
       "why": "Suele ser un error al escribir. Al convertir la columna quedarían vacías."
     },
     "date_future": {
       "title": "{column} tiene fechas en el futuro",
-      "message": "{affected} fecha(s) de «{column}» todavía no han pasado.",
+      "message": "{affected} {affected:fecha|fechas} de «{column}» {affected:todavía no ha pasado|todavía no han pasado}.",
       "why": "Un año mal escrito puede mover una venta a un mes que no es."
     },
     "date_too_old": {
       "title": "{column} tiene fechas muy antiguas",
-      "message": "{affected} fecha(s) de «{column}» son anteriores a {year}.",
+      "message": "{affected} {affected:fecha|fechas} de «{column}» {affected:es anterior|son anteriores} a {year}.",
       "why": "Suele ser un año mal escrito."
     },
     "date_ambiguous": {
@@ -283,7 +283,7 @@
     },
     "date_has_time": {
       "title": "{column} también tiene la hora",
-      "message": "{affected} valor(es) de «{column}» incluyen la hora.",
+      "message": "{affected} {affected:valor|valores} de «{column}» {affected:incluye|incluyen} la hora.",
       "why": "Al convertir la columna a fecha, la versión limpia guarda solo el día. La hora sigue en el original."
     },
     "number_mixed_format": {
@@ -293,72 +293,72 @@
     },
     "number_negative": {
       "title": "{column} tiene números negativos",
-      "message": "{affected} valor(es) de «{column}» son negativos.",
+      "message": "{affected} {affected:valor|valores} de «{column}» {affected:es negativo|son negativos}.",
       "why": "Pueden ser devoluciones o errores. Solo tú sabes cuál es el caso."
     },
     "number_outlier": {
       "title": "{column} tiene valores fuera de lo normal",
-      "message": "{affected} valor(es) de «{column}» están lejos del rango usual, que va de {low} a {high}.",
+      "message": "{affected} {affected:valor|valores} de «{column}» {affected:está lejos|están lejos} del rango usual, que va de {low} a {high}.",
       "why": "Un cero de más cambia tus promedios. Si el valor es correcto, ignora este aviso."
     },
     "number_zero": {
       "title": "{column} tiene algunos ceros",
-      "message": "{affected} valor(es) de «{column}» son cero.",
+      "message": "{affected} {affected:valor|valores} de «{column}» {affected:es cero|son cero}.",
       "why": "A veces el cero significa que faltaba el dato."
     },
     "text_whitespace": {
       "title": "{column} tiene espacios que sobran",
-      "message": "{affected} valor(es) de «{column}» tienen espacios al inicio, al final o repetidos.",
+      "message": "{affected} {affected:valor|valores} de «{column}» {affected:tiene|tienen} espacios al inicio, al final o repetidos.",
       "why": "No se ven, pero hacen que dos valores iguales cuenten como distintos."
     },
     "text_variants": {
       "title": "{column} escribe lo mismo de varias formas",
-      "message": "En «{column}» hay {groups} valor(es) escritos con distintas mayúsculas, tildes o espacios. Quedarían así: {canonical}.",
+      "message": "En «{column}» hay {groups} {groups:valor escrito|valores escritos} con distintas mayúsculas, tildes o espacios. Quedarían así: {canonical}.",
       "why": "Cada forma cuenta por separado, así que los totales salen repartidos."
     },
     "text_similar": {
       "title": "{column} tiene valores casi iguales",
-      "message": "{affected} valor(es) de «{column}» se parecen mucho a otro más usado. Pueden ser errores al escribir.",
+      "message": "{groups} {groups:nombre|nombres} de «{column}» se {groups:parece|parecen} mucho a otro más usado, en {affected} {affected:fila|filas}. {groups:Puede ser un error|Pueden ser errores} al escribir.",
       "why": "Si son lo mismo, conviene unirlos. Si son cosas distintas, ignora este aviso."
     },
     "catalog_unknown": {
       "title": "{column} tiene valores que no están en la lista",
-      "message": "{affected} valor(es) de «{column}» no aparecen en nuestra lista de {catalog}.",
+      "message": "{affected} {affected:valor|valores} de «{column}» {affected:no aparece|no aparecen} en nuestra lista de {catalog}.",
       "why": "Puede ser un error al escribir o algo que nos falta en la lista."
     },
     "duplicate_rows": {
       "title": "Hay filas repetidas",
-      "message": "{affected} fila(s) son copia exacta de otra.",
+      "message": "{affected} {affected:fila es copia exacta|filas son copia exacta} de otra.",
       "why": "Las ventas repetidas se suman dos veces."
     },
     "duplicate_key": {
       "title": "{column} se repite",
-      "message": "«{column}» parece identificar cada fila, pero {affected} fila(s) comparten el mismo valor con datos distintos.",
+      "message": "«{column}» parece identificar cada fila, pero {affected} {affected:fila|filas} {affected:comparte|comparten} el mismo valor con datos distintos.",
       "why": "Si dos cosas tienen el mismo código, se mezclan al juntar tablas."
     },
     "empty_key": {
       "title": "{column} está vacío en algunas filas",
-      "message": "{affected} fila(s) no tienen «{column}», que parece identificar cada fila.",
+      "message": "{affected} {affected:fila no tiene|filas no tienen} «{column}», que parece identificar cada fila.",
       "why": "Sin ese dato no se puede conectar la fila con otras tablas."
     },
     "coherence_total": {
       "title": "{total} no cuadra con {quantity} por {price}",
-      "message": "En {affected} fila(s), «{total}» es distinto de «{quantity}» por «{price}».",
+      "message": "En {affected} {affected:fila|filas}, «{total}» es distinto de «{quantity}» por «{price}».",
       "why": "Uno de los tres valores está mal. Revisa cuál es el correcto antes de cambiarlo."
     },
     "coherence_dates": {
       "title": "{end} es anterior a {start}",
-      "message": "En {affected} fila(s), «{end}» ocurre antes que «{start}».",
+      "message": "En {affected} {affected:fila|filas}, «{end}» ocurre antes que «{start}».",
       "why": "Los tiempos de entrega saldrían negativos."
     },
     "negative_stock": {
       "title": "{column} tiene existencias negativas",
-      "message": "{affected} producto(s) tienen «{column}» por debajo de cero.",
+      "message": "{affected} {affected:producto tiene|productos tienen} «{column}» por debajo de cero.",
       "why": "Suele indicar ventas registradas sin su compra o un conteo pendiente."
     },
     "total_rows": {
       "title": "Hay filas de totales mezcladas con tus datos",
-      "message": "{affected} fila(s) son subtotales o totales, no datos.",
+      "message": "{affected} {affected:fila es un subtotal o total|filas son subtotales o totales}, no datos.",
       "why": "Si sumas la columna, esas filas se cuentan otra vez y el resultado sale mucho más alto."
     }
   },
@@ -546,16 +546,16 @@
     "volume": "Cantidad de filas normal"
   },
   "quality_tests": {
-    "not_null": "{table}: {rows} fila(s) sin «{column}».",
-    "unique": "{table}: «{column}» se repite en {rows} fila(s).",
-    "relationship": "{table}: {rows} fila(s) tienen un valor de «{column}» que no existe.",
+    "not_null": "{table}: {rows} {rows:fila|filas} sin «{column}».",
+    "unique": "{table}: «{column}» se repite en {rows} {rows:fila|filas}.",
+    "relationship": "{table}: {rows} {rows:fila tiene|filas tienen} un valor de «{column}» que no existe.",
     "same_rows": "{table}: no tiene las mismas filas que la versión limpia. Diferencia: {rows}.",
     "same_total": "{table}: la suma de «{column}» no coincide con la versión limpia.",
-    "one_name": "{table}: {rows} código(s) tienen más de un nombre.",
-    "non_negative": "{table}: {rows} fila(s) tienen «{column}» por debajo de cero.",
-    "date_range": "{table}: {rows} fecha(s) en el futuro o muy antiguas.",
+    "one_name": "{table}: {rows} {rows:código tiene|códigos tienen} más de un nombre.",
+    "non_negative": "{table}: {rows} {rows:fila tiene|filas tienen} «{column}» por debajo de cero.",
+    "date_range": "{table}: {rows} {rows:fecha en el futuro o muy antigua|fechas en el futuro o muy antiguas}.",
     "fresh": "{table}: el dato más reciente tiene más tiempo de lo normal.",
-    "volume": "{table}: hay {rows} fila(s) menos que la vez anterior."
+    "volume": "{table}: hay {rows} {rows:fila|filas} menos que la vez anterior."
   },
   "metrics": {
     "net_sales": {
@@ -645,9 +645,9 @@
     "accept_ready": "Aceptar los {count} arreglos",
     "questions": "Necesito tu respuesta ({count})",
     "questions_none": "No hay preguntas pendientes.",
-    "questions_later": "Dejaste {count} pregunta(s) para después. Mientras tanto, esos datos quedan igual.",
+    "questions_later": "Dejaste {count} {count:pregunta|preguntas} para después. Mientras tanto, esos datos quedan igual.",
     "see_again": "Ver las preguntas",
-    "question_of": "Quedan {left} pregunta(s)",
+    "question_of": "{left:Queda|Quedan} {left} {left:pregunta|preguntas}",
     "later": "Responder después",
     "leave": "Dejar como está",
     "detail": "Ver el detalle",
@@ -661,17 +661,17 @@
     "summary": "Lo que va a cambiar",
     "no_changes": "Por ahora no hay cambios aprobados. La copia sería igual al original.",
     "own_sql": "Corrección escrita a mano",
-    "ignored": "{count} hallazgo(s) se dejan como están, porque así lo decidiste.",
+    "ignored": "{count} {count:hallazgo|hallazgos} {count:se deja como está|se dejan como están}, porque así lo decidiste.",
     "stock_upload_day": "El inventario cuenta como del día en que lo subiste.",
     "stock_is": "El inventario es del {day}.",
-    "unanswered": "Quedan {count} pregunta(s) sin responder. Esos datos quedan igual.",
+    "unanswered": "{count:Queda|Quedan} {count} {count:pregunta|preguntas} sin responder. Esos datos quedan igual.",
     "applied": "Todo esto ya está aplicado.",
     "see_numbers": "Ver tus números",
     "apply_help": "Se crea una copia limpia y con ella tus números. Tu archivo original no se toca.",
     "apply": "Aplicar",
     "applying": "Limpiando y calculando…",
     "group_line": "{table}: {what} · {where}",
-    "rows": "{count} fila(s)",
+    "rows": "{count} {count:fila|filas}",
     "measure": "Ver el antes y el después",
     "measuring": "Probando en una copia…",
     "example": "Fila {row}: {value}",
@@ -710,7 +710,7 @@
     "make_plan": "Proponer un plan",
     "planning": "Pensando qué conviene revisar…",
     "nothing": "No hay preguntas pendientes.",
-    "left_out": "{count} pregunta(s) no caben en este plan. Puedes pedir otro después.",
+    "left_out": "{count} {count:pregunta|preguntas} {count:no cabe|no caben} en este plan. Puedes pedir otro después.",
     "start": "Empezar",
     "stop": "Detener",
     "close": "Cerrar",
@@ -730,9 +730,9 @@
     "ask_user": "decidirlo tú"
   },
   "agent_evidence": {
-    "measured": "«{option}» cambiaría {changed} fila(s), quitaría {deleted} y dejaría {emptied} celda(s) vacía(s).",
-    "usual": "En {usual} de {rows} fila(s), «{column}» es lo usual para su producto.",
-    "return": "En {both} de {rows} fila(s), la cantidad y el total son negativos, como en una devolución.",
+    "measured": "«{option}» cambiaría {changed} {changed:fila|filas}, quitaría {deleted} y dejaría {emptied} {emptied:celda vacía|celdas vacías}.",
+    "usual": "En {usual} de {rows} {rows:fila|filas}, «{column}» es lo usual para su producto.",
+    "return": "En {both} de {rows} {rows:fila|filas}, la cantidad y el total son negativos, como en una devolución.",
     "connection": "Coincide el {percent} % de los valores.",
     "quality": "Pasaron {passed} de {total} pruebas de tus números."
   },

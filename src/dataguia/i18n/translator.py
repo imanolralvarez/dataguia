@@ -2,10 +2,12 @@
 
 Catalog files may be nested; keys are flattened with dots, so
 ``{"health": {"title": "..."}}`` is looked up as ``"health.title"``.
-Texts use ``str.format`` placeholders, e.g. ``"Hola {name}"``.
+Texts use ``str.format`` placeholders, e.g. ``"Hola {name}"``, and plurals that
+follow a number: ``"{count} {count:fila|filas}"`` gives "1 fila" or "3 filas".
 """
 
 import json
+import re
 import string
 from collections.abc import Mapping
 from functools import lru_cache
@@ -14,6 +16,8 @@ from pathlib import Path
 from dataguia.settings import Locale, get_settings
 
 Catalog = dict[str, str]
+# {name:singular|plural}. A "|" is never part of a normal format, such as {value:.1f}.
+_PLURAL = re.compile(r"\{(\w+):([^{}|]*)\|([^{}|]*)\}")
 
 
 class MissingTranslationError(KeyError):
@@ -79,13 +83,23 @@ class Translator:
             raw = json.loads(path.read_text(encoding="utf-8"))
             self.catalogs[locale] = _flatten(raw)
 
+    @staticmethod
+    def _plurals(text: str, params: Mapping[str, object]) -> str:
+        def choose(match: re.Match[str]) -> str:
+            name, one, many = match.groups()
+            if name not in params:
+                raise KeyError(name)
+            return one if params[name] == 1 else many
+
+        return _PLURAL.sub(choose, text)
+
     def t(self, key: str, locale: Locale | str, **params: object) -> str:
         """Translate ``key`` into ``locale``, filling ``{placeholders}`` from ``params``."""
         catalog = self.catalogs[_to_locale(locale)]
         if key not in catalog:
             raise MissingTranslationError(f"Missing translation '{key}' for '{locale}'")
         try:
-            return catalog[key].format_map(params)
+            return self._plurals(catalog[key], params).format_map(params)
         except KeyError as exc:
             raise MissingTranslationError(
                 f"Missing parameter {exc} for translation '{key}'"

@@ -21,7 +21,7 @@
   },
   "upload": {
     "label": "Excel, CSV or JSON",
-    "success": "“{name}” was loaded as {count} table(s).",
+    "success": "“{name}” was loaded as {count} {count:table|tables}.",
     "empty": "There is no data yet. Upload your first file to start.",
     "instructions": "Drag your file here or find it with the button. All its sheets are read. You can drop several.",
     "original_kept": "Your original file is kept unchanged.",
@@ -71,7 +71,7 @@
     "title": "What we found",
     "none": "We found no problems. Good job!",
     "pending": "{pending} of {total} to decide",
-    "affected": "{count} row(s)",
+    "affected": "{count} {count:row|rows}",
     "why": "Why it matters",
     "examples": "Examples",
     "row": "Row",
@@ -83,7 +83,7 @@
     "loses": "These would become empty so you can check them: {values}",
     "confidence": "How sure the app is: {percent}%",
     "preview": "See what would change",
-    "preview_result": "It would change {changed} row(s), remove {deleted} and leave {emptied} cell(s) empty.",
+    "preview_result": "It would change {changed} {changed:row|rows}, remove {deleted} and leave {emptied} {emptied:cell|cells} empty.",
     "before": "Before",
     "after": "After",
     "column": "Column",
@@ -109,7 +109,7 @@
     "changed": "Changed rows",
     "emptied": "Cells left empty",
     "no_steps": "You didn't approve any change, so the copy is identical to the original.",
-    "step": "{title}: {changed} row(s) changed, {deleted} removed"
+    "step": "{title}: {changed} {changed:row|rows} changed, {deleted} removed"
   },
   "rules": {
     "title": "Saved rules",
@@ -258,22 +258,22 @@
     },
     "date_excel_serial": {
       "title": "{column} has numbers instead of dates",
-      "message": "{affected} value(s) of “{column}” are the internal number Excel uses for dates.",
+      "message": "{affected} {affected:value|values} of “{column}” {affected:is|are} the internal number Excel uses for dates.",
       "why": "It happens when a cell loses its format. When converting the column we turn them into dates."
     },
     "date_impossible": {
       "title": "{column} has dates that don't exist",
-      "message": "{affected} date(s) of “{column}” don't exist in the calendar.",
+      "message": "{affected} {affected:date|dates} of “{column}” {affected:doesn't|don't} exist in the calendar.",
       "why": "It's usually a typing mistake. When converting the column they would become empty."
     },
     "date_future": {
       "title": "{column} has dates in the future",
-      "message": "{affected} date(s) of “{column}” haven't happened yet.",
+      "message": "{affected} {affected:date|dates} of “{column}” {affected:hasn't|haven't} happened yet.",
       "why": "A wrong year can move a sale to a month that isn't right."
     },
     "date_too_old": {
       "title": "{column} has very old dates",
-      "message": "{affected} date(s) of “{column}” are before {year}.",
+      "message": "{affected} {affected:date|dates} of “{column}” {affected:is|are} before {year}.",
       "why": "It's usually a wrong year."
     },
     "date_ambiguous": {
@@ -283,7 +283,7 @@
     },
     "date_has_time": {
       "title": "{column} also has the time",
-      "message": "{affected} value(s) of “{column}” include the time.",
+      "message": "{affected} {affected:value|values} of “{column}” {affected:includes|include} the time.",
       "why": "When converting the column to a date, the clean version keeps only the day. The time stays in the original."
     },
     "number_mixed_format": {
@@ -293,72 +293,72 @@
     },
     "number_negative": {
       "title": "{column} has negative numbers",
-      "message": "{affected} value(s) of “{column}” are negative.",
+      "message": "{affected} {affected:value|values} of “{column}” {affected:is|are} negative.",
       "why": "They may be returns or mistakes. Only you know which."
     },
     "number_outlier": {
       "title": "{column} has unusual values",
-      "message": "{affected} value(s) of “{column}” are far from the usual range, which goes from {low} to {high}.",
+      "message": "{affected} {affected:value|values} of “{column}” {affected:is|are} far from the usual range, which goes from {low} to {high}.",
       "why": "One extra zero changes your averages. If the value is right, ignore this notice."
     },
     "number_zero": {
       "title": "{column} has some zeros",
-      "message": "{affected} value(s) of “{column}” are zero.",
+      "message": "{affected} {affected:value|values} of “{column}” {affected:is|are} zero.",
       "why": "Sometimes zero means the value was missing."
     },
     "text_whitespace": {
       "title": "{column} has extra spaces",
-      "message": "{affected} value(s) of “{column}” have spaces at the start, at the end or repeated.",
+      "message": "{affected} {affected:value|values} of “{column}” {affected:has|have} spaces at the start, at the end or repeated.",
       "why": "You can't see them, but they make two equal values count as different."
     },
     "text_variants": {
       "title": "{column} writes the same thing in several ways",
-      "message": "In “{column}” there are {groups} value(s) written with different capitals, accents or spaces. They would become: {canonical}.",
+      "message": "In “{column}” there {groups:is|are} {groups} {groups:value|values} written with different capitals, accents or spaces. They would become: {canonical}.",
       "why": "Each form counts separately, so the totals come out split."
     },
     "text_similar": {
       "title": "{column} has almost identical values",
-      "message": "{affected} value(s) of “{column}” look a lot like a more common one. They may be typing mistakes.",
+      "message": "{groups} {groups:name|names} of “{column}” {groups:looks|look} a lot like a more common one, in {affected} {affected:row|rows}. {groups:It may be a typing mistake|They may be typing mistakes}.",
       "why": "If they are the same thing, it's best to merge them. If they are different, ignore this notice."
     },
     "catalog_unknown": {
       "title": "{column} has values that are not in the list",
-      "message": "{affected} value(s) of “{column}” are not in our list of {catalog}.",
+      "message": "{affected} {affected:value|values} of “{column}” {affected:is|are} not in our list of {catalog}.",
       "why": "It may be a typing mistake or something missing from our list."
     },
     "duplicate_rows": {
       "title": "There are repeated rows",
-      "message": "{affected} row(s) are an exact copy of another.",
+      "message": "{affected} {affected:row is an exact copy|rows are an exact copy} of another.",
       "why": "Repeated sales are added twice."
     },
     "duplicate_key": {
       "title": "{column} is repeated",
-      "message": "“{column}” seems to identify each row, but {affected} row(s) share the same value with different data.",
+      "message": "“{column}” seems to identify each row, but {affected} {affected:row shares|rows share} the same value with different data.",
       "why": "If two things have the same code, they get mixed when joining tables."
     },
     "empty_key": {
       "title": "{column} is empty in some rows",
-      "message": "{affected} row(s) don't have “{column}”, which seems to identify each row.",
+      "message": "{affected} {affected:row doesn't have|rows don't have} “{column}”, which seems to identify each row.",
       "why": "Without it, the row can't be connected with other tables."
     },
     "coherence_total": {
       "title": "{total} doesn't match {quantity} times {price}",
-      "message": "In {affected} row(s), “{total}” is different from “{quantity}” times “{price}”.",
+      "message": "In {affected} {affected:row|rows}, “{total}” is different from “{quantity}” times “{price}”.",
       "why": "One of the three values is wrong. Check which one before changing it."
     },
     "coherence_dates": {
       "title": "{end} is before {start}",
-      "message": "In {affected} row(s), “{end}” happens before “{start}”.",
+      "message": "In {affected} {affected:row|rows}, “{end}” happens before “{start}”.",
       "why": "Delivery times would come out negative."
     },
     "negative_stock": {
       "title": "{column} has negative stock",
-      "message": "{affected} product(s) have “{column}” below zero.",
+      "message": "{affected} {affected:product has|products have} “{column}” below zero.",
       "why": "It usually means sales recorded without their purchase, or a pending count."
     },
     "total_rows": {
       "title": "There are total rows mixed with your data",
-      "message": "{affected} row(s) are subtotals or totals, not data.",
+      "message": "{affected} {affected:row is a subtotal or total|rows are subtotals or totals}, not data.",
       "why": "If you add up the column, those rows are counted again and the result is much higher."
     }
   },
@@ -546,16 +546,16 @@
     "volume": "Normal number of rows"
   },
   "quality_tests": {
-    "not_null": "{table}: {rows} row(s) without “{column}”.",
-    "unique": "{table}: “{column}” is repeated in {rows} row(s).",
-    "relationship": "{table}: {rows} row(s) have a value of “{column}” that doesn't exist.",
+    "not_null": "{table}: {rows} {rows:row|rows} without “{column}”.",
+    "unique": "{table}: “{column}” is repeated in {rows} {rows:row|rows}.",
+    "relationship": "{table}: {rows} {rows:row has|rows have} a value of “{column}” that doesn't exist.",
     "same_rows": "{table}: it doesn't have the same rows as the clean version. Difference: {rows}.",
     "same_total": "{table}: the sum of “{column}” doesn't match the clean version.",
-    "one_name": "{table}: {rows} code(s) have more than one name.",
-    "non_negative": "{table}: {rows} row(s) have “{column}” below zero.",
-    "date_range": "{table}: {rows} date(s) in the future or very old.",
+    "one_name": "{table}: {rows} {rows:code has|codes have} more than one name.",
+    "non_negative": "{table}: {rows} {rows:row has|rows have} “{column}” below zero.",
+    "date_range": "{table}: {rows} {rows:date|dates} in the future or very old.",
     "fresh": "{table}: the most recent data is older than usual.",
-    "volume": "{table}: there are {rows} row(s) fewer than last time."
+    "volume": "{table}: there are {rows} {rows:row|rows} fewer than last time."
   },
   "metrics": {
     "net_sales": {
@@ -645,9 +645,9 @@
     "accept_ready": "Accept the {count} fixes",
     "questions": "I need your answer ({count})",
     "questions_none": "There are no pending questions.",
-    "questions_later": "You left {count} question(s) for later. Meanwhile, that data stays the same.",
+    "questions_later": "You left {count} {count:question|questions} for later. Meanwhile, that data stays the same.",
     "see_again": "See the questions",
-    "question_of": "{left} question(s) left",
+    "question_of": "{left} {left:question|questions} left",
     "later": "Answer later",
     "leave": "Leave as it is",
     "detail": "See the detail",
@@ -661,17 +661,17 @@
     "summary": "What will change",
     "no_changes": "There are no approved changes yet. The copy would be the same as the original.",
     "own_sql": "Hand-written correction",
-    "ignored": "{count} finding(s) stay as they are, because you decided so.",
+    "ignored": "{count} {count:finding|findings} {count:stays as it is|stay as they are}, because you decided so.",
     "stock_upload_day": "The inventory counts as from the day you uploaded it.",
     "stock_is": "The inventory is from {day}.",
-    "unanswered": "{count} question(s) have no answer. That data stays the same.",
+    "unanswered": "{count} {count:question has|questions have} no answer. That data stays the same.",
     "applied": "All of this is already applied.",
     "see_numbers": "See your numbers",
     "apply_help": "A clean copy is created, and your numbers with it. Your original file is not touched.",
     "apply": "Apply",
     "applying": "Cleaning and calculating…",
     "group_line": "{table}: {what} · {where}",
-    "rows": "{count} row(s)",
+    "rows": "{count} {count:row|rows}",
     "measure": "See before and after",
     "measuring": "Trying it on a copy…",
     "example": "Row {row}: {value}",
@@ -710,7 +710,7 @@
     "make_plan": "Suggest a plan",
     "planning": "Thinking about what to check…",
     "nothing": "There are no pending questions.",
-    "left_out": "{count} question(s) don't fit in this plan. You can ask for another one later.",
+    "left_out": "{count} {count:question doesn't|questions don't} fit in this plan. You can ask for another one later.",
     "start": "Start",
     "stop": "Stop",
     "close": "Close",
@@ -730,9 +730,9 @@
     "ask_user": "you decide"
   },
   "agent_evidence": {
-    "measured": "“{option}” would change {changed} row(s), remove {deleted} and leave {emptied} cell(s) empty.",
-    "usual": "In {usual} of {rows} row(s), “{column}” is what is usual for its product.",
-    "return": "In {both} of {rows} row(s), the quantity and the total are negative, as in a return.",
+    "measured": "“{option}” would change {changed} {changed:row|rows}, remove {deleted} and leave {emptied} {emptied:cell|cells} empty.",
+    "usual": "In {usual} of {rows} {rows:row|rows}, “{column}” is what is usual for its product.",
+    "return": "In {both} of {rows} {rows:row|rows}, the quantity and the total are negative, as in a return.",
     "connection": "{percent}% of the values match.",
     "quality": "{passed} of {total} tests of your numbers passed."
   },

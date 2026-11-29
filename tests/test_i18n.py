@@ -104,3 +104,29 @@ def test_non_string_leaf_is_rejected(tmp_path: Path) -> None:
     folder = _write_catalogs(tmp_path, {"a": 1}, {"a": "Hello"})
     with pytest.raises(ValueError):
         Translator(folder)
+
+
+# ---------------------------------------------------------------- plurals
+
+
+@pytest.mark.parametrize(
+    ("count", "expected"),
+    [(1, "Queda 1 pregunta"), (2, "Quedan 2 preguntas"), (0, "Quedan 0 preguntas")],
+)
+def test_singular_and_plural(tmp_path: Path, count: int, expected: str) -> None:
+    text = "{count:Queda|Quedan} {count} {count:pregunta|preguntas}"
+    folder = _write_catalogs(tmp_path, {"left": text}, {"left": "{count} {count:one|ones}"})
+    translator = Translator(folder)
+    assert translator.t("left", Locale.ES, count=count) == expected
+    assert find_catalog_problems(translator.catalogs) == []
+
+
+def test_a_plural_needs_its_number(tmp_path: Path) -> None:
+    folder = _write_catalogs(tmp_path, {"x": "{n:fila|filas}"}, {"x": "{n:row|rows}"})
+    with pytest.raises(MissingTranslationError):
+        Translator(folder).t("x", Locale.ES)
+
+
+def test_other_formats_still_work(tmp_path: Path) -> None:
+    folder = _write_catalogs(tmp_path, {"x": "{n:.1f}"}, {"x": "{n:.1f}"})
+    assert Translator(folder).t("x", Locale.ES, n=2.25) == "2.2"
