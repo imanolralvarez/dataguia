@@ -134,10 +134,8 @@ class CardView:
             st.write(f"- {line}")
         for option in finding.options:
             if option.loses:
-                st.warning(
-                    f"{fix_label(option)}. "
-                    + t("cards.loses", values=plain(", ".join(option.loses[:10])))
-                )
+                values = plain(", ".join(option.loses[:10]))
+                st.warning(t("review.option_loses", option=fix_label(option), values=values))
         buttons = st.container(horizontal=True)
         for option in finding.options:
             kind = "primary" if option.is_default else "secondary"

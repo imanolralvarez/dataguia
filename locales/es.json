@@ -80,7 +80,7 @@
     "proposal": "Qué proponemos",
     "no_proposal": "Esto lo tienes que revisar tú en el archivo original. Puedes ignorarlo o escribir una corrección.",
     "question": "Necesitamos tu respuesta: elige una opción en «Corregir así».",
-    "loses": "Quedarían vacíos para que los revises: {values}",
+    "loses": "Se borrarían estos valores: {values}",
     "confidence": "Seguridad de la app: {percent} %",
     "preview": "Ver qué cambiaría",
     "preview_result": "Cambiaría {changed} {changed:fila|filas}, quitaría {deleted} y dejaría {emptied} {emptied:celda vacía|celdas vacías}.",
@@ -643,7 +643,7 @@
     "ready": "Listo para arreglar ({count})",
     "ready_none": "No queda nada por arreglar sin preguntarte.",
     "ready_help": "Estos arreglos no borran ningún valor que no esté repetido o sea un total. Puedes deshacer cada uno.",
-    "accept_ready": "Aceptar los {count} arreglos",
+    "accept_ready": "Aceptar {count:este arreglo|estos arreglos}",
     "questions": "Necesito tu respuesta ({count})",
     "questions_none": "No hay preguntas pendientes.",
     "questions_later": "Dejaste {count} {count:pregunta|preguntas} para después. Mientras tanto, esos datos quedan igual.",
@@ -677,7 +677,8 @@
     "measuring": "Probando en una copia…",
     "example": "Fila {row}: {value}",
     "suggestion": "→ ¿{value}?",
-    "relation_question": "¿Estas dos tablas se conectan así?"
+    "relation_question": "¿Estas dos tablas se conectan así?",
+    "option_loses": "«{option}» borraría: {values}"
   },
   "numbers": {
     "none": "Todavía no hay números. Aplica tus decisiones en «Revisa».",

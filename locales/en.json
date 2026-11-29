@@ -80,7 +80,7 @@
     "proposal": "What we suggest",
     "no_proposal": "You need to check this one in the original file. You can ignore it or write a fix.",
     "question": "We need your answer: choose an option in “Fix it like this”.",
-    "loses": "These would become empty so you can check them: {values}",
+    "loses": "These values would be erased: {values}",
     "confidence": "How sure the app is: {percent}%",
     "preview": "See what would change",
     "preview_result": "It would change {changed} {changed:row|rows}, remove {deleted} and leave {emptied} {emptied:cell|cells} empty.",
@@ -643,7 +643,7 @@
     "ready": "Ready to fix ({count})",
     "ready_none": "There is nothing left to fix without asking you.",
     "ready_help": "These fixes don't delete any value that isn't repeated or a total. You can undo each one.",
-    "accept_ready": "Accept the {count} fixes",
+    "accept_ready": "Accept {count:this fix|these fixes}",
     "questions": "I need your answer ({count})",
     "questions_none": "There are no pending questions.",
     "questions_later": "You left {count} {count:question|questions} for later. Meanwhile, that data stays the same.",
@@ -677,7 +677,8 @@
     "measuring": "Trying it on a copy…",
     "example": "Row {row}: {value}",
     "suggestion": "→ {value}?",
-    "relation_question": "Do these two tables connect like this?"
+    "relation_question": "Do these two tables connect like this?",
+    "option_loses": "“{option}” would erase: {values}"
   },
   "numbers": {
     "none": "There are no numbers yet. Apply your decisions in “Review”.",

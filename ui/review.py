@@ -67,15 +67,18 @@ class ReviewScreen:
 
     def _draw_ready(self) -> None:
         safe = self._safe
-        st.subheader(t("review.ready", count=len(safe)))
+        options = [(table, card, card.finding.default_option) for table, card in safe]
+        groups = group_cards((tb, card, option.id) for tb, card, option in options if option)
+        # One line per fix, as the user reads them, not one per column.
+        st.subheader(t("review.ready", count=len(groups)))
         if not safe:
             st.caption(t("review.ready_none"))
             return
         st.write(t("review.ready_help"))
-        options = [(table, card, card.finding.default_option) for table, card in safe]
-        for group in group_cards((tb, card, option.id) for tb, card, option in options if option):
+        for group in groups:
             st.write(f"- {group.text()}")
-        if st.button(t("review.accept_ready", count=len(safe)), key="accept_ready", type="primary"):
+        label = t("review.accept_ready", count=len(groups))
+        if st.button(label, key="accept_ready", type="primary"):
             request = DecisionRequest(action=Action.ACCEPT)
             try:
                 self._client.decide_many(
