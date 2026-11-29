@@ -7,12 +7,15 @@ from texts import t
 STEPS = ("upload", "review", "numbers")
 _PAGES = "_pages"
 _LAST_PAGE = "_last_page"
-# Streamlit keeps the scroll of the screen before. A fixed script, with no data in it.
+_OPENED = "_screens_opened"
+# Streamlit keeps the scroll of the screen before. A fixed script: only a counter goes in.
+# It scrolls again for a moment, because the old screen is still drawn while the new loads.
 SCROLL_UP = (
-    "<script>"
-    "const main = document.querySelector('.stMain');"
-    "if (main) { main.scrollTo(0, 0); }"
-    "</script>"
+    "<script>(() => {{"
+    "const opened = {opened};"
+    "const up = () => document.querySelector('.stMain')?.scrollTo(0, 0);"
+    "for (const wait of [0, 100, 300, 700, 1500]) {{ setTimeout(up, wait); }}"
+    "}})();</script>"
 )
 
 
@@ -43,7 +46,10 @@ def start_at_top(page: str) -> bool:
     if st.session_state.get(_LAST_PAGE) == page:
         return False
     st.session_state[_LAST_PAGE] = page
-    st.html(SCROLL_UP, unsafe_allow_javascript=True)
+    # Streamlit doesn't redraw an element equal to the one before, so each one is different.
+    opened = st.session_state.get(_OPENED, 0) + 1
+    st.session_state[_OPENED] = opened
+    st.html(SCROLL_UP.format(opened=int(opened)), unsafe_allow_javascript=True)
     return True
 
 
