@@ -116,10 +116,6 @@ def _present(*tables: SourceTable | None) -> list[SourceTable]:
     return [table for table in tables if table]
 
 
-def _today() -> dt.date:
-    return dt.datetime.now(dt.UTC).date()
-
-
 def _ends(relation: Relation) -> frozenset[End]:
     return frozenset(
         {
@@ -542,7 +538,7 @@ class GoldService:
             raise ModelNotReadyError
         day = None
         if plan.stock:
-            day = stock_date or plan.stock.info.created_at.date()
+            day = stock_date or self._cleaning.local_day(plan.stock.info.created_at)
         previous = self._last_rows(company_id)
         try:
             with self._workspace(company_id).connect() as con:
@@ -638,14 +634,14 @@ class GoldService:
                 f"MIN({star.quote(column)})", f"MAX({star.quote(column)})", dialect=DIALECT
             ).from_(star.gold(table, NEXT))
             limits += [d for d in self._rows(con, query.sql(DIALECT))[0] if isinstance(d, dt.date)]
-        first = min(limits, default=_today())
+        first = min(limits, default=self._cleaning.today())
         last = max(limits, default=first)
         # A wrong year such as 0026 must not create a calendar of centuries.
         last = min(last, first + dt.timedelta(days=self._config.max_calendar_days))
         con.register(DATES_VIEW, star.calendar(first, last))
 
     def _tests(self, plan: _Plan, statements: dict[str, str]) -> list[QualityTest]:
-        make = GoldTests(self._config, _today(), NEXT)
+        make = GoldTests(self._config, self._cleaning.today(), NEXT)
         tests: list[QualityTest] = []
         dates = self._date_columns(statements, plan)
         sales = plan.sources.get(TableKind.SALES)

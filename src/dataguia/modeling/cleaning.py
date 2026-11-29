@@ -29,6 +29,7 @@ from dataguia.modeling.decisions import (
     removes_totals,
 )
 from dataguia.modeling.silver import SilverWork, copy_sql
+from dataguia.regional import local_day
 from dataguia.sql_guard import GuardError, SqlGuard
 from dataguia.storage.metadata import Decision, NotFoundError, Rule, SilverBuild
 from dataguia.storage.uploads import TableInfo, UploadService
@@ -54,10 +55,6 @@ class _Step:
     finding: Finding
     sql: list[str]
     stage: int
-
-
-def _today() -> dt.date:
-    return dt.datetime.now(dt.UTC).date()
 
 
 def _choose_option(finding: Finding, request: DecisionRequest) -> FixOption | None:
@@ -148,13 +145,13 @@ class CleaningService:
 
     def report(self, company_id: str, table: TableInfo) -> TableReport:
         """Return the report of a bronze table, from memory if it was done today."""
-        key = (company_id, table.id, _today())
+        key = (company_id, table.id, self.today())
         with self._reports_lock:
             report = self._reports.get(key)
         if report is None:
             data = self._uploads.read_rows(company_id, table.id)
             report = validate_table(
-                table.columns, data.columns, data.row_numbers, self._config, _today()
+                table.columns, data.columns, data.row_numbers, self._config, self.today()
             )
             with self._reports_lock:
                 self._reports[key] = report
@@ -162,10 +159,13 @@ class CleaningService:
                     self._reports.popitem(last=False)
         return report
 
-    @staticmethod
-    def today() -> dt.date:
-        """Day used by every rule about dates."""
-        return _today()
+    def today(self) -> dt.date:
+        """Day used by every rule about dates: the business's, not the server's."""
+        return local_day(timezone=self._config.timezone)
+
+    def local_day(self, moment: dt.datetime) -> dt.date:
+        """The business's day for a saved moment."""
+        return local_day(moment, self._config.timezone)
 
     def _finding(self, company_id: str, table: TableInfo, finding_id: str) -> Finding:
         for finding in self.report(company_id, table).findings:
@@ -444,7 +444,7 @@ class CleaningService:
                     error=exc.code.value,
                 )
             raise
-        after = validate_table(table.columns, data, row_numbers, self._config, _today())
+        after = validate_table(table.columns, data, row_numbers, self._config, self.today())
         self._record_build(company_id, user, table, done)
         return SilverSummary(
             table_name=table.name,

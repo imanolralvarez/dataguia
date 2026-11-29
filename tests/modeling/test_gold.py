@@ -157,6 +157,22 @@ def test_star_model(container: Container) -> None:
     ]
 
 
+def test_upload_day_is_the_business_day(container: Container) -> None:
+    """Uploaded at 23:30 in Panama: for the business it's still that day, not UTC's next."""
+    from sqlalchemy import update
+
+    from dataguia.storage.metadata import BronzeTable
+
+    _ready(container)
+    with container.sessions.begin() as session:
+        session.execute(
+            update(BronzeTable).values(created_at=dt.datetime(2026, 11, 29, 4, 30, tzinfo=dt.UTC))
+        )
+    status = container.gold.build("acme", "ana")
+    assert status.current is not None
+    assert status.current.stock_date == dt.date(2026, 11, 28)
+
+
 def test_every_fact_finds_its_dimension(container: Container) -> None:
     _ready(container)
     container.gold.build("acme", "ana")

@@ -3,7 +3,9 @@
 import hashlib
 from enum import StrEnum
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from dataguia.regional import DEFAULT_TIMEZONE, known_zones
 
 ParamValue = str | int | float
 
@@ -33,6 +35,15 @@ class ValidationConfig(BaseModel):
     weight_validity: float = 0.35
     weight_uniqueness: float = 0.15
     weight_consistency: float = 0.15
+    timezone: str = DEFAULT_TIMEZONE
+    """The business's zone: what "today" and "the upload day" mean."""
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_zone(cls, value: str) -> str:
+        if value not in known_zones():
+            raise ValueError("unknown time zone")
+        return value
 
     @model_validator(mode="after")
     def _weights_add_up(self) -> "ValidationConfig":
