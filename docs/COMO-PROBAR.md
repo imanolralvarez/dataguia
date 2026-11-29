@@ -14,16 +14,26 @@ Para el panel de IA, abre Ollama antes. Sin Ollama todo lo demás funciona igual
 
 | Paso | Qué haces | Qué deberías ver |
 | --- | --- | --- |
-| 1. Sube | Suelta `tests/fixtures/abarroteria_realista.xlsx` | Pasa sola a «Revisa». Las tablas se llaman **Ventas** e **Inventario**, como las hojas del Excel |
+| 1. Sube | «Probar con datos de ejemplo» (o suelta `tests/fixtures/abarroteria_realista.xlsx`) | Antes, los tres pasos explicados. Después pasa sola a «Revisa», y las tablas se llaman **Ventas** e **Inventario**, como las hojas del Excel |
 | 2. Revisa | «Aceptar estos arreglos» | «Listo para arreglar (6)» y 6 líneas: el número coincide con lo que ves |
 | | «Sí, se conectan» | La pregunta dice «**Cód. Art.** de Ventas se conecta con **SKU** de Inventario», con los nombres de tu Excel |
 | | «Es del día en que lo subí» | En el resumen, la fecha es la de **hoy en Panamá**, también si lo pruebas después de las 7 p. m. |
 | | «Aplicar» (abajo del todo) | Tarda unos segundos y muestra el avance |
-| 3. Tus números | Nada | La pantalla abre **arriba**, con la Venta neta a la vista: **B/. 2,092.20** |
+| 3. Tus números | Nada | La pantalla abre **arriba**, con la Venta neta a la vista: **B/. 2,092.20**. Debajo, cuatro gráficas y el detalle en pestañas |
 
 Si en vez de dejar preguntas para después contestas «Calcular el total de nuevo» en la fila 193, la venta neta da **B/. 2,035.50**, porque ese total pasa de 63 a 6.30.
 
-## Lo que cambió en este pulido, y cómo verlo
+## Lo nuevo de la versión 0.2.0
+
+1. **Bienvenida y ejemplo:** con una empresa vacía, la primera pantalla explica los tres pasos y ofrece «Probar con datos de ejemplo».
+2. **Gráficas:** ventas por mes, productos que más venden, existencias y vendedores. La de meses dice cuánto dejó fuera por fechas en el futuro (la venta de 2062 del ejemplo).
+3. **Descargar en Excel (CSV):** junto a los números. Abre en Excel con las tildes bien.
+4. **Pestañas:** calidad, fórmulas (el SQL de cada número y gráfica), diccionario y qué cambió.
+5. **Asesor al día:** una conexión que confirmaste en «Revisa» aparece como confirmada.
+6. **Errores claros:** si algo falla, un mensaje en tu idioma que dice que no se cambió nada, con el detalle técnico en una caja cerrada.
+7. **En inglés por enlace:** http://localhost:8501/?lang=en
+
+## Lo que cambió en el pulido anterior, y cómo verlo
 
 1. **Fechas de tu negocio, no de UTC.** Antes, después de las 7 p. m. la app creía que ya era mañana. Mira el resumen en «Revisa» o la «Bitácora»: la hora es la de Panamá. Se cambia con `DATAGUIA_VALIDATION__TIMEZONE` en `.env`.
 2. **Cada pantalla empieza arriba.** Baja hasta «Aplicar» y aprieta: «Tus números» abre en su título, no a media página.
@@ -56,5 +66,6 @@ uv run python docker/smoke.py
 ## Lo que todavía no está bien
 
 - El botón para subir dice «Upload» y «25MB per file» en inglés. Es un texto de Streamlit que no se puede traducir desde la app.
+- Las capturas del README se rehacen con `uv run python docs/img/capture.py http://localhost:8501` (con el ejemplo ya aplicado).
 - La IA a veces explica una recomendación correcta con palabras que no vienen al caso. Los números sí se revisan; las frases no.
 - Mientras la IA piensa, el botón «Proponer un plan» se puede volver a apretar.
