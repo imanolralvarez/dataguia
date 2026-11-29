@@ -25,7 +25,7 @@ En construcción. Hoy subes tus archivos, la app los diagnostica, tú apruebas l
 | --- | --- | --- |
 | 0 | Esqueleto del repositorio | ✅ |
 | 1 | Carga de archivos y diagnóstico (sin IA) | ✅ |
-| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local y capa oro listas; el agente y la API externa están listos; falta probar en Docker y con una clave real |
+| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local y capa oro listas; el agente y la API externa están listos y probados en Docker; falta probar la API con una clave real |
 | 3 | Limpieza asistida y cambios de formato | Pendiente |
 | 4 | Preguntas en español | Pendiente |
 | 5 | BI y ciencia de datos | Pendiente |
@@ -64,6 +64,14 @@ docker compose up --build
 
 - Interfaz: http://localhost:8501
 - API: http://localhost:8000
+
+Para revisar que todo funcione dentro de Docker, con datos de prueba y sin tocar los tuyos ni tu `.env`:
+
+```bash
+uv run python docker/smoke.py
+```
+
+Construye la imagen, hace el recorrido completo de la abarrotería, deshace, reinicia y borra al final solo lo que creó. Docker Desktop debe estar encendido.
 
 ## Pruébalo
 

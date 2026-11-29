@@ -35,6 +35,14 @@ Medición con `qwen2.5:7b` (2026-11-25): 7 casos y 26 preguntas, con trampas. Cu
 | **Si el modelo se niega, la API prueba otro de Anthropic** (`fallbacks`, en beta) | Solo en los modelos que lo tienen. Si todos se niegan, se avisa. |
 | **Sin `temperature`** y con esfuerzo `medium` | La API rechaza `temperature`; el esfuerzo se configura. |
 
+## Prueba en Docker (6C)
+
+`docker/smoke.py` levanta API e interfaz en un proyecto aparte (`dataguia-smoke`: sus propios puertos, volumen y etiqueta de imagen) y nunca lee el `.env`. Recorre la abarrotería con el código real de la interfaz y, al terminar, borra solo ese proyecto. GitHub Actions la corre sin Ollama.
+
+Resultado del 2026-11-28, con Docker Desktop: 17 de 17 revisiones bien. Usuario sin privilegios (uid 10001), sin `.env`, tests ni documentos en la imagen, y solo escribe en `/app/data`. De subir a los números hubo 5 acciones y B/. 2,092.20; deshacer, aplicar otra vez y reiniciar conservan números y bitácora. La API llega a Ollama en `host.docker.internal`. Aplicar tarda 12 s en Docker (5.8 s fuera); la primera construcción, 4 min.
+
+**Pendiente de decidir:** dentro de Docker, Ollama está en `host.docker.internal`, que hoy no cuenta como «esta computadora». Por eso exige `allow_remote=true` y oculta siempre los datos personales. Es lo más seguro; tratarlo como local sería más cómodo, pero ese nombre podría apuntar a otra máquina si alguien cambia la red de Docker.
+
 ## Límites conocidos
 
 - La API externa se probó sin internet, con respuestas simuladas. Falta una prueba real con clave.

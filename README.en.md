@@ -25,7 +25,7 @@ Under construction. Today you upload your files, the app diagnoses them, you app
 | --- | --- | --- |
 | 0 | Repository skeleton | ✅ |
 | 1 | File upload and diagnosis (no AI) | ✅ |
-| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; local AI explanation and gold layer are ready; agent and external API are ready; testing in Docker and with a real key is missing |
+| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; local AI explanation and gold layer are ready; agent and external API are ready and tested in Docker; testing the API with a real key is missing |
 | 3 | Assisted cleaning and format changes | Pending |
 | 4 | Questions in plain language | Pending |
 | 5 | BI and data science | Pending |
@@ -64,6 +64,14 @@ docker compose up --build
 
 - UI: http://localhost:8501
 - API: http://localhost:8000
+
+To check that everything works inside Docker, with test data and without touching yours or your `.env`:
+
+```bash
+uv run python docker/smoke.py
+```
+
+It builds the image, walks the whole grocery-store flow, undoes, restarts and at the end removes only what it created. Docker Desktop must be running.
 
 ## Try it
 

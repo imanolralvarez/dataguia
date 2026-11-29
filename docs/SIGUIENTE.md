@@ -107,7 +107,7 @@ Cada bloque termina con tests, commit y algo que se puede probar.
 3. ✅ **Agrupar tarjetas** y resolver dependencias (totales antes que tipos).
 4. ✅ **«Aplicar» único** para varias tablas, con resumen previo y deshacer.
 5. ✅ **Menos ruido:** valores atípicos por producto y preguntas de la IA que la tabla sí responda.
-6. **Completar la fase 2:** API externa como segundo proveedor, agente (planear, actuar, verificar) y prueba en Docker. Plan en `docs/PLAN-BLOQUE-6.md`, 6A (agente) y 6B (API externa) hechas; falta 6C (Docker) y probar la API con una clave real.
+6. **Completar la fase 2:** API externa como segundo proveedor, agente (planear, actuar, verificar) y prueba en Docker. Plan en `docs/PLAN-BLOQUE-6.md`, 6A (agente), 6B (API externa) y 6C (Docker) hechas; falta probar la API con una clave real.
 7. **Fase 3:** huella por fuente, cambios entre cargas y juntar varios meses.
 8. Después, las fases 4 a 7 de `docs/PLAN.md`, una a la vez.
 
@@ -121,7 +121,7 @@ Cada bloque termina con tests, commit y algo que se puede probar.
 | Seguir en Streamlit o pasar a React | Streamlit ahora; decidir con la medición | Bloque 2 si se elige React |
 | Proveedor y clave de la API externa | Esperar; Ollama alcanza | Parte del bloque 6 |
 | Dependencia `pytest-xdist` | Sí: la suite tarda 7 minutos | Nada |
-| Encender Docker Desktop | Cuando toque | Prueba en Docker |
+| ¿Ollama en Docker (`host.docker.internal`) cuenta como local? | Ver `decisions/0006` | Usar la IA desde Docker sin `allow_remote` |
 
 ## Reglas para gastar menos tokens
 
