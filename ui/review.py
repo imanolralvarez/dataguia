@@ -248,17 +248,21 @@ class ReviewScreen:
                 draw_samples(change)
 
     def _draw_group(self, group: Group) -> None:
-        """What will change, what will be lost and how to undo it."""
-        st.write(f"- {group.text()}")
+        """What will change, what will be lost and how to undo it, on one row."""
+        own = [card for card in group.cards if card.decision and not card.decision.from_rule]
+        key = f"{group.table.table_id}_{group.cards[0].finding.id}"
+        row = st.container(horizontal=True, vertical_alignment="center", gap="small")
+        row.markdown(f":material/check_small: {group.text()}", width="stretch")
+        undo = own and row.button(
+            t("cards.undo"), key=f"undo_{key}", type="tertiary", icon=":material/undo:"
+        )
         for card in group.cards:
             option = chosen_option(card)
             if option and option.loses:
                 st.warning(t("cards.loses", values=plain(", ".join(option.loses[:10]))))
         if any(card.decision and card.decision.from_rule for card in group.cards):
             st.caption(t("cards.from_rule"))
-        own = [card for card in group.cards if card.decision and not card.decision.from_rule]
-        key = f"{group.table.table_id}_{group.cards[0].finding.id}"
-        if own and st.button(t("cards.undo"), key=f"undo_{key}", type="tertiary"):
+        if undo:
             try:
                 for card in own:
                     self._client.undo(self._company, group.table.table_id, card.finding.id)

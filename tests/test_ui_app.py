@@ -86,10 +86,37 @@ def _choose_language(app: AppTest, locale: Locale) -> None:
     app.sidebar.selectbox[0].select_index(list(Locale).index(locale))
 
 
+def _unexpected(app: AppTest) -> list[str]:
+    """Errors the screen caught so nobody sees a traceback: in tests they still fail."""
+    messages = {_t("errors.unexpected", locale) for locale in Locale}
+    return [e.value for e in app.error if e.value in messages]
+
+
 def _run(app: AppTest | None = None) -> AppTest:
     app = (app or AppTest.from_file(str(APP_PATH))).run(timeout=TIMEOUT)
     assert not app.exception
+    assert not _unexpected(app), [c.value for c in app.code]
     return app
+
+
+def test_an_unexpected_error_shows_a_clear_message(
+    api_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(self: ApiClient, company: str) -> list[Any]:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(ApiClient, "list_audit", broken)
+    app = AppTest.from_file(str(APP_PATH)).run(timeout=TIMEOUT)
+    _choose_language(app, Locale.ES)
+    app._page_hash = calc_hash("audit")
+    app.run(timeout=TIMEOUT)
+    assert not app.exception
+    assert _unexpected(app)
+    assert "RuntimeError: boom" in [c.value for c in app.code]
+    # The other screens keep working.
+    _choose_language(app, Locale.ES)
+    app._page_hash = calc_hash("upload")
+    assert not _unexpected(app.run(timeout=TIMEOUT))
 
 
 def _open_page(page: str, app: AppTest | None = None) -> AppTest:

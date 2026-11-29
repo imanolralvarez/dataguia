@@ -391,7 +391,7 @@
     "edited_sql_not_remembered": "A fix written by hand can't be remembered for other files.",
     "fix_not_reusable": "This fix depends on the data of this file, so it can't be remembered.",
     "unreachable": "We couldn't reach the server. Make sure it is running.",
-    "unexpected": "Something went wrong. Please try again.",
+    "unexpected": "Something went wrong on this screen. Your data is safe: nothing was changed. Try again or go back to another screen.",
     "sql_parse_error": "We didn't understand that SQL. Check that it is complete.",
     "sql_too_long": "The SQL is too long.",
     "sql_multiple_statements": "Only one SQL statement at a time is allowed.",
@@ -417,7 +417,8 @@
     "ai_rate_limited": "The AI service is busy or you reached its limit. Try again in a while.",
     "ai_rejected": "The AI service didn't accept the request. Check that the model is spelled right and the account has credit.",
     "ai_refused": "The model declined to answer. The rest of the app keeps working.",
-    "ai_daily_limit": "You reached today's limit of AI calls. You can change it in the settings."
+    "ai_daily_limit": "You reached today's limit of AI calls. You can change it in the settings.",
+    "unexpected_detail": "Technical detail (for whoever helps you)"
   },
   "rule_names": {
     "type_conversion": "column type",

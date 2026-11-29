@@ -391,7 +391,7 @@
     "edited_sql_not_remembered": "Una corrección escrita a mano no se puede recordar para otros archivos.",
     "fix_not_reusable": "Esta corrección depende de los datos de este archivo, así que no se puede recordar.",
     "unreachable": "No pudimos conectar con el servidor. Revisa que esté encendido.",
-    "unexpected": "Algo salió mal. Intenta de nuevo.",
+    "unexpected": "Algo salió mal en esta pantalla. Tus datos están a salvo: no se cambió nada. Prueba de nuevo o vuelve a otra pantalla.",
     "sql_parse_error": "No entendimos ese SQL. Revisa que esté completo.",
     "sql_too_long": "El SQL es demasiado largo.",
     "sql_multiple_statements": "Solo se permite una instrucción SQL a la vez.",
@@ -417,7 +417,8 @@
     "ai_rate_limited": "El servicio de IA está ocupado o llegaste a su límite. Intenta en un rato.",
     "ai_rejected": "El servicio de IA no aceptó el pedido. Revisa que el modelo esté bien escrito y que la cuenta tenga saldo.",
     "ai_refused": "El modelo no quiso responder. El resto de la app sigue funcionando.",
-    "ai_daily_limit": "Llegaste al tope de consultas de IA de hoy. Puedes cambiarlo en la configuración."
+    "ai_daily_limit": "Llegaste al tope de consultas de IA de hoy. Puedes cambiarlo en la configuración.",
+    "unexpected_detail": "Detalle técnico (para quien te ayude)"
   },
   "rule_names": {
     "type_conversion": "tipo de la columna",

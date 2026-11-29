@@ -5,10 +5,12 @@ page with its own address, so only the open one asks the API for data.
 Every visible text comes from ``locales/``; data always comes from the API.
 """
 
+import logging
 from collections.abc import Callable
 from pathlib import Path
 
 import streamlit as st
+from streamlit.runtime.scriptrunner_utils.exceptions import ScriptControlException
 
 import steps
 from advisor import draw_advisor
@@ -21,6 +23,7 @@ from tables import draw_tables
 from texts import audit_detail, error_text, plain, remember_tables, t
 from upload import draw_upload
 
+logger = logging.getLogger("dataguia.ui")
 DEFAULT_COMPANY = "mi-empresa"
 ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.svg"
@@ -85,6 +88,15 @@ def _page(path: str, title: str, draw: Callable[[], None], default: bool = False
             draw()
         except ApiError as error:
             st.error(error_text(error))
+        except ScriptControlException:
+            # st.rerun, st.stop and st.switch_page work by raising these.
+            raise
+        except Exception as error:  # noqa: BLE001 - nobody should see a traceback
+            # The detail goes to the log; the person gets a clear message in their language.
+            logger.exception("Unexpected error on the %s screen", path)
+            st.error(t("errors.unexpected"), icon=":material/error:")
+            with st.expander(t("errors.unexpected_detail")):
+                st.code(f"{type(error).__name__}: {error}", language=None)
 
     return st.Page(safe_draw, title=title, url_path=path, default=default)
 
