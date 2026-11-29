@@ -27,9 +27,10 @@ def test_a_time_without_zone_is_utc() -> None:
 
 
 def test_now_is_today_in_the_zone() -> None:
-    assert local_day(timezone="America/Panama") == dt.datetime.now(
-        local_time(EVENING_UTC, "America/Panama").tzinfo
-    ).date()
+    assert (
+        local_day(timezone="America/Panama")
+        == dt.datetime.now(local_time(EVENING_UTC, "America/Panama").tzinfo).date()
+    )
 
 
 def test_panama_by_default(tmp_path: Path) -> None:
