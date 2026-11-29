@@ -467,7 +467,9 @@
     "recommendation": "Upload your {kind} data",
     "answers": "You'll be able to know: {answers}",
     "join": "It connects with your column “{column}”.",
-    "no_join": "To connect it, {table} is missing a column with the {concept}. Ask for it when exporting that file."
+    "no_join": "To connect it, {table} is missing a column with the {concept}. Ask for it when exporting that file.",
+    "you_confirmed": "You confirmed they connect.",
+    "you_rejected": "You said they don't connect, so it isn't used."
   },
   "cardinality": {
     "one_to_one": "Each row connects with a single row of the other table.",

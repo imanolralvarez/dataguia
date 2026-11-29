@@ -467,7 +467,9 @@
     "recommendation": "Sube tus datos de {kind}",
     "answers": "Podrás saber: {answers}",
     "join": "Se conecta con tu columna «{column}».",
-    "no_join": "Para conectarlo te falta una columna de {concept} en {table}. Pídela al exportar ese archivo."
+    "no_join": "Para conectarlo te falta una columna de {concept} en {table}. Pídela al exportar ese archivo.",
+    "you_confirmed": "Tú confirmaste que se conectan.",
+    "you_rejected": "Tú dijiste que no se conectan, así que no se usa."
   },
   "cardinality": {
     "one_to_one": "Cada fila se conecta con una sola fila de la otra tabla.",

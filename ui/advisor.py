@@ -7,8 +7,14 @@ from dataguia.api.client import ApiClient
 from explain import draw_explanation
 from texts import column_name, plain, t, table_name
 
+Ends = tuple[str, str, str, str]
 
-def _draw_relation(relation: Relation) -> None:
+
+def _ends(relation: Relation) -> Ends:
+    return (relation.left_table, relation.left_column, relation.right_table, relation.right_column)
+
+
+def _draw_relation(relation: Relation, answer: bool | None) -> None:
     left, right = table_name(relation.left_table), table_name(relation.right_table)
     with st.container(border=True):
         st.write(
@@ -26,7 +32,11 @@ def _draw_relation(relation: Relation) -> None:
             left_table=left,
             right_table=right,
         )
-        if relation.needs_question:
+        if answer is True:
+            st.success(f"{match} {t('advisor.you_confirmed')}")
+        elif answer is False:
+            st.info(f"{match} {t('advisor.you_rejected')}")
+        elif relation.needs_question:
             st.warning(f"{match} {t('advisor.doubt')}")
         else:
             st.success(f"{match} {t('advisor.sure')}")
@@ -79,6 +89,9 @@ def draw_advisor(client: ApiClient, company: str) -> None:
     st.subheader(f":material/hub: {t('advisor.relations')}")
     if not advice.relations:
         st.info(t("advisor.no_relations"))
+    # What the user already answered in "Review" counts more than our doubt.
+    relations = client.review(company).relations
+    answers = {_ends(item.relation): item.accepted for item in relations}
     for relation in advice.relations:
-        _draw_relation(relation)
+        _draw_relation(relation, answers.get(_ends(relation)))
     draw_explanation(client, company, tables)

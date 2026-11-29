@@ -21,6 +21,7 @@ from dataguia.api.client import ApiClient, ApiError
 from dataguia.api.main import create_app
 from dataguia.i18n import get_translator
 from dataguia.modeling.decisions import Action, DecisionRequest
+from dataguia.modeling.gold_models import RelationRequest
 from dataguia.settings import Locale, Settings, get_settings
 from dataguia.validation import FindingCode, FixId
 from tests.agent.test_agent import FakeModel
@@ -192,6 +193,29 @@ def test_advisor_explains_connections_and_recommendations(api_url: str) -> None:
     texts = [m.value for m in _open_page("advisor").markdown]
     assert any(_t("advice.sales_customers") in text for text in texts)
     assert any("inventario" in text and "ventas" in text for text in texts)
+
+
+def test_the_advisor_knows_what_you_answered(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    client.upload("mi-empresa", "abarroteria.xlsx", content)
+    doubt, confirmed = _t("advisor.doubt"), _t("advisor.you_confirmed")
+    before = sum(doubt in w.value for w in _open_page("advisor").warning)
+    assert before
+    relation = client.review("mi-empresa").relations[0].relation
+    client.decide_relation(
+        "mi-empresa",
+        RelationRequest(
+            left_table=relation.left_table,
+            left_column=relation.left_column,
+            right_table=relation.right_table,
+            right_column=relation.right_column,
+            accepted=True,
+        ),
+    )
+    app = _open_page("advisor")
+    assert any(confirmed in s.value for s in app.success)
+    assert sum(doubt in w.value for w in app.warning) == before - 1
 
 
 def test_without_ai_the_advisor_says_how_to_turn_it_on(api_url: str) -> None:
