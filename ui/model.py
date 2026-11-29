@@ -1,18 +1,23 @@
 """Step 3: the numbers, the quality tests and where everything comes from."""
 
+import csv
+import io
+
 import streamlit as st
 
+from charts import draw_charts, money
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import SilverSummary
 from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
 from dataguia.modeling.review_models import ApplyResult
+from dataguia.regional import local_time
 from dataguia.settings import get_settings
 from relations import draw_relation
 from review import APPLIED
 from steps import draw_header, link_to
 from texts import error_text, plain, t, table_name
 
-METRICS_PER_ROW = 3
+METRICS_PER_ROW = 4
 MONEY = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
 
 
@@ -26,28 +31,65 @@ def _draw_problems(status: ModelStatus) -> None:
         (st.error if problem.blocking else st.warning)(text)
 
 
+def _metric_text(metric_id: str, value: float | None) -> str:
+    if value is None:
+        return "—"
+    return money(value) if metric_id in MONEY else f"{value:,.0f}"
+
+
 def _draw_metrics(build: GoldBuildInfo) -> None:
+    """One card per number, all the same size."""
     for start in range(0, len(build.metrics), METRICS_PER_ROW):
         columns = st.columns(METRICS_PER_ROW)
         for column, metric in zip(
             columns, build.metrics[start : start + METRICS_PER_ROW], strict=False
         ):
-            if metric.value is None:
-                text = "—"
-            elif metric.id in MONEY:
-                text = f"{get_settings().currency_symbol} {metric.value:,.2f}"
-            else:
-                text = f"{metric.value:,.0f}"
             help_text = t(f"metrics.{metric.id}.help")
             if metric.coverage is not None:
                 help_text += " " + t("model.coverage", percent=f"{metric.coverage:.0%}")
-            column.metric(t(f"metrics.{metric.id}.name"), text, help=help_text)
+            column.metric(
+                t(f"metrics.{metric.id}.name"),
+                _metric_text(metric.id, metric.value),
+                help=help_text,
+                border=True,
+            )
             if metric.coverage is not None:
                 column.caption(t("model.coverage", percent=f"{metric.coverage:.0%}"))
-    with st.expander(t("model.formulas")):
-        for metric in build.metrics:
-            st.write(f"**{t(f'metrics.{metric.id}.name')}**: {t(f'metrics.{metric.id}.help')}")
-            st.code(metric.sql, language="sql")
+
+
+def _draw_formulas(build: GoldBuildInfo) -> None:
+    st.caption(t("numbers.formulas_help"))
+    for metric in build.metrics:
+        st.write(f"**{t(f'metrics.{metric.id}.name')}**: {t(f'metrics.{metric.id}.help')}")
+        st.code(metric.sql, language="sql")
+    for chart in build.charts:
+        st.write(f"**{t(f'charts.{chart.id}.title')}**: {t(f'charts.{chart.id}.help')}")
+        st.code(chart.sql, language="sql")
+
+
+def report_csv(build: GoldBuildInfo) -> str:
+    """The numbers and charts as a CSV that opens in Excel."""
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow([t("numbers.csv_section"), t("numbers.csv_name"), t("numbers.csv_value")])
+    for metric in build.metrics:
+        value = "" if metric.value is None else metric.value
+        writer.writerow([t("numbers.csv_metrics"), t(f"metrics.{metric.id}.name"), value])
+    for chart in build.charts:
+        for label, value in zip(chart.labels, chart.values, strict=True):
+            writer.writerow([t(f"charts.{chart.id}.title"), label, value])
+    # With a BOM, so Excel reads the accents right.
+    return "\ufeff" + out.getvalue()
+
+
+def _draw_context(build: GoldBuildInfo) -> None:
+    """When the numbers were made, in the business's hour."""
+    zone = get_settings().validation.timezone
+    built = local_time(build.built_at, zone)
+    text = t("numbers.updated", day=built.strftime("%d/%m/%Y"), time=built.strftime("%H:%M"))
+    if build.stock_date:
+        text += " · " + t("numbers.stock_day", day=build.stock_date.strftime("%d/%m/%Y"))
+    st.caption(text)
 
 
 def _test_text(result: QualityResult) -> str:
@@ -80,22 +122,22 @@ def _draw_tests(build: GoldBuildInfo) -> None:
 
 
 def _draw_dictionary(build: GoldBuildInfo) -> None:
-    with st.expander(t("model.dictionary")):
-        for table, rows in build.tables.items():
-            st.write(f"**{t(f'gold_tables.{table}')}** (`{table}`, {rows})")
-            entries = [entry for entry in build.dictionary if entry.table == table]
-            st.dataframe(
-                {
-                    t("columns.name"): [e.column for e in entries],
-                    t("model.meaning"): [t(f"dictionary.{e.column}") for e in entries],
-                    t("columns.type"): [e.type for e in entries],
-                    t("model.source"): [
-                        ", ".join(f"{s.file} → {s.original or s.column}" for s in e.sources)
-                        for e in entries
-                    ],
-                },
-                hide_index=True,
-            )
+    st.caption(t("numbers.dictionary_help"))
+    for table, rows in build.tables.items():
+        st.write(f"**{t(f'gold_tables.{table}')}** (`{table}`, {rows})")
+        entries = [entry for entry in build.dictionary if entry.table == table]
+        st.dataframe(
+            {
+                t("columns.name"): [e.column for e in entries],
+                t("model.meaning"): [t(f"dictionary.{e.column}") for e in entries],
+                t("columns.type"): [e.type for e in entries],
+                t("model.source"): [
+                    ", ".join(f"{s.file} → {s.original or s.column}" for s in e.sources)
+                    for e in entries
+                ],
+            },
+            hide_index=True,
+        )
 
 
 def _draw_summary(summary: SilverSummary) -> None:
@@ -129,9 +171,10 @@ def _draw_last_apply(company: str) -> None:
     """What the last "apply" of this session changed."""
     applied: tuple[str, ApplyResult] | None = st.session_state.get(APPLIED)
     if applied is None or applied[0] != company or not applied[1].tables:
+        st.caption(t("numbers.changed_none"))
         return
-    with st.expander(t("numbers.changed")):
-        for summary in applied[1].tables:
+    for summary in applied[1].tables:
+        with st.container(border=True):
             _draw_summary(summary)
 
 
@@ -163,20 +206,49 @@ def _draw_missing(client: ApiClient, company: str, status: ModelStatus) -> None:
         st.error(t("model.not_published"))
 
 
+def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) -> None:
+    row = st.container(horizontal=True, vertical_alignment="center")
+    with row:
+        link_to("review", t("numbers.review"))
+        if build:
+            st.download_button(
+                t("numbers.download"),
+                lambda: report_csv(build),
+                file_name=f"{company}-numeros.csv",
+                mime="text/csv",
+                icon=":material/download:",
+                on_click="ignore",
+            )
+        _draw_undo(client, company)
+
+
 def draw_numbers(client: ApiClient, company: str) -> None:
-    """Draw the whole screen."""
+    """Draw the whole screen: cards, charts, and the detail in tabs."""
     draw_header("numbers")
     status = client.model_status(company)
-    if status.current:
-        _draw_metrics(status.current)
+    current = status.current
+    if current:
+        _draw_context(current)
+        _draw_metrics(current)
     else:
         st.info(t("numbers.none"))
     _draw_missing(client, company, status)
-    link_to("review", t("numbers.review"))
-    _draw_undo(client, company)
-    _draw_last_apply(company)
-    if status.build:
-        st.subheader(t("model.tests"))
+    _draw_actions(client, company, current)
+    if current and current.charts:
+        st.subheader(f":material/bar_chart: {t('numbers.charts')}")
+        draw_charts(current.charts)
+    if not status.build:
+        return
+    st.subheader(f":material/manage_search: {t('numbers.detail')}")
+    quality, formulas, dictionary, changes = st.tabs(
+        [t(f"numbers.tab_{name}") for name in ("quality", "formulas", "dictionary", "changes")]
+    )
+    with quality:
         _draw_tests(status.build)
-    if status.current:
-        _draw_dictionary(status.current)
+    if current:
+        with formulas:
+            _draw_formulas(current)
+        with dictionary:
+            _draw_dictionary(current)
+    with changes:
+        _draw_last_apply(company)

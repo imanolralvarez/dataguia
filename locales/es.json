@@ -28,7 +28,16 @@
     "working": "Leyendo tus archivos…",
     "diagnosing": "Buscando qué se puede mejorar…",
     "have": "Ya tienes: {names}",
-    "continue": "Seguir con la revisión"
+    "continue": "Seguir con la revisión",
+    "how_upload_title": "1. Sube tus archivos",
+    "how_upload": "Excel, CSV o JSON, tal como los tienes. Se leen todas las hojas y se encuentra el encabezado solo.",
+    "how_review_title": "2. Revisa lo que encontramos",
+    "how_review": "Fechas mezcladas, totales que no cuadran, nombres mal escritos. Nada cambia sin que lo apruebes.",
+    "how_numbers_title": "3. Mira tus números",
+    "how_numbers": "Ventas, devoluciones, margen y existencias, con gráficas y la fórmula de cada cifra.",
+    "private": "Tus archivos no salen de esta computadora, y el original queda guardado sin cambios.",
+    "sample": "Probar con datos de ejemplo",
+    "sample_help": "¿No tienes un archivo a mano? Usa una abarrotería de ejemplo, con ventas e inventario."
   },
   "tables": {
     "title": "Detalle de tablas",
@@ -686,7 +695,23 @@
     "changed": "Ver qué cambió en cada tabla",
     "undo": "Deshacer lo último que apliqué",
     "undo_help": "Vuelve a la versión anterior. Si era la primera, quita la copia limpia y los números. Tus decisiones y tu archivo original se conservan.",
-    "undone": "Listo, volvimos a como estaba antes."
+    "undone": "Listo, volvimos a como estaba antes.",
+    "updated": "Actualizado el {day} a las {time}",
+    "stock_day": "inventario al {day}",
+    "charts": "En gráficas",
+    "detail": "Cómo se obtuvieron",
+    "download": "Descargar en Excel (CSV)",
+    "csv_section": "Sección",
+    "csv_name": "Nombre",
+    "csv_value": "Valor",
+    "csv_metrics": "Indicadores",
+    "formulas_help": "Cada número sale de una sola consulta, siempre la misma. Puedes copiarla y repetirla.",
+    "dictionary_help": "Qué significa cada dato del modelo y de qué columna de tus archivos sale.",
+    "changed_none": "Aquí verás el antes y el después la próxima vez que apliques cambios.",
+    "tab_quality": "Calidad",
+    "tab_formulas": "Fórmulas",
+    "tab_dictionary": "Diccionario",
+    "tab_changes": "Qué cambió"
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",
@@ -751,5 +776,24 @@
   "ai_providers": {
     "ollama": "Ollama",
     "anthropic": "Anthropic"
+  },
+  "charts": {
+    "sales_by_month": {
+      "title": "Ventas por mes",
+      "help": "Venta neta de cada mes, con las devoluciones ya restadas."
+    },
+    "top_products": {
+      "title": "Productos que más venden",
+      "help": "Los 10 productos con más venta neta."
+    },
+    "sales_by_seller": {
+      "title": "Ventas por vendedor",
+      "help": "Venta neta que registró cada vendedor."
+    },
+    "stock_by_product": {
+      "title": "Existencias por producto",
+      "help": "Los 10 productos con más unidades en inventario."
+    },
+    "left_out": "No aparecen aquí {amount} de ventas con fecha en el futuro. Revisa esa fecha en «Revisa»."
   }
 }

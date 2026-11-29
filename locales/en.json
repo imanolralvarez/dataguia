@@ -28,7 +28,16 @@
     "working": "Reading your files…",
     "diagnosing": "Looking for what can be improved…",
     "have": "You already have: {names}",
-    "continue": "Continue with the review"
+    "continue": "Continue with the review",
+    "how_upload_title": "1. Upload your files",
+    "how_upload": "Excel, CSV or JSON, just as you have them. Every sheet is read and the header is found on its own.",
+    "how_review_title": "2. Review what we found",
+    "how_review": "Mixed dates, totals that don't add up, misspelled names. Nothing changes until you approve it.",
+    "how_numbers_title": "3. See your numbers",
+    "how_numbers": "Sales, returns, margin and stock, with charts and the formula behind each figure.",
+    "private": "Your files never leave this computer, and the original is kept unchanged.",
+    "sample": "Try it with sample data",
+    "sample_help": "No file at hand? Use a sample grocery store, with sales and stock."
   },
   "tables": {
     "title": "Table details",
@@ -686,7 +695,23 @@
     "changed": "See what changed in each table",
     "undo": "Undo what I applied last",
     "undo_help": "Goes back to the previous version. If it was the first one, it removes the clean copy and the numbers. Your decisions and your original file are kept.",
-    "undone": "Done, everything is as it was before."
+    "undone": "Done, everything is as it was before.",
+    "updated": "Updated on {day} at {time}",
+    "stock_day": "stock as of {day}",
+    "charts": "In charts",
+    "detail": "How they were made",
+    "download": "Download for Excel (CSV)",
+    "csv_section": "Section",
+    "csv_name": "Name",
+    "csv_value": "Value",
+    "csv_metrics": "Indicators",
+    "formulas_help": "Each number comes from one query, always the same. You can copy it and run it again.",
+    "dictionary_help": "What each field of the model means and which column of your files it comes from.",
+    "changed_none": "You'll see the before and after here the next time you apply changes.",
+    "tab_quality": "Quality",
+    "tab_formulas": "Formulas",
+    "tab_dictionary": "Dictionary",
+    "tab_changes": "What changed"
   },
   "groups": {
     "drop_totals": "Remove the total rows",
@@ -751,5 +776,24 @@
   "ai_providers": {
     "ollama": "Ollama",
     "anthropic": "Anthropic"
+  },
+  "charts": {
+    "sales_by_month": {
+      "title": "Sales by month",
+      "help": "Net sales of each month, with returns already taken out."
+    },
+    "top_products": {
+      "title": "Best-selling products",
+      "help": "The 10 products with the highest net sales."
+    },
+    "sales_by_seller": {
+      "title": "Sales by seller",
+      "help": "Net sales each seller recorded."
+    },
+    "stock_by_product": {
+      "title": "Stock by product",
+      "help": "The 10 products with the most units in stock."
+    },
+    "left_out": "{amount} of sales dated in the future are not shown here. Check that date in “Review”."
   }
 }

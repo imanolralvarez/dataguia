@@ -771,6 +771,8 @@ class GoldService:
             rows = [row for row in self._rows(con, sql) if row[1] is not None]
             if not rows:
                 continue
+            left_out_sql = chart.left_out_sql()
+            left_out = self._rows(con, left_out_sql)[0][0] if left_out_sql else None
             charts.append(
                 ChartData(
                     id=chart.id,
@@ -779,6 +781,7 @@ class GoldService:
                     labels=[str(row[0]) for row in rows],
                     values=[float(str(row[1])) for row in rows],
                     sql=sql,
+                    left_out=None if left_out is None else float(str(left_out)),
                 )
             )
         return charts

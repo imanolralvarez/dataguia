@@ -67,16 +67,16 @@ def draw_advisor(client: ApiClient, company: str) -> None:
     if not advice.kinds:
         st.info(t("advisor.unknown"))
     else:
-        st.subheader(t("advisor.have"))
+        st.subheader(f":material/inventory_2: {t('advisor.have')}")
         for kind in advice.kinds:
             questions = t(f"questions.{kind}")
             st.write(t("advisor.have_kind", kind=t(f"kinds.{kind}"), questions=questions))
-        st.subheader(t("advisor.recommendations"))
+        st.subheader(f":material/lightbulb: {t('advisor.recommendations')}")
         if not advice.recommendations:
             st.success(t("advisor.nothing"))
         for item in advice.recommendations:
             _draw_recommendation(item)
-    st.subheader(t("advisor.relations"))
+    st.subheader(f":material/hub: {t('advisor.relations')}")
     if not advice.relations:
         st.info(t("advisor.no_relations"))
     for relation in advice.relations:

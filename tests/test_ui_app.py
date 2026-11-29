@@ -151,9 +151,15 @@ def test_switching_language_changes_texts(monkeypatch: pytest.MonkeyPatch) -> No
     assert app.error[0].value == _t("health.api_down", Locale.EN, url=UNREACHABLE_URL)
 
 
-def test_empty_company(api_url: str) -> None:
+def test_empty_company_sees_how_it_works_and_can_try_a_sample(api_url: str) -> None:
     app = _run()
-    assert app.info[0].value == _t("upload.empty")
+    texts = " ".join(m.value for m in app.markdown)
+    for step in ("upload", "review", "numbers"):
+        assert _t(f"upload.how_{step}_title") in texts
+    _click(app, "try_sample")
+    assert _title(app, "review", 2)
+    names = {t.sheet for t in ApiClient(api_url).list_tables("mi-empresa")}
+    assert names == {"Ventas", "Inventario"}
 
 
 def test_cards_are_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:
@@ -620,3 +626,15 @@ def test_outside_this_computer_personal_data_is_always_hidden(
     assert _t("ai.mask_forced") in [c.value for c in app.caption]
     assert not app.checkbox
     assert any("Anthropic" in c.value for c in app.caption)
+
+
+def test_a_link_can_choose_the_language(api_url: str) -> None:
+    app = AppTest.from_file(str(APP_PATH))
+    app.query_params["lang"] = "en"
+    app.run(timeout=TIMEOUT)
+    assert not app.exception
+    assert app.session_state.locale == "en"
+    other = AppTest.from_file(str(APP_PATH))
+    other.query_params["lang"] = "xx"
+    other.run(timeout=TIMEOUT)
+    assert other.session_state.locale == "es"

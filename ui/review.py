@@ -70,7 +70,7 @@ class ReviewScreen:
         options = [(table, card, card.finding.default_option) for table, card in safe]
         groups = group_cards((tb, card, option.id) for tb, card, option in options if option)
         # One line per fix, as the user reads them, not one per column.
-        st.subheader(t("review.ready", count=len(groups)))
+        st.subheader(f":material/task_alt: {t('review.ready', count=len(groups))}")
         if not safe:
             st.caption(t("review.ready_none"))
             return
@@ -116,7 +116,7 @@ class ReviewScreen:
         return questions
 
     def _draw_questions(self, questions: list[_Question]) -> None:
-        st.subheader(t("review.questions", count=len(questions)))
+        st.subheader(f":material/contact_support: {t('review.questions', count=len(questions))}")
         if not questions:
             st.caption(t("review.questions_none"))
             return
@@ -188,7 +188,7 @@ class ReviewScreen:
         count = len(notices) + len(self._review.unused_tables)
         if not count:
             return
-        st.subheader(t("review.notices", count=count))
+        st.subheader(f":material/info: {t('review.notices', count=count)}")
         for name in self._review.unused_tables:
             st.info(t("review.unused_table", table=table_name(name)))
         for table, card in notices:
@@ -200,7 +200,7 @@ class ReviewScreen:
     # ------------------------------------------------------------ apply
 
     def _draw_apply(self, unanswered: int) -> None:
-        st.subheader(t("review.summary"))
+        st.subheader(f":material/checklist: {t('review.summary')}")
         decided = [(table, card) for table, card in self._cards() if card.decision]
         changes = [pair for pair in decided if pair[1].decision.action is not Action.IGNORE]
         if not changes:

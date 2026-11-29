@@ -535,3 +535,18 @@ def test_a_chart_needs_its_columns(container: Container) -> None:
     status = container.gold.status("acme")
     assert status.current is not None
     assert {c.id for c in status.current.charts} <= {"stock_by_product"}
+
+
+def test_sales_in_the_future_are_left_out_of_the_months_and_said(container: Container) -> None:
+    """A year typed wrong (2099) would stretch the chart decades and hide the real trend."""
+    future = SALES + "15/03/2099,F5,A2,Aceite,Ana,Rosa,1,4.00,4.00\n"
+    _clean(container, "ventas.csv", future.encode())
+    _clean(container, "inventario.csv", STOCK.encode())
+    _confirm(container)
+    container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    status = container.gold.status("acme")
+    assert status.current is not None
+    chart = next(c for c in status.current.charts if c.id == "sales_by_month")
+    assert chart.labels == ["2026-03"]
+    assert chart.left_out == 4.0
+    assert next(c for c in status.current.charts if c.id == "top_products").left_out is None
