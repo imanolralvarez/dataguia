@@ -75,6 +75,8 @@ Construye la imagen, hace el recorrido completo de la abarrotería, deshace, rei
 
 ## Pruébalo
 
+La guía paso a paso, con lo que deberías ver en cada pantalla, está en [`docs/COMO-PROBAR.md`](docs/COMO-PROBAR.md).
+
 1. **Sube.** Abre http://localhost:8501 y suelta `tests/fixtures/abarroteria_realista.xlsx`, que trae ventas e inventario.
 2. **Revisa.** Todo lo que se encontró, en tres grupos:
    - *Listo para arreglar:* no pierde datos. Se acepta con un botón.

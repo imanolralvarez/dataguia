@@ -75,6 +75,8 @@ It builds the image, walks the whole grocery-store flow, undoes, restarts and at
 
 ## Try it
 
+A step-by-step guide (in Spanish), with what you should see on each screen, is in [`docs/COMO-PROBAR.md`](docs/COMO-PROBAR.md).
+
 1. **Upload.** Open http://localhost:8501 and drop `tests/fixtures/abarroteria_realista.xlsx`, which has sales and inventory.
 2. **Review.** Everything that was found, in three groups:
    - *Ready to fix:* loses no data. Accepted with one button.

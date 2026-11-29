@@ -108,6 +108,7 @@ Cada bloque termina con tests, commit y algo que se puede probar.
 4. ✅ **«Aplicar» único** para varias tablas, con resumen previo y deshacer.
 5. ✅ **Menos ruido:** valores atípicos por producto y preguntas de la IA que la tabla sí responda.
 6. **Completar la fase 2:** API externa como segundo proveedor, agente (planear, actuar, verificar) y prueba en Docker. Plan en `docs/PLAN-BLOQUE-6.md`, 6A (agente), 6B (API externa) y 6C (Docker) hechas; falta probar la API con una clave real.
+7. **Pulido de uso (2026-11-29):** ✅ fechas en la zona del negocio, cada pantalla empieza arriba, tablas y columnas con los nombres del Excel, singular y plural, no se pregunta por valores que otra respuesta ya reemplaza, bitácora legible. Cómo verlo: `docs/COMO-PROBAR.md`. Quedan: textos del botón de subir en inglés (Streamlit) y frases de la IA que no vienen al caso.
 7. **Fase 3:** huella por fuente, cambios entre cargas y juntar varios meses.
 8. Después, las fases 4 a 7 de `docs/PLAN.md`, una a la vez.
 
