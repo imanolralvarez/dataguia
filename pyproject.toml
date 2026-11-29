@@ -1,8 +1,10 @@
 [project]
 name = "dataguia"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open-source data assistant for small businesses: upload files, get them diagnosed, cleaned and explained."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Imanol Rodríguez", email = "146910179+imanolralvarez@users.noreply.github.com" }
 ]

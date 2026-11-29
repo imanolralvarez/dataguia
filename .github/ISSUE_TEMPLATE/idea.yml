@@ -1,0 +1,29 @@
+name: Una idea · Feature request
+description: Algo que te ayudaría a entender mejor tu negocio. Something that would help you understand your business better.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué quieres saber o hacer · What you want to know or do
+      description: Cuéntalo como dueño del negocio, no como solución técnica. Tell it as a business owner, not as a technical solution.
+      placeholder: Quiero saber qué productos dejaron de venderse este mes…
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: Cómo lo resuelves hoy · How you solve it today
+  - type: dropdown
+    id: data
+    attributes:
+      label: Qué datos tienes · What data you have
+      multiple: true
+      options:
+        - Ventas · Sales
+        - Inventario · Stock
+        - Clientes · Customers
+        - Productos · Products
+        - Compras · Purchases
+        - Gastos · Expenses
+        - Otro · Other

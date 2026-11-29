@@ -1,0 +1,38 @@
+name: Algo no funciona · Bug report
+description: Algo falla o da un número equivocado. Something fails or gives a wrong number.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. **No subas datos reales de tu negocio**: si hace falta un archivo, usa uno inventado con la misma forma.
+        Thanks for reporting. **Don't upload real business data**: if a file is needed, make up one with the same shape.
+        Una vulnerabilidad no va aquí: lee SECURITY.md en el repositorio. A vulnerability does not go here: read SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasó · What happened
+      description: Qué hiciste, qué esperabas y qué viste. What you did, expected and saw.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para repetirlo · Steps to reproduce
+      placeholder: |
+        1. Subí un Excel con...
+        2. En «Revisa» apreté...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: Detalle técnico · Technical detail
+      description: Lo que dice la caja «Detalle técnico», si apareció. What the "Technical detail" box says, if it showed up.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Cómo la corres · How you run it
+      placeholder: iniciar.bat / uv / Docker, y tu sistema

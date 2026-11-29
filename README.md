@@ -1,159 +1,174 @@
-# DataGuía
+<p align="center">
+  <img src="ui/assets/logo.svg" alt="DataGuía" width="280">
+</p>
 
-**Español** · [English](README.en.md)
+<p align="center">
+  <b>Tu equipo de datos, en una app.</b><br>
+  Sube tus Excel tal como los tienes, aprueba lo que se arregla y mira tus números.<br>
+  Sin saber de datos, y sin que tus archivos salgan de tu computadora.
+</p>
 
-DataGuía es una app de código abierto para pequeñas y medianas empresas. Subes tus archivos (Excel, CSV, JSON) y la app los revisa, los limpia, los analiza y te explica en lenguaje simple qué datos tienes y qué otros te conviene juntar.
+<p align="center">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0B6E79">
+  <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-0B6E79">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1340%2B-2F9E44">
+  <img alt="Cobertura" src="https://img.shields.io/badge/cobertura-97%25-2F9E44">
+  <img alt="Español e inglés" src="https://img.shields.io/badge/idiomas-ES%20%7C%20EN-4263EB">
+</p>
 
-Funciona como un equipo de datos completo:
+<p align="center">
+  <b>Español</b> · <a href="README.en.md">English</a> ·
+  <a href="#pruébalo-en-2-minutos">Pruébalo</a> ·
+  <a href="#cómo-funciona">Cómo funciona</a> ·
+  <a href="docs/COMO-PROBAR.md">Guía paso a paso</a>
+</p>
 
-- **Ingeniero de datos:** ordena, valida, limpia y modela tus datos.
-- **Científico de datos:** encuentra patrones, hace pronósticos y detecta cosas raras.
-- **Analista de BI:** convierte todo en indicadores y reportes para decidir.
+![Tus números: indicadores, gráficas y el detalle de cómo se calcularon](docs/img/numbers.png)
 
-## Qué la hace distinta
+## El problema
 
-- **Es un asesor.** Si subes ventas, te recomienda subir inventario y te explica cómo se conectan.
-- **Es transparente.** La IA nunca toca tus datos: propone SQL, el sistema lo revisa y lo ejecuta. Puedes ver cada paso.
-- **Es privada.** La IA solo ve la estructura de tus tablas y unas pocas filas de ejemplo. También funciona con un modelo local.
-- **Es abierta y gratuita**, sostenida por donaciones.
+Una abarrotería, una ferretería o una farmacia tienen sus ventas e inventario en Excel. Esos archivos traen fechas escritas de tres formas, filas de totales en medio, clientes con el nombre mal escrito y códigos que perdieron sus ceros. Sacar un número confiable de ahí, como cuánto vendí este mes, pide un analista de datos que una pyme no tiene.
 
-## Estado del proyecto
+**DataGuía hace ese trabajo y te explica cada paso en lenguaje simple.** Tú solo decides.
 
-En construcción. Hoy subes tus archivos, la app los diagnostica, tú apruebas las correcciones y ves tus números. El plan completo está en [docs/PLAN.md](docs/PLAN.md).
+## Cómo se usa
 
-| Fase | Contenido | Estado |
+### 1. Sube tus archivos tal como los tienes
+
+Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no esté en la primera fila y se detecta de qué es cada tabla: ventas, inventario, clientes… Si no tienes un archivo a mano, un botón carga una abarrotería de ejemplo.
+
+![Primera pantalla: los tres pasos y el botón para probar con datos de ejemplo](docs/img/welcome.png)
+
+### 2. Revisa lo que encontramos: nada cambia sin tu permiso
+
+Lo seguro se acepta con un botón. Lo dudoso se pregunta una cosa a la vez, con ejemplos de tus propias filas: *«Fila 193: 6 × 1.05 ≠ 63. ¿Calculo el total de nuevo?»*. Abajo ves exactamente qué va a cambiar, y cada cambio se puede deshacer.
+
+![Revisa: arreglos seguros, una pregunta a la vez y el resumen de lo que va a cambiar](docs/img/review.png)
+
+### 3. Mira tus números
+
+Venta neta, devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, existencias y vendedores. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Se descarga en CSV para abrirlo en Excel.
+
+## Por qué puedes confiar en los números
+
+| | |
+| --- | --- |
+| **Tu archivo nunca se toca** | Se trabaja sobre copias (capas bronce → plata → oro). El original queda como lo subiste. |
+| **Nada cambia sin tu aprobación** | Cada arreglo se aprueba y se puede deshacer, también todo lo aplicado de una vez. |
+| **La IA nunca toca los datos** | La IA, si la usas, solo propone o recomienda. El código valida y ejecuta. Un *Guardián SQL* revisa cada consulta como árbol (`sqlglot`), no como texto. |
+| **Todo queda en la bitácora** | Cada carga, decisión y cálculo, con fecha y SQL. Se descarga como script `.sql` que repite todo. |
+| **Un número, una definición** | Cada indicador y cada gráfica se definen una sola vez en código, con su prueba. |
+| **Pruebas de calidad** | El modelo no se publica si falla una prueba importante, como filas que se pierden o totales que no cuadran. |
+| **Privado por diseño** | Todo corre en tu computadora. Si enciendes la IA externa, los datos personales siempre van ocultos y hay un tope diario de consultas. |
+| **Aislado por empresa** | Cada empresa tiene su propia base y su carpeta. Los tests comprueban que ninguna ruta devuelve datos de otra. |
+
+## Pruébalo en 2 minutos
+
+**Windows, sin terminal:** instala [uv](https://docs.astral.sh/uv/) y haz doble clic en `iniciar.bat`. Abre la página sola.
+
+**Con uv** (Windows, macOS o Linux):
+
+```bash
+uv sync
+uv run uvicorn dataguia.api.main:app            # API en http://localhost:8000
+uv run streamlit run ui/app.py                  # en otra terminal: http://localhost:8501
+```
+
+**Con Docker:**
+
+```bash
+docker compose up --build                       # http://localhost:8501
+```
+
+Luego aprieta **«Probar con datos de ejemplo»**. En cinco clics llegas a tus números: B/. 2,092.20 de venta neta. La guía con lo que deberías ver en cada pantalla está en [docs/COMO-PROBAR.md](docs/COMO-PROBAR.md). Para abrirla en inglés, agrega `?lang=en` a la dirección.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    U([Dueño del negocio]) --> UI[Interfaz<br/>Streamlit]
+    UI -->|HTTP| API[API<br/>FastAPI + Pydantic]
+    API --> ING[Lectura<br/>Excel · CSV · JSON]
+    API --> VAL[Diagnóstico<br/>perfil y validaciones]
+    API --> MOD[Modelo<br/>bronce → plata → oro]
+    MOD --> G{{Guardián SQL<br/>sqlglot}}
+    G --> DB[(DuckDB<br/>una base por empresa)]
+    API --> META[(Metadatos y bitácora<br/>SQLite / Postgres)]
+    API -. opcional .-> LLM[IA local Ollama<br/>o Claude]
+    LLM -. solo propone .-> API
+```
+
+- **La interfaz nunca toca la base:** todo pasa por la API.
+- **Bronce** es tu archivo tal cual. **Plata** son las tablas limpias con tus decisiones. **Oro** es el modelo estrella (hechos de ventas e inventario, dimensiones de producto, cliente, vendedor y fecha) del que salen los números.
+- Las reglas de arquitectura están en [docs/decisions/](docs/decisions/), una decisión por archivo.
+
+## IA opcional
+
+Todo lo anterior funciona sin IA. Con ella, el asesor explica tus tablas y el panel **«Ayúdame a responder»** estudia las preguntas pendientes: arma un plan, prueba cada arreglo en una copia y recomienda una respuesta con su evidencia. **No decide nada:** tú aprietas el botón, y el código puede cambiar su recomendación a «decídelo tú» si borra datos o parece una devolución.
+
+| | Local (Ollama) | Externa (Claude) |
 | --- | --- | --- |
-| 0 | Esqueleto del repositorio | ✅ |
-| 1 | Carga de archivos y diagnóstico (sin IA) | ✅ |
-| 2 | Asesor de datos y capa de IA | En curso: conexiones y recomendaciones listas; explicación con IA local y capa oro listas; el agente y la API externa están listos y probados en Docker; falta probar la API con una clave real |
-| 3 | Limpieza asistida y cambios de formato | Pendiente |
-| 4 | Preguntas en español | Pendiente |
-| 5 | BI y ciencia de datos | Pendiente |
-| 6 | Cuentas y multiempresa | Pendiente |
-| 7 | Seguridad y lanzamiento | Pendiente |
+| Datos | No salen de tu computadora | Salen, siempre con los datos personales ocultos |
+| Costo | Gratis | Por consulta, con tope diario |
+| Encenderla | `DATAGUIA_LLM__PROVIDER=ollama` | `provider=anthropic`, `allow_remote=true` y tu clave en `.env` |
 
-## Cómo correrlo en tu máquina
-
-### Opción rápida en Windows
-
-Con [uv](https://docs.astral.sh/uv/) instalado, haz doble clic en `iniciar.bat`. Enciende todo y abre la página. Para apagar la app, cierra las dos ventanas minimizadas.
-
-### Opción A: con uv (para desarrollar)
-
-Necesitas [uv](https://docs.astral.sh/uv/). uv instala Python 3.12 si no lo tienes.
-
-```bash
-uv sync                                   # instala dependencias
-cp .env.example .env                      # opcional: ajusta la configuración
-uv run uvicorn dataguia.api.main:app --reload   # API en http://localhost:8000
-```
-
-En otra terminal:
-
-```bash
-uv run streamlit run ui/app.py            # interfaz en http://localhost:8501
-```
-
-La documentación automática de la API queda en http://localhost:8000/docs.
-
-### Opción B: con Docker
-
-```bash
-docker compose up --build
-```
-
-- Interfaz: http://localhost:8501
-- API: http://localhost:8000
-
-Para revisar que todo funcione dentro de Docker, con datos de prueba y sin tocar los tuyos ni tu `.env`:
-
-```bash
-uv run python docker/smoke.py
-```
-
-Construye la imagen, hace el recorrido completo de la abarrotería, deshace, reinicia y borra al final solo lo que creó. Docker Desktop debe estar encendido.
-
-## Pruébalo
-
-La guía paso a paso, con lo que deberías ver en cada pantalla, está en [`docs/COMO-PROBAR.md`](docs/COMO-PROBAR.md).
-
-1. **Sube.** Abre http://localhost:8501 y suelta `tests/fixtures/abarroteria_realista.xlsx`, que trae ventas e inventario.
-2. **Revisa.** Todo lo que se encontró, en tres grupos:
-   - *Listo para arreglar:* no pierde datos. Se acepta con un botón.
-   - *Necesito tu respuesta:* una pregunta a la vez. Puedes dejarlas para después.
-   - *Para que sepas:* avisos que no piden nada.
-   Abajo está el resumen de lo que va a cambiar. Nada cambia hasta que aprietes «Aplicar».
-3. **Tus números.** Las métricas, las pruebas de calidad y el diccionario, que dice de dónde sale cada dato. Desde aquí puedes deshacer lo último que aplicaste.
-
-En «Más», a la izquierda, están el asesor, el detalle de cada tabla (todas las tarjetas, con su SQL), las reglas guardadas y la bitácora, que se descarga como script `.sql`.
-
-Tu archivo original nunca cambia: las correcciones se hacen sobre una copia.
-
-## IA local (opcional)
-
-Todo lo anterior funciona sin IA. Para que el asesor explique tus tablas con un modelo en tu computadora:
-
-1. Instala [Ollama](https://ollama.com).
-2. Descarga un modelo: `ollama pull qwen2.5:7b` (varios GB).
-3. En tu archivo `.env` pon `DATAGUIA_LLM__PROVIDER=ollama` y reinicia la API.
-4. En «Más», a la izquierda, abre «Asesor» y aprieta «Explícame esta tabla».
-
-La IA solo ve los nombres de las columnas, datos generales y 20 filas como máximo, con los datos personales ocultos. Lo que se le mandó queda en la bitácora.
-
-En «Revisa», el panel «Ayúdame a responder» estudia las preguntas pendientes. Primero muestra su plan; cuando aprietas «Empezar», prueba cada arreglo en una copia y recomienda una respuesta con su prueba. No decide nada: tú aprietas el botón. Ahí la IA no ve ninguna celda, solo nombres de columnas y conteos.
-
-Para medir qué tan bien responde un modelo, antes y después de un cambio:
-
-```bash
-uv run python -m dataguia.llm.evals
-uv run python -m dataguia.agent.evals tests/fixtures/agent
-```
-
-## IA externa (opcional)
-
-Manda datos fuera de tu computadora y cuesta dinero, así que viene apagada. Los datos personales siempre van ocultos. Para usar Claude, pon en tu archivo `.env`:
+Para la IA local, instala [Ollama](https://ollama.com), descarga un modelo (`ollama pull qwen2.5:7b`) y pon el proveedor en `.env`. Para Claude:
 
 ```
 DATAGUIA_LLM__PROVIDER=anthropic
-DATAGUIA_LLM__MODEL=
 DATAGUIA_LLM__ALLOW_REMOTE=true
 DATAGUIA_LLM__API_KEY=tu-clave
 ```
 
-La clave se crea en https://platform.claude.com. No la compartas ni la subas al repositorio. Hay un tope de 50 consultas por empresa y día (`DATAGUIA_LLM__MAX_CALLS_PER_DAY`), y cada una queda en la bitácora con sus tokens.
+La clave se crea en https://platform.claude.com y nunca se sube al repositorio. Hay un tope de 50 consultas por empresa y día, y cada una queda en la bitácora con sus tokens. Para medir qué tan bien responde un modelo: `uv run python -m dataguia.llm.evals` y `uv run python -m dataguia.agent.evals tests/fixtures/agent`. Las decisiones y sus límites están en [docs/decisions/0006](docs/decisions/0006-agente-y-api-externa.md).
 
-## Verificaciones
+## Calidad
 
-Antes de dar algo por terminado, todo esto debe pasar:
+| Herramienta | Para qué |
+| --- | --- |
+| **pytest** | Más de 1,340 tests, 97 % de cobertura, con archivos «sucios» de verdad en `tests/fixtures/` |
+| **ruff** y **mypy** | Estilo y tipos en todo el código |
+| **bandit** y **pip-audit** | Análisis de seguridad y dependencias con fallas conocidas |
+| **Prueba en Docker** | `docker/smoke.py` levanta todo y hace el recorrido completo |
+| **GitHub Actions** | Corre todo lo anterior en cada push |
 
 ```bash
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src
-uv run pytest
-uv run bandit -c pyproject.toml -r src ui
-uv run pip-audit --skip-editable
+uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run pytest
 ```
 
-GitHub Actions corre lo mismo en cada push y pull request.
+## Tecnología
+
+Python 3.12 · FastAPI · Pydantic v2 · DuckDB · SQLAlchemy · sqlglot · Polars · Streamlit · Plotly · Ollama / Anthropic · Docker · uv
+
+## Estado y hoja de ruta
+
+| Fase | Qué trae | Estado |
+| --- | --- | --- |
+| 1 | Carga y diagnóstico, en español e inglés | ✅ |
+| 2 | Asesor, capas bronce/plata/oro, modelo estrella, pruebas de calidad, IA local y externa, agente | ✅ (falta probar la API externa con una clave real) |
+| 3 | Cambios de formato entre cargas y juntar varios meses | Siguiente |
+| 4 | Preguntas en español: texto a SQL, solo lectura y validado | Pendiente |
+| 5 | Tableros guardados, metas, alertas, pronósticos, ABC y RFM | Pendiente (las gráficas ya llegaron) |
+| 6 | Cuentas y varias empresas, con Postgres | Pendiente |
+| 7 | Revisión de seguridad completa y lanzamiento | Pendiente |
+
+El plan completo está en [docs/PLAN.md](docs/PLAN.md).
 
 ## Estructura
 
 ```
-src/dataguia/   código de la app (API, validaciones, Guardián SQL, etc.)
+src/dataguia/   API, lectura, validaciones, Guardián SQL, modelo, IA y bitácora
 ui/             interfaz en Streamlit
-locales/        textos en español e inglés
+locales/        todos los textos, en español e inglés
 tests/          pruebas y archivos de ejemplo
-docker/         imagen de Docker
-docs/           plan y decisiones técnicas
+docker/         imagen, compose y prueba en Docker
+docs/           plan, decisiones técnicas y guía para probar
 ```
 
-Las reglas de arquitectura están en [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) y las demás decisiones en [docs/decisions/](docs/decisions/).
+## Contribuir
 
-## Seguridad
+Las ideas, los reportes y los pull requests son bienvenidos. Lee [CONTRIBUTING.md](CONTRIBUTING.md). Si encuentras una vulnerabilidad, no abras un issue público: sigue [SECURITY.md](SECURITY.md).
 
-Si encuentras una vulnerabilidad, no abras un issue público. Lee [SECURITY.md](SECURITY.md).
+## Licencia
 
-## Apoya el proyecto
-
-DataGuía es gratuita. Pronto habrá enlaces de donación en este repositorio.
+[MIT](LICENSE) © 2026 Imanol Rodríguez

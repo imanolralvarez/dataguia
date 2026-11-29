@@ -1,159 +1,174 @@
-# DataGuía
+<p align="center">
+  <img src="ui/assets/logo.svg" alt="DataGuía" width="280">
+</p>
 
-[Español](README.md) · **English**
+<p align="center">
+  <b>Your data team, in one app.</b><br>
+  Upload your spreadsheets as they are, approve what gets fixed and see your numbers.<br>
+  No data skills needed, and your files never leave your computer.
+</p>
 
-DataGuía is an open-source app for small and medium businesses. You upload your files (Excel, CSV, JSON) and the app checks them, cleans them, analyzes them and explains in plain language what data you have and what other data you should bring together.
+<p align="center">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0B6E79">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0B6E79">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1340%2B-2F9E44">
+  <img alt="Coverage" src="https://img.shields.io/badge/coverage-97%25-2F9E44">
+  <img alt="Spanish and English" src="https://img.shields.io/badge/languages-ES%20%7C%20EN-4263EB">
+</p>
 
-It works like a full data team:
+<p align="center">
+  <a href="README.md">Español</a> · <b>English</b> ·
+  <a href="#try-it-in-2-minutes">Try it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="docs/COMO-PROBAR.md">Step-by-step guide (Spanish)</a>
+</p>
 
-- **Data engineer:** organizes, validates, cleans and models your data.
-- **Data scientist:** finds patterns, makes forecasts and spots unusual things.
-- **BI analyst:** turns everything into indicators and reports for decision-making.
+![Your numbers: indicators, charts and how each one was calculated](docs/img/numbers-en.png)
 
-## What makes it different
+## The problem
 
-- **It's an advisor.** If you upload sales, it recommends uploading inventory and explains how they connect.
-- **It's transparent.** The AI never touches your data: it proposes SQL, the system checks it and runs it. You can see every step.
-- **It's private.** The AI only sees the structure of your tables and a few sample rows. It also works with a local model.
-- **It's open and free**, supported by donations.
+A grocery store, a hardware store or a pharmacy keeps its sales and stock in Excel. Those files have dates written three ways, total rows in the middle, misspelled customer names and codes that lost their leading zeros. Getting a reliable number out of them, like how much did I sell this month, takes a data analyst a small business doesn't have.
 
-## Project status
+**DataGuía does that work and explains every step in plain language.** You only decide.
 
-Under construction. Today you upload your files, the app diagnoses them, you approve the fixes and you see your numbers. The full plan (in Spanish) is in [docs/PLAN.md](docs/PLAN.md).
+## How you use it
 
-| Phase | Scope | Status |
+### 1. Upload your files as they are
+
+Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on the first row, and each table's kind is detected: sales, stock, customers… No file at hand? One button loads a sample grocery store.
+
+![First screen: the three steps and the button to try it with sample data](docs/img/welcome-en.png)
+
+### 2. Review what we found: nothing changes without your OK
+
+Safe fixes are accepted with one button. Doubtful ones are asked one at a time, with examples from your own rows: *"Row 193: 6 × 1.05 ≠ 63. Recalculate the total?"*. Below, you see exactly what will change, and every change can be undone.
+
+![Review: safe fixes, one question at a time and the summary of what will change](docs/img/review.png)
+
+### 3. See your numbers
+
+Net sales, returns, average ticket, margin and stock, with charts of sales by month, products, stock and sellers. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Download it as CSV to open in Excel.
+
+## Why you can trust the numbers
+
+| | |
+| --- | --- |
+| **Your file is never touched** | Work happens on copies (bronze → silver → gold layers). The original stays as you uploaded it. |
+| **Nothing changes without your approval** | Every fix is approved and can be undone, including everything applied at once. |
+| **AI never touches the data** | The AI, if you use it, only proposes or recommends. Code validates and runs. A *SQL Guard* checks every query as a tree (`sqlglot`), not as text. |
+| **Everything goes in the audit log** | Every upload, decision and calculation, with date and SQL. It downloads as a `.sql` script that replays everything. |
+| **One number, one definition** | Each indicator and chart is defined once in code, with its test. |
+| **Quality tests** | The model isn't published if an important test fails, such as lost rows or totals that don't add up. |
+| **Private by design** | Everything runs on your computer. If you turn on the external AI, personal data is always hidden and there is a daily call limit. |
+| **Isolated per company** | Each company has its own database and folder. Tests check that no route returns another company's data. |
+
+## Try it in 2 minutes
+
+**Windows, no terminal:** install [uv](https://docs.astral.sh/uv/) and double-click `iniciar.bat`. The page opens on its own.
+
+**With uv** (Windows, macOS or Linux):
+
+```bash
+uv sync
+uv run uvicorn dataguia.api.main:app            # API at http://localhost:8000
+uv run streamlit run ui/app.py                  # in another terminal: http://localhost:8501
+```
+
+**With Docker:**
+
+```bash
+docker compose up --build                       # http://localhost:8501
+```
+
+Then press **"Try it with sample data"**. Five clicks take you to your numbers: B/. 2,092.20 in net sales. Add `?lang=en` to the address to open it in English.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U([Business owner]) --> UI[Interface<br/>Streamlit]
+    UI -->|HTTP| API[API<br/>FastAPI + Pydantic]
+    API --> ING[Reading<br/>Excel · CSV · JSON]
+    API --> VAL[Diagnosis<br/>profile and checks]
+    API --> MOD[Model<br/>bronze → silver → gold]
+    MOD --> G{{SQL Guard<br/>sqlglot}}
+    G --> DB[(DuckDB<br/>one database per company)]
+    API --> META[(Metadata and audit log<br/>SQLite / Postgres)]
+    API -. optional .-> LLM[Local AI Ollama<br/>or Claude]
+    LLM -. only proposes .-> API
+```
+
+- **The interface never touches the database:** everything goes through the API.
+- **Bronze** is your file as it is. **Silver** is the clean tables with your decisions. **Gold** is the star model (sales and stock facts; product, customer, seller and date dimensions) the numbers come from.
+- The architecture rules are in [docs/decisions/](docs/decisions/), one decision per file (in Spanish).
+
+## Optional AI
+
+Everything above works without AI. With it, the advisor explains your tables and the **"Help me answer"** panel studies the pending questions: it makes a plan, tries each fix on a copy and recommends an answer with its evidence. **It decides nothing:** you press the button, and the code can turn its recommendation into "you decide" if it erases data or looks like a return.
+
+| | Local (Ollama) | External (Claude) |
 | --- | --- | --- |
-| 0 | Repository skeleton | ✅ |
-| 1 | File upload and diagnosis (no AI) | ✅ |
-| 2 | Data advisor and AI layer | In progress: connections and recommendations are ready; local AI explanation and gold layer are ready; agent and external API are ready and tested in Docker; testing the API with a real key is missing |
-| 3 | Assisted cleaning and format changes | Pending |
-| 4 | Questions in plain language | Pending |
-| 5 | BI and data science | Pending |
-| 6 | Accounts and multi-company | Pending |
-| 7 | Security and launch | Pending |
+| Data | Never leaves your computer | Leaves, always with personal data hidden |
+| Cost | Free | Per call, with a daily limit |
+| Turn it on | `DATAGUIA_LLM__PROVIDER=ollama` | `provider=anthropic`, `allow_remote=true` and your key in `.env` |
 
-## Running it on your machine
-
-### Quick option on Windows
-
-With [uv](https://docs.astral.sh/uv/) installed, double-click `iniciar.bat`. It turns everything on and opens the page. To turn the app off, close the two minimized windows.
-
-### Option A: with uv (for development)
-
-You need [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 if you don't have it.
-
-```bash
-uv sync                                   # install dependencies
-cp .env.example .env                      # optional: adjust configuration
-uv run uvicorn dataguia.api.main:app --reload   # API at http://localhost:8000
-```
-
-In another terminal:
-
-```bash
-uv run streamlit run ui/app.py            # UI at http://localhost:8501
-```
-
-Interactive API docs are at http://localhost:8000/docs.
-
-### Option B: with Docker
-
-```bash
-docker compose up --build
-```
-
-- UI: http://localhost:8501
-- API: http://localhost:8000
-
-To check that everything works inside Docker, with test data and without touching yours or your `.env`:
-
-```bash
-uv run python docker/smoke.py
-```
-
-It builds the image, walks the whole grocery-store flow, undoes, restarts and at the end removes only what it created. Docker Desktop must be running.
-
-## Try it
-
-A step-by-step guide (in Spanish), with what you should see on each screen, is in [`docs/COMO-PROBAR.md`](docs/COMO-PROBAR.md).
-
-1. **Upload.** Open http://localhost:8501 and drop `tests/fixtures/abarroteria_realista.xlsx`, which has sales and inventory.
-2. **Review.** Everything that was found, in three groups:
-   - *Ready to fix:* loses no data. Accepted with one button.
-   - *I need your answer:* one question at a time. You can leave them for later.
-   - *Good to know:* notices that ask for nothing.
-   Below is the summary of what will change. Nothing changes until you press “Apply”.
-3. **Your numbers.** The metrics, the quality tests and the dictionary, which says where each item comes from. From here you can undo what you applied last.
-
-“More”, on the left, has the advisor, the detail of each table (every card, with its SQL), the saved rules and the audit log, which can be downloaded as a `.sql` script.
-
-Your original file never changes: fixes are made on a copy.
-
-## Local AI (optional)
-
-Everything above works without AI. To let the advisor explain your tables with a model on your computer:
-
-1. Install [Ollama](https://ollama.com).
-2. Download a model: `ollama pull qwen2.5:7b` (several GB).
-3. In your `.env` file set `DATAGUIA_LLM__PROVIDER=ollama` and restart the API.
-4. In “More”, on the left, open “Advisor” and press “Explain this table to me”.
-
-The AI only sees the column names, general facts and 20 rows at most, with personal data hidden. What was sent is kept in the audit log.
-
-To measure how well a model answers, before and after a change:
-
-```bash
-uv run python -m dataguia.llm.evals
-uv run python -m dataguia.agent.evals tests/fixtures/agent
-```
-
-In “Review”, the “Help me answer” panel studies the pending questions. It shows its plan first; when you press “Start”, it tries each fix on a copy and recommends an answer with its proof. It decides nothing: you press the button. There the AI sees no cells, only column names and counts.
-
-## External AI (optional)
-
-It sends data outside your computer and costs money, so it is off by default. Personal data is always hidden. To use Claude, put this in your `.env` file:
+For local AI, install [Ollama](https://ollama.com), pull a model (`ollama pull qwen2.5:7b`) and set the provider in `.env`. For Claude:
 
 ```
 DATAGUIA_LLM__PROVIDER=anthropic
-DATAGUIA_LLM__MODEL=
 DATAGUIA_LLM__ALLOW_REMOTE=true
 DATAGUIA_LLM__API_KEY=your-key
 ```
 
-The key is created at https://platform.claude.com. Don't share it or upload it to the repository. There is a limit of 50 calls per company and day (`DATAGUIA_LLM__MAX_CALLS_PER_DAY`), and each one is in the audit log with its tokens.
+The key is created at https://platform.claude.com and is never committed. There is a limit of 50 calls per company and day, and each one goes in the audit log with its tokens. To measure how well a model answers: `uv run python -m dataguia.llm.evals` and `uv run python -m dataguia.agent.evals tests/fixtures/agent`.
 
-## Checks
+## Quality
 
-Before anything is considered done, all of these must pass:
+| Tool | What for |
+| --- | --- |
+| **pytest** | More than 1,340 tests, 97 % coverage, with truly messy files in `tests/fixtures/` |
+| **ruff** and **mypy** | Style and types across the code |
+| **bandit** and **pip-audit** | Security analysis and dependencies with known flaws |
+| **Docker smoke test** | `docker/smoke.py` starts everything and walks the whole flow |
+| **GitHub Actions** | Runs all of the above on every push |
 
 ```bash
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src
-uv run pytest
-uv run bandit -c pyproject.toml -r src ui
-uv run pip-audit --skip-editable
+uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run pytest
 ```
 
-GitHub Actions runs the same checks on every push and pull request.
+## Technology
 
-## Layout
+Python 3.12 · FastAPI · Pydantic v2 · DuckDB · SQLAlchemy · sqlglot · Polars · Streamlit · Plotly · Ollama / Anthropic · Docker · uv
+
+## Status and roadmap
+
+| Phase | What it brings | Status |
+| --- | --- | --- |
+| 1 | Upload and diagnosis, in Spanish and English | ✅ |
+| 2 | Advisor, bronze/silver/gold layers, star model, quality tests, local and external AI, agent | ✅ (the external API still needs a test with a real key) |
+| 3 | Format changes between uploads and joining several months | Next |
+| 4 | Questions in plain language: text to SQL, read-only and validated | Planned |
+| 5 | Saved dashboards, goals, alerts, forecasts, ABC and RFM | Planned (charts already arrived) |
+| 6 | Accounts and several companies, with Postgres | Planned |
+| 7 | Full security review and launch | Planned |
+
+The full plan is in [docs/PLAN.md](docs/PLAN.md) (in Spanish).
+
+## Structure
 
 ```
-src/dataguia/   app code (API, validations, SQL Guard, etc.)
+src/dataguia/   API, reading, checks, SQL Guard, model, AI and audit log
 ui/             Streamlit interface
-locales/        Spanish and English texts
+locales/        every text, in Spanish and English
 tests/          tests and sample files
-docker/         Docker image
-docs/           plan and technical decisions
+docker/         image, compose and Docker smoke test
+docs/           plan, technical decisions and testing guide
 ```
 
-The architecture rules are in [docs/decisions/0001-arquitectura.md](docs/decisions/0001-arquitectura.md) and the other decisions in [docs/decisions/](docs/decisions/) (Spanish).
+## Contributing
 
-## Security
+Ideas, reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md). If you find a vulnerability, don't open a public issue: follow [SECURITY.md](SECURITY.md).
 
-If you find a vulnerability, please don't open a public issue. Read [SECURITY.md](SECURITY.md).
+## License
 
-## Support the project
-
-DataGuía is free. Donation links will be added to this repository soon.
+[MIT](LICENSE) © 2026 Imanol Rodríguez
