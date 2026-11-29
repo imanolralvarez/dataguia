@@ -68,7 +68,7 @@ def draw_audit(client: ApiClient, company: str) -> None:
             t("audit_view.who"): [e.user for e in entries],
             t("audit_view.what"): [t(f"audit.{e.action}") for e in entries],
             t("audit_view.detail"): [audit_detail(e.detail) for e in entries],
-            "SQL": [e.sql for e in entries],
+            "SQL": [e.sql or "" for e in entries],
         },
         hide_index=True,
     )

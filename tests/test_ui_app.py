@@ -385,6 +385,8 @@ def test_the_log_is_in_the_business_hour_and_in_words(
     label = f"{_t('audit_keys.finding')}: "
     for line in decisions:
         assert line.split(label)[1].split(" · ")[0] in names
+        assert f"{_t('audit_keys.decision')}: {_t('audit_decisions.accept')}" in line
+    assert "None" not in list(table["SQL"])
 
 
 def _scrolls_up(app: AppTest) -> bool:

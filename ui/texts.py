@@ -53,7 +53,7 @@ def _audit_value(value: object) -> str:
 
 
 # Codes in the log that have a name for people.
-_AUDIT_CODES = {"finding": "rule_names", "option": "fixes"}
+_AUDIT_CODES = {"finding": "rule_names", "option": "fixes", "decision": "audit_decisions"}
 _AUDIT_TABLES = frozenset({"table", "left_table", "right_table"})
 
 

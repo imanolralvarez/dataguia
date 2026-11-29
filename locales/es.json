@@ -167,6 +167,11 @@
     "yes": "sí",
     "no": "no"
   },
+  "audit_decisions": {
+    "accept": "aceptada",
+    "edit": "otra opción",
+    "ignore": "dejar como está"
+  },
   "audit": {
     "file_loaded": "Se cargó un archivo",
     "finding_decided": "Se tomó una decisión",

@@ -26,7 +26,8 @@ def draw_relation(client: ApiClient, company: str, item: RelationStatus, key: st
         st.caption(t("model.zeros"))
     if item.accepted is not None:
         st.write(t("model.confirmed" if item.accepted else "model.rejected"))
-    yes, no, _ = st.columns([1, 1, 3])
+    buttons = st.container(horizontal=True)
+    yes, no = buttons, buttons
     answer: bool | None = None
     if yes.button(t("model.yes"), key=f"{key}_yes", type="primary"):
         answer = True

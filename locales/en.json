@@ -167,6 +167,11 @@
     "yes": "yes",
     "no": "no"
   },
+  "audit_decisions": {
+    "accept": "accepted",
+    "edit": "another option",
+    "ignore": "leave as it is"
+  },
   "audit": {
     "file_loaded": "A file was loaded",
     "finding_decided": "A decision was made",
