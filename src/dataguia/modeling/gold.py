@@ -18,6 +18,7 @@ from dataguia.advisor.models import AdvisorConfig, AdvisorTable, Relation
 from dataguia.advisor.relations import find_relations
 from dataguia.audit.log import AuditLog
 from dataguia.modeling import star
+from dataguia.modeling.charts import CHARTS, ChartData
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.modeling.gold_models import (
     DictionaryEntry,
@@ -614,9 +615,12 @@ class GoldService:
         published = all(result.passed for result in results if result.blocking)
         dictionary = self._dictionary(con, plan)
         metrics: list[MetricValue] = []
+        charts: list[ChartData] = []
         if published:
             self._publish(con, list(statements))
-            metrics = self._metrics(con, {f"{e.table}.{e.column}" for e in dictionary}, plan)
+            existing = {f"{e.table}.{e.column}" for e in dictionary}
+            metrics = self._metrics(con, existing, plan)
+            charts = self._charts(con, existing)
         return GoldBuildInfo(
             built_at=dt.datetime.now(dt.UTC),
             published=published,
@@ -625,6 +629,7 @@ class GoldService:
             tests=results,
             metrics=metrics,
             dictionary=dictionary,
+            charts=charts,
         )
 
     def _register_calendar(self, con: duckdb.DuckDBPyConnection, dates: dict[str, str]) -> None:
@@ -755,6 +760,28 @@ class GoldService:
                 )
             )
         return values
+
+    def _charts(self, con: duckdb.DuckDBPyConnection, existing: set[str]) -> list[ChartData]:
+        """Every chart the model can answer. Empty ones are left out."""
+        charts: list[ChartData] = []
+        for chart in CHARTS:
+            if not chart.is_available(existing):
+                continue
+            sql = chart.sql()
+            rows = [row for row in self._rows(con, sql) if row[1] is not None]
+            if not rows:
+                continue
+            charts.append(
+                ChartData(
+                    id=chart.id,
+                    kind=chart.kind,
+                    money=chart.money,
+                    labels=[str(row[0]) for row in rows],
+                    values=[float(str(row[1])) for row in rows],
+                    sql=sql,
+                )
+            )
+        return charts
 
     def _dictionary(self, con: duckdb.DuckDBPyConnection, plan: _Plan) -> list[DictionaryEntry]:
         """Every column of the model and the columns of the files it comes from."""

@@ -5,6 +5,7 @@ import datetime as dt
 from pydantic import BaseModel, Field
 
 from dataguia.advisor.models import Relation
+from dataguia.modeling.charts import ChartData
 
 
 class GoldConfig(BaseModel):
@@ -99,6 +100,8 @@ class GoldBuildInfo(BaseModel):
     tests: list[QualityResult]
     metrics: list[MetricValue]
     dictionary: list[DictionaryEntry]
+    charts: list[ChartData] = []
+    """Older models were saved without charts."""
 
 
 class ModelStatus(BaseModel):

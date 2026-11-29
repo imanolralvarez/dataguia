@@ -502,3 +502,36 @@ def test_full_coverage_is_not_mentioned(container: Container) -> None:
     assert build is not None
     margin = next(m for m in build.metrics if m.id == "gross_margin")
     assert (margin.value, margin.coverage) == (4, None)
+
+
+# ---------------------------------------------------------------- charts
+
+
+def _chart(status: ModelStatus, name: str) -> dict[str, float]:
+    assert status.current is not None
+    chart = next(c for c in status.current.charts if c.id == name)
+    return dict(zip(chart.labels, chart.values, strict=True))
+
+
+def test_charts_come_with_the_model(container: Container) -> None:
+    _ready(container)
+    container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    status = container.gold.status("acme")
+    # Every chart adds up to the same net sales: one number, one meaning.
+    assert _chart(status, "sales_by_month") == {"2026-03": 12.5}
+    assert _metric(status, "net_sales") == 12.5
+    products = _chart(status, "top_products")
+    assert list(products)[0] == "Café"
+    assert products["Arroz 5 lb"] == 1.5
+    assert sum(products.values()) == 12.5
+    assert _chart(status, "sales_by_seller") == {"Rosa": 7.5, "Luis": 5.0}
+    chart = status.current.charts[0] if status.current else None
+    assert chart is not None and chart.sql.startswith("SELECT")
+
+
+def test_a_chart_needs_its_columns(container: Container) -> None:
+    _clean(container, "inventario.csv", STOCK.encode())
+    container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    status = container.gold.status("acme")
+    assert status.current is not None
+    assert {c.id for c in status.current.charts} <= {"stock_by_product"}
