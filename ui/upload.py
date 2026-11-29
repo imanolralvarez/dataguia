@@ -1,25 +1,33 @@
 """Step 1: drop the files. They are read as soon as they arrive."""
 
+from pathlib import Path
+
 import streamlit as st
-from streamlit.runtime.uploaded_file_manager import UploadedFile
 
 from dataguia.api.client import ApiClient, ApiError
 from steps import draw_header, go_to, link_to
-from texts import error_text, plain, t
+from texts import error_text, plain, t, table_name
 
 _ROUND = "upload_round"
 _ERRORS = "upload_errors"
+# A small grocery store, made up, so anyone can try the app without their own file.
+SAMPLE = Path(__file__).resolve().parent / "assets" / "ejemplo_abarroteria.xlsx"
+_STEPS = (
+    ("upload", ":material/upload_file:"),
+    ("review", ":material/fact_check:"),
+    ("numbers", ":material/monitoring:"),
+)
 
 
-def _read_files(client: ApiClient, company: str, files: list[UploadedFile]) -> list[str]:
+def _read_files(client: ApiClient, company: str, files: list[tuple[str, bytes]]) -> list[str]:
     """Upload every file and diagnose them. Return the errors, already translated."""
     errors: list[str] = []
     loaded = 0
     with st.status(t("upload.working"), expanded=True) as status:
-        for file in files:
-            name = plain(file.name)
+        for file_name, content in files:
+            name = plain(file_name)
             try:
-                result = client.upload(company, file.name, file.getvalue())
+                result = client.upload(company, file_name, content)
             except ApiError as error:
                 errors.append(f"{name}: {error_text(error)}")
             else:
@@ -33,6 +41,24 @@ def _read_files(client: ApiClient, company: str, files: list[UploadedFile]) -> l
     return errors
 
 
+def _finish(errors: list[str], round_number: int) -> None:
+    # A new key empties the widget, so the same files are never read twice.
+    st.session_state[_ROUND] = round_number + 1
+    st.session_state[_ERRORS] = errors
+    if errors:
+        st.rerun()
+    go_to("review")
+
+
+def _draw_how_it_works() -> None:
+    """The three steps, so a first visit knows what will happen."""
+    columns = st.columns(3)
+    for column, (step, icon) in zip(columns, _STEPS, strict=True):
+        with column.container(border=True):
+            st.markdown(f"{icon} **{t(f'upload.how_{step}_title')}**")
+            st.caption(t(f"upload.how_{step}"))
+
+
 def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
     """Draw the whole screen. Who already has numbers starts there."""
     if first_visit and client.model_status(company).current:
@@ -40,27 +66,31 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
     draw_header("upload")
     for error in st.session_state.pop(_ERRORS, []):
         st.error(error)
-    round_number = st.session_state.setdefault(_ROUND, 0)
-    st.write(t("upload.instructions"))
-    files = st.file_uploader(
-        t("upload.label"),
-        type=["xlsx", "csv", "json"],
-        accept_multiple_files=True,
-        key=f"files_{round_number}",
-    )
-    st.caption(t("upload.original_kept"))
-    if files:
-        errors = _read_files(client, company, files)
-        # A new key empties the widget, so the same files are never read twice.
-        st.session_state[_ROUND] = round_number + 1
-        st.session_state[_ERRORS] = errors
-        if errors:
-            st.rerun()
-        go_to("review")
     tables = client.list_tables(company)
     if not tables:
-        st.info(t("upload.empty"))
+        _draw_how_it_works()
+    round_number = st.session_state.setdefault(_ROUND, 0)
+    with st.container(border=True):
+        st.write(t("upload.instructions"))
+        files = st.file_uploader(
+            t("upload.label"),
+            type=["xlsx", "csv", "json"],
+            accept_multiple_files=True,
+            key=f"files_{round_number}",
+        )
+        st.caption(f":material/lock: {t('upload.private')}")
+    if files:
+        _finish(_read_files(client, company, [(f.name, f.getvalue()) for f in files]), round_number)
+    if not tables:
+        sample = st.container(horizontal=True, vertical_alignment="center")
+        sample.caption(t("upload.sample_help"))
+        clicked = sample.button(
+            t("upload.sample"), key="try_sample", icon=":material/storefront:", type="primary"
+        )
+        if clicked:
+            content = SAMPLE.read_bytes()
+            _finish(_read_files(client, company, [(SAMPLE.name, content)]), round_number)
         return
-    names = ", ".join(plain(table.name) for table in tables)
+    names = ", ".join(table_name(table.name) for table in tables)
     st.write(t("upload.have", names=names))
     link_to("review", t("upload.continue"))
