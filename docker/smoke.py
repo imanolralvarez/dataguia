@@ -121,6 +121,10 @@ def check_image(report: Report) -> None:
     secrets = [name for name in found if ".env" in name]
     report.check("no .env inside the image", ok=not secrets, detail=" ".join(secrets))
     report.check("no tests or docs inside the image", ok=not {"tests", "docs"} & set(found))
+    assets = set(_shell("ls /app/ui/assets").stdout.split())
+    needed = {"logo.svg", "icon.svg", "ejemplo_abarroteria.xlsx"}
+    missing = " ".join(sorted(needed - assets))
+    report.check("logo and sample data inside", ok=not missing, detail=missing)
     writes = _shell("touch /app/data/.w && rm /app/data/.w && ! touch /app/x 2>/dev/null")
     report.check("can write only in /app/data", ok=writes.returncode == 0)
 
