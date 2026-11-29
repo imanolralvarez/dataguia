@@ -5,7 +5,7 @@ import streamlit as st
 from dataguia.advisor import Advice, Recommendation, Relation
 from dataguia.api.client import ApiClient
 from explain import draw_explanation
-from texts import plain, t, table_name
+from texts import column_name, plain, t, table_name
 
 
 def _draw_relation(relation: Relation) -> None:
@@ -14,9 +14,9 @@ def _draw_relation(relation: Relation) -> None:
         st.write(
             t(
                 "advisor.relation",
-                left_column=plain(relation.left_column),
+                left_column=column_name(relation.left_table, relation.left_column),
                 left_table=left,
-                right_column=plain(relation.right_column),
+                right_column=column_name(relation.right_table, relation.right_column),
                 right_table=right,
             )
         )

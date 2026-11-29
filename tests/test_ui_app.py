@@ -342,6 +342,9 @@ def test_tables_go_by_the_name_the_owner_gave_them(api_url: str, fixtures_dir: P
     assert "abarroteria_realista" not in texts
     assert "Ventas" in texts
     assert "Inventario" in texts
+    # Columns too: as written in Excel, not our internal names.
+    assert "«Cód. Art.» de Ventas" in texts or r"«Cód\. Art\.» de Ventas" in texts
+    assert r"cod\_art" not in texts
 
 
 @pytest.mark.parametrize(

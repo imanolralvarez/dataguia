@@ -8,12 +8,14 @@ import streamlit as st
 
 from dataguia.api.client import ApiError
 from dataguia.i18n import get_translator
+from dataguia.storage.uploads import TableInfo
 from dataguia.validation import Finding, FixOption
 
 _MARKDOWN = re.compile(r"([\\`*_{}\[\]()<>#+\-.!|~$:&])")
 
 
 _LABELS = "_table_labels"
+_COLUMNS = "_column_labels"
 # Excel's own names say nothing about the table, so those keep the file's name.
 _GENERIC_SHEET = re.compile(r"^(hoja|sheet|tabla|table|libro|book)\s*\d*$", re.IGNORECASE)
 
@@ -76,9 +78,21 @@ def table_labels(tables: Iterable[tuple[str, str | None]]) -> dict[str, str]:
     }
 
 
-def remember_tables(tables: Iterable[tuple[str, str | None]]) -> None:
-    """Keep the names to show for this company's tables."""
-    st.session_state[_LABELS] = table_labels(tables)
+def remember_tables(tables: Iterable[TableInfo]) -> None:
+    """Keep the names to show for this company's tables and columns."""
+    tables = list(tables)
+    st.session_state[_LABELS] = table_labels((table.name, table.sheet) for table in tables)
+    st.session_state[_COLUMNS] = {
+        (table.name, column.technical): column.original
+        for table in tables
+        for column in table.columns
+        if column.original
+    }
+
+
+def column_name(table: str, column: str) -> str:
+    """A column as it is written in the owner's file, safe to render."""
+    return plain(st.session_state.get(_COLUMNS, {}).get((table, column), column))
 
 
 def table_name(name: str) -> str:

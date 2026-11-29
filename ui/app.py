@@ -134,7 +134,7 @@ def main() -> None:
     visited.add(company)
     if company:
         try:
-            remember_tables((table.name, table.sheet) for table in client.list_tables(company))
+            remember_tables(client.list_tables(company))
         except ApiError:
             remember_tables([])
     current.run()

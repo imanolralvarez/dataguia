@@ -4,7 +4,7 @@ import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.gold_models import RelationRequest, RelationStatus
-from texts import error_text, plain, t, table_name
+from texts import column_name, error_text, t, table_name
 
 
 def draw_relation(client: ApiClient, company: str, item: RelationStatus, key: str) -> None:
@@ -14,9 +14,9 @@ def draw_relation(client: ApiClient, company: str, item: RelationStatus, key: st
     st.write(
         t(
             "advisor.relation",
-            left_column=plain(relation.left_column),
+            left_column=column_name(relation.left_table, relation.left_column),
             left_table=left,
-            right_column=plain(relation.right_column),
+            right_column=column_name(relation.right_table, relation.right_column),
             right_table=right,
         )
     )
