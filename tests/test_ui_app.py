@@ -1,5 +1,6 @@
 """Tests of the Streamlit page, run headless against the real API."""
 
+import datetime as dt
 import socket
 import threading
 import time
@@ -288,6 +289,30 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     _run(app)
     assert _title(app, "numbers", 3, Locale.EN)
     assert _t("metrics.net_sales.name", Locale.EN) in {m.label for m in app.metric}
+
+
+def test_the_log_is_in_the_business_hour_and_in_words(
+    api_url: str, fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)
+    evening = dt.datetime(2026, 11, 29, 4, 30, tzinfo=dt.UTC)
+    original = ApiClient.list_audit
+
+    def at_evening(self: ApiClient, company: str) -> list[Any]:
+        return [
+            entry.model_copy(update={"created_at": evening}) for entry in original(self, company)
+        ]
+
+    monkeypatch.setattr(ApiClient, "list_audit", at_evening)
+    table = _open_page("audit").dataframe[0].value
+    row = table.iloc[0]
+    # 04:30 in UTC is 23:30 of the day before in Panama.
+    assert row[_t("audit_view.when")] == "28/11/2026 23:30"
+    detail = row[_t("audit_view.detail")]
+    assert detail.startswith(f"{_t('audit_keys.file')}: ventas.csv")
+    assert f"{_t('audit_keys.rows')}: " in detail
+    assert "{" not in detail and "'" not in detail
 
 
 def _scrolls_up(app: AppTest) -> bool:

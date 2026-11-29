@@ -19,9 +19,41 @@ def t(key: str, **params: object) -> str:
 def provider_name(code: str | None) -> str:
     """Name of an AI provider. One without a text is shown as it is, escaped."""
     key = f"ai_providers.{code}"
-    if key in get_translator().catalogs[st.session_state.locale]:
+    if _has_text(key):
         return t(key)
     return plain(code or "")
+
+
+# Already shown in the SQL column.
+_AUDIT_HIDDEN = frozenset({"proposed_sql", "sql"})
+_AUDIT_MAX_CHARS = 300
+
+
+def _has_text(key: str) -> bool:
+    return key in get_translator().catalogs[st.session_state.locale]
+
+
+def _audit_value(value: object) -> str:
+    if isinstance(value, bool):
+        return t("audit_keys.yes") if value else t("audit_keys.no")
+    if isinstance(value, dict):
+        return ", ".join(f"{name} {_audit_value(item)}" for name, item in value.items())
+    if isinstance(value, list | tuple):
+        return ", ".join(_audit_value(item) for item in value)
+    return str(value)
+
+
+def audit_detail(detail: dict[str, object]) -> str:
+    """One log entry in words, for a table cell (not markdown, so nothing to escape)."""
+    parts = []
+    for key, value in detail.items():
+        if key in _AUDIT_HIDDEN or value in (None, "", [], {}):
+            continue
+        label_key = f"audit_keys.{key}"
+        label = t(label_key) if _has_text(label_key) else key.replace("_", " ")
+        parts.append(f"{label}: {_audit_value(value)}")
+    text = " · ".join(parts)
+    return text if len(text) <= _AUDIT_MAX_CHARS else text[: _AUDIT_MAX_CHARS - 1] + "…"
 
 
 def plain(text: object) -> str:

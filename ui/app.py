@@ -12,11 +12,12 @@ import streamlit as st
 import steps
 from advisor import draw_advisor
 from dataguia.api.client import ApiClient, ApiError
+from dataguia.regional import local_time
 from dataguia.settings import Locale, get_settings
 from model import draw_numbers
 from review import draw_review
 from tables import draw_tables
-from texts import error_text, plain, t
+from texts import audit_detail, error_text, plain, t
 from upload import draw_upload
 
 DEFAULT_COMPANY = "mi-empresa"
@@ -48,12 +49,15 @@ def draw_audit(client: ApiClient, company: str) -> None:
     st.title(t("audit_view.title"))
     st.write(t("audit_view.explanation"))
     entries = client.list_audit(company)
+    zone = settings.validation.timezone
     st.dataframe(
         {
-            t("audit_view.when"): [e.created_at for e in entries],
+            t("audit_view.when"): [
+                local_time(e.created_at, zone).strftime("%d/%m/%Y %H:%M") for e in entries
+            ],
             t("audit_view.who"): [e.user for e in entries],
             t("audit_view.what"): [t(f"audit.{e.action}") for e in entries],
-            t("audit_view.detail"): [str(e.detail) for e in entries],
+            t("audit_view.detail"): [audit_detail(e.detail) for e in entries],
             "SQL": [e.sql for e in entries],
         },
         hide_index=True,
