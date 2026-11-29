@@ -290,6 +290,22 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     assert _t("metrics.net_sales.name", Locale.EN) in {m.label for m in app.metric}
 
 
+def _scrolls_up(app: AppTest) -> bool:
+    return any(
+        getattr(node, "type", "") == "html" and "scrollTo(0, 0)" in str(node.proto)
+        for node in app.main
+    )
+
+
+def test_a_new_screen_starts_at_its_top(api_url: str) -> None:
+    """Streamlit keeps the scroll of the screen before, which hid the net sales."""
+    app = _run()
+    assert _scrolls_up(app)
+    _choose_language(app, Locale.ES)
+    assert not _scrolls_up(_run(app))
+    assert _scrolls_up(_open_page("numbers", app))
+
+
 def test_review_is_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
     ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)

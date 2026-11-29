@@ -123,6 +123,7 @@ def main() -> None:
     with st.sidebar:
         steps.draw_menu()
     steps.draw_steps()
+    steps.start_at_top(current.url_path)
     if client.health() is None:
         st.error(t("health.api_down", url=settings.api_base_url))
         return

@@ -6,6 +6,14 @@ from texts import t
 
 STEPS = ("upload", "review", "numbers")
 _PAGES = "_pages"
+_LAST_PAGE = "_last_page"
+# Streamlit keeps the scroll of the screen before. A fixed script, with no data in it.
+SCROLL_UP = (
+    "<script>"
+    "const main = document.querySelector('.stMain');"
+    "if (main) { main.scrollTo(0, 0); }"
+    "</script>"
+)
 
 
 def register(pages: dict[str, st.Page]) -> None:
@@ -28,6 +36,15 @@ def draw_steps() -> None:
     links = st.container(horizontal=True)
     for index, name in enumerate(STEPS, start=1):
         links.page_link(st.session_state[_PAGES][name], label=f"{index}. {t(f'steps.{name}')}")
+
+
+def start_at_top(page: str) -> bool:
+    """A screen just opened starts at its top, where its title is. Says if it scrolled."""
+    if st.session_state.get(_LAST_PAGE) == page:
+        return False
+    st.session_state[_LAST_PAGE] = page
+    st.html(SCROLL_UP, unsafe_allow_javascript=True)
+    return True
 
 
 def draw_menu() -> None:
