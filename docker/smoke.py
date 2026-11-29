@@ -61,7 +61,7 @@ class Report:
     def check(self, name: str, *, ok: bool, detail: str = "", optional: bool = False) -> bool:
         self.lines.append((name, ok, optional, detail))
         mark = "OK  " if ok else ("SKIP" if optional else "FAIL")
-        print(f"[{mark}] {name}" + (f" — {detail}" if detail else ""), flush=True)
+        print(f"[{mark}] {name}" + (f" - {detail}" if detail else ""), flush=True)
         return ok
 
     @property
@@ -145,6 +145,8 @@ def check_network(report: Report, *, ollama: bool) -> None:
 def check_flow(report: Report) -> None:
     """The real interface code, against the API in Docker: upload to numbers."""
     os.environ["DATAGUIA_API_BASE_URL"] = API_URL
+    # Running the interface outside "streamlit run" warns on every click; it's expected.
+    os.environ.setdefault("STREAMLIT_LOGGER_LEVEL", "error")
     # Imported here: they are only needed once Docker is up.
     from streamlit.testing.v1 import AppTest
     from streamlit.util import calc_hash
