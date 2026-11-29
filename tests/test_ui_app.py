@@ -296,7 +296,11 @@ def test_the_log_is_in_the_business_hour_and_in_words(
     api_url: str, fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
-    ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)
+    client = ApiClient(api_url)
+    table_id = client.upload("mi-empresa", "ventas.csv", content).tables[0].id
+    cards = client.diagnose("mi-empresa", table_id).cards
+    card = next(c for c in cards if c.finding.default_option)
+    client.decide("mi-empresa", table_id, card.finding.id, DecisionRequest(action=Action.ACCEPT))
     evening = dt.datetime(2026, 11, 29, 4, 30, tzinfo=dt.UTC)
     original = ApiClient.list_audit
 
@@ -314,6 +318,10 @@ def test_the_log_is_in_the_business_hour_and_in_words(
     assert detail.startswith(f"{_t('audit_keys.file')}: ventas.csv")
     assert f"{_t('audit_keys.rows')}: " in detail
     assert "{" not in detail and "'" not in detail
+    decisions = [d for d in table[_t("audit_view.detail")] if _t("audit_keys.finding") in d]
+    assert decisions
+    assert all(f": {card.finding.code}" not in d for d in decisions)
+    assert all(_t(f"rule_names.{card.finding.code}") in d for d in decisions)
 
 
 def _scrolls_up(app: AppTest) -> bool:

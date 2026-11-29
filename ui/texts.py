@@ -52,6 +52,19 @@ def _audit_value(value: object) -> str:
     return str(value)
 
 
+# Codes in the log that have a name for people.
+_AUDIT_CODES = {"finding": "rule_names", "option": "fixes"}
+_AUDIT_TABLES = frozenset({"table", "left_table", "right_table"})
+
+
+def _audit_text(key: str, value: object) -> str:
+    if key in _AUDIT_TABLES and isinstance(value, str):
+        return str(st.session_state.get(_LABELS, {}).get(value, value))
+    if key in _AUDIT_CODES and isinstance(value, str) and _has_text(f"{_AUDIT_CODES[key]}.{value}"):
+        return t(f"{_AUDIT_CODES[key]}.{value}")
+    return _audit_value(value)
+
+
 def audit_detail(detail: dict[str, object]) -> str:
     """One log entry in words, for a table cell (not markdown, so nothing to escape)."""
     parts = []
@@ -60,7 +73,7 @@ def audit_detail(detail: dict[str, object]) -> str:
             continue
         label_key = f"audit_keys.{key}"
         label = t(label_key) if _has_text(label_key) else key.replace("_", " ")
-        parts.append(f"{label}: {_audit_value(value)}")
+        parts.append(f"{label}: {_audit_text(key, value)}")
     text = " · ".join(parts)
     return text if len(text) <= _AUDIT_MAX_CHARS else text[: _AUDIT_MAX_CHARS - 1] + "…"
 
