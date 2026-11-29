@@ -121,7 +121,6 @@ Cada bloque termina con tests, commit y algo que se puede probar.
 | Seguir en Streamlit o pasar a React | Streamlit ahora; decidir con la medición | Bloque 2 si se elige React |
 | Proveedor y clave de la API externa | Esperar; Ollama alcanza | Parte del bloque 6 |
 | Dependencia `pytest-xdist` | Sí: la suite tarda 7 minutos | Nada |
-| ¿Ollama en Docker (`host.docker.internal`) cuenta como local? | Ver `decisions/0006` | Usar la IA desde Docker sin `allow_remote` |
 
 ## Reglas para gastar menos tokens
 

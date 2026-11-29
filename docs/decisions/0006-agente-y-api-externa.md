@@ -41,7 +41,7 @@ Medición con `qwen2.5:7b` (2026-11-25): 7 casos y 26 preguntas, con trampas. Cu
 
 Resultado del 2026-11-28, con Docker Desktop: 17 de 17 revisiones bien. Usuario sin privilegios (uid 10001), sin `.env`, tests ni documentos en la imagen, y solo escribe en `/app/data`. De subir a los números hubo 5 acciones y B/. 2,092.20; deshacer, aplicar otra vez y reiniciar conservan números y bitácora. La API llega a Ollama en `host.docker.internal`. Aplicar tarda 12 s en Docker (5.8 s fuera); la primera construcción, 4 min.
 
-**Pendiente de decidir:** dentro de Docker, Ollama está en `host.docker.internal`, que hoy no cuenta como «esta computadora». Por eso exige `allow_remote=true` y oculta siempre los datos personales. Es lo más seguro; tratarlo como local sería más cómodo, pero ese nombre podría apuntar a otra máquina si alguien cambia la red de Docker.
+**Decidido el 2026-11-28 (Imanol): se deja como está.** Dentro de Docker, Ollama está en `host.docker.internal`, que no cuenta como «esta computadora». Por eso exige `allow_remote=true` y oculta siempre los datos personales. Tratarlo como local sería más cómodo, pero ese nombre podría apuntar a otra máquina si alguien cambia la red de Docker.
 
 ## Límites conocidos
 
