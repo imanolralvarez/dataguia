@@ -14,6 +14,7 @@ from streamlit.runtime.scriptrunner_utils.exceptions import ScriptControlExcepti
 
 import steps
 from advisor import draw_advisor
+from dataguia import __version__
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.regional import local_time
 from dataguia.settings import Locale, get_settings
@@ -25,6 +26,7 @@ from upload import draw_upload
 
 logger = logging.getLogger("dataguia.ui")
 DEFAULT_COMPANY = "mi-empresa"
+REPOSITORY = "https://github.com/imanolralvarez/dataguia"
 ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.svg"
 ICON = ASSETS / "icon.svg"
@@ -80,6 +82,17 @@ def draw_audit(client: ApiClient, company: str) -> None:
         mime="application/sql",
         on_click="ignore",
     )
+
+
+def draw_footer() -> None:
+    """Version, license and where the code is: who made the app and how to check it."""
+    st.divider()
+    # Only true while no AI outside this computer is turned on.
+    if settings.llm.is_local:
+        st.caption(f":material/lock: {t('footer.private')}")
+    else:
+        st.caption(f":material/cloud: {t('footer.remote_ai')}")
+    st.caption(t("footer.version", version=__version__, url=REPOSITORY))
 
 
 def _page(path: str, title: str, draw: Callable[[], None], default: bool = False) -> st.Page:
@@ -145,6 +158,7 @@ def main() -> None:
     current = st.navigation(list(pages.values()), position="hidden")
     with st.sidebar:
         steps.draw_menu()
+        draw_footer()
     steps.draw_steps()
     steps.start_at_top(current.url_path)
     if client.health() is None:

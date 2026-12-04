@@ -834,5 +834,10 @@
     "10": "oct",
     "11": "nov",
     "12": "dic"
+  },
+  "footer": {
+    "private": "Tus datos se quedan en esta computadora.",
+    "version": "DataGuía {version} · código abierto (MIT) · [ver el código]({url})",
+    "remote_ai": "La IA externa está encendida: lo que se le manda va con los datos personales ocultos."
   }
 }

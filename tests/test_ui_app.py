@@ -706,3 +706,15 @@ def test_a_link_can_choose_the_language(api_url: str) -> None:
     other.query_params["lang"] = "xx"
     other.run(timeout=TIMEOUT)
     assert other.session_state.locale == "es"
+
+
+def test_the_footer_says_where_the_data_goes(api_url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    texts = " ".join(c.value for c in _run().sidebar.caption)
+    assert _t("footer.private") in texts
+    assert "github.com/imanolralvarez/dataguia" in texts
+    monkeypatch.setenv("DATAGUIA_LLM__PROVIDER", "anthropic")
+    monkeypatch.setenv("DATAGUIA_LLM__ALLOW_REMOTE", "true")
+    get_settings.cache_clear()
+    texts = " ".join(c.value for c in _run().sidebar.caption)
+    assert _t("footer.private") not in texts
+    assert _t("footer.remote_ai") in texts

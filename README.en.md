@@ -48,7 +48,7 @@ Safe fixes are accepted with one button. Doubtful ones are asked one at a time, 
 
 ### 3. See your numbers
 
-Net sales, returns, average ticket, margin and stock, with charts of sales by month, products, stock and sellers. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Download it as CSV to open in Excel.
+Net sales, returns, average ticket, margin and stock, with charts of sales by month, products, stock and sellers. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Everything downloads as an Excel report, with its charts ([sample](ejemplos/reporte_de_ejemplo.xlsx)).
 
 ## Why you can trust the numbers
 

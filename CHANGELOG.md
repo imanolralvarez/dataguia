@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [0.3.0] · 2026-12-03
+
+### Nuevo
+
+- **Reporte en Excel** con resumen, una hoja y una gráfica de Excel por cada gráfica, calidad, diccionario y fórmulas. Reemplaza la descarga en CSV.
+- **Venta neta contra el mes anterior** en la tarjeta («−26 % vs feb 2026»), y meses por nombre en las gráficas.
+- **Dos negocios de ejemplo más** en `ejemplos/`: una ferretería y una farmacia, con el script que los crea y un reporte de muestra.
+- **Pie de la app** con la versión, la licencia, el enlace al código y adónde van tus datos.
+- **API documentada** en `/docs`, con descripción, licencia y cada sección explicada.
+- «Cajero», «cajera» y «cashier» cuentan como vendedor.
+- Dependabot, análisis de seguridad con CodeQL y código de conducta.
+
+### Seguridad
+
+- Un texto del archivo que empieza con `=` (por ejemplo `=HYPERLINK(...)`) nunca se vuelve fórmula en el reporte de Excel.
+
 ## [0.2.0] · 2026-11-29
 
 La fase 2 completa, con cara de producto.

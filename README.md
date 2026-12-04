@@ -48,7 +48,7 @@ Lo seguro se acepta con un botón. Lo dudoso se pregunta una cosa a la vez, con 
 
 ### 3. Mira tus números
 
-Venta neta, devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, existencias y vendedores. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Se descarga en CSV para abrirlo en Excel.
+Venta neta, devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, existencias y vendedores. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Todo se descarga como un reporte de Excel, con sus gráficas ([ejemplo](ejemplos/reporte_de_ejemplo.xlsx)).
 
 ## Por qué puedes confiar en los números
 
