@@ -165,7 +165,9 @@
     "question": "Question",
     "recommendation": "Recommendation",
     "yes": "yes",
-    "no": "no"
+    "no": "no",
+    "target": "Destination",
+    "schema": "Schema"
   },
   "audit_decisions": {
     "accept": "accepted",
@@ -200,7 +202,8 @@
     "agent_failed": "The AI help failed",
     "ai_called": "An external AI was asked",
     "ai_answered": "An external AI answered",
-    "backup_made": "A backup was downloaded"
+    "backup_made": "A backup was downloaded",
+    "warehouse_published": "The model was sent to your database"
   },
   "severity": {
     "critical": "Very important",
@@ -424,7 +427,10 @@
     "ai_rejected": "The AI service didn't accept the request. Check that the model is spelled right and the account has credit.",
     "ai_refused": "The model declined to answer. The rest of the app keeps working.",
     "ai_daily_limit": "You reached today's limit of AI calls. You can change it in the settings.",
-    "unexpected_detail": "Technical detail (for whoever helps you)"
+    "unexpected_detail": "Technical detail (for whoever helps you)",
+    "warehouse_not_configured": "There is no database to send the model to yet. Ask for DATAGUIA_WAREHOUSE_URL to be set.",
+    "warehouse_unreachable": "We couldn't connect to your database. Check that it is on and that the address, user and password are right.",
+    "warehouse_rejected": "Your database didn't accept the model. Check that the user can create schemas and tables. Nothing was changed."
   },
   "rule_names": {
     "type_conversion": "column type",
@@ -866,6 +872,14 @@
     "powerbi_title": "Use your data in Power BI or Excel",
     "powerbi_steps": "1. Download the backup and unzip it.\n2. **Power BI:** *Get data* → *Parquet* (or *Folder*) and pick the files in the `modelo` folder. Parquet keeps the types: dates, numbers and text.\n3. **Excel:** open the `.csv` files in `modelo` or `tablas_limpias`.\n4. Tables already connect through their keys: `fact_sales.product_key` with `dim_product.product_key`, and likewise for customer, seller and date.",
     "where_title": "Where it is kept",
-    "where": "- **On this computer.** Each company has its own database (DuckDB) and folder, kept apart from the others. There are no password-protected accounts yet: whoever uses this computer can open any company.\n- **Nothing goes to the internet**, unless you turn on the external AI, and then personal data is hidden.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside your computer too, download the backup and store it wherever you prefer."
+    "where": "- **On this computer.** Each company has its own database (DuckDB) and folder, kept apart from the others. There are no password-protected accounts yet: whoever uses this computer can open any company.\n- **Nothing goes to the internet**, unless you turn on the external AI, and then personal data is hidden.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside your computer too, download the backup and store it wherever you prefer.",
+    "warehouse_title": "Your database",
+    "warehouse_none": "You can send the model to your business's database (Postgres), so Power BI, Excel or your system always read it up to date. It isn't set up yet.",
+    "warehouse_how_title": "How to connect it",
+    "warehouse_how": "1. You need a Postgres: your provider's, one in the cloud or the one DataGuía brings with Docker (`docker compose --profile postgres up`).\n2. In the `.env` file set the address:\n   `DATAGUIA_WAREHOUSE_URL=postgresql+psycopg://user:password@server:5432/database`\n3. Restart the app. The password is never shown nor written to the log.\n\nEach company goes in its own schema (`dataguia_<company>`), and each send fully replaces the previous one.",
+    "warehouse_ready": "The model is sent to **{target}**, in the schema `{schema}`. Each send fully replaces the previous one, with no repeated rows.",
+    "warehouse_send": "Send the model to your database",
+    "warehouse_sending": "Sending the model…",
+    "warehouse_done": "Done: {tables} {tables:table|tables} with {rows} rows were sent. It was recorded in the audit log."
   }
 }

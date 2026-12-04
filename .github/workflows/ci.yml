@@ -42,6 +42,40 @@ jobs:
       - name: Known vulnerabilities in dependencies (pip-audit)
         run: uv run pip-audit --skip-editable
 
+  postgres:
+    name: Postgres (metadata and business database)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dataguia
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: dataguia
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dataguia -d dataguia"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATAGUIA_TEST_POSTGRES_URL: postgresql+psycopg://dataguia:ci-only-password@localhost:5432/dataguia
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.9"
+          enable-cache: true
+
+      - name: Install Python and dependencies
+        run: uv sync --locked
+
+      - name: Tests against a real Postgres
+        run: uv run pytest tests/storage/test_postgres.py -q --no-cov -rs
+
   docker:
     name: Docker smoke test
     runs-on: ubuntu-latest

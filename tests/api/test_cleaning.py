@@ -175,6 +175,8 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("GET", f"{company}/audit"),
         ("GET", f"{company}/audit.sql"),
         ("GET", f"{company}/backup.zip"),
+        ("GET", f"{company}/warehouse"),
+        ("POST", f"{company}/warehouse"),
     }
 
 
@@ -192,3 +194,11 @@ def test_the_backup_is_a_zip_of_one_company(client: TestClient) -> None:
     assert "originales/v.csv" in names
     other = zipfile.ZipFile(io.BytesIO(client.get("/companies/otra/backup.zip").content))
     assert not [n for n in other.namelist() if n.startswith("originales/")]
+
+
+def test_without_a_business_database_sending_says_so(client: TestClient) -> None:
+    status = client.get("/companies/acme/warehouse").json()
+    assert status == {"configured": False, "target": None, "schema_name": "dataguia_acme"}
+    response = client.post("/companies/acme/warehouse")
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "warehouse_not_configured"

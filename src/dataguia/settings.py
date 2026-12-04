@@ -8,7 +8,7 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from dataguia.advisor.models import AdvisorConfig
@@ -70,10 +70,22 @@ class Settings(BaseSettings):
         description="URL the Streamlit UI uses to reach the API.",
     )
     log_level: str = "INFO"
-    metadata_url: str | None = Field(
+    metadata_url: SecretStr | None = Field(
         default=None,
-        description="SQLAlchemy URL. Defaults to a SQLite file inside data_dir.",
+        description="SQLAlchemy URL (it may carry a password). Defaults to SQLite in data_dir.",
     )
+    warehouse_url: SecretStr | None = Field(
+        default=None,
+        description="The business's own Postgres, where the model can be sent. Optional.",
+    )
+
+    @field_validator("warehouse_url")
+    @classmethod
+    def _only_postgres(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and not value.get_secret_value().startswith("postgresql"):
+            raise ValueError("the model can only be sent to Postgres")
+        return value
+
     max_upload_mb: int = Field(default=25, gt=0, description="Size limit per file.")
     max_company_mb: int = Field(default=500, gt=0, description="Storage limit per company.")
     ingestion: IngestionLimits = IngestionLimits()

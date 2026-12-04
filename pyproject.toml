@@ -17,6 +17,7 @@ dependencies = [
     "openpyxl>=3.1.5",
     "plotly>=7.1.0",
     "polars>=2.1.0",
+    "psycopg[binary]>=3.2",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "sqlalchemy>=2.1.9",

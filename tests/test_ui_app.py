@@ -728,3 +728,5 @@ def test_your_data_offers_the_full_backup(api_url: str, fixtures_dir: Path) -> N
     assert any(_t("data_page.download") in str(e.proto) for e in app.get("download_button"))
     labels = {m.label for m in app.metric}
     assert {_t("data_page.files"), _t("data_page.tables"), _t("data_page.rows")} <= labels
+    # Without a business database, it explains how to connect one.
+    assert any(_t("data_page.warehouse_none") in m.value for m in app.markdown)

@@ -47,5 +47,30 @@ services:
       api:
         condition: service_healthy
 
+  # Optional: a Postgres for the app's metadata and for your model.
+  #   docker compose --profile postgres up --build
+  # and in .env:
+  #   DATAGUIA_METADATA_URL=postgresql+psycopg://dataguia:${POSTGRES_PASSWORD}@postgres:5432/dataguia
+  #   DATAGUIA_WAREHOUSE_URL=postgresql+psycopg://dataguia:${POSTGRES_PASSWORD}@postgres:5432/dataguia
+  postgres:
+    image: postgres:17-alpine
+    profiles: [postgres]
+    environment:
+      POSTGRES_USER: dataguia
+      POSTGRES_DB: dataguia
+      # Set POSTGRES_PASSWORD in .env: without it Postgres refuses to start.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dataguia-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dataguia -d dataguia"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
 volumes:
   dataguia-data:
+  dataguia-postgres:

@@ -29,6 +29,7 @@ from dataguia.modeling.gold_models import ModelStatus, RelationRequest
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 from dataguia.settings import Locale
 from dataguia.storage.uploads import TableInfo, UploadResult
+from dataguia.storage.warehouse import PublishResult, WarehouseStatus
 
 DEFAULT_TIMEOUT_SECONDS = 5.0
 # Reading and diagnosing a large file takes longer than a health check.
@@ -254,6 +255,14 @@ class ApiClient:
     def list_audit(self, company: str) -> list[AuditRecord]:
         """Return the audit log."""
         return self._get(list[AuditRecord], "GET", company, "audit")
+
+    def warehouse(self, company: str) -> WarehouseStatus:
+        """Return whether the model can be sent to the business database."""
+        return self._get(WarehouseStatus, "GET", company, "warehouse")
+
+    def publish_warehouse(self, company: str) -> PublishResult:
+        """Send the model to the business database."""
+        return self._get(PublishResult, "POST", company, "warehouse")
 
     def backup(self, company: str) -> bytes:
         """Return the whole company as a zip."""

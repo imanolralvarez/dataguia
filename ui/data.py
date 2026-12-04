@@ -2,10 +2,10 @@
 
 import streamlit as st
 
-from dataguia.api.client import ApiClient
+from dataguia.api.client import ApiClient, ApiError
 from dataguia.regional import local_day
 from dataguia.settings import get_settings
-from texts import t
+from texts import error_text, plain, t
 
 
 def draw_data(client: ApiClient, company: str) -> None:
@@ -37,7 +37,42 @@ def draw_data(client: ApiClient, company: str) -> None:
         )
         st.caption(t("data_page.backup_contents"))
 
+    _draw_warehouse(client, company)
+
     with st.expander(f":material/bar_chart: {t('data_page.powerbi_title')}"):
         st.markdown(t("data_page.powerbi_steps"))
     with st.expander(f":material/lock: {t('data_page.where_title')}"):
         st.markdown(t("data_page.where"))
+
+
+def _draw_warehouse(client: ApiClient, company: str) -> None:
+    """Send the model to the business's own database, if there is one."""
+    status = client.warehouse(company)
+    with st.container(border=True):
+        st.markdown(f":material/database: **{t('data_page.warehouse_title')}**")
+        if not status.configured:
+            st.write(t("data_page.warehouse_none"))
+            with st.expander(t("data_page.warehouse_how_title")):
+                st.markdown(t("data_page.warehouse_how"))
+            return
+        st.write(
+            t(
+                "data_page.warehouse_ready",
+                target=plain(status.target or ""),
+                schema=plain(status.schema_name),
+            )
+        )
+        if not client.model_status(company).current:
+            st.info(t("numbers.none"))
+            return
+        if st.button(t("data_page.warehouse_send"), key="send_warehouse", icon=":material/upload:"):
+            try:
+                with st.spinner(t("data_page.warehouse_sending")):
+                    result = client.publish_warehouse(company)
+            except ApiError as error:
+                st.error(error_text(error))
+            else:
+                rows = sum(result.tables.values())
+                st.success(
+                    t("data_page.warehouse_done", tables=len(result.tables), rows=f"{rows:,}")
+                )

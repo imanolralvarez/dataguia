@@ -13,6 +13,7 @@ from dataguia.modeling.decisions import (
     TableDecision,
 )
 from dataguia.regional import local_day
+from dataguia.storage.warehouse import PublishResult, WarehouseStatus, schema_for
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["cleaning"])
 
@@ -90,6 +91,21 @@ def download_backup(company_id: CompanyDep, container: ContainerDep) -> Response
         media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="DataGuia-{company_id}-{day}.zip"'},
     )
+
+
+@router.get("/warehouse")
+def warehouse_status(company_id: CompanyDep, container: ContainerDep) -> WarehouseStatus:
+    """Whether there is a business database to send the model to, and where."""
+    target = container.warehouse.target
+    return WarehouseStatus(
+        configured=target is not None, target=target, schema_name=schema_for(company_id)
+    )
+
+
+@router.post("/warehouse")
+def publish_to_warehouse(company_id: CompanyDep, container: ContainerDep) -> PublishResult:
+    """Send the star model to the business database, replacing the previous copy."""
+    return container.warehouse.publish(company_id, LOCAL_USER)
 
 
 @router.get("/audit.sql")

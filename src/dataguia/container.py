@@ -19,6 +19,7 @@ from dataguia.sql_guard import SqlGuard
 from dataguia.storage.backup import BackupService
 from dataguia.storage.metadata import create_metadata_engine
 from dataguia.storage.uploads import UploadService
+from dataguia.storage.warehouse import WarehouseService
 from dataguia.storage.workspace import Workspace
 
 
@@ -32,7 +33,8 @@ class Container:
     @cached_property
     def sessions(self) -> sessionmaker[Session]:
         """Factory of metadata sessions."""
-        url = self.settings.metadata_url
+        secret = self.settings.metadata_url
+        url = secret.get_secret_value() if secret else None
         if url is None:
             self.settings.data_dir.mkdir(parents=True, exist_ok=True)
             url = f"sqlite:///{(self.settings.data_dir / 'metadata.sqlite3').as_posix()}"
@@ -125,6 +127,13 @@ class Container:
     def review(self) -> ReviewService:
         """Review of every table and single apply."""
         return ReviewService(self.uploads, self.cleaning, self.gold, self.snapshots)
+
+    @cached_property
+    def warehouse(self) -> WarehouseService:
+        """The business's own database, if there is one."""
+        return WarehouseService(
+            self.settings.warehouse_url, self.sessions, self.audit, self.workspace
+        )
 
     @cached_property
     def backup(self) -> BackupService:
