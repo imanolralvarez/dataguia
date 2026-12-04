@@ -89,6 +89,7 @@ class FindingCode(StrEnum):
     NUMBER_MIXED_FORMAT = "number_mixed_format"
     NUMBER_NEGATIVE = "number_negative"
     NUMBER_OUTLIER = "number_outlier"
+    RETURNS_FOUND = "returns_found"
     NUMBER_ZERO = "number_zero"
     TEXT_WHITESPACE = "text_whitespace"
     TEXT_VARIANTS = "text_variants"

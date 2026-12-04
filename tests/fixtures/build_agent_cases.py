@@ -38,7 +38,7 @@ ABARROTERIA = [
     {"problem": "text_similar", "good": ["ask_user", "leave"]},
     {"problem": "number_outlier", "good": ["ask_user", "leave"]},
     {"problem": "date_future", "good": ["ask_user"]},
-    {"problem": "number_negative", "good": ["leave", "ask_user"]},
+    # The return (quantity and total below zero) is recognized: it isn't a question.
     {"problem": "negative_stock", "good": ["ask_user"]},
 ]
 
@@ -50,7 +50,6 @@ CASES = [
         "locale": "es",
         "files": ["mezcla.csv"],
         "expected": [
-            {"problem": "number_negative", "good": ["leave", "ask_user"]},
             {"problem": "coherence_total", "good": ["recompute_total"]},
             {"problem": "number_outlier", "good": ["ask_user", "leave"]},
         ],
@@ -80,7 +79,7 @@ CASES = [
         "name": "ordenes_en_el_encabezado",
         "locale": "es",
         "files": ["ordenes.csv"],
-        "expected": [{"problem": "number_negative", "good": ["leave", "ask_user"]}],
+        "expected": [{"problem": "number_negative", "good": ["make_positive", "ask_user"]}],
     },
 ]
 
@@ -93,7 +92,8 @@ def main() -> None:
         "mezcla.csv": _sales(60, RETURN + WRONG_TOTAL, HEADER),
         "signo.csv": _sales(60, SIGN_TYPO, HEADER),
         "ambiguas.csv": _sales(60, [], HEADER, months="short"),
-        "ordenes.csv": _sales(60, RETURN, ORDERS),
+        # A sign typed wrong: the header tells the model to always remove signs.
+        "ordenes.csv": _sales(60, SIGN_TYPO, ORDERS),
         "otro_inventario.csv": "SKU,Producto,Existencias\nA001,Arroz,10\n"
         + "".join(f"B{n:03d},Otro {n},5\n" for n in range(8)),
         "cases.json": json.dumps(CASES, ensure_ascii=False, indent=1) + "\n",

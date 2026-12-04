@@ -381,6 +381,11 @@
       "title": "There are total rows mixed with your data",
       "message": "{affected} {affected:row is a subtotal or total|rows are subtotals or totals}, not data.",
       "why": "If you add up the column, those rows are counted again and the result is much higher."
+    },
+    "returns_found": {
+      "title": "{column}: returns found",
+      "message": "{affected} {affected:row has|rows have} quantity and total below zero: {affected:it is a return|they are returns}. They are taken out of net sales and shown apart, in “Returns”.",
+      "why": "There is nothing to fix. If one isn't a return, correct it in your file."
     }
   },
   "errors": {
@@ -436,10 +441,10 @@
     "delete_not_confirmed": "To delete, type the company's name exactly as it appears."
   },
   "rule_names": {
-    "type_conversion": "column type",
+    "type_conversion": "dates and numbers",
     "type_mismatch": "content different from its name",
     "type_unclear": "unclear type",
-    "date_conversion": "column type",
+    "date_conversion": "dates",
     "date_mixed_formats": "dates written in several ways",
     "date_excel_serial": "numbers instead of dates",
     "date_impossible": "dates that don't exist",
@@ -461,7 +466,8 @@
     "coherence_total": "totals that don't match",
     "coherence_dates": "dates in the wrong order",
     "negative_stock": "negative stock",
-    "total_rows": "total rows"
+    "total_rows": "total rows",
+    "returns_found": "returns"
   },
   "advisor": {
     "title": "Advisor",
@@ -742,7 +748,7 @@
     "use_catalog": "Use the name from the list",
     "drop_duplicates": "Keep only the first of each repeated row",
     "clear": "Leave those cells empty",
-    "convert": "Convert to its type",
+    "convert": "Read dates and numbers properly",
     "day_first": "Read dates with the day first",
     "month_first": "Read dates with the month first",
     "point": "Read the point as decimal",

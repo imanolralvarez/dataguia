@@ -22,7 +22,8 @@ def test_dirty_sales_file(fixtures_dir: Path) -> None:
         FindingCode.DATE_MIXED_FORMATS,
         FindingCode.TEXT_VARIANTS,
         FindingCode.CATALOG_UNKNOWN,
-        FindingCode.NUMBER_NEGATIVE,
+        # The sale with quantity and total below zero is a return, not a mistake.
+        FindingCode.RETURNS_FOUND,
         FindingCode.DATE_FUTURE,
         FindingCode.TEXT_SIMILAR,
         FindingCode.DATE_EXCEL_SERIAL,

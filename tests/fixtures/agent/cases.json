@@ -39,13 +39,6 @@
     ]
    },
    {
-    "problem": "number_negative",
-    "good": [
-     "leave",
-     "ask_user"
-    ]
-   },
-   {
     "problem": "negative_stock",
     "good": [
      "ask_user"
@@ -93,13 +86,6 @@
     ]
    },
    {
-    "problem": "number_negative",
-    "good": [
-     "leave",
-     "ask_user"
-    ]
-   },
-   {
     "problem": "negative_stock",
     "good": [
      "ask_user"
@@ -114,13 +100,6 @@
    "mezcla.csv"
   ],
   "expected": [
-   {
-    "problem": "number_negative",
-    "good": [
-     "leave",
-     "ask_user"
-    ]
-   },
    {
     "problem": "coherence_total",
     "good": [
@@ -200,7 +179,7 @@
    {
     "problem": "number_negative",
     "good": [
-     "leave",
+     "make_positive",
      "ask_user"
     ]
    }

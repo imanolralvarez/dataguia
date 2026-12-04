@@ -139,6 +139,10 @@ def _outliers(ctx: TableContext, profile: ColumnProfile) -> tuple[list[Cell], fl
         return [], 0.0, 0.0
     low, high = q1 - margin, q3 + margin
     unusual = [(r, t, n) for r, t, n in numbers if not low <= n <= high]
+    # Said as the values that really are usual: a negative "usual" total confuses.
+    inside = [n for _, _, n in numbers if low <= n <= high]
+    if inside:
+        low, high = min(inside), max(inside)
     if ctx.total_columns and profile is ctx.total_columns[2]:
         # If quantity times price explains it, an error would be in one of those two.
         unusual = [number for number in unusual if number[0] not in ctx.explained_totals]
@@ -173,14 +177,36 @@ def usual_for_product(
     return usual
 
 
+def _returns(ctx: TableContext) -> frozenset[int]:
+    """Rows that are returns: quantity and total both negative, at a positive price."""
+    if ctx.total_columns is None:
+        return frozenset()
+    quantity, price, total = (
+        {row: number for row, _, number in ctx.numbers(profile)} for profile in ctx.total_columns
+    )
+    return frozenset(
+        row
+        for row, number in total.items()
+        if number < 0 and quantity.get(row, 0) < 0 and price.get(row, -1) >= 0
+    )
+
+
 def check_numbers(ctx: TableContext) -> list[Finding]:
-    """Negative, zero and unusual numbers. They are reported, never removed alone."""
+    """Negative, zero and unusual numbers. They are reported, never removed alone.
+
+    A return (quantity and total both negative) is not a mistake: it is only mentioned.
+    """
     findings: list[Finding] = []
+    returns = _returns(ctx)
+    if returns and ctx.total_columns:
+        total = ctx.total_columns[2]
+        cells = [(r, t) for r, t, _ in ctx.numbers(total) if r in returns]
+        findings += _report(ctx, total, FindingCode.RETURNS_FOUND, Severity.LOW, cells, ask=False)
     for profile in ctx.numeric_profiles():
         concept = profile.concept.name if profile.concept else ""
         numbers = ctx.numbers(profile)
         if concept in _POSITIVE_CONCEPTS or concept == "stock":
-            negative = [(r, t) for r, t, n in numbers if n < 0]
+            negative = [(r, t) for r, t, n in numbers if n < 0 and r not in returns]
             is_stock = concept == "stock"
             positive = FixOption(id=FixId.MAKE_POSITIVE, sql=[fixes.absolute(profile.name)])
             findings += _report(

@@ -117,7 +117,7 @@ def test_recomputing_a_total_settles_the_question_about_that_total(
     container.cleaning.decide(COMPANY, "ana", table, finding, recompute)
     assert _card(container, table, FindingCode.NUMBER_OUTLIER).settled
     # The other questions still need an answer.
-    assert not _card(container, table, FindingCode.NUMBER_NEGATIVE).settled
+    assert not _card(container, table, FindingCode.TEXT_SIMILAR).settled
     assert FindingCode.NUMBER_OUTLIER not in {
         card.finding.code for card in safe_cards(container.cleaning.diagnose(COMPANY, table))
     }

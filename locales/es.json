@@ -381,6 +381,11 @@
       "title": "Hay filas de totales mezcladas con tus datos",
       "message": "{affected} {affected:fila es un subtotal o total|filas son subtotales o totales}, no datos.",
       "why": "Si sumas la columna, esas filas se cuentan otra vez y el resultado sale mucho más alto."
+    },
+    "returns_found": {
+      "title": "{column}: devoluciones encontradas",
+      "message": "{affected} {affected:fila tiene|filas tienen} la cantidad y el total en negativo: {affected:es una devolución|son devoluciones}. Se {affected:resta|restan} de la venta neta y se muestran aparte, en «Devoluciones».",
+      "why": "No hay nada que arreglar. Si alguna no es una devolución, corrígela en tu archivo."
     }
   },
   "errors": {
@@ -436,10 +441,10 @@
     "delete_not_confirmed": "Para borrar, escribe el nombre de la empresa exactamente como aparece."
   },
   "rule_names": {
-    "type_conversion": "tipo de la columna",
+    "type_conversion": "fechas y números",
     "type_mismatch": "contenido distinto al nombre",
     "type_unclear": "tipo poco claro",
-    "date_conversion": "tipo de la columna",
+    "date_conversion": "fechas",
     "date_mixed_formats": "fechas escritas de varias formas",
     "date_excel_serial": "números en vez de fechas",
     "date_impossible": "fechas que no existen",
@@ -461,7 +466,8 @@
     "coherence_total": "totales que no cuadran",
     "coherence_dates": "fechas en orden incorrecto",
     "negative_stock": "existencias negativas",
-    "total_rows": "filas de totales"
+    "total_rows": "filas de totales",
+    "returns_found": "devoluciones"
   },
   "advisor": {
     "title": "Asesor",
@@ -742,7 +748,7 @@
     "use_catalog": "Usar el nombre de la lista",
     "drop_duplicates": "Dejar solo la primera de cada fila repetida",
     "clear": "Dejar esas celdas vacías",
-    "convert": "Convertir a su tipo",
+    "convert": "Leer bien fechas y números",
     "day_first": "Leer las fechas con el día primero",
     "month_first": "Leer las fechas con el mes primero",
     "point": "Leer el punto como decimal",

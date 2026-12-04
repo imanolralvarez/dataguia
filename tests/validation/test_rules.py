@@ -95,6 +95,20 @@ CASES: list[tuple[Code, str, Data, Data]] = [
         {"cantidad": ["5", "2", "3"]},
     ),
     (
+        Code.RETURNS_FOUND,
+        "total",
+        {
+            "cantidad": ["2", "-1", "3"],
+            "precio": ["1.5", "1.5", "1.5"],
+            "total": ["3", "-1.5", "4.5"],
+        },
+        {
+            "cantidad": ["2", "1", "3"],
+            "precio": ["1.5", "1.5", "1.5"],
+            "total": ["3", "1.5", "4.5"],
+        },
+    ),
+    (
         Code.NUMBER_NEGATIVE,
         "precio",
         {"precio": ["5", "-2"]},
