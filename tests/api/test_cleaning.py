@@ -177,6 +177,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("GET", f"{company}/backup.zip"),
         ("GET", f"{company}/warehouse"),
         ("POST", f"{company}/warehouse"),
+        ("DELETE", f"{company}"),
     }
 
 
@@ -202,3 +203,16 @@ def test_without_a_business_database_sending_says_so(client: TestClient) -> None
     response = client.post("/companies/acme/warehouse")
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "warehouse_not_configured"
+
+
+def test_deleting_a_company_needs_its_name(client: TestClient) -> None:
+    sales = b"Fecha,Total\n15/03/2026,5\n"
+    client.post("/companies/acme/files", content=sales, headers={"X-Filename": "v.csv"})
+    wrong = client.delete("/companies/acme", params={"confirm": "otra"})
+    assert wrong.status_code == 422
+    assert wrong.json()["error"]["code"] == "delete_not_confirmed"
+    assert client.get("/companies/acme/tables").json()
+    done = client.delete("/companies/acme", params={"confirm": "acme"})
+    assert done.status_code == 200
+    assert done.json()["files"] == 1
+    assert client.get("/companies/acme/tables").json() == []

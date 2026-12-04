@@ -10,6 +10,7 @@ from dataguia.modeling.decisions import InvalidDecisionError
 from dataguia.modeling.gold_models import ModelNotReadyError
 from dataguia.modeling.review_models import NothingToUndoError, ReviewChangedError
 from dataguia.sql_guard import GuardError
+from dataguia.storage.backup import DeleteNotConfirmedError
 from dataguia.storage.metadata import NotFoundError
 from dataguia.storage.warehouse import WarehouseError, WarehouseNotConfiguredError
 from dataguia.storage.workspace import InvalidCompanyIdError
@@ -28,6 +29,10 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(IngestionError)
     def ingestion_error(_: Request, exc: IngestionError) -> JSONResponse:
         return error_response(_STATUS.get(exc.code, 422), exc.code.value, **exc.params)
+
+    @app.exception_handler(DeleteNotConfirmedError)
+    def not_confirmed(_: Request, __: DeleteNotConfirmedError) -> JSONResponse:
+        return error_response(422, "delete_not_confirmed")
 
     @app.exception_handler(WarehouseNotConfiguredError)
     def no_warehouse(_: Request, __: WarehouseNotConfiguredError) -> JSONResponse:

@@ -28,6 +28,7 @@ from dataguia.modeling.decisions import (
 from dataguia.modeling.gold_models import ModelStatus, RelationRequest
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 from dataguia.settings import Locale
+from dataguia.storage.backup import DeleteResult
 from dataguia.storage.uploads import TableInfo, UploadResult
 from dataguia.storage.warehouse import PublishResult, WarehouseStatus
 
@@ -83,6 +84,7 @@ class ApiClient:
         json: object = None,
         content: bytes | None = None,
         headers: dict[str, str] | None = None,
+        params: dict[str, str] | None = None,
         timeout: float = WORK_TIMEOUT_SECONDS,
     ) -> httpx.Response:
         # Every part is quoted, so no value can point to another route.
@@ -94,6 +96,7 @@ class ApiClient:
                 json=json,
                 content=content,
                 headers=headers,
+                params=params,
                 timeout=timeout,
             )
         except httpx.HTTPError as exc:
@@ -263,6 +266,11 @@ class ApiClient:
     def publish_warehouse(self, company: str) -> PublishResult:
         """Send the model to the business database."""
         return self._get(PublishResult, "POST", company, "warehouse")
+
+    def delete_company(self, company: str, confirm: str) -> DeleteResult:
+        """Delete the whole company. ``confirm`` must repeat its name."""
+        response = self._send("DELETE", company, params={"confirm": confirm})
+        return DeleteResult.model_validate(response.json())
 
     def backup(self, company: str) -> bytes:
         """Return the whole company as a zip."""

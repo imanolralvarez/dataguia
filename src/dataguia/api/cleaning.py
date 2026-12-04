@@ -13,6 +13,7 @@ from dataguia.modeling.decisions import (
     TableDecision,
 )
 from dataguia.regional import local_day
+from dataguia.storage.backup import DeleteResult
 from dataguia.storage.warehouse import PublishResult, WarehouseStatus, schema_for
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["cleaning"])
@@ -106,6 +107,14 @@ def warehouse_status(company_id: CompanyDep, container: ContainerDep) -> Warehou
 def publish_to_warehouse(company_id: CompanyDep, container: ContainerDep) -> PublishResult:
     """Send the star model to the business database, replacing the previous copy."""
     return container.warehouse.publish(company_id, LOCAL_USER)
+
+
+@router.delete("", status_code=200)
+def delete_company(
+    company_id: CompanyDep, container: ContainerDep, confirm: str = ""
+) -> DeleteResult:
+    """Delete every file and row of the company. ``confirm`` must repeat its name."""
+    return container.backup.delete(company_id, LOCAL_USER, confirm=confirm)
 
 
 @router.get("/audit.sql")

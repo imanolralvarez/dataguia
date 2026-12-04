@@ -8,13 +8,15 @@ script and a manifest with what is inside. Nothing of another company ever goes 
 import datetime as dt
 import io
 import json
+import shutil
 import zipfile
 from collections import Counter
 from collections.abc import Callable
 from pathlib import PurePosixPath
 
 import polars as pl
-from sqlalchemy import select
+from pydantic import BaseModel
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlglot import exp
 
@@ -23,7 +25,7 @@ from dataguia.audit.export import export_sql
 from dataguia.audit.log import AuditLog
 from dataguia.i18n import get_translator
 from dataguia.settings import Locale
-from dataguia.storage.metadata import SourceFile
+from dataguia.storage.metadata import Base, SourceFile
 from dataguia.storage.workspace import GOLD, SILVER, Workspace
 
 # Columns the app adds to follow each row; they mean nothing outside it.
@@ -73,6 +75,17 @@ def _unique(names: list[str]) -> list[str]:
     return result
 
 
+class DeleteNotConfirmedError(Exception):
+    """Deleting a company needs its exact name typed again."""
+
+
+class DeleteResult(BaseModel):
+    """What was deleted."""
+
+    files: int
+    rows: int
+
+
 class BackupService:
     """Builds the zip of a company."""
 
@@ -85,6 +98,12 @@ class BackupService:
         self._sessions = sessions
         self._audit = audit
         self._workspace = workspace
+
+    def delete(self, company_id: str, user: str, *, confirm: str) -> DeleteResult:
+        """Delete the whole company. The exact name must be typed again."""
+        if confirm != company_id:
+            raise DeleteNotConfirmedError
+        return delete_company(self._sessions, self._audit, self._workspace(company_id), user)
 
     def build(self, company_id: str, user: str) -> bytes:
         """The whole company as a zip. Only reads, and leaves a line in the log."""
@@ -153,6 +172,28 @@ class BackupService:
                 tables=len(manifest["clean_tables"]) + len(manifest["model"]),  # type: ignore[arg-type]
             )
         return out.getvalue()
+
+
+def delete_company(
+    sessions: sessionmaker[Session], audit: AuditLog, workspace: Workspace, user: str
+) -> DeleteResult:
+    """Delete every row and file of one company. Only a line saying so stays in the log."""
+    company_id = workspace.company_id
+    rows = 0
+    with sessions.begin() as session:
+        files = session.scalar(
+            select(func.count()).select_from(SourceFile).where(SourceFile.company_id == company_id)
+        )
+        # Every metadata table keeps company_id: the audit log goes too.
+        for table in Base.metadata.sorted_tables:
+            if "company_id" in table.c:
+                result = session.execute(delete(table).where(table.c.company_id == company_id))
+                rows += getattr(result, "rowcount", 0) or 0
+        audit.record(session, company_id, user, "company_deleted", files=files or 0, rows=rows)
+    # Last, so a failure above leaves everything as it was.
+    if workspace.root.exists():
+        shutil.rmtree(workspace.root)
+    return DeleteResult(files=files or 0, rows=rows)
 
 
 def _readme() -> str:

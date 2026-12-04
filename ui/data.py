@@ -43,6 +43,32 @@ def draw_data(client: ApiClient, company: str) -> None:
         st.markdown(t("data_page.powerbi_steps"))
     with st.expander(f":material/lock: {t('data_page.where_title')}"):
         st.markdown(t("data_page.where"))
+    _draw_delete(client, company)
+
+
+def _draw_delete(client: ApiClient, company: str) -> None:
+    """Delete everything of the company, for good. It asks for its name first."""
+    with st.expander(f":material/delete_forever: {t('data_page.delete_title')}"):
+        st.warning(t("data_page.delete_warning", company=plain(company)))
+        typed = st.text_input(
+            t("data_page.delete_confirm", company=plain(company)), key=f"delete_{company}"
+        )
+        clicked = st.button(
+            t("data_page.delete_button"),
+            key="delete_company",
+            type="primary",
+            disabled=typed != company,
+            icon=":material/delete_forever:",
+        )
+        if not clicked:
+            return
+        try:
+            client.delete_company(company, typed)
+        except ApiError as error:
+            st.error(error_text(error))
+            return
+        st.toast(t("data_page.deleted", company=plain(company)))
+        st.rerun()
 
 
 def _draw_warehouse(client: ApiClient, company: str) -> None:

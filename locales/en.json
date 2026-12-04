@@ -167,7 +167,8 @@
     "yes": "yes",
     "no": "no",
     "target": "Destination",
-    "schema": "Schema"
+    "schema": "Schema",
+    "files": "Files"
   },
   "audit_decisions": {
     "accept": "accepted",
@@ -203,7 +204,8 @@
     "ai_called": "An external AI was asked",
     "ai_answered": "An external AI answered",
     "backup_made": "A backup was downloaded",
-    "warehouse_published": "The model was sent to your database"
+    "warehouse_published": "The model was sent to your database",
+    "company_deleted": "All of the company's data was deleted"
   },
   "severity": {
     "critical": "Very important",
@@ -430,7 +432,8 @@
     "unexpected_detail": "Technical detail (for whoever helps you)",
     "warehouse_not_configured": "There is no database to send the model to yet. Ask for DATAGUIA_WAREHOUSE_URL to be set.",
     "warehouse_unreachable": "We couldn't connect to your database. Check that it is on and that the address, user and password are right.",
-    "warehouse_rejected": "Your database didn't accept the model. Check that the user can create schemas and tables. Nothing was changed."
+    "warehouse_rejected": "Your database didn't accept the model. Check that the user can create schemas and tables. Nothing was changed.",
+    "delete_not_confirmed": "To delete, type the company's name exactly as it appears."
   },
   "rule_names": {
     "type_conversion": "column type",
@@ -885,7 +888,12 @@
     "warehouse_ready": "The model is sent to **{target}**, in the schema `{schema}`. Each send fully replaces the previous one, with no repeated rows.",
     "warehouse_send": "Send the model to your database",
     "warehouse_sending": "Sending the model…",
-    "warehouse_done": "Done: {tables} {tables:table|tables} with {rows} rows were sent. It was recorded in the audit log."
+    "warehouse_done": "Done: {tables} {tables:table|tables} with {rows} rows were sent. It was recorded in the audit log.",
+    "delete_title": "Delete all of this company's data",
+    "delete_warning": "The files, tables, model, decisions and audit log of “{company}” are deleted for good. It can't be undone. If you'll need them, download the full backup first.",
+    "delete_confirm": "Type “{company}” to confirm",
+    "delete_button": "Delete everything, for good",
+    "deleted": "All of “{company}”'s data was deleted."
   },
   "brief": {
     "title": "Business report",

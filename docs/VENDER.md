@@ -1,0 +1,69 @@
+# Cómo vender DataGuía como servicio de datos
+
+Una guía práctica para ofrecer DataGuía a pymes como **servicio mensual**: tú haces el trabajo de datos con la app y el negocio recibe sus números y qué hacer. No necesitas servidor ni que el cliente instale nada.
+
+> No es asesoría legal ni fiscal. Antes de firmar con el primer cliente, revisa el contrato y la parte de datos personales con un abogado de Panamá.
+
+## Qué vendes
+
+No vendes «una app»: vendes **saber cómo va el negocio cada mes sin perder horas en Excel**. Un dueño de pyme pasa hasta 10 horas a la semana en datos a mano ([Mailchimp](https://mailchimp.com/business-owners-ai-survey/)), y su primera preocupación es el flujo de caja ([vcita](https://intandem.vcita.com/blog/smb-insights/what-do-smbs-want-in-2025/)).
+
+Lo que recibe cada mes:
+
+| Entregable | De dónde sale en DataGuía |
+| --- | --- |
+| **Informe de una página** con sus números y «Lo que hay que hacer» (qué reponer, dinero quieto, si vendió más o menos) | «Tus números» → «Informe para el cliente» |
+| **Reporte en Excel** con hojas, gráficas y la fórmula de cada número, para su contador | «Tus números» → «Descargar reporte en Excel» |
+| **Sus datos limpios**, en un respaldo o directo en su base de datos | «Tus datos» → respaldo `.zip` o «Enviar el modelo a tu base de datos» |
+| **Una lista de errores en sus archivos** (fechas, totales que no cuadran, nombres mal escritos) para que su equipo los corrija | «Revisa» y la «Bitácora» |
+
+## Para quién
+
+Empieza por negocios que ya tienen **ventas e inventario en Excel o en un sistema que exporta a Excel**: abarroterías, minisúper, ferreterías, farmacias, distribuidoras pequeñas. Son los casos que la app ya entiende mejor; hay ejemplos en `ejemplos/`.
+
+## Cómo es el mes, paso a paso
+
+1. **Recibes los archivos** del mes (correo, WhatsApp o una carpeta compartida).
+2. **Creas una empresa por cliente** en la barra izquierda (por ejemplo `ferreteria-el-tornillo`). Cada una queda separada.
+3. **Subes, revisas y aplicas.** Las reglas que marcaste con «Recordar para archivos parecidos» se aplican solas el mes siguiente.
+4. **Descargas el informe** con el nombre del negocio y el reporte de Excel.
+5. **Los mandas** con un mensaje corto de 3 líneas: lo más importante de «Lo que hay que hacer».
+6. **Guardas el respaldo** de la empresa en un lugar seguro.
+
+La primera vez toma más tiempo (conocer los archivos del cliente). Desde el segundo mes, la mayor parte es subir y revisar.
+
+## Cómo cobrar
+
+Una estructura común en servicios así:
+
+- **Puesta en marcha** (una vez): entender sus archivos, la primera limpieza, el primer informe.
+- **Mensualidad:** informe y reporte de cada mes, más una llamada corta para explicarlo.
+- **Extras:** más sucursales o archivos, informe semanal, conexión con su base de datos.
+
+**Los precios se descubren vendiendo, no inventando.** Ofrece el primer mes a 3–5 negocios a precio bajo a cambio de su opinión y de permiso para usarlos como referencia. Pregunta cuánto tiempo y cuánto dinero les ahorró, y pon el precio desde ahí.
+
+## Datos personales y confidencialidad (Panamá)
+
+Los archivos de tus clientes traen datos de **sus** clientes (nombres, a veces teléfonos o cédulas). En Panamá rige la **Ley 81 de 2019** de protección de datos personales, reglamentada por el **Decreto Ejecutivo 285 de 2021** ([ANTAI, guía para el sector privado](https://www.antai.gob.pa/wp-content/uploads/2024/01/GUIA-SECTOR-PRIVADO-1.pdf); [DLA Piper](https://www.dlapiperdataprotection.com/index.html?t=law&c=PA)). Tú tratarías esos datos por encargo del negocio.
+
+Cosas sensatas desde el primer día (confírmalas con un abogado):
+
+- **Un acuerdo por escrito** con cada cliente: para qué usas sus datos, que no los compartes, cuánto tiempo los guardas y que los borras al terminar.
+- **Trabaja en tu computadora**, con disco cifrado y contraseña. DataGuía guarda todo localmente y no manda nada a internet si la IA externa está apagada.
+- **Si usas la IA externa**, los datos personales van ocultos, pero igual menciónalo en el acuerdo. Lo más simple es dejarla apagada o usar la IA local (Ollama).
+- **Borra la empresa** cuando termine el servicio: primero entrega el respaldo completo y después usa «Tus datos» → «Borrar todos los datos de esta empresa». Pide escribir el nombre para confirmar, y en la bitácora solo queda una línea que dice que se borró.
+- **La bitácora** deja constancia de cada carga, decisión, respaldo y envío: úsala si alguien pregunta qué se hizo con los datos.
+
+## Lo que la app todavía no hace
+
+Para no prometer de más:
+
+- **No hay cuentas con contraseña:** quien use tu computadora puede abrir cualquier empresa. Para que el cliente entre por su cuenta desde la nube falta la fase 6.
+- **No se conecta sola** a sistemas contables ni de punto de venta: el cliente exporta a Excel o CSV.
+- **No hace pronósticos** todavía: muestra lo que pasó y qué hacer con eso.
+
+## Para mostrarlo en una reunión
+
+- Abre la app con «Probar con datos de ejemplo» y llega a los números en 5 clics.
+- Muestra `ejemplos/informe_de_ejemplo.html`: es lo que el dueño va a recibir.
+- Si el negocio te pasa un Excel real antes de la reunión, llévalo ya procesado: nada convence más que sus propios números.

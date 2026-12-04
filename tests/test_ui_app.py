@@ -732,3 +732,17 @@ def test_your_data_offers_the_full_backup(api_url: str, fixtures_dir: Path) -> N
     assert {_t("data_page.files"), _t("data_page.tables"), _t("data_page.rows")} <= labels
     # Without a business database, it explains how to connect one.
     assert any(_t("data_page.warehouse_none") in m.value for m in app.markdown)
+
+
+def test_deleting_a_company_asks_for_its_name(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    client.upload("mi-empresa", "ventas.csv", content)
+    app = _open_page("data")
+    assert app.button(key="delete_company").disabled
+    app.text_input(key="delete_mi-empresa").input("mi-empresa")
+    _choose_language(app, Locale.ES)
+    _run(app)
+    assert not app.button(key="delete_company").disabled
+    _click(app, "delete_company")
+    assert client.list_tables("mi-empresa") == []

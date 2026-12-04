@@ -117,3 +117,32 @@ def test_two_files_with_the_same_name_keep_both(container: Container) -> None:
 def test_text_never_becomes_a_formula_in_excel(value: str | None, expected: str | None) -> None:
     frame = pl.DataFrame({"name": [value], "total": [5]})
     assert safe_for_excel(frame)["name"][0] == expected
+
+
+# ---------------------------------------------------------------- deleting a company
+
+
+def test_deleting_a_company_leaves_nothing_of_it(container: Container, fixtures_dir: Path) -> None:
+    _applied(container, fixtures_dir)
+    container.uploads.load("otra", "ana", "otra.csv", b"Fecha,Total\n15/03/2026,5\n")
+    root = container.workspace("acme").root
+    assert root.exists()
+    removed = container.backup.delete("acme", "ana", confirm="acme")
+    assert removed.files == 1
+    assert not root.exists()
+    assert container.uploads.list_tables("acme") == []
+    assert container.gold.status("acme").current is None
+    # Only one line stays, saying it was deleted, without any data.
+    entries = container.audit.list("acme")
+    assert [e.action for e in entries] == ["company_deleted"]
+    # The other company is untouched.
+    assert len(container.uploads.list_tables("otra")) == 1
+
+
+def test_deleting_needs_the_exact_name(container: Container) -> None:
+    from dataguia.storage.backup import DeleteNotConfirmedError
+
+    container.uploads.load("acme", "ana", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    with pytest.raises(DeleteNotConfirmedError):
+        container.backup.delete("acme", "ana", confirm="ACME ")
+    assert len(container.uploads.list_tables("acme")) == 1
