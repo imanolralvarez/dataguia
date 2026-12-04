@@ -117,6 +117,15 @@ def table_name(name: str) -> str:
     return plain(st.session_state.get(_LABELS, {}).get(name, name))
 
 
+def month_name(label: str) -> str:
+    """'2026-02' as the person reads it: 'feb 2026'. Anything else stays as it is."""
+    year, _, month = label.partition("-")
+    key = f"months.{month}"
+    if not (year.isdigit() and _has_text(key)):
+        return label
+    return f"{t(key)} {year}"
+
+
 def plain(text: object) -> str:
     """Escape markdown. Text from files is data: it must never become links or images."""
     return _MARKDOWN.sub(r"\\\1", " ".join(str(text).split()))

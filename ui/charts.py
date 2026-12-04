@@ -7,7 +7,7 @@ import streamlit as st
 
 from dataguia.modeling.charts import ChartData
 from dataguia.settings import get_settings
-from texts import t
+from texts import month_name, t
 
 BRAND = "#0B6E79"
 ACCENT = "#F2A65A"
@@ -59,7 +59,7 @@ def _line(chart: ChartData) -> go.Figure:
     hover = f"%{{x}}<br>{get_settings().currency_symbol} %{{y:,.2f}}<extra></extra>"
     figure = go.Figure(
         go.Scatter(
-            x=chart.labels,
+            x=[month_name(label) for label in chart.labels],
             y=chart.values,
             mode="lines+markers",
             line={"color": BRAND, "width": 3, "shape": "spline", "smoothing": 0.6},

@@ -342,6 +342,13 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     assert _title(app, "numbers", 3)
     metrics = {m.label: m.value for m in app.metric}
     assert metrics[_t("metrics.net_sales.name")] == "B/. 2,092.20"
+    # Net sales says how the last month went against the one before.
+    net = next(m for m in app.metric if m.label == _t("metrics.net_sales.name"))
+    months = next(
+        c for c in client.model_status("mi-empresa").current.charts if c.id == "sales_by_month"
+    )
+    expected = (months.values[-1] - months.values[-2]) / months.values[-2]
+    assert net.delta == f"{expected:+.0%}"
     # The Excel report is offered next to the numbers.
     assert any(_t("numbers.download") in str(e.proto) for e in app.get("download_button"))
     assert len(actions) == 5

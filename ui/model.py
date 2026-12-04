@@ -13,7 +13,7 @@ from dataguia.settings import get_settings
 from relations import draw_relation
 from review import APPLIED
 from steps import draw_header, link_to
-from texts import error_text, plain, t, table_name
+from texts import error_text, month_name, plain, t, table_name
 
 METRICS_PER_ROW = 4
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -36,8 +36,20 @@ def _metric_text(metric_id: str, value: float | None) -> str:
     return money(value) if metric_id in MONEY else f"{value:,.0f}"
 
 
+def month_change(build: GoldBuildInfo) -> tuple[str, str] | None:
+    """Net sales of the last month against the one before: '+12 %' and 'vs feb 2026'."""
+    months = next((c for c in build.charts if c.id == "sales_by_month"), None)
+    if months is None or len(months.values) < 2 or not months.values[-2]:
+        return None
+    before, last = months.values[-2], months.values[-1]
+    change = (last - before) / abs(before)
+    label = t("numbers.vs_month", month=month_name(months.labels[-2]))
+    return f"{change:+.0%}", label
+
+
 def _draw_metrics(build: GoldBuildInfo) -> None:
-    """One card per number, all the same size."""
+    """One card per number, all the same size. Net sales says how the last month went."""
+    change = month_change(build)
     for start in range(0, len(build.metrics), METRICS_PER_ROW):
         columns = st.columns(METRICS_PER_ROW)
         for column, metric in zip(
@@ -46,9 +58,12 @@ def _draw_metrics(build: GoldBuildInfo) -> None:
             help_text = t(f"metrics.{metric.id}.help")
             if metric.coverage is not None:
                 help_text += " " + t("model.coverage", percent=f"{metric.coverage:.0%}")
+            delta, versus = change if metric.id == "net_sales" and change else (None, None)
             column.metric(
                 t(f"metrics.{metric.id}.name"),
                 _metric_text(metric.id, metric.value),
+                delta=delta,
+                delta_description=versus,
                 help=help_text,
                 border=True,
             )

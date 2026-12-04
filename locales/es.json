@@ -716,7 +716,8 @@
     "tab_formulas": "Fórmulas",
     "tab_dictionary": "Diccionario",
     "tab_changes": "Qué cambió",
-    "report_file": "DataGuia-{company}-{day}.xlsx"
+    "report_file": "DataGuia-{company}-{day}.xlsx",
+    "vs_month": "vs {month}"
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",
@@ -819,5 +820,19 @@
     "passed": "Pasó",
     "failed": "Falló",
     "warning": "Revisar"
+  },
+  "months": {
+    "01": "ene",
+    "02": "feb",
+    "03": "mar",
+    "04": "abr",
+    "05": "may",
+    "06": "jun",
+    "07": "jul",
+    "08": "ago",
+    "09": "sep",
+    "10": "oct",
+    "11": "nov",
+    "12": "dic"
   }
 }
