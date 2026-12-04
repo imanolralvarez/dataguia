@@ -135,6 +135,8 @@ La clave se crea en https://platform.claude.com y nunca se sube al repositorio. 
 
 ## Calidad
 
+Hay una evaluación completa con los criterios de [everything-claude-code](https://github.com/affaan-m/everything-claude-code), con lo que está bien y lo que falta: [docs/EVALUACION.md](docs/EVALUACION.md).
+
 | Herramienta | Para qué |
 | --- | --- |
 | **pytest** | Más de 1,340 tests, 97 % de cobertura, con archivos «sucios» de verdad en `tests/fixtures/` |

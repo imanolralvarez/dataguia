@@ -135,6 +135,8 @@ The key is created at https://platform.claude.com and is never committed. There 
 
 ## Quality
 
+A full review against the [everything-claude-code](https://github.com/affaan-m/everything-claude-code) criteria, with what is solid and what is missing: [docs/EVALUACION.md](docs/EVALUACION.md) (in Spanish).
+
 | Tool | What for |
 | --- | --- |
 | **pytest** | More than 1,340 tests, 97 % coverage, with truly messy files in `tests/fixtures/` |
