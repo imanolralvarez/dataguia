@@ -16,3 +16,7 @@ updates:
     directory: /docker
     schedule:
       interval: weekly
+    ignore:
+      # The project runs on Python 3.12 (pyproject.toml): only its patch updates.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]

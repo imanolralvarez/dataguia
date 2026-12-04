@@ -89,7 +89,8 @@ class _Report:
 
     def summary(self) -> None:
         sheet = self.book.active
-        assert sheet is not None
+        if sheet is None:  # a new workbook always has one sheet
+            sheet = self.book.create_sheet()
         sheet.title = _sheet_name(self.t("report.summary"))
         title = _write(sheet, 1, 1, self.t("report.title", company=self.company))
         title.font = Font(bold=True, size=16, color=BRAND)
