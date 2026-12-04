@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [0.3.1] · 2026-12-04
+
+### Corregido
+
+- La integración continua quedó en rojo con la 0.3.0 por un `assert` en el reporte de Excel. Ya pasa entera.
+- Las tarjetas de una misma fila tienen la misma altura, también la que compara con el mes anterior.
+
+### Mantenimiento
+
+- Dependencias al día: `anthropic`, `httpx`, `plotly` y otras, más las acciones de GitHub (checkout 7, setup-uv 7, CodeQL 4).
+- La imagen de Docker se queda en Python 3.12, la versión del proyecto.
+
 ## [0.3.0] · 2026-12-03
 
 ### Nuevo
