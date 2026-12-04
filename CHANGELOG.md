@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 ### Nuevo
 
 - **Demo pública** para probar DataGuía en el navegador, sin instalar nada (Hugging Face Spaces). Cada visitante tiene su propia empresa temporal, que se borra sola después de 2 horas sin uso; la IA y el envío a bases de datos no se pueden encender en modo demo. Un flujo de GitHub construye la imagen, la prueba y la publica en cada versión. Ver `docs/DEMO.md`.
+- **Lista para Streamlit Community Cloud** (gratis): `streamlit_app.py` arranca la API dentro de la misma app, con el modo demo forzado.
+- **Más seguridad**, revisada con las listas de [everything-claude-code](https://github.com/affaan-m/everything-claude-code): todas las empresas de la demo comparten un límite de espacio; la API responde con cabeceras de seguridad (sin caché, sin marcos, CSP); el informe para el cliente no puede ejecutar código.
 
 ## [0.6.0] · 2026-12-04
 

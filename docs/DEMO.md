@@ -1,6 +1,19 @@
-# Demo pública en Hugging Face Spaces
+# Demo pública
 
-Para que cualquiera pruebe DataGuía desde el navegador, sin instalar nada. Hugging Face Spaces corre la imagen de Docker gratis (2 CPU, 16 GB de RAM).
+Para que cualquiera pruebe DataGuía desde el navegador, sin instalar nada. Hay dos formas: **Streamlit Community Cloud** (gratis, la que usamos) y **Hugging Face Spaces** (con Docker; hoy pide plan PRO).
+
+## Streamlit Community Cloud (gratis)
+
+`streamlit_app.py`, en la raíz, es la entrada: arranca la API en un hilo dentro del mismo proceso (solo en `127.0.0.1`) y luego dibuja la página de siempre, con el modo demo forzado. Las dependencias salen de `uv.lock`.
+
+1. Entra en [share.streamlit.io](https://share.streamlit.io) con tu cuenta de GitHub.
+2. **Create app → Deploy a public app from GitHub**: repositorio `imanolralvarez/dataguia`, rama `main`, archivo `streamlit_app.py`.
+3. En *Advanced settings*, Python **3.12**.
+4. **Deploy.** Se actualiza sola con cada cambio en `main`.
+
+Se duerme si nadie la abre en unos días; el siguiente visitante espera unos segundos a que despierte. Para probarla en tu computadora: `uv run streamlit run streamlit_app.py`.
+
+## Hugging Face Spaces (Docker)
 
 ## Qué cambia en modo demo
 
