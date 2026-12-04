@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Nuevo
+
+- **Demo pública** para probar DataGuía en el navegador, sin instalar nada (Hugging Face Spaces). Cada visitante tiene su propia empresa temporal, que se borra sola después de 2 horas sin uso; la IA y el envío a bases de datos no se pueden encender en modo demo. Un flujo de GitHub construye la imagen, la prueba y la publica en cada versión. Ver `docs/DEMO.md`.
+
 ## [0.6.0] · 2026-12-04
 
 Lista para venderse como servicio de datos. Ver `docs/VENDER.md`.

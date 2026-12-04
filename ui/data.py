@@ -42,7 +42,7 @@ def draw_data(client: ApiClient, company: str) -> None:
     with st.expander(f":material/bar_chart: {t('data_page.powerbi_title')}"):
         st.markdown(t("data_page.powerbi_steps"))
     with st.expander(f":material/lock: {t('data_page.where_title')}"):
-        st.markdown(t("data_page.where"))
+        st.markdown(t("data_page.where_demo" if get_settings().demo.enabled else "data_page.where"))
     _draw_delete(client, company)
 
 

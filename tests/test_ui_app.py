@@ -21,10 +21,12 @@ from dataguia.api.client import ApiClient, ApiError
 from dataguia.api.main import create_app
 from dataguia.bi.compare import month_change
 from dataguia.i18n import get_translator
+from dataguia.llm.config import LLMConfig
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.modeling.gold_models import RelationRequest
 from dataguia.regional import local_day
-from dataguia.settings import Locale, Settings, get_settings
+from dataguia.settings import DemoConfig, Locale, Settings, get_settings
+from dataguia.storage.demo import is_demo
 from dataguia.validation import FindingCode, FixId
 from tests.agent.test_agent import FakeModel
 
@@ -750,3 +752,33 @@ def test_deleting_a_company_asks_for_its_name(api_url: str, fixtures_dir: Path) 
     assert not app.button(key="delete_company").disabled
     _click(app, "delete_company")
     assert client.list_tables("mi-empresa") == []
+
+
+def test_the_public_demo_gives_each_visitor_a_private_company(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DATAGUIA_DEMO__ENABLED", "true")
+    monkeypatch.setenv("DATAGUIA_LLM__PROVIDER", "none")
+    demo = Settings(data_dir=tmp_path, demo=DemoConfig(enabled=True), llm=LLMConfig())
+    with _serve(create_app(demo), monkeypatch) as url:
+        app = _run()
+        # No company box to type someone else's name in, and a clear notice.
+        assert not app.text_input
+        assert any("demo" in i.value.lower() for i in app.info)
+        company = app.session_state["demo_company"]
+        assert is_demo(company)
+        _click(app, "try_sample")
+        assert len(ApiClient(url).list_tables(company)) == 2
+        # Reloading the page keeps the space; a made-up name doesn't open anything.
+        assert app.query_params["demo"] == company
+        again = AppTest.from_file(str(APP_PATH))
+        again.query_params["demo"] = company
+        assert again.run(timeout=TIMEOUT).session_state["demo_company"] == company
+        forged = AppTest.from_file(str(APP_PATH))
+        forged.query_params["demo"] = "mi-empresa"
+        assert forged.run(timeout=TIMEOUT).session_state["demo_company"] != "mi-empresa"
+        # Another visitor starts empty.
+        assert (
+            AppTest.from_file(str(APP_PATH)).run(timeout=TIMEOUT).session_state["demo_company"]
+            != company
+        )

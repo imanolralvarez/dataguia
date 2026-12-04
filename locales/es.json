@@ -37,7 +37,8 @@
     "how_numbers": "Ventas, devoluciones, margen y existencias, con gráficas y la fórmula de cada cifra.",
     "private": "Tus archivos no salen de esta computadora, y el original queda guardado sin cambios.",
     "sample": "Probar con datos de ejemplo",
-    "sample_help": "¿No tienes un archivo a mano? Usa una abarrotería de ejemplo, con ventas e inventario."
+    "sample_help": "¿No tienes un archivo a mano? Usa una abarrotería de ejemplo, con ventas e inventario.",
+    "private_demo": "Demo pública: tus archivos quedan en un espacio privado de este servidor y se borran solos. No subas datos reales."
   },
   "tables": {
     "title": "Detalle de tablas",
@@ -869,7 +870,8 @@
   "footer": {
     "private": "Tus datos se quedan en esta computadora.",
     "version": "DataGuía {version} · código abierto (MIT) · [ver el código]({url})",
-    "remote_ai": "La IA externa está encendida: lo que se le manda va con los datos personales ocultos."
+    "remote_ai": "La IA externa está encendida: lo que se le manda va con los datos personales ocultos.",
+    "demo": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales."
   },
   "backup": {
     "readme": "DataGuía · respaldo de tu empresa\n\noriginales/      tus archivos tal como los subiste, sin ningún cambio\ntablas_limpias/  cada tabla con tus decisiones aplicadas (CSV, abre en Excel)\nmodelo/          el modelo estrella del que salen tus números: hechos de ventas e inventario\n                 y dimensiones de producto, cliente, vendedor y fecha. En CSV para Excel y en\n                 Parquet para Power BI (Obtener datos > Parquet), que conserva los tipos.\nbitacora.sql     todo lo que pasó con tus datos; al correrlo se repiten los arreglos\nmanifest.json    qué hay adentro, cuántas filas y la huella (sha256) de cada original\n\nEn los CSV, un texto que empieza con = + - o @ lleva un apóstrofo delante, para que\nExcel no lo ejecute como fórmula. Los archivos Parquet guardan el dato exacto."
@@ -900,7 +902,8 @@
     "delete_warning": "Se borran para siempre los archivos, las tablas, el modelo, las decisiones y la bitácora de «{company}». No se puede deshacer. Si los vas a necesitar, descarga antes el respaldo completo.",
     "delete_confirm": "Escribe «{company}» para confirmar",
     "delete_button": "Borrar todo, para siempre",
-    "deleted": "Se borraron todos los datos de «{company}»."
+    "deleted": "Se borraron todos los datos de «{company}».",
+    "where_demo": "- **En un servidor de prueba.** Tu espacio tiene un nombre al azar y nadie más lo ve.\n- **Se borra solo** después de unas horas sin uso, o al reiniciarse el servidor.\n- **Nada va a otro servicio:** la IA y el envío a bases de datos están apagados en la demo.\n- **Para tus datos reales,** instala DataGuía en tu computadora: ahí nada sale de ella."
   },
   "brief": {
     "title": "Informe del negocio",
@@ -922,5 +925,8 @@
     "vs_pace": "por día vs {month} (hasta el día {day})",
     "sales_down_pace": "{month} va {percent} % por debajo de {before} en venta por día (datos hasta el día {day}). Si sigue así, cerrará el mes por debajo.",
     "sales_up_pace": "{month} va {percent} % por encima de {before} en venta por día (datos hasta el día {day})."
+  },
+  "demo": {
+    "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url}))."
   }
 }

@@ -6,7 +6,7 @@ from dataguia.agent.models import AgentRun, Evidence, Recommendation, finding_ke
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import Diagnosis
 from dataguia.modeling.review_models import Review
-from dataguia.settings import Locale
+from dataguia.settings import Locale, get_settings
 from dataguia.validation import FixId
 from texts import error_text, finding_text, plain, provider_name, t, table_name
 
@@ -38,6 +38,8 @@ class Assistant:
 
     def draw(self) -> None:
         """Draw the panel. The AI is only contacted when the user opens it."""
+        if get_settings().demo.enabled:
+            return  # The public demo has no AI: nothing to offer.
         panel = st.expander(t("agent.title"), key=f"{self._prefix}_panel", on_change="rerun")
         if not panel.open:
             return

@@ -1,5 +1,6 @@
 """Builds the app's services once and shares them. Nothing touches disk until used."""
 
+import datetime as dt
 from functools import cached_property
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -17,6 +18,7 @@ from dataguia.modeling.snapshots import SnapshotService
 from dataguia.settings import Settings
 from dataguia.sql_guard import SqlGuard
 from dataguia.storage.backup import BackupService
+from dataguia.storage.demo import SWEEPER, DemoSweeper
 from dataguia.storage.metadata import create_metadata_engine
 from dataguia.storage.uploads import UploadService
 from dataguia.storage.warehouse import WarehouseService
@@ -139,6 +141,15 @@ class Container:
     def backup(self) -> BackupService:
         """The whole company as one zip."""
         return BackupService(self.sessions, self.audit, self.workspace)
+
+    @cached_property
+    def demo_sweeper(self) -> DemoSweeper:
+        """Deletes the public demo's idle companies."""
+        return DemoSweeper(
+            self.settings.data_dir / "companies",
+            lambda company: self.backup.delete(company, SWEEPER, confirm=company),
+            dt.timedelta(hours=self.settings.demo.keep_hours),
+        )
 
     @cached_property
     def snapshots(self) -> SnapshotService:

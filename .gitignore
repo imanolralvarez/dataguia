@@ -36,3 +36,6 @@ Thumbs.db
 
 # Streamlit local secrets
 .streamlit/secrets.toml
+
+# Assembled Hugging Face Space (deploy/huggingface/assemble.sh)
+/space/

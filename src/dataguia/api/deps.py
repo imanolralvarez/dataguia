@@ -5,7 +5,8 @@ from typing import Annotated, cast
 from fastapi import Depends, Request
 
 from dataguia.container import Container
-from dataguia.storage.workspace import Workspace
+from dataguia.storage.demo import is_demo
+from dataguia.storage.workspace import InvalidCompanyIdError, Workspace
 
 LOCAL_USER = "local"
 """Until accounts exist (phase 6), every action is recorded under this name."""
@@ -21,6 +22,9 @@ ContainerDep = Annotated[Container, Depends(get_container)]
 
 def get_company(company_id: str, container: ContainerDep) -> str:
     """Check the company ID of the URL. Phase 6 will also check the user's permissions."""
+    # In the public demo only the temporary companies it hands out exist.
+    if container.settings.demo.enabled and not is_demo(company_id):
+        raise InvalidCompanyIdError(company_id)
     workspace: Workspace = container.workspace(company_id)
     return workspace.company_id
 

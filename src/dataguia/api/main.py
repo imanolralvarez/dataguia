@@ -1,5 +1,10 @@
 """FastAPI application. Run with ``uv run uvicorn dataguia.api.main:app``."""
 
+import datetime as dt
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from dataguia import __version__
@@ -38,7 +43,24 @@ TAGS = [
 
 def create_app(settings: Settings | None = None, llm: LLMProvider | None = None) -> FastAPI:
     """Build the API. A factory keeps tests isolated from each other."""
+    container = Container(settings or get_settings(), llm=llm)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        """In the public demo, idle companies are swept in the background."""
+        demo = container.settings.demo
+        stop = threading.Event()
+        if demo.enabled:
+            container.demo_sweeper.sweep()
+            period = dt.timedelta(minutes=demo.sweep_minutes)
+            threading.Thread(
+                target=container.demo_sweeper.run_every, args=(period, stop), daemon=True
+            ).start()
+        yield
+        stop.set()
+
     app = FastAPI(
+        lifespan=lifespan,
         title="DataGuía API",
         version=__version__,
         summary="Upload a business's spreadsheets, approve the fixes and get trustworthy numbers.",
@@ -47,7 +69,7 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
         contact={"name": "DataGuía", "url": REPOSITORY},
         openapi_tags=TAGS,
     )
-    app.state.container = Container(settings or get_settings(), llm=llm)
+    app.state.container = container
     install_error_handlers(app)
 
     @app.get("/health", response_model=HealthResponse, tags=["system"])

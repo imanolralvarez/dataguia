@@ -73,6 +73,8 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 
 ## Pruébalo en 2 minutos
 
+**Sin instalar nada:** hay una demo pública que se puede publicar en Hugging Face Spaces (ver [docs/DEMO.md](docs/DEMO.md)).
+
 **Windows, sin terminal:** instala [uv](https://docs.astral.sh/uv/) y haz doble clic en `iniciar.bat`. Abre la página sola.
 
 **Con uv** (Windows, macOS o Linux):

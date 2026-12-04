@@ -5,6 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
+from dataguia.settings import get_settings
 from steps import draw_header, go_to, link_to
 from texts import error_text, plain, t, table_name
 
@@ -78,7 +79,8 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
             accept_multiple_files=True,
             key=f"files_{round_number}",
         )
-        st.caption(f":material/lock: {t('upload.private')}")
+        private = "upload.private_demo" if get_settings().demo.enabled else "upload.private"
+        st.caption(f":material/lock: {t(private)}")
     if files:
         _finish(_read_files(client, company, [(f.name, f.getvalue()) for f in files]), round_number)
     if not tables:

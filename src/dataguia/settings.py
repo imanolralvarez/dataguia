@@ -8,13 +8,13 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from dataguia.advisor.models import AdvisorConfig
 from dataguia.agent.models import AgentConfig
 from dataguia.ingestion.models import IngestionLimits
-from dataguia.llm.config import LLMConfig
+from dataguia.llm.config import LLMConfig, ProviderKind
 from dataguia.modeling.gold_models import GoldConfig
 from dataguia.validation.models import ValidationConfig
 
@@ -35,6 +35,14 @@ class Locale(StrEnum):
 
     ES = "es"
     EN = "en"
+
+
+class DemoConfig(BaseModel):
+    """A public demo: every visitor gets a temporary company of their own."""
+
+    enabled: bool = False
+    keep_hours: float = Field(default=2, gt=0, description="Idle time before a demo company goes.")
+    sweep_minutes: float = Field(default=10, gt=0, description="How often old ones are looked for.")
 
 
 class Settings(BaseSettings):
@@ -103,6 +111,16 @@ class Settings(BaseSettings):
         le=1,
         description="Share of equal columns for two files to count as similar.",
     )
+    demo: DemoConfig = DemoConfig()
+
+    @model_validator(mode="after")
+    def _demo_keeps_data_inside(self) -> "Settings":
+        """Strangers upload to a demo: nothing of theirs may leave the server."""
+        if self.demo.enabled and self.llm.provider is not ProviderKind.NONE:
+            raise ValueError("the public demo runs without AI")
+        if self.demo.enabled and self.warehouse_url is not None:
+            raise ValueError("the public demo can't send models to a database")
+        return self
 
 
 @lru_cache

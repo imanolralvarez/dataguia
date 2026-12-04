@@ -37,7 +37,8 @@
     "how_numbers": "Sales, returns, margin and stock, with charts and the formula behind each figure.",
     "private": "Your files never leave this computer, and the original is kept unchanged.",
     "sample": "Try it with sample data",
-    "sample_help": "No file at hand? Use a sample grocery store, with sales and stock."
+    "sample_help": "No file at hand? Use a sample grocery store, with sales and stock.",
+    "private_demo": "Public demo: your files stay in a private space on this server and delete themselves. Don't upload real data."
   },
   "tables": {
     "title": "Table details",
@@ -869,7 +870,8 @@
   "footer": {
     "private": "Your data stays on this computer.",
     "version": "DataGuía {version} · open source (MIT) · [see the code]({url})",
-    "remote_ai": "The external AI is on: what is sent to it has personal data hidden."
+    "remote_ai": "The external AI is on: what is sent to it has personal data hidden.",
+    "demo": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
   },
   "backup": {
     "readme": "DataGuía · your company's backup\n\noriginales/      your files as you uploaded them, unchanged\ntablas_limpias/  each table with your decisions applied (CSV, opens in Excel)\nmodelo/          the star model your numbers come from: sales and stock facts, and\n                 product, customer, seller and date dimensions. CSV for Excel and Parquet\n                 for Power BI (Get data > Parquet), which keeps the types.\nbitacora.sql     everything that happened to your data; running it repeats the fixes\nmanifest.json    what is inside, how many rows and the fingerprint (sha256) of each original\n\nIn the CSV files, text starting with = + - or @ gets a leading apostrophe so Excel\ndoesn't run it as a formula. The Parquet files keep the exact value."
@@ -900,7 +902,8 @@
     "delete_warning": "The files, tables, model, decisions and audit log of “{company}” are deleted for good. It can't be undone. If you'll need them, download the full backup first.",
     "delete_confirm": "Type “{company}” to confirm",
     "delete_button": "Delete everything, for good",
-    "deleted": "All of “{company}”'s data was deleted."
+    "deleted": "All of “{company}”'s data was deleted.",
+    "where_demo": "- **On a test server.** Your space has a random name and nobody else sees it.\n- **It deletes itself** after a few hours without use, or when the server restarts.\n- **Nothing goes to another service:** AI and sending to databases are off in the demo.\n- **For your real data,** install DataGuía on your computer: there, nothing leaves it."
   },
   "brief": {
     "title": "Business report",
@@ -922,5 +925,8 @@
     "vs_pace": "per day vs {month} (up to day {day})",
     "sales_down_pace": "{month} is {percent} % below {before} in sales per day (data up to day {day}). At this pace, the month will close lower.",
     "sales_up_pace": "{month} is {percent} % above {before} in sales per day (data up to day {day})."
+  },
+  "demo": {
+    "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url}))."
   }
 }

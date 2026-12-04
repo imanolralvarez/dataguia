@@ -19,6 +19,7 @@ from dataguia import __version__
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.regional import local_time
 from dataguia.settings import Locale, get_settings
+from dataguia.storage.demo import is_demo, new_company
 from model import draw_numbers
 from review import draw_review
 from tables import draw_tables
@@ -27,6 +28,7 @@ from upload import draw_upload
 
 logger = logging.getLogger("dataguia.ui")
 DEFAULT_COMPANY = "mi-empresa"
+DEMO_PARAM = "demo"
 REPOSITORY = "https://github.com/imanolralvarez/dataguia"
 ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.svg"
@@ -88,12 +90,31 @@ def draw_audit(client: ApiClient, company: str) -> None:
 def draw_footer() -> None:
     """Version, license and where the code is: who made the app and how to check it."""
     st.divider()
+    if settings.demo.enabled:
+        st.caption(f":material/timer: {t('footer.demo', hours=_hours())}")
     # Only true while no AI outside this computer is turned on.
-    if settings.llm.is_local:
+    elif settings.llm.is_local:
         st.caption(f":material/lock: {t('footer.private')}")
     else:
         st.caption(f":material/cloud: {t('footer.remote_ai')}")
     st.caption(t("footer.version", version=__version__, url=REPOSITORY))
+
+
+def _hours() -> str:
+    return f"{settings.demo.keep_hours:g}"
+
+
+def choose_company() -> str:
+    """The company to work on. In the public demo, a private one per visitor."""
+    if settings.demo.enabled:
+        # Kept in the address too, so reloading the page doesn't lose the visitor's work.
+        asked = st.query_params.get(DEMO_PARAM, "")
+        fallback = asked if is_demo(asked) else new_company()
+        company: str = st.session_state.setdefault("demo_company", fallback)
+        if st.query_params.get(DEMO_PARAM) != company:
+            st.query_params[DEMO_PARAM] = company
+        return company
+    return st.text_input(t("company.label"), value=DEFAULT_COMPANY, help=t("company.help")).strip()
 
 
 def _page(path: str, title: str, draw: Callable[[], None], default: bool = False) -> st.Page:
@@ -150,9 +171,7 @@ def main() -> None:
             format_func=lambda code: t(f"language.{code}"),
             key="locale",
         )
-        company = st.text_input(
-            t("company.label"), value=DEFAULT_COMPANY, help=t("company.help")
-        ).strip()
+        company = choose_company()
     client = ApiClient(settings.api_base_url)
     visited: set[str] = st.session_state.setdefault("visited", set())
     pages = build_pages(client, company, first_visit=company not in visited)
@@ -166,6 +185,8 @@ def main() -> None:
     if client.health() is None:
         st.error(t("health.api_down", url=settings.api_base_url))
         return
+    if settings.demo.enabled:
+        st.info(t("demo.banner", hours=_hours(), url=REPOSITORY), icon=":material/science:")
     visited.add(company)
     if company:
         try:

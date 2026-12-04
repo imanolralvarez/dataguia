@@ -73,6 +73,8 @@ Net sales (and how it went against the month before), returns, average ticket, m
 
 ## Try it in 2 minutes
 
+**Nothing to install:** a public demo can be published on Hugging Face Spaces (see [docs/DEMO.md](docs/DEMO.md), in Spanish).
+
 **Windows, no terminal:** install [uv](https://docs.astral.sh/uv/) and double-click `iniciar.bat`. The page opens on its own.
 
 **With uv** (Windows, macOS or Linux):

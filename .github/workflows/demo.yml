@@ -1,0 +1,71 @@
+name: Demo
+
+# Builds the public demo image, checks it works, and publishes it to Hugging Face
+# Spaces on every release (or by hand). Publishing needs two settings in GitHub:
+#   secret HF_TOKEN  - a Hugging Face token with write access
+#   variable HF_SPACE - the Space, e.g. "your-user/dataguia"
+# Without them, the image is still built and checked, and nothing is published.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - docker/**
+      - deploy/**
+      - .github/workflows/demo.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    name: Build, check and publish the demo
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE: ${{ vars.HF_SPACE }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Assemble the Space
+        run: sh deploy/huggingface/assemble.sh space
+
+      - name: Build the image
+        run: docker build -t dataguia-demo space
+
+      - name: Run it as Hugging Face does (user 1000) and check it
+        run: |
+          docker run -d --name demo --user 1000 -p 7860:7860 dataguia-demo
+          for i in $(seq 90); do
+            curl -fs http://localhost:7860/_stcore/health && break
+            sleep 2
+          done
+          curl -fs http://localhost:7860/_stcore/health
+          docker exec demo python -c "
+          import urllib.request, urllib.error
+          base = 'http://127.0.0.1:8000'
+          assert urllib.request.urlopen(base + '/health').status == 200
+          try:
+              urllib.request.urlopen(base + '/companies/mi-empresa/tables')
+              raise SystemExit('a non-demo company opened')
+          except urllib.error.HTTPError as error:
+              assert error.code == 422, error.code
+          assert urllib.request.urlopen(base + '/companies/demo-0123456789abcdef/tables').status == 200
+          print('demo checks passed')
+          "
+
+      - name: Show the logs if something failed
+        if: failure()
+        run: docker logs demo || true
+
+      - name: Publish to Hugging Face
+        if: github.event_name != 'pull_request' && env.HF_TOKEN != '' && env.HF_SPACE != ''
+        run: |
+          python -m pip install --quiet "huggingface_hub>=0.34"
+          python deploy/huggingface/publish.py space
