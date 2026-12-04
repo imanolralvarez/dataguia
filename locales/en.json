@@ -800,7 +800,15 @@
       "title": "Stock by product",
       "help": "The 10 products with the most units in stock."
     },
-    "left_out": "{amount} of sales dated in the future are not shown here. Check that date in “Review”."
+    "left_out": "{amount} of sales dated in the future are not shown here. Check that date in “Review”.",
+    "days_of_stock": {
+      "title": "Running out (days of stock)",
+      "help": "How many days each product's stock lasts, at the pace it sold in the last 30 days. On top, what runs out first."
+    },
+    "idle_stock": {
+      "title": "Money sitting in stock",
+      "help": "What the stock of products that didn't sell in the last 30 days cost. It is money that isn't working."
+    }
   },
   "report": {
     "summary": "Summary",

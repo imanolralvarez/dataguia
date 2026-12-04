@@ -26,7 +26,7 @@ class Chart:
     money: bool
     columns: tuple[str, ...]
     query: str
-    """SQL with {fact} and {dim} placeholders for the gold tables."""
+    """SQL with {fact}, {dim} or {table_name} placeholders for the gold tables."""
     dimension: str | None = None
     limit: int = MAX_BARS
     left_out_query: str | None = None
@@ -37,8 +37,10 @@ class Chart:
         return all(column in existing for column in self.columns)
 
     def _names(self) -> dict[str, str]:
-        fact = self.columns[0].split(".")[0]
-        names = {"fact": gold(fact).sql(DIALECT)}
+        # Every table it uses can be named too, as {fact_sales} or {dim_product}.
+        tables = {column.split(".")[0] for column in self.columns}
+        names = {table: gold(table).sql(DIALECT) for table in tables}
+        names["fact"] = names[self.columns[0].split(".")[0]]
         if self.dimension:
             names["dim"] = gold(self.dimension).sql(DIALECT)
         return names
@@ -65,6 +67,16 @@ class ChartData(BaseModel):
     sql: str
     left_out: float | None = None
     """Amount left out on purpose, such as sales dated in the future."""
+
+
+# The 30 days before the last sale that already happened: a year typed wrong (2062)
+# must not move the window to the future.
+_RECENT = (
+    "recent AS (SELECT product_key, SUM(quantity) AS units FROM {fact_sales} "
+    "WHERE date <= (SELECT MAX(date) FROM {fact_sales} WHERE date <= current_date) "
+    "AND date > (SELECT MAX(date) FROM {fact_sales} WHERE date <= current_date) - 30 "
+    "AND quantity > 0 AND product_key IS NOT NULL GROUP BY 1)"
+)
 
 
 CHARTS: tuple[Chart, ...] = (
@@ -120,5 +132,48 @@ CHARTS: tuple[Chart, ...] = (
             "GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT {limit}"
         ),
         dimension="dim_seller",
+    ),
+    Chart(
+        "days_of_stock",
+        "bar",
+        money=False,
+        columns=(
+            "fact_stock.stock",
+            "fact_sales.quantity",
+            "fact_sales.date",
+            "fact_sales.product_key",
+            "dim_product.name",
+        ),
+        # Products that run out first, at the pace they sold in the last 30 days.
+        query=(
+            "WITH " + _RECENT + ", "
+            "stock AS (SELECT product_key, SUM(stock) AS units FROM {fact_stock} GROUP BY 1) "
+            "SELECT COALESCE(d.name, s.product_key) AS label, "
+            "ROUND(GREATEST(s.units, 0) / (r.units / 30.0), 1) AS value "
+            "FROM stock AS s JOIN recent AS r ON s.product_key = r.product_key "
+            "LEFT JOIN {dim_product} AS d ON d.product_key = s.product_key "
+            "ORDER BY 2, 1 LIMIT {limit}"
+        ),
+    ),
+    Chart(
+        "idle_stock",
+        "bar",
+        money=True,
+        columns=(
+            "fact_stock.stock",
+            "fact_sales.date",
+            "fact_sales.product_key",
+            "dim_product.cost",
+        ),
+        # Stock at cost of products nobody bought in the last 30 days: money sitting still.
+        query=(
+            "WITH " + _RECENT + " "
+            "SELECT COALESCE(d.name, s.product_key) AS label, "
+            "ROUND(SUM(s.stock * d.cost), 2) AS value "
+            "FROM {fact_stock} AS s JOIN {dim_product} AS d ON d.product_key = s.product_key "
+            "WHERE s.stock > 0 AND d.cost IS NOT NULL "
+            "AND s.product_key NOT IN (SELECT product_key FROM recent) "
+            "GROUP BY 1 HAVING SUM(s.stock * d.cost) > 0 ORDER BY 2 DESC, 1 LIMIT {limit}"
+        ),
     ),
 )

@@ -800,7 +800,15 @@
       "title": "Existencias por producto",
       "help": "Los 10 productos con más unidades en inventario."
     },
-    "left_out": "No aparecen aquí {amount} de ventas con fecha en el futuro. Revisa esa fecha en «Revisa»."
+    "left_out": "No aparecen aquí {amount} de ventas con fecha en el futuro. Revisa esa fecha en «Revisa».",
+    "days_of_stock": {
+      "title": "Por agotarse (días de inventario)",
+      "help": "Cuántos días alcanzan las existencias de cada producto, al ritmo que se vendió en los últimos 30 días. Arriba, lo que se acaba primero."
+    },
+    "idle_stock": {
+      "title": "Dinero quieto en inventario",
+      "help": "Lo que costaron las existencias de productos que no se vendieron en los últimos 30 días. Es dinero que no está trabajando."
+    }
   },
   "report": {
     "summary": "Resumen",

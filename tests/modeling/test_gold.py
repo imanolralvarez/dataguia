@@ -575,3 +575,15 @@ def test_sales_in_the_future_are_left_out_of_the_months_and_said(container: Cont
     assert chart.labels == ["2026-03"]
     assert chart.left_out == 4.0
     assert next(c for c in status.current.charts if c.id == "top_products").left_out is None
+
+
+def test_what_runs_out_first_and_money_sitting_still(container: Container) -> None:
+    """Days of stock at the pace of the last 30 days, and stock nobody bought in them."""
+    _ready(container)
+    container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    status = container.gold.status("acme")
+    # Aceite: 4 in stock, 1 sold in 30 days. Arroz: 10 in stock, 2 sold (the return
+    # doesn't count as a sale).
+    assert _chart(status, "days_of_stock") == {"Aceite 1 L": 120.0, "Arroz 5 lb": 150.0}
+    # Azúcar didn't sell: 7 units at B/. 0.50 are money sitting still.
+    assert _chart(status, "idle_stock") == {"Azúcar": 3.5}
