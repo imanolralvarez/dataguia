@@ -587,3 +587,22 @@ def test_what_runs_out_first_and_money_sitting_still(container: Container) -> No
     assert _chart(status, "days_of_stock") == {"Aceite 1 L": 120.0, "Arroz 5 lb": 150.0}
     # Azúcar didn't sell: 7 units at B/. 0.50 are money sitting still.
     assert _chart(status, "idle_stock") == {"Azúcar": 3.5}
+
+
+def test_a_chart_that_fails_never_stops_the_numbers(
+    container: Container, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataguia.modeling import charts, gold
+
+    broken = charts.Chart(
+        "top_products",
+        "bar",
+        money=True,
+        columns=("fact_sales.total",),
+        query="SELECT no_such_column AS label, 1 AS value FROM {fact}",
+    )
+    monkeypatch.setattr(gold, "CHARTS", (broken, *charts.CHARTS[:1]))
+    _ready(container)
+    status = container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    assert status.current is not None
+    assert [c.id for c in status.current.charts] == ["sales_by_month"]

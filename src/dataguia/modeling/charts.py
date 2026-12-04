@@ -163,6 +163,7 @@ CHARTS: tuple[Chart, ...] = (
         money=True,
         columns=(
             "fact_stock.stock",
+            "fact_sales.quantity",
             "fact_sales.date",
             "fact_sales.product_key",
             "dim_product.cost",

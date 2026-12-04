@@ -6,6 +6,7 @@ one. If a blocking test fails, the previous model stays exactly as it was.
 
 import datetime as dt
 import hashlib
+import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
@@ -69,6 +70,8 @@ _KINDS = (
 )
 _FACT_KINDS = (TableKind.SALES, TableKind.INVENTORY, TableKind.EXPENSES)
 End = tuple[str, str]
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -779,11 +782,16 @@ class GoldService:
             if not chart.is_available(existing):
                 continue
             sql = chart.sql()
-            rows = [row for row in self._rows(con, sql) if row[1] is not None]
+            left_out_sql = chart.left_out_sql()
+            try:
+                rows = [row for row in self._rows(con, sql) if row[1] is not None]
+                left_out = self._rows(con, left_out_sql)[0][0] if left_out_sql else None
+            except GuardError:
+                # A chart that can't be drawn never stops the numbers from being published.
+                logger.warning("Chart %s could not be calculated", chart.id, exc_info=True)
+                continue
             if not rows:
                 continue
-            left_out_sql = chart.left_out_sql()
-            left_out = self._rows(con, left_out_sql)[0][0] if left_out_sql else None
             charts.append(
                 ChartData(
                     id=chart.id,
