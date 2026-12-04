@@ -48,7 +48,7 @@ Lo seguro se acepta con un botón. Lo dudoso se pregunta una cosa a la vez, con 
 
 ### 3. Mira tus números
 
-Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, vendedores y existencias. Además, lo que más le importa a un negocio pequeño: **qué productos se acaban primero** al ritmo en que se venden, y **cuánto dinero está quieto** en inventario que no se movió en 30 días. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Todo se descarga como un reporte de Excel, con sus gráficas ([ejemplo](ejemplos/reporte_de_ejemplo.xlsx)).
+Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, vendedores y existencias. Además, lo que más le importa a un negocio pequeño: **qué productos se acaban primero** al ritmo en que se venden, y **cuánto dinero está quieto** en inventario que no se movió en 30 días. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Todo se descarga como un reporte de Excel, con sus gráficas ([ejemplo](ejemplos/reporte_de_ejemplo.xlsx)), y como un **informe de una página para el dueño**, con «Lo que hay que hacer»: qué reponer, dónde hay dinero quieto y cómo le fue contra el mes anterior ([ejemplo](ejemplos/informe_de_ejemplo.html)).
 
 ## Tus datos son tuyos
 
@@ -173,6 +173,10 @@ tests/          pruebas y archivos de ejemplo
 docker/         imagen, compose y prueba en Docker
 docs/           plan, decisiones técnicas y guía para probar
 ```
+
+## ¿Lo quieres ofrecer como servicio?
+
+DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, respaldo y borrado al terminar. La guía está en [docs/VENDER.md](docs/VENDER.md).
 
 ## Contribuir
 

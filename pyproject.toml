@@ -1,6 +1,6 @@
 [project]
 name = "dataguia"
-version = "0.5.0"
+version = "0.6.0"
 description = "Open-source data assistant for small businesses: upload files, get them diagnosed, cleaned and explained."
 readme = "README.md"
 license = "MIT"

@@ -48,7 +48,7 @@ Safe fixes are accepted with one button. Doubtful ones are asked one at a time, 
 
 ### 3. See your numbers
 
-Net sales (and how it went against the month before), returns, average ticket, margin and stock, with charts of sales by month, products, sellers and stock. Plus what matters most to a small business: **which products run out first** at the pace they sell, and **how much money sits still** in stock that didn't move in 30 days. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Everything downloads as an Excel report, with its charts ([sample](ejemplos/reporte_de_ejemplo.xlsx)).
+Net sales (and how it went against the month before), returns, average ticket, margin and stock, with charts of sales by month, products, sellers and stock. Plus what matters most to a small business: **which products run out first** at the pace they sell, and **how much money sits still** in stock that didn't move in 30 days. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Everything downloads as an Excel report, with its charts ([sample](ejemplos/reporte_de_ejemplo.xlsx)), and as a **one-page report for the owner**, with "What to do": what to restock, where money sits still and how it went against the month before ([sample](ejemplos/informe_de_ejemplo.html)).
 
 ## Your data is yours
 
@@ -173,6 +173,10 @@ tests/          tests and sample files
 docker/         image, compose and Docker smoke test
 docs/           plan, technical decisions and testing guide
 ```
+
+## Want to offer it as a service?
+
+DataGuía is also built for people who provide data services to small businesses: one company per client, a monthly report with their name, backup and deletion at the end. The guide (in Spanish) is in [docs/VENDER.md](docs/VENDER.md).
 
 ## Contributing
 

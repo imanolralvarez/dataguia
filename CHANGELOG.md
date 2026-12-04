@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [0.6.0] · 2026-12-04
+
+Lista para venderse como servicio de datos. Ver `docs/VENDER.md`.
+
+### Nuevo
+
+- **Informe para el cliente:** una página con el nombre del negocio, sus números y «Lo que hay que hacer» (qué reponer, dinero quieto, si vendió más o menos, su producto estrella). Las recomendaciones salen de reglas fijas, no de IA. Se abre en cualquier teléfono y se imprime a PDF. Ejemplo en `ejemplos/informe_de_ejemplo.html`.
+- **Borrar todos los datos de una empresa**, después de escribir su nombre. En la bitácora queda solo una línea que lo dice.
+- **Guía para vender el servicio** (`docs/VENDER.md`): qué se entrega, el trabajo de cada mes, cómo cobrar y la ley de datos personales de Panamá.
+
 ## [0.5.0] · 2026-12-04
 
 ### Nuevo
