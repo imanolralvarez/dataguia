@@ -48,7 +48,14 @@ Safe fixes are accepted with one button. Doubtful ones are asked one at a time, 
 
 ### 3. See your numbers
 
-Net sales, returns, average ticket, margin and stock, with charts of sales by month, products, stock and sellers. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Everything downloads as an Excel report, with its charts ([sample](ejemplos/reporte_de_ejemplo.xlsx)).
+Net sales (and how it went against the month before), returns, average ticket, margin and stock, with charts of sales by month, products, sellers and stock. Plus what matters most to a small business: **which products run out first** at the pace they sell, and **how much money sits still** in stock that didn't move in 30 days. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Everything downloads as an Excel report, with its charts ([sample](ejemplos/reporte_de_ejemplo.xlsx)).
+
+## Your data is yours
+
+- **Kept on your computer:** each company has its own database (DuckDB) and folder. Nothing goes to the internet unless you turn on the external AI.
+- **Full backup in one click** ("More" → "Your data"): a `.zip` with your original files, the clean tables, the model and the audit log, with a README and the fingerprint (sha256) of each original to check nothing changed.
+- **Ready for Power BI and Excel:** the model comes as Parquet (keeps dates and numbers) and CSV, with tables linked by their keys.
+- **No lock-in:** if you stop using DataGuía, you take everything with you in open formats.
 
 ## Why you can trust the numbers
 
@@ -149,8 +156,8 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · SQLAlchemy · sqlglot · Pola
 | 2 | Advisor, bronze/silver/gold layers, star model, quality tests, local and external AI, agent | ✅ (the external API still needs a test with a real key) |
 | 3 | Format changes between uploads and joining several months | Next |
 | 4 | Questions in plain language: text to SQL, read-only and validated | Planned |
-| 5 | Saved dashboards, goals, alerts, forecasts, ABC and RFM | Planned (charts already arrived) |
-| 6 | Accounts and several companies, with Postgres | Planned |
+| 5 | Saved dashboards, goals, alerts, forecasts, ABC and RFM | Planned (charts, "running out" and "money sitting still" already arrived) |
+| 6 | Password accounts, several users and a shared Postgres database | Planned (today: full backup and data on your computer) |
 | 7 | Full security review and launch | Planned |
 
 The full plan is in [docs/PLAN.md](docs/PLAN.md) (in Spanish).

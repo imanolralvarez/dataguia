@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [0.4.0] · 2026-12-04
+
+Pensada a partir de lo que buscan las pymes: tener sus datos, no perderlos y saber dónde está su plata. Ver `docs/decisions/0008-lo-que-buscan-las-pymes.md`.
+
+### Nuevo
+
+- **«Tus datos» y respaldo completo:** un `.zip` con los originales, las tablas limpias, el modelo, la bitácora, un manifiesto con la huella de cada original y un LEEME en dos idiomas.
+- **Listo para Power BI y Excel:** el modelo viene en Parquet (conserva los tipos) y en CSV.
+- **«Por agotarse»:** días de inventario de cada producto al ritmo de los últimos 30 días.
+- **«Dinero quieto en inventario»:** costo de lo que no se vendió en 30 días.
+
+### Corregido
+
+- Una columna con `00123` y `123` del mismo producto ya no deja el inventario fuera del modelo.
+
+### Seguridad
+
+- En los CSV del respaldo, un texto que empieza con `= + - @` no se ejecuta como fórmula en Excel.
+
 ## [0.3.1] · 2026-12-04
 
 ### Corregido

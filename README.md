@@ -48,7 +48,14 @@ Lo seguro se acepta con un botón. Lo dudoso se pregunta una cosa a la vez, con 
 
 ### 3. Mira tus números
 
-Venta neta, devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, existencias y vendedores. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Todo se descarga como un reporte de Excel, con sus gráficas ([ejemplo](ejemplos/reporte_de_ejemplo.xlsx)).
+Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, vendedores y existencias. Además, lo que más le importa a un negocio pequeño: **qué productos se acaban primero** al ritmo en que se venden, y **cuánto dinero está quieto** en inventario que no se movió en 30 días. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Todo se descarga como un reporte de Excel, con sus gráficas ([ejemplo](ejemplos/reporte_de_ejemplo.xlsx)).
+
+## Tus datos son tuyos
+
+- **Se guardan en tu computadora:** cada empresa tiene su propia base de datos (DuckDB) y su carpeta. Nada va a internet salvo que enciendas la IA externa.
+- **Respaldo completo en un clic** («Más» → «Tus datos»): un `.zip` con tus archivos originales, las tablas limpias, el modelo y la bitácora, con un `LEEME` y la huella (sha256) de cada original para comprobar que nada cambió.
+- **Listo para Power BI y Excel:** el modelo viene en Parquet (conserva fechas y números) y en CSV, con las tablas conectadas por sus claves.
+- **Sin quedar atado:** si dejas de usar DataGuía, te llevas todo en formatos abiertos.
 
 ## Por qué puedes confiar en los números
 
@@ -149,8 +156,8 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · SQLAlchemy · sqlglot · Pola
 | 2 | Asesor, capas bronce/plata/oro, modelo estrella, pruebas de calidad, IA local y externa, agente | ✅ (falta probar la API externa con una clave real) |
 | 3 | Cambios de formato entre cargas y juntar varios meses | Siguiente |
 | 4 | Preguntas en español: texto a SQL, solo lectura y validado | Pendiente |
-| 5 | Tableros guardados, metas, alertas, pronósticos, ABC y RFM | Pendiente (las gráficas ya llegaron) |
-| 6 | Cuentas y varias empresas, con Postgres | Pendiente |
+| 5 | Tableros guardados, metas, alertas, pronósticos, ABC y RFM | Pendiente (ya llegaron las gráficas, «por agotarse» y «dinero quieto») |
+| 6 | Cuentas con contraseña, varios usuarios y base compartida en Postgres | Pendiente (hoy: respaldo completo y datos en tu computadora) |
 | 7 | Revisión de seguridad completa y lanzamiento | Pendiente |
 
 El plan completo está en [docs/PLAN.md](docs/PLAN.md).
