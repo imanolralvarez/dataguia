@@ -12,6 +12,12 @@ Lista para venderse como servicio de datos. Ver `docs/VENDER.md`.
 - **Borrar todos los datos de una empresa**, después de escribir su nombre. En la bitácora queda solo una línea que lo dice.
 - **Guía para vender el servicio** (`docs/VENDER.md`): qué se entrega, el trabajo de cada mes, cómo cobrar y la ley de datos personales de Panamá.
 
+### Mejor
+
+- **Las devoluciones se reconocen solas:** una venta con cantidad y total negativos ya no se pregunta dos veces ni se ofrece «quitar el signo»; se avisa y se resta de la venta. Menos preguntas para el dueño.
+- **Un mes que no terminó se compara por su ritmo** (venta por día), y la pantalla y el informe dicen hasta qué día hay datos. Antes, un mes a medias siempre parecía una caída.
+- El rango usual de un total ya no incluye devoluciones, y «Convertir a su tipo» ahora dice «Leer bien fechas y números».
+
 ## [0.5.0] · 2026-12-04
 
 ### Nuevo
