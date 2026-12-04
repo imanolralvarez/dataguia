@@ -16,6 +16,7 @@ Pensada a partir de lo que buscan las pymes: tener sus datos, no perderlos y sab
 ### Corregido
 
 - Una columna con `00123` y `123` del mismo producto ya no deja el inventario fuera del modelo.
+- Una gráfica que no se puede calcular ya no impide publicar los números: se omite y queda en el log.
 
 ### Seguridad
 
