@@ -70,8 +70,9 @@ def _unique(names: list[str]) -> list[str]:
         seen[name] += 1
         if seen[name] > 1:
             path = PurePosixPath(name)
-            name = f"{path.stem} ({seen[name]}){path.suffix}"
-        result.append(name)
+            result.append(f"{path.stem} ({seen[name]}){path.suffix}")
+        else:
+            result.append(name)
     return result
 
 

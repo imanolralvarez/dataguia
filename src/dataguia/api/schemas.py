@@ -8,7 +8,7 @@ from pydantic import BaseModel
 class HealthResponse(BaseModel):
     """Answer of ``GET /health``."""
 
-    status: Literal["ok"]
+    status: Literal["ok", "unavailable"]
     version: str
 
 

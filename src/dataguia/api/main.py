@@ -1,11 +1,14 @@
 """FastAPI application. Run with ``uv run uvicorn dataguia.api.main:app``."""
 
 import datetime as dt
+import logging
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import RequestResponseEndpoint
 
 from dataguia import __version__
@@ -16,6 +19,7 @@ from dataguia.container import Container
 from dataguia.llm import LLMProvider
 from dataguia.settings import Settings, get_settings
 
+logger = logging.getLogger(__name__)
 REPOSITORY = "https://github.com/imanolralvarez/dataguia"
 DESCRIPTION = """
 Every route works on one company at a time (`/companies/{company_id}/...`), and no route
@@ -92,9 +96,21 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
             response.headers["Content-Security-Policy"] = API_CSP
         return response
 
-    @app.get("/health", response_model=HealthResponse, tags=["system"])
-    def health() -> HealthResponse:
-        """Tell whether the API is up. Returns no internal details."""
+    @app.get(
+        "/health",
+        response_model=HealthResponse,
+        tags=["system"],
+        responses={503: {"model": HealthResponse, "description": "The metadata database fails."}},
+    )
+    def health(response: Response) -> HealthResponse:
+        """Tell whether the API and its metadata database work. No internal details."""
+        try:
+            with container.sessions() as session:
+                session.execute(text("SELECT 1"))
+        except SQLAlchemyError:
+            logger.exception("The metadata database can't be reached")
+            response.status_code = 503
+            return HealthResponse(status="unavailable", version=__version__)
         return HealthResponse(status="ok", version=__version__)
 
     app.include_router(files.router)

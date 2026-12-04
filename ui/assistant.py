@@ -76,7 +76,7 @@ class Assistant:
         for item in run.items:
             icon = "✅" if item.key in self._results else "▫️"
             steps = ", ".join(t(f"agent_steps.{step}") for step in item.steps)
-            st.write(f"{icon} **{self._problem(item.key, item.problem)}**: {steps}")
+            st.write(f"{icon} **{self._problem(item.key)}**: {steps}")
             st.caption(plain(item.why))
         if run.left_out:
             st.caption(t("agent.left_out", count=run.left_out))
@@ -110,7 +110,7 @@ class Assistant:
         st.session_state.pop(f"{self._prefix}_run", None)
         st.rerun()
 
-    def _problem(self, key: str, problem: str) -> str:
+    def _problem(self, key: str) -> str:
         """Title of the question, with the names the user knows."""
         for table in self._review.tables:
             for card in table.cards:

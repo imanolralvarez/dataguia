@@ -1,11 +1,15 @@
 """Tests for the /health endpoint and the client the UI uses to call it."""
 
+from pathlib import Path
+
 import httpx
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
 from dataguia import __version__
 from dataguia.api.client import ApiClient
 from dataguia.api.main import create_app
+from dataguia.settings import Settings
 
 
 def test_health_returns_ok_and_version() -> None:
@@ -60,3 +64,17 @@ def test_every_answer_carries_the_security_headers() -> None:
     # Errors too, and the documentation keeps working (it loads scripts from a CDN).
     assert client.get("/does-not-exist").headers["X-Frame-Options"] == "DENY"
     assert "Content-Security-Policy" not in client.get("/docs").headers
+
+
+def test_health_says_unavailable_when_the_metadata_database_fails(tmp_path: Path) -> None:
+    """A health check must prove the database answers, not only that Python runs."""
+    app = create_app(Settings(data_dir=tmp_path))
+
+    def broken() -> None:
+        raise OperationalError("SELECT 1", {}, Exception("down"))
+
+    app.state.container.__dict__["sessions"] = broken
+    response = TestClient(app).get("/health")
+    assert response.status_code == 503
+    assert response.json()["status"] == "unavailable"
+    assert "down" not in response.text

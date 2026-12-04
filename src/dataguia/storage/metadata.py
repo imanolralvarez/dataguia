@@ -58,7 +58,7 @@ class BronzeTable(Base):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_new_id)
     company_id: Mapped[str] = mapped_column(String(63), index=True)
-    file_id: Mapped[str] = mapped_column(ForeignKey("source_files.id"))
+    file_id: Mapped[str] = mapped_column(ForeignKey("source_files.id"), index=True)
     name: Mapped[str] = mapped_column(String(128))
     sheet: Mapped[str | None] = mapped_column(String(255))
     header_row: Mapped[int | None]
