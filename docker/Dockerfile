@@ -2,7 +2,7 @@
 #   docker build -f docker/Dockerfile -t dataguia .
 
 # ---------- Stage 1: install dependencies with uv ----------
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /usr/local/bin/uv
 
@@ -20,7 +20,7 @@ COPY src ./src
 RUN uv sync --locked --no-dev --no-editable
 
 # ---------- Stage 2: small runtime image, no uv, no build tools ----------
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 # Unprivileged user: if the app is ever compromised, it can't act as root.
 RUN groupadd --system --gid 10001 dataguia \
