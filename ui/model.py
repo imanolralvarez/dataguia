@@ -1,12 +1,10 @@
 """Step 3: the numbers, the quality tests and where everything comes from."""
 
-import csv
-import io
-
 import streamlit as st
 
 from charts import draw_charts, money
 from dataguia.api.client import ApiClient, ApiError
+from dataguia.bi.report import build_report, made_today
 from dataguia.modeling.decisions import SilverSummary
 from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
 from dataguia.modeling.review_models import ApplyResult
@@ -18,6 +16,7 @@ from steps import draw_header, link_to
 from texts import error_text, plain, t, table_name
 
 METRICS_PER_ROW = 4
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 MONEY = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
 
 
@@ -67,19 +66,16 @@ def _draw_formulas(build: GoldBuildInfo) -> None:
         st.code(chart.sql, language="sql")
 
 
-def report_csv(build: GoldBuildInfo) -> str:
-    """The numbers and charts as a CSV that opens in Excel."""
-    out = io.StringIO()
-    writer = csv.writer(out)
-    writer.writerow([t("numbers.csv_section"), t("numbers.csv_name"), t("numbers.csv_value")])
-    for metric in build.metrics:
-        value = "" if metric.value is None else metric.value
-        writer.writerow([t("numbers.csv_metrics"), t(f"metrics.{metric.id}.name"), value])
-    for chart in build.charts:
-        for label, value in zip(chart.labels, chart.values, strict=True):
-            writer.writerow([t(f"charts.{chart.id}.title"), label, value])
-    # With a BOM, so Excel reads the accents right.
-    return "\ufeff" + out.getvalue()
+def _report(company: str, build: GoldBuildInfo) -> bytes:
+    """The Excel report, made only when the person asks for it."""
+    settings = get_settings()
+    return build_report(
+        build,
+        company=company,
+        t=t,
+        currency=settings.currency_symbol,
+        timezone=settings.validation.timezone,
+    )
 
 
 def _draw_context(build: GoldBuildInfo) -> None:
@@ -211,13 +207,15 @@ def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) 
     with row:
         link_to("review", t("numbers.review"))
         if build:
+            day = made_today(get_settings().validation.timezone).isoformat()
             st.download_button(
                 t("numbers.download"),
-                lambda: report_csv(build),
-                file_name=f"{company}-numeros.csv",
-                mime="text/csv",
+                lambda: _report(company, build),
+                file_name=t("numbers.report_file", company=company, day=day),
+                mime=XLSX,
                 icon=":material/download:",
                 on_click="ignore",
+                type="primary",
             )
         _draw_undo(client, company)
 

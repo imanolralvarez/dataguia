@@ -342,6 +342,8 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     assert _title(app, "numbers", 3)
     metrics = {m.label: m.value for m in app.metric}
     assert metrics[_t("metrics.net_sales.name")] == "B/. 2,092.20"
+    # The Excel report is offered next to the numbers.
+    assert any(_t("numbers.download") in str(e.proto) for e in app.get("download_button"))
     assert len(actions) == 5
     _choose_language(app, Locale.EN)
     _run(app)

@@ -708,18 +708,15 @@
     "stock_day": "inventario al {day}",
     "charts": "En gráficas",
     "detail": "Cómo se obtuvieron",
-    "download": "Descargar en Excel (CSV)",
-    "csv_section": "Sección",
-    "csv_name": "Nombre",
-    "csv_value": "Valor",
-    "csv_metrics": "Indicadores",
+    "download": "Descargar reporte en Excel",
     "formulas_help": "Cada número sale de una sola consulta, siempre la misma. Puedes copiarla y repetirla.",
     "dictionary_help": "Qué significa cada dato del modelo y de qué columna de tus archivos sale.",
     "changed_none": "Aquí verás el antes y el después la próxima vez que apliques cambios.",
     "tab_quality": "Calidad",
     "tab_formulas": "Fórmulas",
     "tab_dictionary": "Diccionario",
-    "tab_changes": "Qué cambió"
+    "tab_changes": "Qué cambió",
+    "report_file": "DataGuia-{company}-{day}.xlsx"
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",
@@ -803,5 +800,24 @@
       "help": "Los 10 productos con más unidades en inventario."
     },
     "left_out": "No aparecen aquí {amount} de ventas con fecha en el futuro. Revisa esa fecha en «Revisa»."
+  },
+  "report": {
+    "summary": "Resumen",
+    "title": "DataGuía · {company}",
+    "made": "Hecho el {day} a las {time}",
+    "indicator": "Indicador",
+    "value": "Valor",
+    "meaning": "Qué significa",
+    "footer": "Cada número sale de una sola consulta, que está en la hoja «Fórmulas». Hecho con DataGuía.",
+    "label": "Nombre",
+    "quality": "Calidad",
+    "dictionary": "Diccionario",
+    "formulas": "Fórmulas",
+    "test": "Prueba",
+    "table": "Tabla",
+    "result": "Resultado",
+    "passed": "Pasó",
+    "failed": "Falló",
+    "warning": "Revisar"
   }
 }

@@ -708,18 +708,15 @@
     "stock_day": "stock as of {day}",
     "charts": "In charts",
     "detail": "How they were made",
-    "download": "Download for Excel (CSV)",
-    "csv_section": "Section",
-    "csv_name": "Name",
-    "csv_value": "Value",
-    "csv_metrics": "Indicators",
+    "download": "Download Excel report",
     "formulas_help": "Each number comes from one query, always the same. You can copy it and run it again.",
     "dictionary_help": "What each field of the model means and which column of your files it comes from.",
     "changed_none": "You'll see the before and after here the next time you apply changes.",
     "tab_quality": "Quality",
     "tab_formulas": "Formulas",
     "tab_dictionary": "Dictionary",
-    "tab_changes": "What changed"
+    "tab_changes": "What changed",
+    "report_file": "DataGuia-{company}-{day}.xlsx"
   },
   "groups": {
     "drop_totals": "Remove the total rows",
@@ -803,5 +800,24 @@
       "help": "The 10 products with the most units in stock."
     },
     "left_out": "{amount} of sales dated in the future are not shown here. Check that date in “Review”."
+  },
+  "report": {
+    "summary": "Summary",
+    "title": "DataGuía · {company}",
+    "made": "Made on {day} at {time}",
+    "indicator": "Indicator",
+    "value": "Value",
+    "meaning": "What it means",
+    "footer": "Each number comes from a single query, found in the \"Formulas\" sheet. Made with DataGuía.",
+    "label": "Name",
+    "quality": "Quality",
+    "dictionary": "Dictionary",
+    "formulas": "Formulas",
+    "test": "Test",
+    "table": "Table",
+    "result": "Result",
+    "passed": "Passed",
+    "failed": "Failed",
+    "warning": "Check"
   }
 }
