@@ -256,6 +256,31 @@ def test_stripping_zeros_never_merges_different_codes(container: Container) -> N
     assert "fact_stock" not in built.tables
 
 
+@pytest.mark.parametrize(
+    ("second_name", "joined"),
+    [("Martillo", True), ("martillo ", True), ("Destornillador", False)],
+)
+def test_codes_that_lost_zeros_join_when_they_name_the_same_product(
+    container: Container, second_name: str, joined: bool
+) -> None:
+    """Excel turned some '00123' into 123: with the same product name, it is one code."""
+    sales = (
+        "Fecha,Código,Artículo,Total\n"
+        "15/03/2026,00123,Martillo,5\n"
+        f"16/03/2026,123,{second_name},6\n"
+        "17/03/2026,00145,Clavos,1\n"
+    )
+    stock = "Código,Artículo,Existencias\n00123,Martillo,5\n00145,Clavos,6\n"
+    _clean(container, "ventas.csv", sales.encode())
+    _clean(container, "inventario.csv", stock.encode())
+    _confirm(container)
+    status = container.gold.status("acme")
+    assert ("zeros_collide" in {p.code for p in status.problems}) is not joined
+    built = container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31)).build
+    assert built is not None
+    assert ("fact_stock" in built.tables) is joined
+
+
 def test_inventory_alone_is_enough(container: Container) -> None:
     _clean(container, "inventario.csv", STOCK.encode())
     status = container.gold.build("acme", "ana")

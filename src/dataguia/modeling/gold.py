@@ -498,7 +498,7 @@ class GoldService:
                 plan.problem("relation_pending", other.info.name, blocking=False)
             elif link.accepted:
                 if link.relation.zeros_differ and self._zeros_collide(
-                    con, [*members, other], concepts
+                    con, [*members, other], concepts, names if by_code else ()
                 ):
                     plan.problem("zeros_collide", other.info.name, blocking=False)
                     continue
@@ -514,19 +514,30 @@ class GoldService:
         con: duckdb.DuckDBPyConnection,
         tables: Sequence[SourceTable],
         concepts: tuple[str, ...],
+        names: tuple[str, ...] = (),
     ) -> bool:
-        """Whether ignoring zeros would mix two different codes of the same table."""
+        """Whether ignoring zeros would mix two different codes of the same table.
+
+        Excel often turns some "00123" into 123. When both name the same product,
+        they are one code; only codes with different names are kept apart.
+        """
         for table in tables:
             column = table.column(*concepts)
             if column is None:
                 continue
-            full, short = (
-                f"COUNT(DISTINCT {star.raw_code(column, strip_zeros=strip)})"
-                for strip in (False, True)
+            full = star.raw_code(column, strip_zeros=False)
+            short = star.raw_code(column, strip_zeros=True)
+            name = table.column(*names) if names else None
+            # Codes that only differ by zeros, and (if known) don't share a name.
+            different = f"COUNT(DISTINCT {star.name_key(name)}) > 1" if name else "TRUE"
+            query = exp.select("COUNT(*)").from_(
+                exp.select(f"{short} AS short", dialect=DIALECT)
+                .from_(star.silver(table))
+                .group_by("short")
+                .having(f"COUNT(DISTINCT {full}) > 1 AND {different}", dialect=DIALECT)
+                .subquery()
             )
-            query = exp.select(full, short, dialect=DIALECT).from_(star.silver(table))
-            ((before, after),) = self._rows(con, query.sql(DIALECT))
-            if before != after:
+            if self._number(con, query):
                 return True
         return False
 
