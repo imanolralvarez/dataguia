@@ -86,6 +86,12 @@ def _bars(chart: ChartData) -> go.Figure:
     else:
         text = [f"{value:,.0f}" for value in values]
         hover = "%{customdata}<br>%{x:,.0f}<extra></extra>"
+    if chart.id == "days_of_stock":
+        # No days left is the most urgent line: it says so instead of an empty bar.
+        text = [t("charts.out_of_stock") if value <= 0 else f"{value:,.0f}" for value in values]
+    # A bar too short to hold its number shows it outside, so nothing goes unseen.
+    widest = max((abs(value) for value in values), default=0)
+    positions = ["inside" if widest and abs(v) > widest * 0.25 else "outside" for v in values]
     figure = go.Figure(
         go.Bar(
             x=values,
@@ -93,7 +99,8 @@ def _bars(chart: ChartData) -> go.Figure:
             orientation="h",
             marker={"color": colors, "cornerradius": 4},
             text=text,
-            textposition="auto",
+            textposition=positions,
+            cliponaxis=False,
             insidetextfont={"color": "#FFFFFF"},
             outsidetextfont={"color": TEXT},
             customdata=list(reversed(chart.labels)),

@@ -51,11 +51,12 @@ SHOTS = {
     "welcome-en": ("", "en", 1000),
     # Right after loading the sample, before answering anything.
     "review": ("review", "es", 1700),
-    "numbers": ("numbers", "es", 2400),
-    "numbers-en": ("numbers", "en", 2400),
+    "numbers": ("numbers", "es", 3200),
+    "numbers-en": ("numbers", "en", 3200),
     "advisor": ("advisor", "es", 1400),
     "audit": ("audit", "es", 1000),
     "tables": ("tables", "es", 1800),
+    "data": ("data", "es", 1100),
 }
 
 
@@ -130,7 +131,8 @@ def _trim(path: Path) -> None:
     down, so only the main part is measured."""
     with Image.open(path) as image:
         main = image.convert("L").crop((SIDEBAR, 0, image.width, image.height))
-        box = main.point(lambda v: 255 if v < CONTENT else 0).getbbox()
+        # Pure black is the browser past the end of the page, not content.
+        box = main.point(lambda v: 255 if 0 < v < CONTENT else 0).getbbox()
         bottom = min(image.height, box[3] + 40) if box else image.height
         image.crop((0, 0, image.width, bottom)).save(path, optimize=True)
 

@@ -809,7 +809,8 @@
     "idle_stock": {
       "title": "Dinero quieto en inventario",
       "help": "Lo que costaron las existencias de productos que no se vendieron en los últimos 30 días. Es dinero que no está trabajando."
-    }
+    },
+    "out_of_stock": "agotado"
   },
   "report": {
     "summary": "Resumen",

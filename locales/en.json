@@ -809,7 +809,8 @@
     "idle_stock": {
       "title": "Money sitting in stock",
       "help": "What the stock of products that didn't sell in the last 30 days cost. It is money that isn't working."
-    }
+    },
+    "out_of_stock": "out of stock"
   },
   "report": {
     "summary": "Summary",
