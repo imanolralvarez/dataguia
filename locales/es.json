@@ -383,7 +383,7 @@
       "why": "Si sumas la columna, esas filas se cuentan otra vez y el resultado sale mucho más alto."
     },
     "returns_found": {
-      "title": "{column}: devoluciones encontradas",
+      "title": "Se encontraron devoluciones",
       "message": "{affected} {affected:fila tiene|filas tienen} la cantidad y el total en negativo: {affected:es una devolución|son devoluciones}. Se {affected:resta|restan} de la venta neta y se muestran aparte, en «Devoluciones».",
       "why": "No hay nada que arreglar. Si alguna no es una devolución, corrígela en tu archivo."
     }

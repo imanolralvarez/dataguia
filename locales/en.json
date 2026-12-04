@@ -383,7 +383,7 @@
       "why": "If you add up the column, those rows are counted again and the result is much higher."
     },
     "returns_found": {
-      "title": "{column}: returns found",
+      "title": "Returns found",
       "message": "{affected} {affected:row has|rows have} quantity and total below zero: {affected:it is a return|they are returns}. They are taken out of net sales and shown apart, in “Returns”.",
       "why": "There is nothing to fix. If one isn't a return, correct it in your file."
     }

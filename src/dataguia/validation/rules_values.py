@@ -130,7 +130,11 @@ def check_dates(ctx: TableContext) -> list[Finding]:
 
 def _outliers(ctx: TableContext, profile: ColumnProfile) -> tuple[list[Cell], float, float]:
     """Values far outside the usual range (interquartile rule)."""
-    numbers = [n for n in ctx.numbers(profile) if n[0] not in ctx.total_rows]
+    # Total rows and returns don't say what a usual sale is.
+    returns = _returns(ctx)
+    numbers = [
+        n for n in ctx.numbers(profile) if n[0] not in ctx.total_rows and n[0] not in returns
+    ]
     if len(numbers) < ctx.config.outlier_min_values:
         return [], 0.0, 0.0
     q1, _, q3 = statistics.quantiles((n for _, _, n in numbers), n=4)
