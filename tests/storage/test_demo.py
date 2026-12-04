@@ -88,3 +88,21 @@ def test_the_api_sweeps_when_it_starts(tmp_path: Path) -> None:
     _age(container.workspace(old).root, hours=5)
     with TestClient(create_app(_settings(tmp_path))):
         assert not container.workspace(old).root.exists()
+
+
+def test_a_full_demo_refuses_uploads_until_idle_spaces_go(tmp_path: Path) -> None:
+    """Endless demo spaces can't fill the disk: they all share one limit."""
+    full = DemoConfig(enabled=True, max_total_mb=1)
+    settings = Settings(data_dir=tmp_path, demo=full, llm=LLMConfig())
+    hog = tmp_path / "companies" / new_company()
+    hog.mkdir(parents=True)
+    (hog / "big.bin").write_bytes(b"0" * 2 * 1024 * 1024)
+    upload = {"X-Filename": "v.csv"}
+    with TestClient(create_app(settings)) as client:
+        answer = client.post(f"/companies/{new_company()}/files", content=CSV, headers=upload)
+        assert answer.status_code == 503
+        assert answer.json()["error"]["code"] == "demo_full"
+        _age(hog, hours=3)
+        answer = client.post(f"/companies/{new_company()}/files", content=CSV, headers=upload)
+        assert answer.status_code == 201
+    assert not hog.exists()

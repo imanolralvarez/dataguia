@@ -439,7 +439,8 @@
     "warehouse_not_configured": "Todavía no hay una base de datos para enviar el modelo. Pide que configuren DATAGUIA_WAREHOUSE_URL.",
     "warehouse_unreachable": "No pudimos conectar con tu base de datos. Revisa que esté encendida y que la dirección, el usuario y la contraseña sean correctos.",
     "warehouse_rejected": "Tu base de datos no aceptó el modelo. Revisa que el usuario pueda crear esquemas y tablas. No se cambió nada.",
-    "delete_not_confirmed": "Para borrar, escribe el nombre de la empresa exactamente como aparece."
+    "delete_not_confirmed": "Para borrar, escribe el nombre de la empresa exactamente como aparece.",
+    "demo_full": "La demo está llena en este momento. Intenta de nuevo en un rato, o instala DataGuía en tu computadora."
   },
   "rule_names": {
     "type_conversion": "fechas y números",

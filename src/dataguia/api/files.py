@@ -33,6 +33,10 @@ async def upload_file(
     x_filename: Annotated[str, Header(min_length=1, max_length=2000)],
 ) -> UploadResult:
     """Upload a file as the raw request body. ``X-Filename`` is percent-encoded."""
+    demo = container.settings.demo
+    if demo.enabled:
+        # A script could open endless demo spaces: all of them share one limit.
+        await run_in_threadpool(container.demo_sweeper.make_room, demo.max_total_mb)
     content = await _read_limited(request, container.settings.max_upload_mb)
     return await run_in_threadpool(
         container.uploads.load, company_id, LOCAL_USER, unquote(x_filename), content

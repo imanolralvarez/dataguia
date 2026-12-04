@@ -12,9 +12,12 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
+from dataguia.ingestion import IngestionError, IngestionErrorCode
 from dataguia.storage.backup import DeleteResult
 
 logger = logging.getLogger(__name__)
+
+BYTES_PER_MB = 1024 * 1024
 
 PREFIX = "demo-"
 _DEMO_ID = re.compile(r"demo-[0-9a-f]{16}")
@@ -73,6 +76,27 @@ class DemoSweeper:
         if gone:
             logger.info("Deleted %d idle demo companies", len(gone))
         return gone
+
+    def used_mb(self) -> float:
+        """Space taken by every demo company together."""
+        if not self._companies_dir.is_dir():
+            return 0
+        total = sum(
+            path.stat().st_size
+            for folder in self._companies_dir.iterdir()
+            if folder.is_dir() and is_demo(folder.name)
+            for path in folder.rglob("*")
+            if path.is_file()
+        )
+        return total / BYTES_PER_MB
+
+    def make_room(self, limit_mb: int) -> None:
+        """Before an upload: sweep if the demo is full, and refuse if it still is."""
+        if self.used_mb() < limit_mb:
+            return
+        self.sweep()
+        if self.used_mb() >= limit_mb:
+            raise IngestionError(IngestionErrorCode.DEMO_FULL)
 
     def run_every(self, period: dt.timedelta, stop: threading.Event) -> None:
         """Sweep until ``stop`` is set. Meant for a background thread."""

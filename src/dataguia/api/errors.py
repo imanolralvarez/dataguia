@@ -15,7 +15,7 @@ from dataguia.storage.metadata import NotFoundError
 from dataguia.storage.warehouse import WarehouseError, WarehouseNotConfiguredError
 from dataguia.storage.workspace import InvalidCompanyIdError
 
-_STATUS = {IngestionErrorCode.TOO_LARGE: 413}
+_STATUS = {IngestionErrorCode.TOO_LARGE: 413, IngestionErrorCode.DEMO_FULL: 503}
 
 
 def error_response(status: int, code: str, **params: str | int) -> JSONResponse:

@@ -439,7 +439,8 @@
     "warehouse_not_configured": "There is no database to send the model to yet. Ask for DATAGUIA_WAREHOUSE_URL to be set.",
     "warehouse_unreachable": "We couldn't connect to your database. Check that it is on and that the address, user and password are right.",
     "warehouse_rejected": "Your database didn't accept the model. Check that the user can create schemas and tables. Nothing was changed.",
-    "delete_not_confirmed": "To delete, type the company's name exactly as it appears."
+    "delete_not_confirmed": "To delete, type the company's name exactly as it appears.",
+    "demo_full": "The demo is full right now. Try again in a while, or install DataGuía on your computer."
   },
   "rule_names": {
     "type_conversion": "dates and numbers",

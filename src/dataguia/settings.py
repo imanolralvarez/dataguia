@@ -43,6 +43,9 @@ class DemoConfig(BaseModel):
     enabled: bool = False
     keep_hours: float = Field(default=2, gt=0, description="Idle time before a demo company goes.")
     sweep_minutes: float = Field(default=10, gt=0, description="How often old ones are looked for.")
+    max_total_mb: int = Field(
+        default=2000, gt=0, description="All demo companies together: nobody can fill the disk."
+    )
 
 
 class Settings(BaseSettings):
