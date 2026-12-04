@@ -14,6 +14,7 @@ from streamlit.runtime.scriptrunner_utils.exceptions import ScriptControlExcepti
 
 import steps
 from advisor import draw_advisor
+from data import draw_data
 from dataguia import __version__
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.regional import local_time
@@ -131,6 +132,7 @@ def build_pages(client: ApiClient, company: str, *, first_visit: bool) -> dict[s
         "numbers": _page("numbers", step("numbers"), lambda: draw_numbers(client, company)),
         "advisor": _page("advisor", t("advisor.title"), lambda: draw_advisor(client, company)),
         "tables": _page("tables", t("tables.title"), lambda: draw_tables(client, company)),
+        "data": _page("data", t("data_page.title"), lambda: draw_data(client, company)),
         "rules": _page("rules", t("rules.title"), lambda: draw_rules(client, company)),
         "audit": _page("audit", t("audit_view.title"), lambda: draw_audit(client, company)),
     }

@@ -12,6 +12,7 @@ from dataguia.modeling.decisions import (
     SilverSummary,
     TableDecision,
 )
+from dataguia.regional import local_day
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["cleaning"])
 
@@ -78,6 +79,17 @@ def list_rules(company_id: CompanyDep, container: ContainerDep) -> list[RuleInfo
 def delete_rule(company_id: CompanyDep, rule_id: str, container: ContainerDep) -> None:
     """Forget a remembered decision."""
     container.cleaning.delete_rule(company_id, LOCAL_USER, rule_id)
+
+
+@router.get("/backup.zip")
+def download_backup(company_id: CompanyDep, container: ContainerDep) -> Response:
+    """Everything of the company in one zip: originals, clean tables, model and log."""
+    day = local_day(timezone=container.settings.validation.timezone).isoformat()
+    return Response(
+        container.backup.build(company_id, LOCAL_USER),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="DataGuia-{company_id}-{day}.zip"'},
+    )
 
 
 @router.get("/audit.sql")

@@ -43,6 +43,8 @@ class Chart:
         names["fact"] = names[self.columns[0].split(".")[0]]
         if self.dimension:
             names["dim"] = gold(self.dimension).sql(DIALECT)
+        if "fact_sales" in names:
+            names["recent"] = _RECENT.format(**names)
         return names
 
     def sql(self) -> str:
@@ -146,7 +148,7 @@ CHARTS: tuple[Chart, ...] = (
         ),
         # Products that run out first, at the pace they sold in the last 30 days.
         query=(
-            "WITH " + _RECENT + ", "
+            "WITH {recent}, "
             "stock AS (SELECT product_key, SUM(stock) AS units FROM {fact_stock} GROUP BY 1) "
             "SELECT COALESCE(d.name, s.product_key) AS label, "
             "ROUND(GREATEST(s.units, 0) / (r.units / 30.0), 1) AS value "
@@ -167,7 +169,7 @@ CHARTS: tuple[Chart, ...] = (
         ),
         # Stock at cost of products nobody bought in the last 30 days: money sitting still.
         query=(
-            "WITH " + _RECENT + " "
+            "WITH {recent} "
             "SELECT COALESCE(d.name, s.product_key) AS label, "
             "ROUND(SUM(s.stock * d.cost), 2) AS value "
             "FROM {fact_stock} AS s JOIN {dim_product} AS d ON d.product_key = s.product_key "

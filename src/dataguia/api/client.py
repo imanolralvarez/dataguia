@@ -255,6 +255,10 @@ class ApiClient:
         """Return the audit log."""
         return self._get(list[AuditRecord], "GET", company, "audit")
 
+    def backup(self, company: str) -> bytes:
+        """Return the whole company as a zip."""
+        return self._send("GET", company, "backup.zip").content
+
     def audit_sql(self, company: str) -> str:
         """Return the audit log as a SQL script."""
         return self._send("GET", company, "audit.sql").text

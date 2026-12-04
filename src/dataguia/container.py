@@ -16,6 +16,7 @@ from dataguia.modeling.review import ReviewService
 from dataguia.modeling.snapshots import SnapshotService
 from dataguia.settings import Settings
 from dataguia.sql_guard import SqlGuard
+from dataguia.storage.backup import BackupService
 from dataguia.storage.metadata import create_metadata_engine
 from dataguia.storage.uploads import UploadService
 from dataguia.storage.workspace import Workspace
@@ -124,6 +125,11 @@ class Container:
     def review(self) -> ReviewService:
         """Review of every table and single apply."""
         return ReviewService(self.uploads, self.cleaning, self.gold, self.snapshots)
+
+    @cached_property
+    def backup(self) -> BackupService:
+        """The whole company as one zip."""
+        return BackupService(self.sessions, self.audit, self.workspace)
 
     @cached_property
     def snapshots(self) -> SnapshotService:

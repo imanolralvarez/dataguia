@@ -174,4 +174,21 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("DELETE", f"{company}/rules/{{rule_id}}"),
         ("GET", f"{company}/audit"),
         ("GET", f"{company}/audit.sql"),
+        ("GET", f"{company}/backup.zip"),
     }
+
+
+def test_the_backup_is_a_zip_of_one_company(client: TestClient) -> None:
+    import io
+    import zipfile
+
+    sales = b"Fecha,Total\n15/03/2026,5\n"
+    client.post("/companies/acme/files", content=sales, headers={"X-Filename": "v.csv"})
+    response = client.get("/companies/acme/backup.zip")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/zip"
+    assert "DataGuia-acme-" in response.headers["content-disposition"]
+    names = zipfile.ZipFile(io.BytesIO(response.content)).namelist()
+    assert "originales/v.csv" in names
+    other = zipfile.ZipFile(io.BytesIO(client.get("/companies/otra/backup.zip").content))
+    assert not [n for n in other.namelist() if n.startswith("originales/")]

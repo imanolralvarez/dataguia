@@ -199,7 +199,8 @@
     "agent_stopped": "Se detuvo la ayuda de la IA",
     "agent_failed": "La ayuda de la IA falló",
     "ai_called": "Se consultó una IA externa",
-    "ai_answered": "Respondió una IA externa"
+    "ai_answered": "Respondió una IA externa",
+    "backup_made": "Se descargó un respaldo"
   },
   "severity": {
     "critical": "Muy importante",
@@ -847,5 +848,23 @@
     "private": "Tus datos se quedan en esta computadora.",
     "version": "DataGuía {version} · código abierto (MIT) · [ver el código]({url})",
     "remote_ai": "La IA externa está encendida: lo que se le manda va con los datos personales ocultos."
+  },
+  "backup": {
+    "readme": "DataGuía · respaldo de tu empresa\n\noriginales/      tus archivos tal como los subiste, sin ningún cambio\ntablas_limpias/  cada tabla con tus decisiones aplicadas (CSV, abre en Excel)\nmodelo/          el modelo estrella del que salen tus números: hechos de ventas e inventario\n                 y dimensiones de producto, cliente, vendedor y fecha. En CSV para Excel y en\n                 Parquet para Power BI (Obtener datos > Parquet), que conserva los tipos.\nbitacora.sql     todo lo que pasó con tus datos; al correrlo se repiten los arreglos\nmanifest.json    qué hay adentro, cuántas filas y la huella (sha256) de cada original\n\nEn los CSV, un texto que empieza con = + - o @ lleva un apóstrofo delante, para que\nExcel no lo ejecute como fórmula. Los archivos Parquet guardan el dato exacto."
+  },
+  "data_page": {
+    "title": "Tus datos",
+    "intro": "Todo lo que subiste y lo que la app hizo con ello es tuyo. Aquí ves qué se guarda y te lo puedes llevar completo cuando quieras.",
+    "files": "Archivos",
+    "tables": "Tablas",
+    "rows": "Filas",
+    "backup_title": "Respaldo completo",
+    "backup_help": "Un solo archivo .zip con tus archivos originales, las tablas limpias, el modelo de tus números y la bitácora. Guárdalo en otro lugar (un disco, tu nube) para no perder nada si algo le pasa a esta computadora.",
+    "download": "Descargar respaldo (.zip)",
+    "backup_contents": "Incluye un archivo LEEME que explica cada carpeta. Descargarlo queda anotado en la bitácora.",
+    "powerbi_title": "Usar tus datos en Power BI o Excel",
+    "powerbi_steps": "1. Descarga el respaldo y descomprímelo.\n2. **Power BI:** *Obtener datos* → *Parquet* (o *Carpeta*) y elige los archivos de la carpeta `modelo`. Parquet conserva los tipos: fechas, números y textos.\n3. **Excel:** abre los `.csv` de `modelo` o de `tablas_limpias`.\n4. Las tablas ya vienen conectadas por sus claves: `fact_sales.product_key` con `dim_product.product_key`, y así con cliente, vendedor y fecha.",
+    "where_title": "Dónde se guardan",
+    "where": "- **En esta computadora.** Cada empresa tiene su propia base de datos (DuckDB) y su carpeta, separadas de las demás. Todavía no hay cuentas con contraseña: quien use esta computadora puede abrir cualquier empresa.\n- **Nada va a internet**, salvo que enciendas la IA externa, y entonces los datos personales van ocultos.\n- **Tu archivo original nunca se modifica.** Los arreglos se hacen sobre copias.\n- Para guardarlo también fuera de tu computadora, descarga el respaldo y guárdalo donde prefieras."
   }
 }

@@ -199,7 +199,8 @@
     "agent_stopped": "The AI help was stopped",
     "agent_failed": "The AI help failed",
     "ai_called": "An external AI was asked",
-    "ai_answered": "An external AI answered"
+    "ai_answered": "An external AI answered",
+    "backup_made": "A backup was downloaded"
   },
   "severity": {
     "critical": "Very important",
@@ -847,5 +848,23 @@
     "private": "Your data stays on this computer.",
     "version": "DataGuía {version} · open source (MIT) · [see the code]({url})",
     "remote_ai": "The external AI is on: what is sent to it has personal data hidden."
+  },
+  "backup": {
+    "readme": "DataGuía · your company's backup\n\noriginales/      your files as you uploaded them, unchanged\ntablas_limpias/  each table with your decisions applied (CSV, opens in Excel)\nmodelo/          the star model your numbers come from: sales and stock facts, and\n                 product, customer, seller and date dimensions. CSV for Excel and Parquet\n                 for Power BI (Get data > Parquet), which keeps the types.\nbitacora.sql     everything that happened to your data; running it repeats the fixes\nmanifest.json    what is inside, how many rows and the fingerprint (sha256) of each original\n\nIn the CSV files, text starting with = + - or @ gets a leading apostrophe so Excel\ndoesn't run it as a formula. The Parquet files keep the exact value."
+  },
+  "data_page": {
+    "title": "Your data",
+    "intro": "Everything you uploaded and what the app did with it is yours. Here you see what is kept, and you can take all of it with you whenever you want.",
+    "files": "Files",
+    "tables": "Tables",
+    "rows": "Rows",
+    "backup_title": "Full backup",
+    "backup_help": "One .zip file with your original files, the clean tables, the model behind your numbers and the audit log. Keep it somewhere else (a drive, your cloud) so nothing is lost if something happens to this computer.",
+    "download": "Download backup (.zip)",
+    "backup_contents": "It includes a README that explains each folder. Downloading it is recorded in the audit log.",
+    "powerbi_title": "Use your data in Power BI or Excel",
+    "powerbi_steps": "1. Download the backup and unzip it.\n2. **Power BI:** *Get data* → *Parquet* (or *Folder*) and pick the files in the `modelo` folder. Parquet keeps the types: dates, numbers and text.\n3. **Excel:** open the `.csv` files in `modelo` or `tablas_limpias`.\n4. Tables already connect through their keys: `fact_sales.product_key` with `dim_product.product_key`, and likewise for customer, seller and date.",
+    "where_title": "Where it is kept",
+    "where": "- **On this computer.** Each company has its own database (DuckDB) and folder, kept apart from the others. There are no password-protected accounts yet: whoever uses this computer can open any company.\n- **Nothing goes to the internet**, unless you turn on the external AI, and then personal data is hidden.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside your computer too, download the backup and store it wherever you prefer."
   }
 }

@@ -718,3 +718,13 @@ def test_the_footer_says_where_the_data_goes(api_url: str, monkeypatch: pytest.M
     texts = " ".join(c.value for c in _run().sidebar.caption)
     assert _t("footer.private") not in texts
     assert _t("footer.remote_ai") in texts
+
+
+def test_your_data_offers_the_full_backup(api_url: str, fixtures_dir: Path) -> None:
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    ApiClient(api_url).upload("mi-empresa", "ventas.csv", content)
+    app = _open_page("data")
+    assert app.title[0].value == _t("data_page.title")
+    assert any(_t("data_page.download") in str(e.proto) for e in app.get("download_button"))
+    labels = {m.label for m in app.metric}
+    assert {_t("data_page.files"), _t("data_page.tables"), _t("data_page.rows")} <= labels
