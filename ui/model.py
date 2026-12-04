@@ -66,6 +66,8 @@ def _draw_metrics(build: GoldBuildInfo) -> None:
                 delta_description=versus,
                 help=help_text,
                 border=True,
+                # Cards of one row keep the same height, with or without a comparison.
+                height="stretch",
             )
             if metric.coverage is not None:
                 column.caption(t("model.coverage", percent=f"{metric.coverage:.0%}"))
