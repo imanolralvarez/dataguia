@@ -13,8 +13,6 @@ Para que cualquiera pruebe DataGuía desde el navegador, sin instalar nada. Hay 
 
 Se duerme si nadie la abre en unos días; el siguiente visitante espera unos segundos a que despierte. Para probarla en tu computadora: `uv run streamlit run streamlit_app.py`.
 
-## Hugging Face Spaces (Docker)
-
 ## Qué cambia en modo demo
 
 Se enciende con `DATAGUIA_DEMO__ENABLED=true` (la imagen de la demo ya lo trae):
@@ -22,12 +20,16 @@ Se enciende con `DATAGUIA_DEMO__ENABLED=true` (la imagen de la demo ya lo trae):
 - **Cada visitante tiene su propia empresa temporal** (`demo-` y 16 caracteres al azar). No hay casilla para escribir otra empresa, y la API rechaza cualquier nombre que no sea de la demo.
 - **Se borra sola** después de 2 horas sin cambios (`DATAGUIA_DEMO__KEEP_HOURS`). La API revisa cada 10 minutos.
 - **Sin IA y sin base del negocio:** la configuración no arranca si se intenta encender alguna de las dos en modo demo. Lo que sube un desconocido no sale del servidor.
-- **Límites pequeños:** 10 MB por archivo y 50 MB por empresa. Los datos viven en `/tmp`, así que un reinicio del Space los borra todos.
+- **Límites pequeños:** por archivo y por empresa (25 MB y 100 MB en Streamlit Cloud; 10 MB y 50 MB en Hugging Face), y 2 GB entre todas las empresas de la demo. Los datos viven en la carpeta temporal, así que un reinicio los borra todos.
 - Un aviso arriba de cada pantalla pide no subir datos reales.
 
 La API corre dentro del contenedor (`127.0.0.1:8000`); solo la página (puerto 7860) es pública.
 
-## Publicarla (una sola vez)
+## Hugging Face Spaces (Docker, plan PRO)
+
+Hugging Face corre la imagen de Docker de la demo (`deploy/huggingface/`). Desde 2026 los Spaces con Docker piden plan PRO.
+
+### Publicarla (una sola vez)
 
 1. Crea una cuenta en [huggingface.co](https://huggingface.co/join).
 2. Crea un Space nuevo en [huggingface.co/new-space](https://huggingface.co/new-space): nombre `dataguia`, SDK **Docker**, plantilla **Blank**, hardware gratis, **Public**.
@@ -39,7 +41,7 @@ La API corre dentro del contenedor (`127.0.0.1:8000`); solo la página (puerto 7
 
 Después de eso, cada versión que publiques actualiza la demo sola.
 
-## Probar la imagen en tu computadora
+### Probar la imagen en tu computadora
 
 ```bash
 sh deploy/huggingface/assemble.sh space
