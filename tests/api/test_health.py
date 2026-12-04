@@ -48,3 +48,15 @@ def test_client_returns_none_on_server_error() -> None:
 def test_client_returns_none_on_unexpected_body() -> None:
     transport = httpx.MockTransport(lambda request: httpx.Response(200, json={"foo": 1}))
     assert _client_with(transport).health() is None
+
+
+def test_every_answer_carries_the_security_headers() -> None:
+    client = TestClient(create_app())
+    headers = client.get("/health").headers
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert headers["X-Frame-Options"] == "DENY"
+    assert headers["Cache-Control"] == "no-store"
+    assert headers["Content-Security-Policy"].startswith("default-src 'none'")
+    # Errors too, and the documentation keeps working (it loads scripts from a CDN).
+    assert client.get("/does-not-exist").headers["X-Frame-Options"] == "DENY"
+    assert "Content-Security-Policy" not in client.get("/docs").headers

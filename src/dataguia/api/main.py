@@ -5,7 +5,8 @@ import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from starlette.middleware.base import RequestResponseEndpoint
 
 from dataguia import __version__
 from dataguia.api import advice, agent, ai, cleaning, files, model, review
@@ -29,6 +30,17 @@ Rules that hold for every route:
 - Nothing changes without an explicit decision, and everything goes in the audit log.
 - AI only proposes or recommends. Every query it suggests goes through the SQL Guard.
 """
+# Every answer: not to be cached, framed or sniffed. The API serves no pages, except
+# its own documentation, which loads its scripts from a CDN.
+SECURITY_HEADERS = {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+}
+API_CSP = "default-src 'none'; frame-ancestors 'none'"
+DOC_PATHS = ("/docs", "/redoc", "/openapi.json")
+
 TAGS = [
     {"name": "files", "description": "Upload spreadsheets and look at what was read."},
     {"name": "cleaning", "description": "Findings of each table and the decisions about them."},
@@ -71,6 +83,14 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
     )
     app.state.container = container
     install_error_handlers(app)
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        response = await call_next(request)
+        response.headers.update(SECURITY_HEADERS)
+        if not request.url.path.startswith(DOC_PATHS):
+            response.headers["Content-Security-Policy"] = API_CSP
+        return response
 
     @app.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:

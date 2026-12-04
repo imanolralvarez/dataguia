@@ -88,6 +88,9 @@ def recommendations(build: GoldBuildInfo, today: dt.date | None = None) -> list[
     return found
 
 
+# The page runs no code at all: even a name that slipped through unescaped stays text.
+_CSP = "default-src 'none'; style-src 'unsafe-inline'"
+
 _STYLE = """
 :root { --brand: #0B6E79; --accent: #F2A65A; --text: #1B2733; --muted: #5B6B7A;
   --line: #E2E8EE; --soft: #F3F6F8; }
@@ -224,6 +227,7 @@ def build_brief(
     return f"""<!DOCTYPE html>
 <html lang="{escape(t("brief.lang"))}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{_CSP}">
 <title>{title} · {name}</title><style>{_STYLE}</style></head>
 <body><main>
 <header><div><div class="muted">{title}</div><h1>{name}</h1></div>

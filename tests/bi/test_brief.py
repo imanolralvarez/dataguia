@@ -108,6 +108,8 @@ def test_the_report_is_one_page_with_the_business_name(locale: Locale) -> None:
     # One file, nothing loaded from the internet, so it opens anywhere and prints well.
     assert "http://" not in html and "https://" not in html
     assert "<script" not in html
+    # Even if a name slipped through unescaped, the page itself forbids running code.
+    assert "default-src 'none'" in html
 
 
 def test_an_unfinished_month_is_judged_by_its_pace() -> None:
