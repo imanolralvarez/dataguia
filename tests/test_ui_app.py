@@ -19,6 +19,7 @@ from dataguia.advisor.explain import Explanation
 from dataguia.api.ai import AIStatus
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.api.main import create_app
+from dataguia.bi.compare import month_change
 from dataguia.i18n import get_translator
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.modeling.gold_models import RelationRequest
@@ -347,8 +348,10 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     months = next(
         c for c in client.model_status("mi-empresa").current.charts if c.id == "sales_by_month"
     )
-    expected = (months.values[-1] - months.values[-2]) / months.values[-2]
-    assert net.delta == f"{expected:+.0%}"
+    # An unfinished last month is compared by its daily pace.
+    expected = month_change(months)
+    assert expected is not None
+    assert net.delta == f"{expected.ratio:+.0%}"
     # The one-page report for the client too.
     assert any(_t("numbers.brief_download") in str(e.proto) for e in app.get("download_button"))
     # The Excel report is offered next to the numbers.

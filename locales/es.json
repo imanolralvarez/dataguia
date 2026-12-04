@@ -732,7 +732,8 @@
     "brief_help": "Una página con los números y lo que hay que hacer, lista para mandar por correo o WhatsApp. Se abre en cualquier teléfono y se imprime a PDF desde el navegador.",
     "brief_name": "Nombre del negocio",
     "brief_download": "Descargar informe",
-    "brief_file": "Informe-{company}-{day}.html"
+    "brief_file": "Informe-{company}-{day}.html",
+    "vs_month_pace": "por día vs {month} (datos hasta el día {day})"
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",
@@ -911,6 +912,9 @@
     "sales_up": "Las ventas de {month} subieron {percent} % frente a {before}.",
     "top_product": "{product} es tu producto que más vende: {share} % de la venta. Que nunca falte.",
     "data_to_check": "Hay {count} {count:dato|datos} por revisar en tus archivos; no cambian estos números, pero conviene corregirlos.",
-    "footer": "Cada número sale de una sola consulta, siempre la misma, sobre tus datos limpios. Tu archivo original no se modificó. Preparado con DataGuía."
+    "footer": "Cada número sale de una sola consulta, siempre la misma, sobre tus datos limpios. Tu archivo original no se modificó. Preparado con DataGuía.",
+    "vs_pace": "por día vs {month} (hasta el día {day})",
+    "sales_down_pace": "{month} va {percent} % por debajo de {before} en venta por día (datos hasta el día {day}). Si sigue así, cerrará el mes por debajo.",
+    "sales_up_pace": "{month} va {percent} % por encima de {before} en venta por día (datos hasta el día {day})."
   }
 }

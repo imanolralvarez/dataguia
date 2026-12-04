@@ -783,9 +783,11 @@ class GoldService:
                 continue
             sql = chart.sql()
             left_out_sql = chart.left_out_sql()
+            last_day_sql = chart.last_day_sql()
             try:
                 rows = [row for row in self._rows(con, sql) if row[1] is not None]
                 left_out = self._rows(con, left_out_sql)[0][0] if left_out_sql else None
+                last_day = self._rows(con, last_day_sql)[0][0] if last_day_sql else None
             except GuardError:
                 # A chart that can't be drawn never stops the numbers from being published.
                 logger.warning("Chart %s could not be calculated", chart.id, exc_info=True)
@@ -801,6 +803,7 @@ class GoldService:
                     values=[float(str(row[1])) for row in rows],
                     sql=sql,
                     left_out=None if left_out is None else float(str(left_out)),
+                    last_day=last_day if isinstance(last_day, dt.date) else None,
                 )
             )
         return charts

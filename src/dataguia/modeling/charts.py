@@ -4,6 +4,7 @@ Charts are calculated when the model is published and saved with it, so the scre
 only draws them. Their texts are ``charts.<id>``.
 """
 
+import datetime as dt
 from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Literal
@@ -31,6 +32,8 @@ class Chart:
     limit: int = MAX_BARS
     left_out_query: str | None = None
     """How much the chart leaves out on purpose, so the screen can say it."""
+    last_day_query: str | None = None
+    """The last day with data, for charts by month."""
 
     def is_available(self, existing: Collection[str]) -> bool:
         """Whether the model has every column it needs."""
@@ -51,6 +54,10 @@ class Chart:
         """Query that calculates it."""
         return self.query.format(**self._names(), limit=self.limit)
 
+    def last_day_sql(self) -> str | None:
+        """Query for the last day with data, if the chart has one."""
+        return self.last_day_query.format(**self._names()) if self.last_day_query else None
+
     def left_out_sql(self) -> str | None:
         """Query for what it leaves out, if it leaves something out."""
         if self.left_out_query is None:
@@ -69,6 +76,8 @@ class ChartData(BaseModel):
     sql: str
     left_out: float | None = None
     """Amount left out on purpose, such as sales dated in the future."""
+    last_day: dt.date | None = None
+    """Last day with data: tells whether the last month is finished."""
 
 
 # The 30 days before the last sale that already happened: a year typed wrong (2062)
@@ -98,6 +107,7 @@ CHARTS: tuple[Chart, ...] = (
         ),
         limit=MAX_MONTHS,
         left_out_query="SELECT ROUND(SUM(total), 2) FROM {fact} WHERE date > current_date",
+        last_day_query="SELECT MAX(date) FROM {fact} WHERE date <= current_date",
     ),
     Chart(
         "top_products",

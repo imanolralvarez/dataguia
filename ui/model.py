@@ -5,6 +5,7 @@ import streamlit as st
 from charts import draw_charts, money
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.bi.brief import brief_file_day, build_brief
+from dataguia.bi.compare import month_change as compare_months
 from dataguia.bi.report import build_report, made_today
 from dataguia.modeling.decisions import SilverSummary
 from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
@@ -38,14 +39,20 @@ def _metric_text(metric_id: str, value: float | None) -> str:
 
 
 def month_change(build: GoldBuildInfo) -> tuple[str, str] | None:
-    """Net sales of the last month against the one before: '+12 %' and 'vs feb 2026'."""
+    """Net sales of the last month against the one before: '+12 %' and 'vs feb 2026'.
+
+    An unfinished month is compared by its daily pace, and the text says so.
+    """
     months = next((c for c in build.charts if c.id == "sales_by_month"), None)
-    if months is None or len(months.values) < 2 or not months.values[-2]:
+    change = compare_months(months)
+    if change is None:
         return None
-    before, last = months.values[-2], months.values[-1]
-    change = (last - before) / abs(before)
-    label = t("numbers.vs_month", month=month_name(months.labels[-2]))
-    return f"{change:+.0%}", label
+    before = month_name(change.before)
+    if change.until_day:
+        label = t("numbers.vs_month_pace", month=before, day=change.until_day)
+    else:
+        label = t("numbers.vs_month", month=before)
+    return f"{change.ratio:+.0%}", label
 
 
 def _draw_metrics(build: GoldBuildInfo) -> None:

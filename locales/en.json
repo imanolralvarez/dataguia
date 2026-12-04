@@ -732,7 +732,8 @@
     "brief_help": "One page with the numbers and what to do, ready to send by email or WhatsApp. It opens on any phone and prints to PDF from the browser.",
     "brief_name": "Business name",
     "brief_download": "Download report",
-    "brief_file": "Report-{company}-{day}.html"
+    "brief_file": "Report-{company}-{day}.html",
+    "vs_month_pace": "per day vs {month} (data up to day {day})"
   },
   "groups": {
     "drop_totals": "Remove the total rows",
@@ -911,6 +912,9 @@
     "sales_up": "Sales in {month} grew {percent} % against {before}.",
     "top_product": "{product} is your best-selling product: {share} % of sales. Never let it run out.",
     "data_to_check": "There {count:is|are} {count} {count:item|items} to check in your files; they don't change these numbers, but it's worth fixing them.",
-    "footer": "Each number comes from a single query, always the same, over your clean data. Your original file was not changed. Prepared with DataGuía."
+    "footer": "Each number comes from a single query, always the same, over your clean data. Your original file was not changed. Prepared with DataGuía.",
+    "vs_pace": "per day vs {month} (up to day {day})",
+    "sales_down_pace": "{month} is {percent} % below {before} in sales per day (data up to day {day}). At this pace, the month will close lower.",
+    "sales_up_pace": "{month} is {percent} % above {before} in sales per day (data up to day {day})."
   }
 }

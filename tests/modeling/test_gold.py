@@ -544,6 +544,10 @@ def test_charts_come_with_the_model(container: Container) -> None:
     status = container.gold.status("acme")
     # Every chart adds up to the same net sales: one number, one meaning.
     assert _chart(status, "sales_by_month") == {"2026-03": 12.5}
+    # The data ends on March 19: the month is unfinished, and the screen knows it.
+    assert status.current is not None
+    months = next(c for c in status.current.charts if c.id == "sales_by_month")
+    assert months.last_day == dt.date(2026, 3, 19)
     assert _metric(status, "net_sales") == 12.5
     products = _chart(status, "top_products")
     assert list(products)[0] == "Café"

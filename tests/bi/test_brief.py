@@ -108,3 +108,22 @@ def test_the_report_is_one_page_with_the_business_name(locale: Locale) -> None:
     # One file, nothing loaded from the internet, so it opens anywhere and prints well.
     assert "http://" not in html and "https://" not in html
     assert "<script" not in html
+
+
+def test_an_unfinished_month_is_judged_by_its_pace() -> None:
+    """March has data up to day 10: 300 in 10 days beats February's 784 in 28."""
+    months = ChartData(
+        id="sales_by_month",
+        kind="line",
+        money=True,
+        labels=["2026-02", "2026-03"],
+        values=[784.0, 300.0],
+        sql="",
+        last_day=dt.date(2026, 3, 10),
+    )
+    found = _codes(_build(charts=[months], tests=[]))
+    assert "sales_down" not in found
+    assert "sales_down_pace" not in found
+    months = months.model_copy(update={"values": [784.0, 150.0]})
+    found = _codes(_build(charts=[months], tests=[]))
+    assert found["sales_down_pace"].params["day"] == 10

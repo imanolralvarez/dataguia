@@ -12,6 +12,7 @@ from html import escape
 
 from pydantic import BaseModel
 
+from dataguia.bi.compare import month_change
 from dataguia.modeling.charts import ChartData
 from dataguia.modeling.gold_models import GoldBuildInfo
 from dataguia.regional import local_time
@@ -63,18 +64,19 @@ def recommendations(build: GoldBuildInfo) -> list[Recommendation]:
         if amount > 0:
             params = {"amount": amount, "products": _names(idle.labels)}
             found.append(Recommendation(code="idle_money", params=params))
-    if (months := _chart(build, "sales_by_month")) and len(months.values) >= 2:
-        before, last = months.values[-2], months.values[-1]
-        if before > 0:
-            change = (last - before) / before
-            if abs(change) >= SALES_CHANGE:
-                params = {
-                    "percent": round(abs(change) * 100),
-                    "month": months.labels[-1],
-                    "before": months.labels[-2],
-                }
-                code = "sales_down" if change < 0 else "sales_up"
-                found.append(Recommendation(code=code, params=params))
+    change = month_change(_chart(build, "sales_by_month"))
+    if change and abs(change.ratio) >= SALES_CHANGE:
+        params = {
+            "percent": round(abs(change.ratio) * 100),
+            "month": change.month,
+            "before": change.before,
+        }
+        code = "sales_down" if change.ratio < 0 else "sales_up"
+        if change.until_day:
+            # An unfinished month: it's the pace, not the total, that went down or up.
+            code += "_pace"
+            params["day"] = change.until_day
+        found.append(Recommendation(code=code, params=params))
     net = _metric(build, "net_sales")
     if (top := _chart(build, "top_products")) and top.values and net:
         share = round(top.values[0] / net * 100)
@@ -158,13 +160,14 @@ class _Brief:
         cells = []
         for metric in self.build.metrics:
             note = ""
-            if metric.id == "net_sales" and months and len(months.values) >= 2:
-                before, last = months.values[-2], months.values[-1]
-                if before:
-                    change = (last - before) / before
-                    css = "down" if change < 0 else "up"
-                    vs = self.text("brief.vs", month=months.labels[-2])
-                    note = f'<div class="{css}">{change:+.0%} {vs}</div>'
+            change = month_change(months)
+            if metric.id == "net_sales" and change:
+                css = "down" if change.ratio < 0 else "up"
+                if change.until_day:
+                    vs = self.text("brief.vs_pace", month=change.before, day=change.until_day)
+                else:
+                    vs = self.text("brief.vs", month=change.before)
+                note = f'<div class="{css}">{change.ratio:+.0%} {vs}</div>'
             name = escape(self.t(f"metrics.{metric.id}.name"))
             value = escape(self.number(metric.id, metric.value))
             cells.append(
