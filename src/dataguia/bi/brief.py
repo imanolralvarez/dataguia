@@ -47,8 +47,8 @@ def _metric(build: GoldBuildInfo, metric_id: str) -> float | None:
     return next((m.value for m in build.metrics if m.id == metric_id), None)
 
 
-def recommendations(build: GoldBuildInfo) -> list[Recommendation]:
-    """What to do, most urgent first."""
+def recommendations(build: GoldBuildInfo, today: dt.date | None = None) -> list[Recommendation]:
+    """What to do, most urgent first. ``today`` tells whether the last month is still going on."""
     found: list[Recommendation] = []
     if days := _chart(build, "days_of_stock"):
         pairs = list(zip(days.labels, days.values, strict=True))
@@ -64,7 +64,7 @@ def recommendations(build: GoldBuildInfo) -> list[Recommendation]:
         if amount > 0:
             params = {"amount": amount, "products": _names(idle.labels)}
             found.append(Recommendation(code="idle_money", params=params))
-    change = month_change(_chart(build, "sales_by_month"))
+    change = month_change(_chart(build, "sales_by_month"), today)
     if change and abs(change.ratio) >= SALES_CHANGE:
         params = {
             "percent": round(abs(change.ratio) * 100),
@@ -121,8 +121,9 @@ footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line);
 
 
 class _Brief:
-    def __init__(self, build: GoldBuildInfo, t: Translate, currency: str) -> None:
+    def __init__(self, build: GoldBuildInfo, t: Translate, currency: str, today: dt.date) -> None:
         self.build = build
+        self.today = today
         self.t = t
         self.currency = currency
 
@@ -160,7 +161,7 @@ class _Brief:
         cells = []
         for metric in self.build.metrics:
             note = ""
-            change = month_change(months)
+            change = month_change(months, self.today)
             if metric.id == "net_sales" and change:
                 css = "down" if change.ratio < 0 else "up"
                 if change.until_day:
@@ -178,7 +179,7 @@ class _Brief:
     def todo(self) -> str:
         items = [
             f"<li>{self.text(f'brief.{r.code}', **r.params)}</li>"
-            for r in recommendations(self.build)
+            for r in recommendations(self.build, self.today)
         ]
         if not items:
             items = [f"<li>{escape(self.t('brief.nothing'))}</li>"]
@@ -210,7 +211,7 @@ def build_brief(
     build: GoldBuildInfo, *, business: str, t: Translate, currency: str, timezone: str
 ) -> str:
     """The whole report as one HTML page."""
-    brief = _Brief(build, t, currency)
+    brief = _Brief(build, t, currency, brief_file_day(timezone))
     made = local_time(build.built_at, timezone)
     months = _chart(build, "sales_by_month")
     period = ""

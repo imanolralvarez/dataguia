@@ -6,6 +6,7 @@ up to its last day with data, against sales per day of the whole month before.
 """
 
 import calendar
+import datetime as dt
 
 from pydantic import BaseModel
 
@@ -26,8 +27,12 @@ def _days_in(label: str) -> int:
     return calendar.monthrange(year, month)[1]
 
 
-def month_change(months: ChartData | None) -> MonthChange | None:
-    """The last month against the one before, or None if there is nothing to compare."""
+def month_change(months: ChartData | None, today: dt.date | None = None) -> MonthChange | None:
+    """The last month against the one before, or None if there is nothing to compare.
+
+    A month is unfinished only while it is still going on (``today`` is in it): data
+    that simply stops on the 30th of a past month is compared by its total.
+    """
     if months is None or len(months.values) < 2:
         return None
     before, last = months.values[-2], months.values[-1]
@@ -35,8 +40,14 @@ def month_change(months: ChartData | None) -> MonthChange | None:
         return None
     label, before_label = months.labels[-1], months.labels[-2]
     day = months.last_day
+    current = today is None or (
+        day is not None and (today.year, today.month) == (day.year, day.month)
+    )
     unfinished = (
-        day is not None and f"{day.year:04d}-{day.month:02d}" == label and day.day < _days_in(label)
+        day is not None
+        and current
+        and f"{day.year:04d}-{day.month:02d}" == label
+        and day.day < _days_in(label)
     )
     if unfinished and day is not None:
         pace = last / day.day

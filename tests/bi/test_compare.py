@@ -45,3 +45,16 @@ def test_without_the_last_day_it_compares_totals_as_before() -> None:
     change = month_change(_months([500.0, 600.0], None))
     assert change is not None
     assert round(change.ratio, 2) == 0.2
+
+
+def test_a_past_month_whose_data_stops_early_compares_totals() -> None:
+    """March ended long ago: data up to the 30th is March, not a month still going on."""
+    months = _months([800.0, 784.0, 600.0], dt.date(2026, 3, 30))
+    change = month_change(months, today=dt.date(2026, 12, 4))
+    assert change is not None
+    assert change.until_day is None
+    assert round(change.ratio, 3) == round(600 / 784 - 1, 3)
+    # While March is going on, it is compared by its pace.
+    during = month_change(months, today=dt.date(2026, 3, 30))
+    assert during is not None
+    assert during.until_day == 30

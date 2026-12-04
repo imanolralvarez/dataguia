@@ -10,7 +10,7 @@ from dataguia.bi.report import build_report, made_today
 from dataguia.modeling.decisions import SilverSummary
 from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
 from dataguia.modeling.review_models import ApplyResult
-from dataguia.regional import local_time
+from dataguia.regional import local_day, local_time
 from dataguia.settings import get_settings
 from relations import draw_relation
 from review import APPLIED
@@ -44,7 +44,7 @@ def month_change(build: GoldBuildInfo) -> tuple[str, str] | None:
     An unfinished month is compared by its daily pace, and the text says so.
     """
     months = next((c for c in build.charts if c.id == "sales_by_month"), None)
-    change = compare_months(months)
+    change = compare_months(months, local_day(timezone=get_settings().validation.timezone))
     if change is None:
         return None
     before = month_name(change.before)

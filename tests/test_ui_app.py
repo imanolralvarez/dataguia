@@ -23,6 +23,7 @@ from dataguia.bi.compare import month_change
 from dataguia.i18n import get_translator
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.modeling.gold_models import RelationRequest
+from dataguia.regional import local_day
 from dataguia.settings import Locale, Settings, get_settings
 from dataguia.validation import FindingCode, FixId
 from tests.agent.test_agent import FakeModel
@@ -348,8 +349,8 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     months = next(
         c for c in client.model_status("mi-empresa").current.charts if c.id == "sales_by_month"
     )
-    # An unfinished last month is compared by its daily pace.
-    expected = month_change(months)
+    # A month still going on is compared by its daily pace; a past one, by its total.
+    expected = month_change(months, local_day(timezone=get_settings().validation.timezone))
     assert expected is not None
     assert net.delta == f"{expected.ratio:+.0%}"
     # The one-page report for the client too.
