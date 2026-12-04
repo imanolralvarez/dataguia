@@ -349,6 +349,8 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     )
     expected = (months.values[-1] - months.values[-2]) / months.values[-2]
     assert net.delta == f"{expected:+.0%}"
+    # The one-page report for the client too.
+    assert any(_t("numbers.brief_download") in str(e.proto) for e in app.get("download_button"))
     # The Excel report is offered next to the numbers.
     assert any(_t("numbers.download") in str(e.proto) for e in app.get("download_button"))
     assert len(actions) == 5

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe del negocio · Abarrotería de ejemplo</title><style>
+:root { --brand: #0B6E79; --accent: #F2A65A; --text: #1B2733; --muted: #5B6B7A;
+  --line: #E2E8EE; --soft: #F3F6F8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--soft); color: var(--text);
+  font: 15px/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 860px; margin: 24px auto; background: #fff; padding: 40px 44px;
+  border-radius: 14px; border: 1px solid var(--line); }
+header { display: flex; justify-content: space-between; align-items: flex-end;
+  border-bottom: 3px solid var(--brand); padding-bottom: 14px; margin-bottom: 24px; }
+h1 { margin: 0; font-size: 28px; } h2 { font-size: 18px; margin: 28px 0 10px; color: var(--brand); }
+.muted { color: var(--muted); font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.card b { display: block; font-size: 22px; margin-top: 2px; }
+.down { color: #C92A2A; } .up { color: #2F9E44; }
+.todo li { margin: 0 0 8px; padding: 10px 12px; list-style: none;
+  border-left: 4px solid var(--accent); background: #FFF8F0; border-radius: 6px; }
+.todo { padding: 0; margin: 0; }
+.bars div { display: grid; grid-template-columns: 180px 1fr 110px; gap: 10px; align-items: center;
+  margin: 4px 0; font-size: 14px; }
+.bars span.track { background: var(--soft); border-radius: 4px; height: 14px; }
+.bars span.fill { display: block; background: var(--brand); height: 14px; border-radius: 4px; }
+.bars .value { text-align: right; font-variant-numeric: tabular-nums; }
+footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); }
+@media print { body { background: #fff; } main { border: 0; margin: 0; padding: 0; }
+  h2 { break-after: avoid; } section { break-inside: avoid; } }
+@media (max-width: 600px) { main { padding: 22px; margin: 0; border-radius: 0; }
+  .bars div { grid-template-columns: 110px 1fr 80px; } header { display: block; } }
+</style></head>
+<body><main>
+<header><div><div class="muted">Informe del negocio</div><h1>Abarrotería de ejemplo</h1></div>
+<div class="muted">De ene 2026 a mar 2026<br>Preparado el 04/12/2026</div></header>
+<section><h2>Tus números</h2><div class="cards"><div class="card"><span class="muted">Venta neta</span><b>B/. 2,092.20</b><div class="down">-26% vs feb 2026</div></div><div class="card"><span class="muted">Devoluciones</span><b>B/. -6.50</b></div><div class="card"><span class="muted">Unidades</span><b>786</b></div><div class="card"><span class="muted">Facturas</span><b>184</b></div><div class="card"><span class="muted">Ticket promedio</span><b>B/. 11.37</b></div><div class="card"><span class="muted">Margen bruto</span><b>B/. 670.35</b></div><div class="card"><span class="muted">Existencias</span><b>185</b></div></div></section>
+<section><h2>Lo que hay que hacer</h2><ul class="todo"><li>Reponer ya: Azúcar blanca 2 lb, Jabón de lavar se agotaron y no se pueden vender.</li><li>Las ventas de mar 2026 bajaron 26 % frente a feb 2026. Revisa si faltó algún producto o si hubo menos días de venta.</li><li>Arroz Primor 5 lb es tu producto que más vende: 24 % de la venta. Que nunca falte.</li><li>Hay 2 datos por revisar en tus archivos; no cambian estos números, pero conviene corregirlos.</li></ul></section>
+<section><h2>Productos que más venden</h2><p class='muted'>Los 10 productos con más venta neta.</p><div class="bars"><div><span>Arroz Primor 5 lb</span><span class="track"><span class="fill" style="width:100.0%"></span></span><span class="value">B/. 507.00</span></div><div><span>Aceite vegetal 1 L</span><span class="track"><span class="fill" style="width:90.6%"></span></span><span class="value">B/. 459.20</span></div><div><span>Café molido 1 lb</span><span class="track"><span class="fill" style="width:86.2%"></span></span><span class="value">B/. 437.00</span></div><div><span>Papel higiénico x4</span><span class="track"><span class="fill" style="width:37.9%"></span></span><span class="value">B/. 192.40</span></div><div><span>Leche evaporada</span><span class="track"><span class="fill" style="width:36.9%"></span></span><span class="value">B/. 186.90</span></div><div><span>Atún en agua</span><span class="track"><span class="fill" style="width:36.3%"></span></span><span class="value">B/. 184.15</span></div><div><span>Jabón de lavar</span><span class="track"><span class="fill" style="width:15.2%"></span></span><span class="value">B/. 76.95</span></div><div><span>Azúcar blanca 2 lb</span><span class="track"><span class="fill" style="width:9.6%"></span></span><span class="value">B/. 48.60</span></div></div></section><section><h2>Ventas por vendedor</h2><p class='muted'>Venta neta que registró cada vendedor.</p><div class="bars"><div><span>Rosa</span><span class="track"><span class="fill" style="width:100.0%"></span></span><span class="value">B/. 1,512.25</span></div><div><span>Luis</span><span class="track"><span class="fill" style="width:38.4%"></span></span><span class="value">B/. 579.95</span></div></div></section><section><h2>Por agotarse (días de inventario)</h2><p class='muted'>Cuántos días alcanzan las existencias de cada producto, al ritmo que se vendió en los últimos 30 días. Arriba, lo que se acaba primero.</p><div class="bars"><div><span>Azúcar blanca 2 lb</span><span class="track"><span class="fill" style="width:0.0%"></span></span><span class="value">agotado</span></div><div><span>Jabón de lavar</span><span class="track"><span class="fill" style="width:0.0%"></span></span><span class="value">agotado</span></div><div><span>Aceite vegetal 1 L</span><span class="track"><span class="fill" style="width:26.0%"></span></span><span class="value">12</span></div><div><span>Atún en agua</span><span class="track"><span class="fill" style="width:64.9%"></span></span><span class="value">30</span></div><div><span>Papel higiénico x4</span><span class="track"><span class="fill" style="width:68.8%"></span></span><span class="value">32</span></div><div><span>Leche evaporada</span><span class="track"><span class="fill" style="width:84.6%"></span></span><span class="value">39</span></div><div><span>Café molido 1 lb</span><span class="track"><span class="fill" style="width:90.3%"></span></span><span class="value">42</span></div><div><span>Arroz Primor 5 lb</span><span class="track"><span class="fill" style="width:100.0%"></span></span><span class="value">46</span></div></div></section>
+<footer class="muted">Cada número sale de una sola consulta, siempre la misma, sobre tus datos limpios. Tu archivo original no se modificó. Preparado con DataGuía.</footer>
+</main></body></html>

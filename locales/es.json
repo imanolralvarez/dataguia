@@ -724,7 +724,12 @@
     "tab_dictionary": "Diccionario",
     "tab_changes": "Qué cambió",
     "report_file": "DataGuia-{company}-{day}.xlsx",
-    "vs_month": "vs {month}"
+    "vs_month": "vs {month}",
+    "brief": "Informe para el cliente",
+    "brief_help": "Una página con los números y lo que hay que hacer, lista para mandar por correo o WhatsApp. Se abre en cualquier teléfono y se imprime a PDF desde el navegador.",
+    "brief_name": "Nombre del negocio",
+    "brief_download": "Descargar informe",
+    "brief_file": "Informe-{company}-{day}.html"
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",
@@ -881,5 +886,23 @@
     "warehouse_send": "Enviar el modelo a tu base de datos",
     "warehouse_sending": "Enviando el modelo…",
     "warehouse_done": "Listo: se enviaron {tables} {tables:tabla|tablas} con {rows} filas. Quedó anotado en la bitácora."
+  },
+  "brief": {
+    "title": "Informe del negocio",
+    "lang": "es",
+    "numbers": "Tus números",
+    "todo": "Lo que hay que hacer",
+    "nothing": "Todo en orden: no hay nada urgente este mes.",
+    "period": "De {first} a {last}",
+    "made": "Preparado el {day}",
+    "vs": "vs {month}",
+    "restock_now": "Reponer ya: {products} se agotaron y no se pueden vender.",
+    "restock_soon": "Reponer esta semana: {products} se acaban en menos de {days} días al ritmo actual.",
+    "idle_money": "Hay {amount} quietos en inventario que no se vendió en 30 días (sobre todo {products}). Considera una promoción o no volver a comprar.",
+    "sales_down": "Las ventas de {month} bajaron {percent} % frente a {before}. Revisa si faltó algún producto o si hubo menos días de venta.",
+    "sales_up": "Las ventas de {month} subieron {percent} % frente a {before}.",
+    "top_product": "{product} es tu producto que más vende: {share} % de la venta. Que nunca falte.",
+    "data_to_check": "Hay {count} {count:dato|datos} por revisar en tus archivos; no cambian estos números, pero conviene corregirlos.",
+    "footer": "Cada número sale de una sola consulta, siempre la misma, sobre tus datos limpios. Tu archivo original no se modificó. Preparado con DataGuía."
   }
 }

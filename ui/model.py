@@ -4,6 +4,7 @@ import streamlit as st
 
 from charts import draw_charts, money
 from dataguia.api.client import ApiClient, ApiError
+from dataguia.bi.brief import brief_file_day, build_brief
 from dataguia.bi.report import build_report, made_today
 from dataguia.modeling.decisions import SilverSummary
 from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
@@ -234,7 +235,33 @@ def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) 
                 on_click="ignore",
                 type="primary",
             )
+            with st.popover(t("numbers.brief"), icon=":material/description:"):
+                _draw_brief(company, build)
         _draw_undo(client, company)
+
+
+def _draw_brief(company: str, build: GoldBuildInfo) -> None:
+    """The one-page report for the client, with the name of their business."""
+    st.caption(t("numbers.brief_help"))
+    default = company.replace("-", " ").replace("_", " ").strip().title()
+    business = st.text_input(t("numbers.brief_name"), value=default, key=f"brief_{company}")
+    settings = get_settings()
+    day = brief_file_day(settings.validation.timezone).isoformat()
+    st.download_button(
+        t("numbers.brief_download"),
+        lambda: build_brief(
+            build,
+            business=business or default,
+            t=t,
+            currency=settings.currency_symbol,
+            timezone=settings.validation.timezone,
+        ).encode("utf-8"),
+        file_name=t("numbers.brief_file", company=company, day=day),
+        mime="text/html",
+        icon=":material/download:",
+        on_click="ignore",
+        type="primary",
+    )
 
 
 def draw_numbers(client: ApiClient, company: str) -> None:
