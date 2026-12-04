@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [0.5.0] · 2026-12-04
+
+### Nuevo
+
+- **Tu base de datos:** desde «Tus datos», un botón envía el modelo limpio a la base Postgres de tu negocio (`DATAGUIA_WAREHOUSE_URL`), en su propio esquema y reemplazando el anterior en una sola transacción. Queda en la bitácora.
+- **Metadatos en Postgres:** decisiones y bitácora pueden vivir en Postgres (`DATAGUIA_METADATA_URL`) en vez de SQLite.
+- **Postgres opcional en Docker:** `docker compose --profile postgres up`.
+- Pruebas contra un Postgres real en GitHub Actions.
+
+### Seguridad
+
+- Las direcciones de las bases son secretas: la contraseña nunca aparece en la pantalla, la bitácora ni los errores.
+
 ## [0.4.0] · 2026-12-04
 
 Pensada a partir de lo que buscan las pymes: tener sus datos, no perderlos y saber dónde está su plata. Ver `docs/decisions/0008-lo-que-buscan-las-pymes.md`.

@@ -55,6 +55,7 @@ Net sales (and how it went against the month before), returns, average ticket, m
 - **Kept on your computer:** each company has its own database (DuckDB) and folder. Nothing goes to the internet unless you turn on the external AI.
 - **Full backup in one click** ("More" → "Your data"): a `.zip` with your original files, the clean tables, the model and the audit log, with a README and the fingerprint (sha256) of each original to check nothing changed.
 - **Ready for Power BI and Excel:** the model comes as Parquet (keeps dates and numbers) and CSV, with tables linked by their keys.
+- **In your own database (Postgres):** with `DATAGUIA_WAREHOUSE_URL`, one button sends the clean model to your business's database, in its own schema, so Power BI or your system always read it up to date. Decisions and the audit log can also live in Postgres (`DATAGUIA_METADATA_URL`). Passwords are never shown.
 - **No lock-in:** if you stop using DataGuía, you take everything with you in open formats.
 
 ## Why you can trust the numbers
@@ -146,7 +147,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run
 
 ## Technology
 
-Python 3.12 · FastAPI · Pydantic v2 · DuckDB · SQLAlchemy · sqlglot · Polars · Streamlit · Plotly · Ollama / Anthropic · Docker · uv
+Python 3.12 · FastAPI · Pydantic v2 · DuckDB · Postgres · SQLAlchemy · sqlglot · Polars · Streamlit · Plotly · Ollama / Anthropic · Docker · uv
 
 ## Status and roadmap
 
@@ -157,7 +158,7 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · SQLAlchemy · sqlglot · Pola
 | 3 | Format changes between uploads and joining several months | Next |
 | 4 | Questions in plain language: text to SQL, read-only and validated | Planned |
 | 5 | Saved dashboards, goals, alerts, forecasts, ABC and RFM | Planned (charts, "running out" and "money sitting still" already arrived) |
-| 6 | Password accounts, several users and a shared Postgres database | Planned (today: full backup and data on your computer) |
+| 6 | Password accounts and several users | Planned (Postgres for metadata and sending the model to your database already arrived) |
 | 7 | Full security review and launch | Planned |
 
 The full plan is in [docs/PLAN.md](docs/PLAN.md) (in Spanish).

@@ -55,6 +55,7 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 - **Se guardan en tu computadora:** cada empresa tiene su propia base de datos (DuckDB) y su carpeta. Nada va a internet salvo que enciendas la IA externa.
 - **Respaldo completo en un clic** («Más» → «Tus datos»): un `.zip` con tus archivos originales, las tablas limpias, el modelo y la bitácora, con un `LEEME` y la huella (sha256) de cada original para comprobar que nada cambió.
 - **Listo para Power BI y Excel:** el modelo viene en Parquet (conserva fechas y números) y en CSV, con las tablas conectadas por sus claves.
+- **En tu propia base de datos (Postgres):** con `DATAGUIA_WAREHOUSE_URL`, un botón envía el modelo limpio a la base de tu negocio, en su propio esquema, para que Power BI o tu sistema lo lean siempre al día. Las decisiones y la bitácora también pueden vivir en Postgres (`DATAGUIA_METADATA_URL`). Las contraseñas nunca se muestran.
 - **Sin quedar atado:** si dejas de usar DataGuía, te llevas todo en formatos abiertos.
 
 ## Por qué puedes confiar en los números
@@ -146,7 +147,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run
 
 ## Tecnología
 
-Python 3.12 · FastAPI · Pydantic v2 · DuckDB · SQLAlchemy · sqlglot · Polars · Streamlit · Plotly · Ollama / Anthropic · Docker · uv
+Python 3.12 · FastAPI · Pydantic v2 · DuckDB · Postgres · SQLAlchemy · sqlglot · Polars · Streamlit · Plotly · Ollama / Anthropic · Docker · uv
 
 ## Estado y hoja de ruta
 
@@ -157,7 +158,7 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · SQLAlchemy · sqlglot · Pola
 | 3 | Cambios de formato entre cargas y juntar varios meses | Siguiente |
 | 4 | Preguntas en español: texto a SQL, solo lectura y validado | Pendiente |
 | 5 | Tableros guardados, metas, alertas, pronósticos, ABC y RFM | Pendiente (ya llegaron las gráficas, «por agotarse» y «dinero quieto») |
-| 6 | Cuentas con contraseña, varios usuarios y base compartida en Postgres | Pendiente (hoy: respaldo completo y datos en tu computadora) |
+| 6 | Cuentas con contraseña y varios usuarios | Pendiente (ya llegaron Postgres para metadatos y el envío del modelo a tu base) |
 | 7 | Revisión de seguridad completa y lanzamiento | Pendiente |
 
 El plan completo está en [docs/PLAN.md](docs/PLAN.md).

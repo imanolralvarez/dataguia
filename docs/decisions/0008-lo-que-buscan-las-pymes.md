@@ -28,6 +28,18 @@ Son encuestas de empresas que venden software: sirven como señal, no como medid
 
 ## Lo que no se hizo, y por qué
 
-- **Guardar en Postgres o en la nube:** necesita un paquete nuevo (el «driver» de Postgres) y, para varios usuarios, cuentas con contraseña. Es la fase 6; hace falta el visto bueno de Imanol para la dependencia.
+- **Varios usuarios con contraseña:** sigue en la fase 6. Postgres ya está (ver abajo).
+
+## Agregado después: Postgres (aprobado por Imanol el 2026-12-04)
+
+| Decisión | Por qué |
+| --- | --- |
+| **`psycopg` como driver** | Es el driver oficial de Postgres para Python y SQLAlchemy lo usa directo. |
+| **Metadatos en Postgres** (`DATAGUIA_METADATA_URL`) | Decisiones y bitácora en una base compartida: el primer paso para varios usuarios. Las tablas de cada empresa siguen en su DuckDB. |
+| **Enviar el modelo a la base del negocio** (`DATAGUIA_WAREHOUSE_URL`) | Es lo que pide quien ya tiene un servidor: que Power BI o su sistema lean datos limpios sin pasar por archivos. |
+| **Un esquema por empresa y reemplazo en una sola transacción** | Nunca medio modelo ni filas repetidas, y ninguna empresa pisa a otra. |
+| **Solo Postgres para el envío** | Es la base más común en servidores pequeños y la que se puede probar en CI. Otras (SQL Server, MySQL) se agregan cuando un negocio real las pida. |
+| **Las direcciones son secretas** (`SecretStr`) | Llevan la contraseña: nunca van a la pantalla, la bitácora ni los errores. |
+| **Pruebas contra un Postgres real en GitHub Actions** | Las que no necesitan servidor corren en todos lados. |
 - **Conectar con sistemas contables (QuickBooks, Alegra, Siigo):** cada uno tiene su propia API y su costo. Primero conviene saber cuál usan los negocios reales.
 - **Restaurar un respaldo:** hoy el `.zip` sirve para guardar y para llevar los datos a otra herramienta. Restaurarlo en la app es un paso aparte, con su propia prueba.
