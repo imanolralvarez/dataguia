@@ -15,7 +15,7 @@ from dataguia.storage.uploads import BYTES_PER_MB, TableInfo, UploadResult
 router = APIRouter(prefix="/companies/{company_id}", tags=["files"])
 
 
-async def _read_limited(request: Request, limit_mb: int) -> bytes:
+async def read_limited(request: Request, limit_mb: int) -> bytes:
     """Read the body in chunks and stop as soon as it goes over the limit."""
     body = bytearray()
     async for chunk in request.stream():
@@ -37,7 +37,7 @@ async def upload_file(
     if demo.enabled:
         # A script could open endless demo spaces: all of them share one limit.
         await run_in_threadpool(container.demo_sweeper.make_room, demo.max_total_mb)
-    content = await _read_limited(request, container.settings.max_upload_mb)
+    content = await read_limited(request, container.settings.max_upload_mb)
     return await run_in_threadpool(
         container.uploads.load, company_id, LOCAL_USER, unquote(x_filename), content
     )

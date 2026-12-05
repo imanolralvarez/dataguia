@@ -15,6 +15,8 @@ def draw_data(client: ApiClient, company: str) -> None:
     tables = client.list_tables(company)
     if not tables:
         st.info(t("upload.empty"))
+        if not get_settings().demo.enabled:
+            _draw_restore(client, company)
         return
     files, sheets, rows = st.columns(3)
     files.metric(t("data_page.files"), len({table.file_id for table in tables}), border=True)
@@ -44,6 +46,37 @@ def draw_data(client: ApiClient, company: str) -> None:
     with st.expander(f":material/lock: {t('data_page.where_title')}"):
         st.markdown(t("data_page.where_demo" if get_settings().demo.enabled else "data_page.where"))
     _draw_delete(client, company)
+
+
+def _draw_restore(client: ApiClient, company: str) -> None:
+    """Bring a backup back. Only shown while the company is empty."""
+    with st.container(border=True):
+        st.markdown(f":material/settings_backup_restore: **{t('data_page.restore_title')}**")
+        st.write(t("data_page.restore_help"))
+        upload = st.file_uploader(
+            t("data_page.restore_file"),
+            type="zip",
+            key=f"restore_{company}",
+            # A backup holds the whole company, not one file: the company's limit applies.
+            max_upload_size=get_settings().max_company_mb,
+        )
+        clicked = st.button(
+            t("data_page.restore_button", company=plain(company)),
+            key="restore_company",
+            type="primary",
+            disabled=upload is None,
+            icon=":material/settings_backup_restore:",
+        )
+        if not clicked or upload is None:
+            return
+        try:
+            with st.spinner(t("data_page.restoring")):
+                result = client.restore(company, upload.getvalue())
+        except ApiError as error:
+            st.error(error_text(error))
+            return
+        st.toast(t("data_page.restored", files=result.files, tables=result.tables))
+        st.rerun()
 
 
 def _draw_delete(client: ApiClient, company: str) -> None:

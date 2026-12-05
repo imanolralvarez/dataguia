@@ -10,12 +10,18 @@ from dataguia.modeling.decisions import InvalidDecisionError
 from dataguia.modeling.gold_models import ModelNotReadyError
 from dataguia.modeling.review_models import NothingToUndoError, ReviewChangedError
 from dataguia.sql_guard import GuardError
-from dataguia.storage.backup import DeleteNotConfirmedError
+from dataguia.storage.backup import DeleteNotConfirmedError, RestoreError
 from dataguia.storage.metadata import NotFoundError
 from dataguia.storage.warehouse import WarehouseError, WarehouseNotConfiguredError
 from dataguia.storage.workspace import InvalidCompanyIdError
 
 _STATUS = {IngestionErrorCode.TOO_LARGE: 413, IngestionErrorCode.DEMO_FULL: 503}
+_RESTORE_STATUS = {
+    "restore_not_empty": 409,
+    "restore_ids_taken": 409,
+    "restore_too_large": 413,
+    "restore_demo": 403,
+}
 
 
 def error_response(status: int, code: str, **params: str | int) -> JSONResponse:
@@ -33,6 +39,10 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DeleteNotConfirmedError)
     def not_confirmed(_: Request, __: DeleteNotConfirmedError) -> JSONResponse:
         return error_response(422, "delete_not_confirmed")
+
+    @app.exception_handler(RestoreError)
+    def restore_error(_: Request, exc: RestoreError) -> JSONResponse:
+        return error_response(_RESTORE_STATUS.get(exc.code, 422), exc.code)
 
     @app.exception_handler(WarehouseNotConfiguredError)
     def no_warehouse(_: Request, __: WarehouseNotConfiguredError) -> JSONResponse:

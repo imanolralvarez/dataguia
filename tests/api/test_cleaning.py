@@ -175,6 +175,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("GET", f"{company}/audit"),
         ("GET", f"{company}/audit.sql"),
         ("GET", f"{company}/backup.zip"),
+        ("POST", f"{company}/restore"),
         ("GET", f"{company}/warehouse"),
         ("POST", f"{company}/warehouse"),
         ("DELETE", f"{company}"),
@@ -195,6 +196,39 @@ def test_the_backup_is_a_zip_of_one_company(client: TestClient) -> None:
     assert "originales/v.csv" in names
     other = zipfile.ZipFile(io.BytesIO(client.get("/companies/otra/backup.zip").content))
     assert not [n for n in other.namelist() if n.startswith("originales/")]
+
+
+def test_a_backup_is_restored_into_an_empty_company(client: TestClient) -> None:
+    sales = b"Fecha,Total\n15/03/2026,5\n"
+    client.post("/companies/acme/files", content=sales, headers={"X-Filename": "v.csv"})
+    backup = client.get("/companies/acme/backup.zip").content
+    # Not over a company that has data.
+    response = client.post("/companies/acme/restore", content=backup)
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "restore_not_empty"
+    assert client.delete("/companies/acme", params={"confirm": "acme"}).status_code == 200
+    response = client.post("/companies/nueva/restore", content=backup)
+    assert response.status_code == 201
+    assert response.json() == {"files": 1, "tables": 1}
+    assert [t["row_count"] for t in client.get("/companies/nueva/tables").json()] == [1]
+
+
+def test_a_broken_zip_says_so(client: TestClient) -> None:
+    response = client.post("/companies/acme/restore", content=b"not a zip")
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "restore_damaged"
+
+
+def test_the_demo_never_restores(tmp_path: Path) -> None:
+    from dataguia.llm.config import LLMConfig
+    from dataguia.settings import DemoConfig
+    from dataguia.storage.demo import new_company
+
+    settings = Settings(data_dir=tmp_path, demo=DemoConfig(enabled=True), llm=LLMConfig())
+    demo = TestClient(create_app(settings))
+    response = demo.post(f"/companies/{new_company()}/restore", content=b"PK")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "restore_demo"
 
 
 def test_without_a_business_database_sending_says_so(client: TestClient) -> None:

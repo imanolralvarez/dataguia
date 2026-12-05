@@ -1,8 +1,10 @@
 """Routes to diagnose a table, decide about its findings and build the silver layer."""
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
+from fastapi.concurrency import run_in_threadpool
 
 from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.api.files import read_limited
 from dataguia.audit.export import export_sql
 from dataguia.modeling.decisions import (
     DecisionRequest,
@@ -13,7 +15,7 @@ from dataguia.modeling.decisions import (
     TableDecision,
 )
 from dataguia.regional import local_day
-from dataguia.storage.backup import DeleteResult
+from dataguia.storage.backup import DeleteResult, RestoreError, RestoreResult
 from dataguia.storage.warehouse import PublishResult, WarehouseStatus, schema_for
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["cleaning"])
@@ -92,6 +94,18 @@ def download_backup(company_id: CompanyDep, container: ContainerDep) -> Response
         media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="DataGuia-{company_id}-{day}.zip"'},
     )
+
+
+@router.post("/restore", status_code=201)
+async def restore_backup(
+    request: Request, company_id: CompanyDep, container: ContainerDep
+) -> RestoreResult:
+    """Bring a backup zip (the raw body) back into this company, which must be empty."""
+    if container.settings.demo.enabled:
+        # A zip from outside opens tables the demo never checked: not for strangers.
+        raise RestoreError("restore_demo")
+    content = await read_limited(request, container.settings.max_company_mb)
+    return await run_in_threadpool(container.backup.restore, company_id, LOCAL_USER, content)
 
 
 @router.get("/warehouse")

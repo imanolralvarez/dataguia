@@ -28,7 +28,7 @@ from dataguia.modeling.decisions import (
 from dataguia.modeling.gold_models import ModelStatus, RelationRequest
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 from dataguia.settings import Locale
-from dataguia.storage.backup import DeleteResult
+from dataguia.storage.backup import DeleteResult, RestoreResult
 from dataguia.storage.uploads import TableInfo, UploadResult
 from dataguia.storage.warehouse import PublishResult, WarehouseStatus
 
@@ -275,6 +275,10 @@ class ApiClient:
     def backup(self, company: str) -> bytes:
         """Return the whole company as a zip."""
         return self._send("GET", company, "backup.zip").content
+
+    def restore(self, company: str, content: bytes) -> RestoreResult:
+        """Bring a backup zip back into an empty company."""
+        return self._get(RestoreResult, "POST", company, "restore", content=content)
 
     def audit_sql(self, company: str) -> str:
         """Return the audit log as a SQL script."""
