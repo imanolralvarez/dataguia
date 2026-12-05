@@ -33,6 +33,7 @@ REPOSITORY = "https://github.com/imanolralvarez/dataguia"
 ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.svg"
 ICON = ASSETS / "icon.svg"
+STYLE = ASSETS / "style.css"
 
 settings = get_settings()
 if "locale" not in st.session_state:
@@ -163,6 +164,7 @@ def main() -> None:
     """Draw the page."""
     st.set_page_config(page_title=t("app.title"), page_icon=str(ICON), layout="wide")
     st.logo(str(LOGO), icon_image=str(ICON), size="large")
+    st.html(f"<style>{STYLE.read_text(encoding='utf-8')}</style>")
     with st.sidebar:
         st.caption(t("app.tagline"))
         st.selectbox(

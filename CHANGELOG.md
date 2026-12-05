@@ -20,6 +20,7 @@ Se pasaron por todo el flujo los archivos de 10 negocios distintos: restaurante,
 - **Más nombres de columnas:** servicio, plato, mesero, estilista, barbero, pedido, orden.
 - **Las tallas no son errores al escribir:** «Camisa M» y «Camisa L» ya no se ofrecen para unir.
 - **Las propinas no son venta:** si el archivo tiene «Propina» y el total la incluye (precio + ITBMS + propina), se saca de la venta y se muestra aparte, en «Propinas». Si una fila no lo prueba, no se toca.
+- **La venta neta ya no se corta** («B/. 2,0…») en laptops de unos 1,100 px: los números se achican para caber en su tarjeta.
 - **Números de pedido como `#1001`** se reconocen como factura aunque la columna se llame «Name»: ya no se toman por clientes, y aparecen el número de facturas y el ticket promedio.
 
 ## [0.6.0] · 2026-12-04

@@ -1,0 +1,10 @@
+/* The numbers on a card shrink to fit it instead of being cut ("B/. 2,0..."): a
+   laptop or a big amount must never hide the most important figure. */
+[data-testid="stMetric"] {
+  container-type: inline-size;
+}
+[data-testid="stMetricValue"] > div {
+  font-size: min(2.25rem, 12.5cqi);
+  overflow: visible;
+  text-overflow: clip;
+}
