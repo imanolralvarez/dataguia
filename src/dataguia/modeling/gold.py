@@ -696,7 +696,8 @@ class GoldService:
                 make.not_null("fact_sales", "total", blocking=False),
             ]
             if total := sales.column("total"):
-                tests.append(make.same_total("fact_sales", "total", sales, total))
+                tip = "CASE WHEN tip_in_total THEN tip END" if sales.column("tip") else None
+                tests.append(make.same_total("fact_sales", "total", sales, total, tip))
         if plan.stock and "fact_stock" in statements:
             column = plan.stock.concepts["stock"]
             tests += [
@@ -864,7 +865,9 @@ class GoldService:
                 "unit_price": ("price",),
             }.get(column, (column,))
             origin = [(sales, concepts)]
-            if column == "is_return" or (column == "total" and not sales.column("total")):
+            if column == "tip_in_total":
+                origin = [(sales, (part,)) for part in ("total", "price", "tax", "tip")]
+            elif column == "is_return" or (column == "total" and not sales.column("total")):
                 parts = ("quantity", "total") if column == "is_return" else ("quantity", "price")
                 origin = [(sales, (part,)) for part in parts]
         elif table == "fact_stock" and plan.stock and product:

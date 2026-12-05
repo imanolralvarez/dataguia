@@ -150,3 +150,13 @@ def test_name_and_content_can_conflict() -> None:
 )
 def test_table_kind(columns: list[str], kind: TableKind | None) -> None:
     assert guess_table_kind(columns).kind is kind
+
+
+def test_order_numbers_are_invoices_whatever_the_header_says() -> None:
+    # Online store exports call the order number "Name".
+    profile = profile_column("name", "Name", ["#1001", "#1001", "#1002", "# 1003"], 0.9)
+    assert profile.concept is not None
+    assert profile.concept.name == "invoice"
+    names = profile_column("name", "Name", ["Ana", "Luis", "#1002"], 0.9)
+    assert names.concept is not None
+    assert names.concept.name == "person_name"

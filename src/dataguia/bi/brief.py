@@ -23,7 +23,9 @@ Translate = Callable[..., str]
 SALES_CHANGE = 0.10
 SOON_DAYS = 7
 MAX_NAMES = 3
-MONEY_METRICS = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
+MONEY_METRICS = frozenset(
+    {"net_sales", "returns", "tips", "average_ticket", "gross_margin", "expenses"}
+)
 _MONTHS = frozenset({"month", "before", "first", "last"})
 BAR_CHARTS = ("top_products", "days_of_stock", "idle_stock", "sales_by_seller")
 

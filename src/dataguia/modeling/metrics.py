@@ -47,6 +47,7 @@ METRICS: tuple[Metric, ...] = (
         ("fact_sales.total", "fact_sales.is_return"),
     ),
     Metric("units", "fact_sales", "SUM(quantity)", ("fact_sales.quantity",)),
+    Metric("tips", "fact_sales", "ROUND(SUM(tip), 2)", ("fact_sales.tip",)),
     Metric("invoices", "fact_sales", "COUNT(DISTINCT invoice)", ("fact_sales.invoice",)),
     Metric(
         "average_ticket",

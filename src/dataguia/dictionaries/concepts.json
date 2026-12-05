@@ -76,6 +76,7 @@
   },
   "discount": {"type": "decimal", "words": ["descuento", "discount"]},
   "tax": {"type": "decimal", "words": ["itbms", "impuesto", "iva", "tax"]},
+  "tip": {"type": "decimal", "words": ["propina", "tip", "gratuity", "servicio_mesa"]},
   "stock": {
     "type": "decimal",
     "words": ["existencia", "existencias", "stock", "inventario", "saldo", "on_hand", "inventory"]

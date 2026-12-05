@@ -22,7 +22,9 @@ Translate = Callable[..., str]
 BRAND = "0B6E79"
 LIGHT = "F3F6F8"
 MUTED = "5B6B7A"
-MONEY_METRICS = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
+MONEY_METRICS = frozenset(
+    {"net_sales", "returns", "tips", "average_ticket", "gross_margin", "expenses"}
+)
 MISSING = "—"
 # Excel limits sheet names to 31 characters, without some symbols.
 _SHEET_FORBIDDEN = str.maketrans({c: " " for c in "[]:*?/\\"})

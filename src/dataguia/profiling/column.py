@@ -1,10 +1,11 @@
 """Profile of a column: what it has, what type it is and whether that makes sense."""
 
+import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from dataguia.profiling.concepts import Concept, find_concept
+from dataguia.profiling.concepts import Concept, concept_named, find_concept
 from dataguia.profiling.dates import parse_date
 from dataguia.profiling.numbers import parse_number, parse_percent
 from dataguia.profiling.types import NUMERIC_TYPES, TypeVote, ValueType, vote_type
@@ -13,6 +14,16 @@ from dataguia.profiling.values import is_blank
 TOP_VALUES = 5
 
 # Majority types that satisfy each expected type.
+# "#1001": how online stores write an order number, whatever the column is called.
+_ORDER_NUMBER = re.compile(r"#\s?\d+")
+
+
+def _looks_like_orders(values: Sequence[str], threshold: float) -> bool:
+    return bool(values) and (
+        sum(bool(_ORDER_NUMBER.fullmatch(v.strip())) for v in values) >= len(values) * threshold
+    )
+
+
 _COMPATIBLE: dict[ValueType, frozenset[ValueType]] = {
     ValueType.DECIMAL: NUMERIC_TYPES | {ValueType.PERCENT},
     ValueType.PERCENT: NUMERIC_TYPES | {ValueType.PERCENT},
@@ -79,6 +90,10 @@ def profile_column(
     counts = Counter(present)
     vote = vote_type(values, threshold)
     concept = find_concept(name)
+    if (concept is None or concept.type is ValueType.TEXT) and _looks_like_orders(
+        present, threshold
+    ):
+        concept = concept_named("invoice")
     final = vote.winner
     if concept and concept.type in (ValueType.CODE, ValueType.TEXT):
         # Leading zeros matter in codes, and a name with digits is still a name.

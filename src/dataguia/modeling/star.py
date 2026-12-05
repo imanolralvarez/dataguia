@@ -110,6 +110,20 @@ def gold(name: str, prefix: str = "") -> exp.Table:
     return exp.table_(f"{prefix}{name}", db=GOLD, quoted=True)
 
 
+# Cents of rounding between a total and its parts.
+_TIP_TOLERANCE = 0.02
+
+
+def _tip_inside(table: SourceTable, amount: str, tip: str) -> str:
+    """Whether the row's total is its price plus tax plus the tip."""
+    quantity, price, tax = (table.column(c) for c in ("quantity", "price", "tax"))
+    if not price:
+        return "FALSE"
+    base = f"{_money(price)} * {quote(quantity)}" if quantity else _money(price)
+    parts = f"{base} + COALESCE({_money(tax)}, 0) + COALESCE({_money(tip)}, 0)"
+    return f"COALESCE(ABS({amount} - ({parts})) <= {_TIP_TOLERANCE}, FALSE)"
+
+
 def _select(table: SourceTable, columns: Sequence[str]) -> exp.Select:
     return exp.select(*columns, dialect=DIALECT).from_(silver(table))
 
@@ -237,6 +251,13 @@ class StarSql:
             amount = f"ROUND({_money(price or '')} * {quote(quantity)}, 2)"
         else:
             amount = _money(price or "")
+        if tip := table.column("tip"):
+            # The tip is the staff's, not a sale: it leaves the total only where the row
+            # proves it is inside (total = price + tax + tip). Elsewhere nothing changes.
+            inside = _tip_inside(table, amount, tip)
+            columns.append(f"{_money(tip)} AS tip")
+            columns.append(f"{inside} AS tip_in_total")
+            amount = f"(CASE WHEN {inside} THEN {amount} - {_money(tip)} ELSE {amount} END)"
         columns.append(f"CAST({amount} AS DECIMAL(18, 4)) AS total")
         negative = f"COALESCE({amount}, 0) < 0"
         if quantity:

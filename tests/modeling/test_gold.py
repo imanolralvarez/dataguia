@@ -302,6 +302,23 @@ def test_services_without_a_total_sell_at_their_price(container: Container) -> N
     assert _metric(status, "net_sales") == 72
 
 
+def test_tips_are_not_sales(container: Container) -> None:
+    # A restaurant: the total has the dish, the ITBMS and the tip. The last row's total
+    # leaves the tip out, so nothing is taken from it.
+    csv = (
+        "Fecha,Plato,Mesero,Cant,Precio,ITBMS,Propina,Total\n"
+        "15/03/2026,Sancocho,Ana,2,5.00,0.70,1.00,11.70\n"
+        "16/03/2026,Corvina,Luis,1,9.75,0.68,0.98,11.41\n"
+        "17/03/2026,Sancocho,Ana,1,5.00,0.35,0.50,5.35\n"
+    )
+    _clean(container, "ventas.csv", csv.encode())
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert _metric(status, "net_sales") == 26.48  # 10.70 + 10.43 + 5.35
+    assert _metric(status, "tips") == 2.48
+    assert all(t.passed for t in status.build.tests if t.blocking)
+
+
 def test_expenses(container: Container) -> None:
     csv = "Fecha,Gasto,Monto\n15/03/2026,Luz,82.40\n16/03/2026,Agua,20.10\n"
     _clean(container, "gastos.csv", csv.encode())

@@ -52,3 +52,8 @@ def find_concept(technical_name: str) -> Concept | None:
             if found:
                 return found
     return None
+
+
+def concept_named(name: str) -> Concept:
+    """A concept by its name, such as ``"invoice"``."""
+    return next(c for c in _phrases().values() if c.name == name)

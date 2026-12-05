@@ -43,18 +43,18 @@ Para pensar como un equipo y no solo como revisor de código, se crearon archivo
 | Negocio | Antes | Ahora |
 | --- | --- | --- |
 | Salón de belleza (solo «Precio») | Sin números: «falta el total» | Venta = precio de cada servicio; ventas por estilista |
-| Tienda en línea (exportación en inglés) | Sin números: no reconocía las columnas | Reconoce producto, cantidad y fecha; **pregunta** si el total es del pedido entero |
+| Tienda en línea (exportación en inglés) | Sin números: no reconocía las columnas | Reconoce producto, cantidad, fecha y número de pedido; **pregunta** si el total es del pedido entero |
 | Farmacia (JSON) y panadería | Borraba solas 37 y 7 ventas «repetidas» | Sin número de factura, **pregunta** |
-| Restaurante | Solo ventas por mes | Platos y meseros reconocidos |
+| Restaurante | Solo ventas por mes; la propina contaba como venta | Platos y meseros reconocidos; propinas aparte |
 | Tienda de ropa | Preguntaba si las tallas M y L eran un error | Ya no |
 | Distribuidora, minisúper, ferretería, farmacia de ejemplo | Bien | Bien |
 
 **Lo que se aprendió:** el error más grave no era un fallo visible, sino uno silencioso (borrar ventas reales con un arreglo «seguro»). La regla ahora es que un arreglo solo es seguro si no puede quitar datos verdaderos.
 
-**Límites conocidos** que salieron de la prueba:
+**Los dos límites que dejó la prueba también se resolvieron:**
 
-- En la exportación de la tienda en línea, la columna «Name» (el número de pedido, como `#1001`) se toma por nombre de cliente.
-- El total del restaurante incluye ITBMS y propina; DataGuía todavía no separa la propina de la venta.
+- En la exportación de la tienda en línea, la columna «Name» (el número de pedido, como `#1001`) se tomaba por nombre de cliente. Ahora se reconoce por sus valores: 119 pedidos y su ticket promedio.
+- El total del restaurante incluía la propina. Ahora la propina sale de la venta cuando la fila lo prueba (precio + ITBMS + propina = total) y se muestra aparte: 3,408.86 de venta y 318.69 de propinas, en vez de 3,727.55 de «venta».
 
 ## Lo que falta, en orden
 

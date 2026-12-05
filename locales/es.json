@@ -620,6 +620,10 @@
       "name": "Unidades",
       "help": "Suma de las cantidades vendidas, menos las devueltas."
     },
+    "tips": {
+      "name": "Propinas",
+      "help": "Suma de las propinas. No cuentan como venta: son del personal."
+    },
     "invoices": {
       "name": "Facturas",
       "help": "Cuántas facturas distintas hay."
@@ -663,6 +667,8 @@
     "unit_price": "precio por unidad",
     "total": "total",
     "is_return": "si es devolución",
+    "tip": "propina",
+    "tip_in_total": "si la propina venía dentro del total (y se sacó de la venta)",
     "stock_date": "día del inventario",
     "stock": "existencias",
     "expense": "gasto",

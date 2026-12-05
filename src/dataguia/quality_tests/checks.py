@@ -71,17 +71,25 @@ class GoldTests:
         return QualityTest("same_rows", table, None, True, exp.select(difference).sql(DIALECT))
 
     def same_total(
-        self, table: str, column: str, source: SourceTable, source_column: str
+        self,
+        table: str,
+        column: str,
+        source: SourceTable,
+        source_column: str,
+        set_apart: str | None = None,
     ) -> QualityTest:
-        """The sum is the same as in the clean table."""
+        """The sum is the same as in the clean table, adding back what was set apart."""
 
-        def total(of: exp.Table, name: str) -> exp.Expr:
-            text = f"COALESCE(SUM(CAST({quote(name)} AS DOUBLE)), 0)"
+        def total(of: exp.Table, name: str, extra: str | None = None) -> exp.Expr:
+            value = f"CAST({quote(name)} AS DOUBLE)"
+            if extra:
+                value = f"{value} + COALESCE(CAST({extra} AS DOUBLE), 0)"
+            text = f"COALESCE(SUM({value}), 0)"
             return exp.select(text, dialect=DIALECT).from_(of).subquery()
 
         difference = exp.Abs(
             this=exp.Sub(
-                this=total(self._gold(table), column),
+                this=total(self._gold(table), column, set_apart),
                 expression=total(silver(source), source_column),
             )
         )

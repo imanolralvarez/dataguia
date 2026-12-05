@@ -620,6 +620,10 @@
       "name": "Units",
       "help": "Sum of the quantities sold, minus the returned ones."
     },
+    "tips": {
+      "name": "Tips",
+      "help": "Sum of the tips. They don't count as sales: they belong to the staff."
+    },
     "invoices": {
       "name": "Invoices",
       "help": "How many different invoices there are."
@@ -663,6 +667,8 @@
     "unit_price": "price per unit",
     "total": "total",
     "is_return": "whether it is a return",
+    "tip": "tip",
+    "tip_in_total": "whether the tip was inside the total (and was taken out of the sale)",
     "stock_date": "day of the inventory",
     "stock": "stock",
     "expense": "expense",
