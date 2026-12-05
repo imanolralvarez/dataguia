@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://dataguia.streamlit.app/?lang=en"><img alt="Demo" src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg"></a>
   <a href="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0B6E79">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0B6E79">
@@ -73,7 +74,7 @@ Net sales (and how it went against the month before), returns, average ticket, m
 
 ## Try it in 2 minutes
 
-**Nothing to install:** a public demo can be published on Hugging Face Spaces (see [docs/DEMO.md](docs/DEMO.md), in Spanish).
+**Nothing to install:** open the **[public demo](https://dataguia.streamlit.app/?lang=en)**. Each visitor gets a private space that deletes itself; don't upload real data. How it's published: [docs/DEMO.md](docs/DEMO.md) (in Spanish).
 
 **Windows, no terminal:** install [uv](https://docs.astral.sh/uv/) and double-click `iniciar.bat`. The page opens on its own.
 
