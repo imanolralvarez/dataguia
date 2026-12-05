@@ -51,7 +51,8 @@ class ReviewScreen:
         self._safe_ids = {(table.table_id, card.finding.id) for table, card in self._safe}
 
     def draw(self) -> None:
-        """Draw the four parts of the screen."""
+        """Draw the four parts of the screen, after the quick path."""
+        self._draw_quick_path()
         self._draw_ready()
         questions = self._questions()
         if questions:
@@ -62,6 +63,40 @@ class ReviewScreen:
 
     def _cards(self) -> list[tuple[Diagnosis, Card]]:
         return [(table, card) for table in self._review.tables for card in table.cards]
+
+    # ------------------------------------------------------------ quick path
+
+    def _draw_quick_path(self) -> None:
+        """Who only wants to see the numbers: the safe fixes and apply, in one click.
+
+        The button says exactly what it does, and the questions keep their data as it is.
+        """
+        if self._review.applied:
+            return
+        pending = [(table, card) for table, card in self._safe if not card.decision]
+        with st.container(border=True):
+            st.markdown(f":material/bolt: **{t('review.quick_title')}**")
+            st.caption(t("review.quick_help", count=len(pending)))
+            if not st.button(t("review.quick"), key="quick_path", type="primary"):
+                return
+        request = DecisionRequest(action=Action.ACCEPT)
+        try:
+            if pending:
+                self._client.decide_many(
+                    self._company,
+                    [
+                        TableDecision(
+                            table_id=tb.table_id, finding_id=c.finding.id, request=request
+                        )
+                        for tb, c in pending
+                    ],
+                )
+            fresh = self._client.review(self._company)
+        except ApiError as error:
+            st.error(error_text(error))
+            return
+        self._review = fresh
+        self._apply(None)
 
     # ------------------------------------------------------------ ready
 

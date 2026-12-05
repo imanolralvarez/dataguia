@@ -782,3 +782,19 @@ def test_the_public_demo_gives_each_visitor_a_private_company(
             AppTest.from_file(str(APP_PATH)).run(timeout=TIMEOUT).session_state["demo_company"]
             != company
         )
+
+
+def test_the_quick_path_goes_from_the_sample_to_the_numbers_in_two_clicks(api_url: str) -> None:
+    """Who only wants to see the numbers: accept the safe fixes and apply, in one click."""
+    app = _run()
+    _click(app, "try_sample")
+    assert _title(app, "review", 2)
+    _click(app, "quick_path")
+    assert _title(app, "numbers", 3)
+    assert _t("metrics.net_sales.name") in {m.label for m in app.metric}
+    # Only the safe fixes were taken: every question is still open.
+    review = ApiClient(api_url).review("mi-empresa")
+    assert review.applied
+    asked = [c for table in review.tables for c in table.cards if c.finding.needs_question]
+    assert asked
+    assert not any(c.decision for c in asked)

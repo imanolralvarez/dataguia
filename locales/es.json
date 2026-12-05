@@ -38,7 +38,9 @@
     "private": "Tus archivos no salen de esta computadora, y el original queda guardado sin cambios.",
     "sample": "Probar con datos de ejemplo",
     "sample_help": "¿No tienes un archivo a mano? Usa una abarrotería de ejemplo, con ventas e inventario.",
-    "private_demo": "Demo pública: tus archivos quedan en un espacio privado de este servidor y se borran solos. No subas datos reales."
+    "private_demo": "Demo pública: tus archivos quedan en un espacio privado de este servidor y se borran solos. No subas datos reales.",
+    "sample_first_title": "Míralo funcionar en un minuto",
+    "sample_first": "Un minisúper de ejemplo, con los errores de un Excel de verdad: filas de totales, fechas mezcladas, nombres escritos de varias formas. Tú decides qué se arregla y ves sus números."
   },
   "tables": {
     "title": "Detalle de tablas",
@@ -713,7 +715,10 @@
     "example": "Fila {row}: {value}",
     "suggestion": "→ ¿{value}?",
     "relation_question": "¿Estas dos tablas se conectan así?",
-    "option_loses": "«{option}» borraría: {values}"
+    "option_loses": "«{option}» borraría: {values}",
+    "quick_title": "¿Quieres ver tus números ya?",
+    "quick_help": "Se {count:acepta|aceptan} {count} {count:arreglo seguro|arreglos seguros} de abajo y se aplica. Las preguntas quedan para después: esos datos no se cambian, y puedes deshacerlo.",
+    "quick": "Aceptar lo seguro y ver mis números"
   },
   "numbers": {
     "none": "Todavía no hay números. Aplica tus decisiones en «Revisa».",
@@ -928,6 +933,7 @@
     "sales_up_pace": "{month} va {percent} % por encima de {before} en venta por día (datos hasta el día {day})."
   },
   "demo": {
-    "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url}))."
+    "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url})).",
+    "short": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales."
   }
 }

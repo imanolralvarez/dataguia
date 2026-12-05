@@ -186,7 +186,10 @@ def main() -> None:
         st.error(t("health.api_down", url=settings.api_base_url))
         return
     if settings.demo.enabled:
-        st.info(t("demo.banner", hours=_hours(), url=REPOSITORY), icon=":material/science:")
+        if current.url_path in ("", "upload"):
+            st.info(t("demo.banner", hours=_hours(), url=REPOSITORY), icon=":material/science:")
+        else:
+            st.caption(f":material/science: {t('demo.short', hours=_hours())}")
     visited.add(company)
     if company:
         try:

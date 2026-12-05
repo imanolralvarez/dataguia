@@ -60,6 +60,16 @@ def _draw_how_it_works() -> None:
             st.caption(t(f"upload.how_{step}"))
 
 
+def _draw_sample_first() -> bool:
+    """The public demo: what most visitors came for, before anything else."""
+    with st.container(border=True):
+        st.markdown(f"**{t('upload.sample_first_title')}**")
+        st.write(t("upload.sample_first"))
+        return st.button(
+            t("upload.sample"), key="try_sample", icon=":material/storefront:", type="primary"
+        )
+
+
 def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
     """Draw the whole screen. Who already has numbers starts there."""
     if first_visit and client.model_status(company).current:
@@ -68,9 +78,12 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
     for error in st.session_state.pop(_ERRORS, []):
         st.error(error)
     tables = client.list_tables(company)
+    demo = get_settings().demo.enabled
+    round_number = st.session_state.setdefault(_ROUND, 0)
+    if not tables and demo and _draw_sample_first():
+        _finish(_read_files(client, company, [(SAMPLE.name, SAMPLE.read_bytes())]), round_number)
     if not tables:
         _draw_how_it_works()
-    round_number = st.session_state.setdefault(_ROUND, 0)
     with st.container(border=True):
         st.write(t("upload.instructions"))
         files = st.file_uploader(
@@ -83,7 +96,7 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
         st.caption(f":material/lock: {t(private)}")
     if files:
         _finish(_read_files(client, company, [(f.name, f.getvalue()) for f in files]), round_number)
-    if not tables:
+    if not tables and not demo:
         sample = st.container(horizontal=True, vertical_alignment="center")
         sample.caption(t("upload.sample_help"))
         clicked = sample.button(
@@ -92,6 +105,7 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
         if clicked:
             content = SAMPLE.read_bytes()
             _finish(_read_files(client, company, [(SAMPLE.name, content)]), round_number)
+    if not tables:
         return
     names = ", ".join(table_name(table.name) for table in tables)
     st.write(t("upload.have", names=names))

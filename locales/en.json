@@ -38,7 +38,9 @@
     "private": "Your files never leave this computer, and the original is kept unchanged.",
     "sample": "Try it with sample data",
     "sample_help": "No file at hand? Use a sample grocery store, with sales and stock.",
-    "private_demo": "Public demo: your files stay in a private space on this server and delete themselves. Don't upload real data."
+    "private_demo": "Public demo: your files stay in a private space on this server and delete themselves. Don't upload real data.",
+    "sample_first_title": "See it work in a minute",
+    "sample_first": "A sample grocery store, with the mistakes of a real spreadsheet: total rows, mixed dates, names written several ways. You decide what gets fixed and see its numbers."
   },
   "tables": {
     "title": "Table details",
@@ -713,7 +715,10 @@
     "example": "Row {row}: {value}",
     "suggestion": "→ {value}?",
     "relation_question": "Do these two tables connect like this?",
-    "option_loses": "“{option}” would erase: {values}"
+    "option_loses": "“{option}” would erase: {values}",
+    "quick_title": "Want to see your numbers now?",
+    "quick_help": "The {count} {count:safe fix|safe fixes} below are accepted and applied. Questions wait for later: that data stays as it is, and you can undo it.",
+    "quick": "Accept the safe ones and see my numbers"
   },
   "numbers": {
     "none": "There are no numbers yet. Apply your decisions in “Review”.",
@@ -928,6 +933,7 @@
     "sales_up_pace": "{month} is {percent} % above {before} in sales per day (data up to day {day})."
   },
   "demo": {
-    "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url}))."
+    "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url})).",
+    "short": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
   }
 }
