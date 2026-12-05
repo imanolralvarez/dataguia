@@ -164,6 +164,12 @@ CASES: list[tuple[Code, str, Data, Data]] = [
     ),
     (
         Code.DUPLICATE_ROWS,
+        "factura",
+        {"factura": ["1", "2", "1"], "b": ["x", "y", "x"]},
+        {"factura": ["1", "2", "1"], "b": ["x", "y", "z"]},
+    ),
+    (
+        Code.REPEATED_ROWS,
         "a",
         {"a": ["1", "2", "1"], "b": ["x", "y", "x"]},
         {"a": ["1", "2", "1"], "b": ["x", "y", "z"]},
@@ -195,6 +201,12 @@ CASES: list[tuple[Code, str, Data, Data]] = [
         "id",
         {"id": [f"A{i}" for i in range(40)] + [None], "n": [str(i) for i in range(41)]},
         {"nota": [f"A{i}" for i in range(40)] + [None], "n": [str(i) for i in range(41)]},
+    ),
+    (
+        Code.TOTAL_LARGER,
+        "total",
+        {"cantidad": ["1", "2", "1"], "precio": ["2", "2", "2"], "total": ["9", "9", "9"]},
+        {"cantidad": ["1", "2", "1"], "precio": ["2", "2", "2"], "total": ["2", "4", "2"]},
     ),
     (
         Code.COHERENCE_TOTAL,
@@ -331,18 +343,48 @@ def test_catalog_suggests_the_closest_value() -> None:
 
 
 def test_duplicates_are_shown_side_by_side() -> None:
-    data: Data = {"a": ["1", "2", "1"], "b": ["x", "y", "x"]}
+    data: Data = {"factura": ["1", "2", "1"], "b": ["x", "y", "x"]}
     finding = find(validate(data), Code.DUPLICATE_ROWS)
     assert finding is not None
     assert finding.affected_rows == 1
     assert [e.row for e in finding.examples] == [2, 4]
     assert finding.default_option is not None
+    assert not finding.needs_question
     assert run_sql(data, finding.default_option.sql) == [("1", "x"), ("2", "y")]
+
+
+def test_equal_rows_without_an_invoice_are_a_question() -> None:
+    # Two coffees sold the same day look like a copy, but may be two real sales.
+    data: Data = {"fecha": ["01/11/2026"] * 3, "producto": ["Café", "Café", "Pan"]}
+    report = validate(data)
+    assert find(report, Code.DUPLICATE_ROWS) is None
+    finding = find(report, Code.REPEATED_ROWS)
+    assert finding is not None
+    assert finding.needs_question
+    assert finding.default_option is None
+    assert finding.options[0].id == "drop_duplicates"
 
 
 def test_total_is_not_checked_when_there_are_discounts() -> None:
     data: Data = {"cantidad": ["1"], "precio": ["2"], "descuento": ["1"], "total": ["1"]}
     assert find(validate(data), Code.COHERENCE_TOTAL) is None
+
+
+def test_an_order_total_on_every_line_is_a_question() -> None:
+    # An online store export: each line repeats the total of the whole order.
+    data: Data = {
+        "cantidad": ["1", "2", "1", "1"],
+        "precio": ["8.5", "12", "29", "8.5"],
+        "total": ["32.5", "32.5", "37.5", "37.5"],
+    }
+    report = validate(data)
+    assert find(report, Code.COHERENCE_TOTAL) is None
+    finding = find(report, Code.TOTAL_LARGER)
+    assert finding is not None
+    assert finding.needs_question
+    assert finding.default_option is None
+    totals = sorted(row[2] for row in run_sql(data, finding.options[0].sql))
+    assert totals == ["24.0", "29.0", "8.5", "8.5"]
 
 
 def test_total_rule_is_dropped_when_most_rows_disagree() -> None:
@@ -457,3 +499,13 @@ def test_normal_capitals_are_preferred(values: list[str | None], spelling: str) 
     assert finding is not None
     assert finding.default_option is not None
     assert set(column_after(data, finding.default_option.sql)) == {spelling}
+
+
+def test_sizes_are_different_products_not_typos() -> None:
+    names = ["Camisa lino M"] * 5 + ["Camisa lino L"] * 2 + ["CAM-001-M"] * 5 + ["CAM-001-L"]
+    assert find(validate({"producto": names}), Code.TEXT_SIMILAR) is None
+
+
+def test_a_typo_in_a_long_word_is_still_similar() -> None:
+    names = ["Camisa lino M"] * 5 + ["Camisa lnio M"]
+    assert find(validate({"producto": names}), Code.TEXT_SIMILAR) is not None

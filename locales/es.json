@@ -355,6 +355,16 @@
       "message": "{affected} {affected:fila es copia exacta|filas son copia exacta} de otra.",
       "why": "Las ventas repetidas se suman dos veces."
     },
+    "repeated_rows": {
+      "title": "Hay filas iguales",
+      "message": "{affected} {affected:fila es igual|filas son iguales} a otra, y el archivo no tiene número de factura para saber si son la misma venta.",
+      "why": "Si se copiaron por error, se suman dos veces. Si fueron dos ventas iguales el mismo día, hay que dejarlas."
+    },
+    "total_larger": {
+      "title": "{total} es mayor que {quantity} × {price}",
+      "message": "En {affected} {affected:fila|filas}, «{total}» es mayor que «{quantity}» × «{price}». Puede ser el total del pedido completo repetido en cada línea, o que incluya impuestos o envío.",
+      "why": "Si es el total del pedido, cada venta se suma varias veces. Si incluye impuestos o envío, déjalo como está."
+    },
     "duplicate_key": {
       "title": "{column} se repite",
       "message": "«{column}» parece identificar cada fila, pero {affected} {affected:fila|filas} {affected:comparte|comparten} el mismo valor con datos distintos.",
@@ -465,6 +475,8 @@
     "text_similar": "valores casi iguales",
     "catalog_unknown": "valores fuera de la lista",
     "duplicate_rows": "filas repetidas",
+    "repeated_rows": "filas iguales sin factura",
+    "total_larger": "totales mayores que cantidad × precio",
     "duplicate_key": "códigos repetidos",
     "empty_key": "códigos vacíos",
     "coherence_total": "totales que no cuadran",

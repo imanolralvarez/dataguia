@@ -1,5 +1,5 @@
 {
-  "date": {"type": "date", "words": ["fecha", "date", "dia", "fecha_venta", "fecha_factura"]},
+  "date": {"type": "date", "words": ["fecha", "date", "dia", "fecha_venta", "fecha_factura", "created_at", "fecha_hora", "order_date_time"]},
   "order_date": {"type": "date", "words": ["fecha_pedido", "fecha_orden", "order_date"]},
   "purchase_date": {"type": "date", "words": ["fecha_compra", "purchase_date"]},
   "delivery_date": {
@@ -26,7 +26,10 @@
   "seller_id": {"type": "code", "words": ["id_vendedor", "seller_id", "salesperson_id"]},
   "invoice": {
     "type": "code",
-    "words": ["factura", "num_factura", "no_factura", "recibo", "ticket", "invoice", "receipt"]
+    "words": [
+      "factura", "num_factura", "no_factura", "recibo", "ticket", "invoice", "receipt", "pedido",
+      "num_pedido", "no_pedido", "orden", "num_orden", "no_orden", "order", "order_id", "order_number"
+    ]
   },
   "code": {"type": "code", "words": ["codigo", "cod", "code", "id", "referencia", "ref"]},
   "phone": {
@@ -47,12 +50,12 @@
     "words": [
       "producto", "articulo", "descripcion", "nombre_producto", "nombre_articulo", "product",
       "item", "description", "product_name"
-    ]
+    , "servicio", "plato", "platillo", "lineitem_name", "item_name", "service", "dish"]
   },
   "category": {"type": "text", "words": ["categoria", "familia", "linea", "category"]},
   "customer": {"type": "text", "words": ["cliente", "nombre_cliente", "customer", "client", "customer_name"]},
   "supplier": {"type": "text", "words": ["proveedor", "nombre_proveedor", "supplier", "vendor"]},
-  "seller": {"type": "text", "words": ["vendedor", "vendedora", "cajero", "cajera", "seller", "salesperson", "cashier"]},
+  "seller": {"type": "text", "words": ["vendedor", "vendedora", "cajero", "cajera", "seller", "salesperson", "cashier", "mesero", "mesera", "estilista", "barbero", "barbera", "atendido_por", "waiter", "waitress", "stylist", "barber"]},
   "branch": {"type": "text", "words": ["sucursal", "tienda", "local", "store", "branch"]},
   "province": {"type": "text", "words": ["provincia", "province"]},
   "country": {"type": "text", "words": ["pais", "country"]},

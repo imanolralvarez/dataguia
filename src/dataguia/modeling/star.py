@@ -231,7 +231,12 @@ class StarSql:
             columns.append(f"CAST({quote(quantity)} AS DOUBLE) AS quantity")
         if price:
             columns.append(f"{_money(price)} AS unit_price")
-        amount = _money(total) if total else f"ROUND({_money(price)} * {quote(quantity or '')}, 2)"
+        if total:
+            amount = _money(total)
+        elif quantity:
+            amount = f"ROUND({_money(price or '')} * {quote(quantity)}, 2)"
+        else:
+            amount = _money(price or "")
         columns.append(f"CAST({amount} AS DECIMAL(18, 4)) AS total")
         negative = f"COALESCE({amount}, 0) < 0"
         if quantity:

@@ -289,6 +289,19 @@ def test_inventory_alone_is_enough(container: Container) -> None:
     assert _metric(status, "stock_units") == 21
 
 
+def test_services_without_a_total_sell_at_their_price(container: Container) -> None:
+    # A beauty salon: one service per row, a price and no quantity or total.
+    csv = (
+        "Fecha,Servicio,Estilista,Precio\n"
+        "15/03/2026,Corte dama,Kathy,15\n16/03/2026,Tinte,Rosa,45\n17/03/2026,Manicure,Kathy,12\n"
+    )
+    _clean(container, "citas.csv", csv.encode())
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert {"dim_product", "dim_seller"} <= set(status.build.tables)
+    assert _metric(status, "net_sales") == 72
+
+
 def test_expenses(container: Container) -> None:
     csv = "Fecha,Gasto,Monto\n15/03/2026,Luz,82.40\n16/03/2026,Agua,20.10\n"
     _clean(container, "gastos.csv", csv.encode())

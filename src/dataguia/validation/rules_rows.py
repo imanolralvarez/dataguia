@@ -19,6 +19,8 @@ from dataguia.validation.models import (
 _NOT_KEYS = ("phone", "postal_code")
 _MIN_ROWS_FOR_KEY = 2
 _SEPARATOR = " | "
+# Columns that make each row unique: if they repeat too, the row is a real copy.
+_ROW_IDS = ("invoice", "code")
 
 Row = tuple[str | None, ...]
 
@@ -80,18 +82,22 @@ def check_duplicates(ctx: TableContext) -> list[Finding]:
         if len(examples) >= ctx.config.max_examples:
             break
     names = [profile.name for profile in ctx.profiles]
+    # Without an invoice or an id, two equal rows may be two real sales (two coffees
+    # sold the same day): the owner decides, nothing is removed on its own.
+    identified = bool(ctx.by_concept(*_ROW_IDS))
     option = FixOption(
-        id=FixId.DROP_DUPLICATES, sql=[fixes.drop_duplicates(names)], is_default=True
+        id=FixId.DROP_DUPLICATES, sql=[fixes.drop_duplicates(names)], is_default=identified
     )
     return [
         Finding(
-            code=FindingCode.DUPLICATE_ROWS,
-            severity=Severity.HIGH,
+            code=FindingCode.DUPLICATE_ROWS if identified else FindingCode.REPEATED_ROWS,
+            severity=Severity.HIGH if identified else Severity.MEDIUM,
             columns=names,
             affected_rows=len(copies),
             examples=examples,
             options=[option],
-            confidence=0.9,
+            confidence=0.9 if identified else 0.5,
+            needs_question=not identified,
             rows=frozenset(copies),
         )
     ]
@@ -169,11 +175,15 @@ def _check_total(ctx: TableContext) -> list[Finding]:
     q, p, t = ({row: number for row, _, number in ctx.numbers(profile)} for profile in columns)
     rows = [row for row in ctx.row_numbers if row in q and row in p and row in t]
     wrong = [row for row in rows if row not in ctx.explained_totals]
-    # If most rows disagree, the rule doesn't apply to this business.
-    if not wrong or len(wrong) > len(rows) * ctx.config.coherence_max_ratio:
-        return []
     names = [profile.name for profile in columns]
     tolerance = ctx.config.coherence_tolerance
+    # If most rows disagree, the rule doesn't apply to this business, unless the total is
+    # always bigger: then it may be the whole order repeated on each line.
+    if wrong and len(wrong) > len(rows) * ctx.config.coherence_max_ratio:
+        larger = all(t[row] >= q[row] * p[row] - tolerance for row in rows)
+        return [_total_larger(ctx, columns, wrong, q, p, t)] if larger else []
+    if not wrong:
+        return []
     return [
         Finding(
             code=FindingCode.COHERENCE_TOTAL,
@@ -204,6 +214,42 @@ def _check_total(ctx: TableContext) -> list[Finding]:
             rows=frozenset(wrong),
         )
     ]
+
+
+def _total_larger(
+    ctx: TableContext,
+    columns: tuple[ColumnProfile, ColumnProfile, ColumnProfile],
+    wrong: list[int],
+    q: dict[int, float],
+    p: dict[int, float],
+    t: dict[int, float],
+) -> Finding:
+    """Totals bigger than quantity times price on most rows: an order total, tax or shipping."""
+    names = [profile.name for profile in columns]
+    sql = fixes.recompute_total(names[0], names[1], names[2], ctx.config.coherence_tolerance)
+    return Finding(
+        code=FindingCode.TOTAL_LARGER,
+        severity=Severity.HIGH,
+        columns=names,
+        affected_rows=len(wrong),
+        examples=[
+            Example(
+                row=row,
+                value=f"{q[row]:g} × {p[row]:g} < {t[row]:g}",
+                suggestion=f"{q[row] * p[row]:.2f}",
+            )
+            for row in wrong[: ctx.config.max_examples]
+        ],
+        params={
+            "quantity": display_name(columns[0]),
+            "price": display_name(columns[1]),
+            "total": display_name(columns[2]),
+        },
+        options=[FixOption(id=FixId.RECOMPUTE_TOTAL, sql=[sql])],
+        confidence=0.6,
+        needs_question=True,
+        rows=frozenset(wrong),
+    )
 
 
 def _check_date_order(ctx: TableContext) -> list[Finding]:

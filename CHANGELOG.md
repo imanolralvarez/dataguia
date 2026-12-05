@@ -10,6 +10,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - **Lista para Streamlit Community Cloud** (gratis): `streamlit_app.py` arranca la API dentro de la misma app, con el modo demo forzado.
 - **Más seguridad**, revisada con las listas de [everything-claude-code](https://github.com/affaan-m/everything-claude-code): todas las empresas de la demo comparten un límite de espacio; la API responde con cabeceras de seguridad (sin caché, sin marcos, CSP); el informe para el cliente no puede ejecutar código.
 
+### Corregido (probado con 10 tipos de negocio)
+
+Se pasaron por todo el flujo los archivos de 10 negocios distintos: restaurante, tienda de ropa, distribuidora (CSV con `;` y coma decimal), salón de belleza, tienda en línea (exportación en inglés), panadería, minisúper con dos sucursales, farmacia (JSON), ferretería y farmacia de ejemplo. Antes, 2 de los 10 no llegaban a ver sus números; ahora llegan todos.
+
+- **Ya no se borran ventas reales como si fueran copias.** Si el archivo no tiene número de factura, dos filas iguales pueden ser dos ventas iguales el mismo día: ahora se pregunta en vez de quitarlas solas. En la prueba, una farmacia perdía 37 de 160 ventas.
+- **Negocios de servicios sin columna «Total»** (salón, barbería): cada fila cuenta como una venta a su precio. Antes no había modelo.
+- **Exportaciones de tiendas en línea:** se reconocen columnas como «Lineitem name» y «Created at», y si el total del pedido se repite en cada línea, se pregunta antes de sumarlo (se contaría varias veces).
+- **Más nombres de columnas:** servicio, plato, mesero, estilista, barbero, pedido, orden.
+- **Las tallas no son errores al escribir:** «Camisa M» y «Camisa L» ya no se ofrecen para unir.
+
 ## [0.6.0] · 2026-12-04
 
 Lista para venderse como servicio de datos. Ver `docs/VENDER.md`.

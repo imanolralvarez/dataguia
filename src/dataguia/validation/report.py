@@ -63,6 +63,7 @@ _INCONSISTENT = frozenset(
         FindingCode.DUPLICATE_KEY,
         FindingCode.EMPTY_KEY,
         FindingCode.COHERENCE_TOTAL,
+        FindingCode.TOTAL_LARGER,
         FindingCode.COHERENCE_DATES,
     }
 )

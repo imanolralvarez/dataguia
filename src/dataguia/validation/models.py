@@ -97,6 +97,8 @@ class FindingCode(StrEnum):
     CATALOG_UNKNOWN = "catalog_unknown"
     TOTAL_ROWS = "total_rows"
     DUPLICATE_ROWS = "duplicate_rows"
+    REPEATED_ROWS = "repeated_rows"
+    TOTAL_LARGER = "total_larger"
     DUPLICATE_KEY = "duplicate_key"
     EMPTY_KEY = "empty_key"
     COHERENCE_TOTAL = "coherence_total"

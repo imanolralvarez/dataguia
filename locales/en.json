@@ -355,6 +355,16 @@
       "message": "{affected} {affected:row is an exact copy|rows are an exact copy} of another.",
       "why": "Repeated sales are added twice."
     },
+    "repeated_rows": {
+      "title": "There are identical rows",
+      "message": "{affected} {affected:row is identical|rows are identical} to another, and the file has no invoice number to tell whether they are the same sale.",
+      "why": "If they were copied by mistake, they are added twice. If they were two equal sales on the same day, they must stay."
+    },
+    "total_larger": {
+      "title": "{total} is bigger than {quantity} × {price}",
+      "message": "In {affected} {affected:row|rows}, “{total}” is bigger than “{quantity}” × “{price}”. It may be the whole order total repeated on each line, or it may include tax or shipping.",
+      "why": "If it is the order total, each sale is added several times. If it includes tax or shipping, leave it as it is."
+    },
     "duplicate_key": {
       "title": "{column} is repeated",
       "message": "“{column}” seems to identify each row, but {affected} {affected:row shares|rows share} the same value with different data.",
@@ -465,6 +475,8 @@
     "text_similar": "almost identical values",
     "catalog_unknown": "values outside the list",
     "duplicate_rows": "repeated rows",
+    "repeated_rows": "identical rows without an invoice",
+    "total_larger": "totals bigger than quantity × price",
     "duplicate_key": "repeated codes",
     "empty_key": "empty codes",
     "coherence_total": "totals that don't match",

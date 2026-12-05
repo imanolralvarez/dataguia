@@ -29,6 +29,10 @@ _NON_ZERO_CONCEPTS = ("price", "cost")
 _CATALOG_CONCEPTS = ("province", "country", "currency")
 _CATALOG_MIN_SIMILARITY = 0.75
 _DIGITS = re.compile(r"\d+")
+_WORDS = re.compile(r"[\s\-_/.]+")
+# Sizes and similar short words (S, M, XL, 32): a different one is a different product.
+_VARIANT_LENGTH = 3
+_MIN_WORDS_FOR_VARIANT = 2
 _MESSY_SPACES = re.compile(r"^\s|\s$|\s{2,}")
 _HAS_TIME = re.compile(r"\d[ T]\d{1,2}:\d{2}")
 
@@ -347,6 +351,15 @@ def _unify_sql(column: str, spelling: str, forms: Iterable[str]) -> str | None:
     return fixes.unify(column, spelling, sorted(variants)) if variants else None
 
 
+def _is_variant(one: str, other: str) -> bool:
+    """Two values that differ only in one short word, like a size: "Camisa M", "Camisa L"."""
+    a, b = _WORDS.split(one), _WORDS.split(other)
+    if len(a) != len(b) or len(a) < _MIN_WORDS_FOR_VARIANT:
+        return False
+    different = [(x, y) for x, y in zip(a, b, strict=True) if x != y]
+    return len(different) == 1 and max(map(len, different[0])) <= _VARIANT_LENGTH
+
+
 def _similar_pairs(ctx: TableContext, groups: Mapping[str, Counter[str]]) -> dict[str, str]:
     """Rare value -> frequent value that is almost the same. Digits must be identical."""
     by_use = sorted(groups, key=lambda key: (-sum(groups[key].values()), key))
@@ -355,7 +368,11 @@ def _similar_pairs(ctx: TableContext, groups: Mapping[str, Counter[str]]) -> dic
         if frequent in pairs or len(frequent) < 4:
             continue
         for rare in by_use[i + 1 :]:
-            if rare in pairs or _DIGITS.findall(rare) != _DIGITS.findall(frequent):
+            if (
+                rare in pairs
+                or _DIGITS.findall(rare) != _DIGITS.findall(frequent)
+                or _is_variant(frequent, rare)
+            ):
                 continue
             matcher = SequenceMatcher(None, frequent, rare, autojunk=False)
             limit = ctx.config.similarity

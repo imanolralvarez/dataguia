@@ -342,7 +342,9 @@ class GoldService:
             case TableKind.SALES:
                 numbers = [source.column(c) for c in ("quantity", "price", "total")]
                 dates = [source.column("date", "order_date")]
-                if not source.column("total") and not all(numbers[:2]):
+                # Without a total, quantity times price; without a quantity either, each
+                # row is one sale at its price (a haircut, a dish).
+                if not source.column("total", "price"):
                     plan.problem("no_total", source.info.name, blocking=True)
                     return False
             case TableKind.INVENTORY:

@@ -1,6 +1,6 @@
 {
   "sales": {
-    "any_of": [["customer", "customer_id", "invoice", "quantity", "total"], ["price", "total", "quantity"], ["date", "order_date", "invoice"]],
+    "any_of": [["customer", "customer_id", "invoice", "quantity", "total", "seller"], ["price", "total", "quantity"], ["date", "order_date", "invoice"]],
     "bonus": ["product", "product_code", "seller", "branch"],
     "unless": ["supplier", "supplier_id", "expense", "stock"]
   },

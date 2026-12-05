@@ -15,7 +15,8 @@ from dataguia.sql_guard import GuardError
 from dataguia.validation import FindingCode
 
 SALES = (
-    b"Fecha,SKU,Cantidad,Total\n15/03/2026,A1,1,5.00\n16/03/2026,A2,2,6.50\n16/03/2026,A2,2,6.50\n"
+    b"Fecha,Factura,SKU,Cantidad,Total\n"
+    b"15/03/2026,F1,A1,1,5.00\n16/03/2026,F2,A2,2,6.50\n16/03/2026,F2,A2,2,6.50\n"
 )
 STOCK = b"SKU,Producto,Existencias\nA1,Arroz,10\nA2,Aceite,20\n"
 BROKEN = "UPDATE target SET total = CAST(sku AS INTEGER)"
