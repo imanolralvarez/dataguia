@@ -8,3 +8,23 @@
   overflow: visible;
   text-overflow: clip;
 }
+
+/* A row of cards wraps before a card gets too narrow to read (a laptop with the
+   sidebar open left them at 95 px, with «Vent…» and no comparison at all). */
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {
+  flex-wrap: wrap;
+}
+[data-testid="stColumn"]:has([data-testid="stMetric"]) {
+  min-width: 10rem;
+}
+
+/* "vs feb 2026" goes to a second line instead of being cut or hidden. */
+div:has(> [data-testid="stMetricDeltaDescription"]) {
+  flex-wrap: wrap;
+}
+[data-testid="stMetricDeltaDescription"],
+[data-testid="stMetricDeltaDescription"] * {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
