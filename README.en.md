@@ -54,7 +54,7 @@ Net sales (and how it went against the month before), returns, average ticket, m
 ## Your data is yours
 
 - **Kept on your computer:** each company has its own database (DuckDB) and folder. Nothing goes to the internet unless you turn on the external AI.
-- **Full backup in one click** ("More" → "Your data"): a `.zip` with your original files, the clean tables, the model and the audit log, with a README and the fingerprint (sha256) of each original to check nothing changed.
+- **Full backup in one click** ("More" → "Your data"): a `.zip` with your original files, the clean tables, the model and the audit log, with a README and the fingerprint (sha256) of each original to check nothing changed. **It can be restored** into an empty company, on this computer or another one: the files, decisions, tables and numbers come back. It never overwrites a company with data, and it is off in the public demo.
 - **Ready for Power BI and Excel:** the model comes as Parquet (keeps dates and numbers) and CSV, with tables linked by their keys.
 - **In your own database (Postgres):** with `DATAGUIA_WAREHOUSE_URL`, one button sends the clean model to your business's database, in its own schema, so Power BI or your system always read it up to date. Decisions and the audit log can also live in Postgres (`DATAGUIA_METADATA_URL`). Passwords are never shown.
 - **No lock-in:** if you stop using DataGuía, you take everything with you in open formats.

@@ -28,7 +28,7 @@ Empieza por negocios que ya tienen **ventas e inventario en Excel o en un sistem
 3. **Subes, revisas y aplicas.** Las reglas que marcaste con «Recordar para archivos parecidos» se aplican solas el mes siguiente.
 4. **Descargas el informe** con el nombre del negocio y el reporte de Excel.
 5. **Los mandas** con un mensaje corto de 3 líneas: lo más importante de «Lo que hay que hacer».
-6. **Guardas el respaldo** de la empresa en un lugar seguro.
+6. **Guardas el respaldo** de la empresa en un lugar seguro. Si se pierde la computadora, en una nueva se restaura en «Tus datos» → «Restaurar un respaldo», con la misma versión de DataGuía.
 
 La primera vez toma más tiempo (conocer los archivos del cliente). Desde el segundo mes, la mayor parte es subir y revisar.
 

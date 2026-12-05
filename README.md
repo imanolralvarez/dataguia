@@ -54,7 +54,7 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 ## Tus datos son tuyos
 
 - **Se guardan en tu computadora:** cada empresa tiene su propia base de datos (DuckDB) y su carpeta. Nada va a internet salvo que enciendas la IA externa.
-- **Respaldo completo en un clic** («Más» → «Tus datos»): un `.zip` con tus archivos originales, las tablas limpias, el modelo y la bitácora, con un `LEEME` y la huella (sha256) de cada original para comprobar que nada cambió.
+- **Respaldo completo en un clic** («Más» → «Tus datos»): un `.zip` con tus archivos originales, las tablas limpias, el modelo y la bitácora, con un `LEEME` y la huella (sha256) de cada original para comprobar que nada cambió. **Se puede restaurar** en una empresa vacía, en esta computadora o en otra: vuelven los archivos, las decisiones, las tablas y los números. Nunca pisa una empresa con datos, y en la demo pública está apagado.
 - **Listo para Power BI y Excel:** el modelo viene en Parquet (conserva fechas y números) y en CSV, con las tablas conectadas por sus claves.
 - **En tu propia base de datos (Postgres):** con `DATAGUIA_WAREHOUSE_URL`, un botón envía el modelo limpio a la base de tu negocio, en su propio esquema, para que Power BI o tu sistema lo lean siempre al día. Las decisiones y la bitácora también pueden vivir en Postgres (`DATAGUIA_METADATA_URL`). Las contraseñas nunca se muestran.
 - **Sin quedar atado:** si dejas de usar DataGuía, te llevas todo en formatos abiertos.

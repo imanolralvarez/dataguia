@@ -9,6 +9,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - **Demo pública** para probar DataGuía en el navegador, sin instalar nada (Hugging Face Spaces). Cada visitante tiene su propia empresa temporal, que se borra sola después de 2 horas sin uso; la IA y el envío a bases de datos no se pueden encender en modo demo. Un flujo de GitHub construye la imagen, la prueba y la publica en cada versión. Ver `docs/DEMO.md`.
 - **Lista para Streamlit Community Cloud** (gratis): `streamlit_app.py` arranca la API dentro de la misma app, con el modo demo forzado.
 - **Más seguridad**, revisada con las listas de [everything-claude-code](https://github.com/affaan-m/everything-claude-code): todas las empresas de la demo comparten un límite de espacio; la API responde con cabeceras de seguridad (sin caché, sin marcos, CSP); el informe para el cliente no puede ejecutar código.
+- **Restaurar un respaldo** («Tus datos» → «Restaurar un respaldo»): el `.zip` trae ahora una carpeta `restaurar/` con todo lo que la app sabe de la empresa, y la devuelve completa en una empresa vacía, en la misma computadora o en otra. Nunca sobrescribe, revisa la huella de cada parte, rechaza zips demasiado grandes o de otra versión, y no se abre ningún archivo de base de datos que venga de afuera. Apagado en la demo pública.
+- **Kit para el piloto con negocios reales** en `docs/PILOTO.md`: cómo pedir los archivos, cuidar los datos personales, observar sin ayudar y anotar lo que pasa.
+
+### Corregido
+
+- **Las tarjetas de números ya no se aplastan** en pantallas medianas con la barra lateral abierta (quedaban de 95 px, con «Vent…» y sin la comparación): pasan a la fila siguiente, y «vs feb 2026» puede ocupar dos líneas.
 
 ### Corregido (probado con 10 tipos de negocio)
 
