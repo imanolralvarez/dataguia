@@ -291,7 +291,7 @@ Cada fase termina con algo que funciona y se puede mostrar. No pases a la siguie
 6. **Fase 6: Cuentas y multiempresa.** Registro, inicio de sesión, espacios de trabajo aislados por empresa, Postgres para metadatos.
 7. **Fase 7: Seguridad y lanzamiento.** Pasar el checklist de seguridad completo, despliegue, dominio, página de donaciones, documentación para usuarios.
 
-Para probarlo de verdad, consigue desde la fase 2 un negocio real que te preste su Excel de ventas e inventario. Sus dudas te van a decir qué explicar mejor.
+Para probarlo de verdad, consigue desde la fase 2 un negocio real que te preste su Excel de ventas e inventario. Sus dudas te van a decir qué explicar mejor. Cómo hacerlo: [PILOTO.md](PILOTO.md).
 
 ## Seguridad y privacidad
 

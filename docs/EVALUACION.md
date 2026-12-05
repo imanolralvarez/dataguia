@@ -61,7 +61,7 @@ Para pensar como un equipo y no solo como revisor de código, se crearon archivo
 1. **Cuentas y permisos (fase 6).** Hoy quien abre la app puede abrir cualquier empresa. Es lo que bloquea un servicio en la nube con varios clientes. La demo pública lo evita con empresas al azar y temporales.
 2. **Migraciones de la base de metadatos.** Las tablas se crean con `create_all`, que no cambia una base existente: un cambio de esquema (como el índice nuevo) no llega a bases ya creadas. Antes de usar Postgres en producción conviene Alembic (dependencia nueva: requiere aprobación).
 3. **Observabilidad.** Los registros son texto simple y no hay reporte de errores (por ejemplo, Sentry). Para un servicio con clientes, registros estructurados y alertas.
-4. **Probar con archivos reales** de 3–5 negocios. La prueba con 10 tipos de negocio (arriba) usó archivos creados a imagen de los reales; los de verdad siempre traen sorpresas.
+4. **Probar con archivos reales** de 3–5 negocios. La prueba con 10 tipos de negocio (arriba) usó archivos creados a imagen de los reales; los de verdad siempre traen sorpresas. El kit para hacerlo está en [PILOTO.md](PILOTO.md).
 5. **Móvil.** El informe se ve bien en el teléfono; la app de Streamlit funciona, pero no se revisó a fondo en pantallas chicas.
 
 ## Cómo repetir la revisión
