@@ -207,6 +207,7 @@
     "ai_called": "Se consultó una IA externa",
     "ai_answered": "Respondió una IA externa",
     "backup_made": "Se descargó un respaldo",
+    "backup_restored": "Se restauró un respaldo",
     "warehouse_published": "Se envió el modelo a tu base de datos",
     "company_deleted": "Se borraron todos los datos de la empresa"
   },
@@ -452,7 +453,14 @@
     "warehouse_unreachable": "No pudimos conectar con tu base de datos. Revisa que esté encendida y que la dirección, el usuario y la contraseña sean correctos.",
     "warehouse_rejected": "Tu base de datos no aceptó el modelo. Revisa que el usuario pueda crear esquemas y tablas. No se cambió nada.",
     "delete_not_confirmed": "Para borrar, escribe el nombre de la empresa exactamente como aparece.",
-    "demo_full": "La demo está llena en este momento. Intenta de nuevo en un rato, o instala DataGuía en tu computadora."
+    "demo_full": "La demo está llena en este momento. Intenta de nuevo en un rato, o instala DataGuía en tu computadora.",
+    "restore_not_empty": "Esta empresa ya tiene datos. Un respaldo solo se restaura en una empresa vacía, para no pisar nada: crea una nueva en la barra izquierda.",
+    "restore_ids_taken": "La empresa de este respaldo todavía está en esta computadora. Restaurarlo aquí la duplicaría: ábrela, o bórrala primero si quieres reemplazarla.",
+    "restore_too_large": "El respaldo es más grande de lo que una empresa puede guardar aquí. No se cambió nada.",
+    "restore_damaged": "Este archivo no es un respaldo de DataGuía o está dañado. No se cambió nada.",
+    "restore_old_backup": "Este respaldo es de una versión anterior y no trae lo necesario para restaurarlo. Puedes volver a subir los archivos de su carpeta «originales».",
+    "restore_other_version": "Este respaldo es de otra versión de DataGuía y no se puede restaurar en esta. Usa la misma versión con la que se hizo.",
+    "restore_demo": "En la demo pública no se restauran respaldos."
   },
   "rule_names": {
     "type_conversion": "fechas y números",
@@ -898,7 +906,7 @@
     "demo": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales."
   },
   "backup": {
-    "readme": "DataGuía · respaldo de tu empresa\n\noriginales/      tus archivos tal como los subiste, sin ningún cambio\ntablas_limpias/  cada tabla con tus decisiones aplicadas (CSV, abre en Excel)\nmodelo/          el modelo estrella del que salen tus números: hechos de ventas e inventario\n                 y dimensiones de producto, cliente, vendedor y fecha. En CSV para Excel y en\n                 Parquet para Power BI (Obtener datos > Parquet), que conserva los tipos.\nbitacora.sql     todo lo que pasó con tus datos; al correrlo se repiten los arreglos\nmanifest.json    qué hay adentro, cuántas filas y la huella (sha256) de cada original\n\nEn los CSV, un texto que empieza con = + - o @ lleva un apóstrofo delante, para que\nExcel no lo ejecute como fórmula. Los archivos Parquet guardan el dato exacto."
+    "readme": "DataGuía · respaldo de tu empresa\n\noriginales/      tus archivos tal como los subiste, sin ningún cambio\ntablas_limpias/  cada tabla con tus decisiones aplicadas (CSV, abre en Excel)\nmodelo/          el modelo estrella del que salen tus números: hechos de ventas e inventario\n                 y dimensiones de producto, cliente, vendedor y fecha. En CSV para Excel y en\n                 Parquet para Power BI (Obtener datos > Parquet), que conserva los tipos.\nbitacora.sql     todo lo que pasó con tus datos; al correrlo se repiten los arreglos\nrestaurar/       lo que la app necesita para traer de vuelta la empresa (Tus datos > Restaurar)\nmanifest.json    qué hay adentro, cuántas filas y la huella (sha256) de cada original\n\nEn los CSV, un texto que empieza con = + - o @ lleva un apóstrofo delante, para que\nExcel no lo ejecute como fórmula. Los archivos Parquet guardan el dato exacto."
   },
   "data_page": {
     "title": "Tus datos",
@@ -910,6 +918,12 @@
     "backup_help": "Un solo archivo .zip con tus archivos originales, las tablas limpias, el modelo de tus números y la bitácora. Guárdalo en otro lugar (un disco, tu nube) para no perder nada si algo le pasa a esta computadora.",
     "download": "Descargar respaldo (.zip)",
     "backup_contents": "Incluye un archivo LEEME que explica cada carpeta. Descargarlo queda anotado en la bitácora.",
+    "restore_title": "Restaurar un respaldo",
+    "restore_help": "Si tienes un respaldo (.zip) descargado de DataGuía, la empresa vuelve tal como estaba: archivos, decisiones, tablas limpias y números. Solo se puede en una empresa vacía, como esta.",
+    "restore_file": "Elige el respaldo (.zip)",
+    "restore_button": "Restaurar en «{company}»",
+    "restoring": "Restaurando…",
+    "restored": "Listo: volvieron {files} {files:archivo|archivos} y {tables} {tables:tabla|tablas}. Quedó anotado en la bitácora.",
     "powerbi_title": "Usar tus datos en Power BI o Excel",
     "powerbi_steps": "1. Descarga el respaldo y descomprímelo.\n2. **Power BI:** *Obtener datos* → *Parquet* (o *Carpeta*) y elige los archivos de la carpeta `modelo`. Parquet conserva los tipos: fechas, números y textos.\n3. **Excel:** abre los `.csv` de `modelo` o de `tablas_limpias`.\n4. Las tablas ya vienen conectadas por sus claves: `fact_sales.product_key` con `dim_product.product_key`, y así con cliente, vendedor y fecha.",
     "where_title": "Dónde se guardan",

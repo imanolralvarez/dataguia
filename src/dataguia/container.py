@@ -140,7 +140,9 @@ class Container:
     @cached_property
     def backup(self) -> BackupService:
         """The whole company as one zip."""
-        return BackupService(self.sessions, self.audit, self.workspace)
+        return BackupService(
+            self.sessions, self.audit, self.workspace, self.settings.max_company_mb
+        )
 
     @cached_property
     def demo_sweeper(self) -> DemoSweeper:

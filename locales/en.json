@@ -207,6 +207,7 @@
     "ai_called": "An external AI was asked",
     "ai_answered": "An external AI answered",
     "backup_made": "A backup was downloaded",
+    "backup_restored": "A backup was restored",
     "warehouse_published": "The model was sent to your database",
     "company_deleted": "All of the company's data was deleted"
   },
@@ -452,7 +453,14 @@
     "warehouse_unreachable": "We couldn't connect to your database. Check that it is on and that the address, user and password are right.",
     "warehouse_rejected": "Your database didn't accept the model. Check that the user can create schemas and tables. Nothing was changed.",
     "delete_not_confirmed": "To delete, type the company's name exactly as it appears.",
-    "demo_full": "The demo is full right now. Try again in a while, or install DataGuía on your computer."
+    "demo_full": "The demo is full right now. Try again in a while, or install DataGuía on your computer.",
+    "restore_not_empty": "This company already has data. A backup is only restored into an empty company, so nothing is overwritten: create a new one in the left bar.",
+    "restore_ids_taken": "The company in this backup is still on this computer. Restoring it here would duplicate it: open it, or delete it first if you want to replace it.",
+    "restore_too_large": "The backup is bigger than a company can hold here. Nothing was changed.",
+    "restore_damaged": "This file is not a DataGuía backup, or it is damaged. Nothing was changed.",
+    "restore_old_backup": "This backup is from an earlier version and doesn't carry what is needed to restore it. You can upload the files in its «originales» folder again.",
+    "restore_other_version": "This backup is from another version of DataGuía and can't be restored in this one. Use the same version it was made with.",
+    "restore_demo": "Backups are not restored in the public demo."
   },
   "rule_names": {
     "type_conversion": "dates and numbers",
@@ -898,7 +906,7 @@
     "demo": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
   },
   "backup": {
-    "readme": "DataGuía · your company's backup\n\noriginales/      your files as you uploaded them, unchanged\ntablas_limpias/  each table with your decisions applied (CSV, opens in Excel)\nmodelo/          the star model your numbers come from: sales and stock facts, and\n                 product, customer, seller and date dimensions. CSV for Excel and Parquet\n                 for Power BI (Get data > Parquet), which keeps the types.\nbitacora.sql     everything that happened to your data; running it repeats the fixes\nmanifest.json    what is inside, how many rows and the fingerprint (sha256) of each original\n\nIn the CSV files, text starting with = + - or @ gets a leading apostrophe so Excel\ndoesn't run it as a formula. The Parquet files keep the exact value."
+    "readme": "DataGuía · your company's backup\n\noriginales/      your files as you uploaded them, unchanged\ntablas_limpias/  each table with your decisions applied (CSV, opens in Excel)\nmodelo/          the star model your numbers come from: sales and stock facts, and\n                 product, customer, seller and date dimensions. CSV for Excel and Parquet\n                 for Power BI (Get data > Parquet), which keeps the types.\nbitacora.sql     everything that happened to your data; running it repeats the fixes\nrestaurar/       what the app needs to bring the company back (Your data > Restore a backup)\nmanifest.json    what is inside, how many rows and the fingerprint (sha256) of each original\n\nIn the CSV files, text starting with = + - or @ gets a leading apostrophe so Excel\ndoesn't run it as a formula. The Parquet files keep the exact value."
   },
   "data_page": {
     "title": "Your data",
@@ -910,6 +918,12 @@
     "backup_help": "One .zip file with your original files, the clean tables, the model behind your numbers and the audit log. Keep it somewhere else (a drive, your cloud) so nothing is lost if something happens to this computer.",
     "download": "Download backup (.zip)",
     "backup_contents": "It includes a README that explains each folder. Downloading it is recorded in the audit log.",
+    "restore_title": "Restore a backup",
+    "restore_help": "If you have a backup (.zip) downloaded from DataGuía, the company comes back as it was: files, decisions, clean tables and numbers. It only works in an empty company, like this one.",
+    "restore_file": "Choose the backup (.zip)",
+    "restore_button": "Restore into «{company}»",
+    "restoring": "Restoring…",
+    "restored": "Done: {files} {files:file|files} and {tables} {tables:table|tables} came back. It was recorded in the audit log.",
     "powerbi_title": "Use your data in Power BI or Excel",
     "powerbi_steps": "1. Download the backup and unzip it.\n2. **Power BI:** *Get data* → *Parquet* (or *Folder*) and pick the files in the `modelo` folder. Parquet keeps the types: dates, numbers and text.\n3. **Excel:** open the `.csv` files in `modelo` or `tablas_limpias`.\n4. Tables already connect through their keys: `fact_sales.product_key` with `dim_product.product_key`, and likewise for customer, seller and date.",
     "where_title": "Where it is kept",
