@@ -357,14 +357,14 @@
       "why": "Las ventas repetidas se suman dos veces."
     },
     "repeated_rows": {
-      "title": "Hay filas iguales",
-      "message": "{affected} {affected:fila es igual|filas son iguales} a otra, y el archivo no tiene número de factura para saber si son la misma venta.",
-      "why": "Si se copiaron por error, se suman dos veces. Si fueron dos ventas iguales el mismo día, hay que dejarlas."
+      "title": "¿Son copias o ventas distintas?",
+      "message": "{affected} {affected:fila tiene|filas tienen} exactamente los mismos datos que otra. Como el archivo no tiene número de factura, no sabemos si es la misma venta copiada dos veces o dos ventas iguales, como dos cafés vendidos el mismo día.",
+      "why": "Si es una copia, quítala: si no, esa venta se cuenta dos veces. Si fueron ventas de verdad, ignora este aviso y se quedan todas."
     },
     "total_larger": {
-      "title": "{total} es mayor que {quantity} × {price}",
-      "message": "En {affected} {affected:fila|filas}, «{total}» es mayor que «{quantity}» × «{price}». Puede ser el total del pedido completo repetido en cada línea, o que incluya impuestos o envío.",
-      "why": "Si es el total del pedido, cada venta se suma varias veces. Si incluye impuestos o envío, déjalo como está."
+      "title": "¿{total} es de cada producto o del pedido entero?",
+      "message": "En {affected} {affected:fila|filas}, «{total}» es mayor que «{quantity}» × «{price}». Por ejemplo, un pedido de dos productos con total 30 que repite el 30 en cada línea: al sumar salen 60.",
+      "why": "Si es el total del pedido entero, calcula el total de nuevo (cantidad × precio). Si la diferencia es impuesto o envío, déjalo como está."
     },
     "duplicate_key": {
       "title": "{column} se repite",

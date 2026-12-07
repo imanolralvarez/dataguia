@@ -357,14 +357,14 @@
       "why": "Repeated sales are added twice."
     },
     "repeated_rows": {
-      "title": "There are identical rows",
-      "message": "{affected} {affected:row is identical|rows are identical} to another, and the file has no invoice number to tell whether they are the same sale.",
-      "why": "If they were copied by mistake, they are added twice. If they were two equal sales on the same day, they must stay."
+      "title": "Copies or different sales?",
+      "message": "{affected} {affected:row has|rows have} exactly the same data as another. The file has no invoice number, so we can't tell whether it is the same sale copied twice or two equal sales, like two coffees sold on the same day.",
+      "why": "If it is a copy, remove it: otherwise that sale is counted twice. If they were real sales, ignore this notice and all of them stay."
     },
     "total_larger": {
-      "title": "{total} is bigger than {quantity} × {price}",
-      "message": "In {affected} {affected:row|rows}, “{total}” is bigger than “{quantity}” × “{price}”. It may be the whole order total repeated on each line, or it may include tax or shipping.",
-      "why": "If it is the order total, each sale is added several times. If it includes tax or shipping, leave it as it is."
+      "title": "Is {total} for each product or for the whole order?",
+      "message": "In {affected} {affected:row|rows}, “{total}” is bigger than “{quantity}” × “{price}”. For example, a two-product order with a total of 30 that repeats the 30 on each line: adding them gives 60.",
+      "why": "If it is the whole order total, calculate the total again (quantity × price). If the difference is tax or shipping, leave it as it is."
     },
     "duplicate_key": {
       "title": "{column} is repeated",
