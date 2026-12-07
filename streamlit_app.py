@@ -6,6 +6,7 @@ visitor gets a private temporary space, AI and sending to databases stay off.
 To run DataGuía for real, use ``iniciar.bat``, ``uv run`` or Docker (see the README).
 """
 
+import faulthandler
 import os
 import runpy
 import socket
@@ -18,6 +19,9 @@ from pathlib import Path
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
+# A native crash (once seen on Windows as 0xC0000005) kills the process silently;
+# this writes where every thread was to the log, so the next one can be traced.
+faulthandler.enable()
 API_PORT = int(os.environ.get("DATAGUIA_DEMO_API_PORT", "8765"))
 
 # Before anything reads the settings. Forced, not defaults: a demo must stay a demo.
