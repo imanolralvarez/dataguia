@@ -1,8 +1,10 @@
 """Tests for the /health endpoint and the client the UI uses to call it."""
 
+import logging
 from pathlib import Path
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
@@ -64,6 +66,18 @@ def test_every_answer_carries_the_security_headers() -> None:
     # Errors too, and the documentation keeps working (it loads scripts from a CDN).
     assert client.get("/does-not-exist").headers["X-Frame-Options"] == "DENY"
     assert "Content-Security-Policy" not in client.get("/docs").headers
+
+
+def test_each_request_leaves_one_log_line_without_the_query(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    client = TestClient(create_app())
+    with caplog.at_level(logging.INFO, logger="dataguia"):
+        client.get("/health?secret=1")
+    lines = [r.getMessage() for r in caplog.records if r.name == "dataguia.api.main"]
+    assert len(lines) == 1
+    assert lines[0].startswith("GET /health 200 ")
+    assert "secret" not in lines[0]
 
 
 def test_health_says_unavailable_when_the_metadata_database_fails(tmp_path: Path) -> None:

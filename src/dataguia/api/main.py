@@ -3,6 +3,7 @@
 import datetime as dt
 import logging
 import threading
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -57,9 +58,20 @@ TAGS = [
 ]
 
 
+def configure_logging(level: str) -> None:
+    """Our own messages go to the console at ``DATAGUIA_LOG_LEVEL``; uvicorn keeps its own."""
+    root = logging.getLogger("dataguia")
+    root.setLevel(level.upper())
+    if not root.handlers:  # create_app runs many times in tests: one handler only.
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+        root.addHandler(handler)
+
+
 def create_app(settings: Settings | None = None, llm: LLMProvider | None = None) -> FastAPI:
     """Build the API. A factory keeps tests isolated from each other."""
     container = Container(settings or get_settings(), llm=llm)
+    configure_logging(container.settings.log_level)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -94,6 +106,17 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
         response.headers.update(SECURITY_HEADERS)
         if not request.url.path.startswith(DOC_PATHS):
             response.headers["Content-Security-Policy"] = API_CSP
+        return response
+
+    @app.middleware("http")
+    async def log_requests(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        """One line per request: method, path, status and time. Never bodies or queries."""
+        start = time.perf_counter()
+        response = await call_next(request)
+        elapsed = (time.perf_counter() - start) * 1000
+        logger.info(
+            "%s %s %s %.0fms", request.method, request.url.path, response.status_code, elapsed
+        )
         return response
 
     @app.get(
