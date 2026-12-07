@@ -11,6 +11,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - **Más seguridad**, revisada con las listas de [everything-claude-code](https://github.com/affaan-m/everything-claude-code): todas las empresas de la demo comparten un límite de espacio; la API responde con cabeceras de seguridad (sin caché, sin marcos, CSP); el informe para el cliente no puede ejecutar código.
 - **Restaurar un respaldo** («Tus datos» → «Restaurar un respaldo»): el `.zip` trae ahora una carpeta `restaurar/` con todo lo que la app sabe de la empresa, y la devuelve completa en una empresa vacía, en la misma computadora o en otra. Nunca sobrescribe, revisa la huella de cada parte, rechaza zips demasiado grandes o de otra versión, y no se abre ningún archivo de base de datos que venga de afuera. Apagado en la demo pública.
 - **Kit para el piloto con negocios reales** en `docs/PILOTO.md`: cómo pedir los archivos, cuidar los datos personales, observar sin ayudar y anotar lo que pasa.
+- **Registro de la API**: una línea por pedido (método, ruta, resultado y tiempo; nunca el contenido ni los parámetros), al nivel de `DATAGUIA_LOG_LEVEL`, que antes no hacía nada.
+- **Si la demo se cae en Windows** (error 0xC0000005), deja escrito en el registro dónde estaba cada hilo, para poder encontrar la causa.
+
+### Mejor
+
+- **Preguntas más claras** para las filas repetidas sin número de factura («¿Son copias o ventas distintas?») y para el total que parece del pedido entero, con un ejemplo de cada caso.
 
 ### Corregido
 
