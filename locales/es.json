@@ -1003,5 +1003,29 @@
       "ae3ec9": "Morado",
       "1b2733": "Carbón"
     }
+  },
+  "clients": {
+    "title": "Clientes",
+    "help": "Todas las empresas que atiendes, de un vistazo. Aquí solo se ven fechas y estados, nunca el contenido de sus archivos.",
+    "none": "Todavía no hay clientes. Escribe el nombre corto de uno nuevo y empieza subiendo su primer archivo.",
+    "new": "Cliente nuevo",
+    "new_help": "Un nombre corto, en minúsculas y sin espacios, por ejemplo farmacia-central.",
+    "new_bad": "Ese nombre no sirve. Usa minúsculas, números y guiones, sin espacios ni tildes.",
+    "create": "Crear cliente",
+    "open": "Abrir",
+    "backup": "Respaldo",
+    "files": "{count} {count:archivo|archivos}, el último el {date}",
+    "no_files": "Sin archivos todavía",
+    "sales": "Venta neta de {month}: {amount}",
+    "last_backup": "Último respaldo: {date}",
+    "never_backed_up": "Nunca se ha hecho un respaldo",
+    "current": "Abierto ahora",
+    "state": {
+      "empty": "Sin datos",
+      "to_review": "Hay que revisar",
+      "questions": "Tiene preguntas",
+      "outdated": "Hay cambios sin aplicar",
+      "ready": "Al día"
+    }
   }
 }

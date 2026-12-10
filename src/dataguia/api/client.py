@@ -17,6 +17,7 @@ from dataguia.api.ai import AIStatus, ExplainRequest
 from dataguia.api.review import UndoStatus
 from dataguia.api.schemas import HealthResponse, TablePreview
 from dataguia.audit.log import AuditRecord
+from dataguia.bi.clients import ClientSummary
 from dataguia.modeling.decisions import (
     DecisionRequest,
     Diagnosis,
@@ -205,6 +206,21 @@ class ApiClient:
     def undo_apply(self, company: str) -> None:
         """Go back to how things were before the last apply."""
         self._send("DELETE", company, "apply")
+
+    # ------------------------------------------------------------ operator
+
+    def clients(self) -> list[ClientSummary] | None:
+        """Every client at a glance, or ``None`` where there is no panel (the demo)."""
+        try:
+            response = self._http.get("/operator/companies")
+            if response.status_code == 404:
+                return None
+            response.raise_for_status()
+            return TypeAdapter(list[ClientSummary]).validate_json(response.content)
+        except httpx.HTTPError as exc:
+            raise ApiError("unreachable") from exc
+        except ValidationError as exc:
+            raise ApiError("unexpected") from exc
 
     # ------------------------------------------------------------ AI
 

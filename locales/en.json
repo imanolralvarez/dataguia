@@ -1003,5 +1003,29 @@
       "ae3ec9": "Purple",
       "1b2733": "Charcoal"
     }
+  },
+  "clients": {
+    "title": "Clients",
+    "help": "Every business you serve, at a glance. Only dates and states show here, never what is inside their files.",
+    "none": "No clients yet. Type a short name for a new one and start by uploading its first file.",
+    "new": "New client",
+    "new_help": "A short name, lowercase and without spaces, for example central-pharmacy.",
+    "new_bad": "That name won't work. Use lowercase letters, numbers and dashes, without spaces or accents.",
+    "create": "Create client",
+    "open": "Open",
+    "backup": "Backup",
+    "files": "{count} {count:file|files}, the last one on {date}",
+    "no_files": "No files yet",
+    "sales": "Net sales of {month}: {amount}",
+    "last_backup": "Last backup: {date}",
+    "never_backed_up": "Never backed up",
+    "current": "Open now",
+    "state": {
+      "empty": "No data",
+      "to_review": "Needs a review",
+      "questions": "Has questions",
+      "outdated": "Changes not applied yet",
+      "ready": "Up to date"
+    }
   }
 }

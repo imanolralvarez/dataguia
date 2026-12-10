@@ -149,7 +149,8 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
     routes = {
         (method.upper(), path)
         for path, operations in client.get("/openapi.json").json()["paths"].items()
-        if path not in ("/health", "/ai")
+        # The operator's panel lists every client on purpose: tests/api/test_operator.py.
+        if path not in ("/health", "/ai", "/operator/companies")
         for method in operations
     }
     company = "/companies/{company_id}"

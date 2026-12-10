@@ -798,3 +798,23 @@ def test_the_quick_path_goes_from_the_sample_to_the_numbers_in_two_clicks(api_ur
     asked = [c for table in review.tables for c in table.cards if c.finding.needs_question]
     assert asked
     assert not any(c.decision for c in asked)
+
+
+def test_whoever_serves_several_clients_starts_at_their_list(api_url: str) -> None:
+    client = ApiClient(api_url)
+    client.upload("mi-empresa", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    client.upload("farmacia", "v.csv", b"Fecha,Total\n15/03/2026,7\n")
+    app = _run()
+    _choose_language(app, Locale.ES)
+    _run(app)
+    assert _t("clients.title") in [title.value for title in app.title]
+    assert any(_t("clients.state.to_review") in m.value for m in app.markdown)
+    _click(app, "open_farmacia")
+    assert app.session_state["company"] == "farmacia"
+    assert _t("clients.title") not in [title.value for title in app.title]
+    # A new client is opened by its name; a name that could escape its folder is refused.
+    app = _open_page("clients")
+    app.text_input(key="_new_client").input("../otra")
+    _click(app, "FormSubmitter:new_client-" + _t("clients.create"))
+    assert app.session_state["company"] == "mi-empresa"
+    assert _t("clients.new_bad") in [error.value for error in app.error]
