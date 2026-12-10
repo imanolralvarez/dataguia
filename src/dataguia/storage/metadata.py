@@ -144,6 +144,20 @@ class MonthDecision(Base):
     decided_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class CompanyProfile(Base):
+    """How the business is called in its report, and its color."""
+
+    __tablename__ = "company_profiles"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_new_id)
+    company_id: Mapped[str] = mapped_column(String(63), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    color: Mapped[str] = mapped_column(String(7))
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+
 class GoldBuild(Base):
     """An attempt to build the gold layer and its result."""
 

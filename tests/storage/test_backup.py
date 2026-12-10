@@ -272,6 +272,27 @@ def test_another_version_is_refused(container: Container, fixtures_dir: Path) ->
         container.backup.restore("acme-2", "ana", changed)
 
 
+def test_a_backup_without_newer_tables_still_comes_back(
+    container: Container, fixtures_dir: Path
+) -> None:
+    """A backup made before month decisions and profiles existed."""
+    _applied(container, fixtures_dir)
+    content = container.backup.build("acme", "ana")
+    archive = zipfile.ZipFile(io.BytesIO(content))
+    metadata = json.loads(archive.read("restaurar/metadatos.json"))
+    del metadata["month_decisions"], metadata["company_profiles"]
+    data = json.dumps(metadata).encode()
+    manifest = json.loads(archive.read("manifest.json"))
+    manifest["restore"]["sha256"]["restaurar/metadatos.json"] = hashlib.sha256(data).hexdigest()
+    older = _rewrite(
+        content,
+        {"restaurar/metadatos.json": data, "manifest.json": json.dumps(manifest).encode()},
+    )
+    fresh = Container(Settings(data_dir=container.settings.data_dir / "otra"))
+    fresh.backup.restore("acme", "ana", older)
+    assert fresh.gold.status("acme").current is not None
+
+
 def test_a_huge_backup_is_refused(tmp_path: Path) -> None:
     from dataguia.storage.backup import RestoreError
 

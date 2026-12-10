@@ -12,10 +12,11 @@ from html import escape
 
 from pydantic import BaseModel
 
-from dataguia.bi.compare import month_change
+from dataguia.bi.compare import month_change, month_rows
 from dataguia.modeling.charts import ChartData
 from dataguia.modeling.gold_models import GoldBuildInfo
 from dataguia.regional import local_time
+from dataguia.storage.profile import BRAND_COLORS, brand_color
 
 Translate = Callable[..., str]
 
@@ -28,6 +29,21 @@ MONEY_METRICS = frozenset(
 )
 _MONTHS = frozenset({"month", "before", "first", "last"})
 BAR_CHARTS = ("top_products", "days_of_stock", "idle_stock", "sales_by_seller")
+# Little words that don't make good initials: "Ferretería El Tornillo" is FT.
+_SMALL_WORDS = frozenset({"de", "del", "la", "las", "el", "los", "y", "the", "of", "and"})
+
+
+def initials(name: str) -> str:
+    """Two letters for the badge of the report: first letters of the first two words."""
+    words = name.split()
+    if not words:
+        return "?"
+    if len(words) == 1:
+        return words[0][:2].upper()
+    big = [word for word in words if word.lower() not in _SMALL_WORDS] or words
+    if len(big) == 1:
+        return big[0][:2].upper()
+    return (big[0][0] + big[1][0]).upper()
 
 
 class Recommendation(BaseModel):
@@ -94,15 +110,26 @@ def recommendations(build: GoldBuildInfo, today: dt.date | None = None) -> list[
 _CSP = "default-src 'none'; style-src 'unsafe-inline'"
 
 _STYLE = """
-:root { --brand: #0B6E79; --accent: #F2A65A; --text: #1B2733; --muted: #5B6B7A;
+:root { --brand: BRAND; --accent: #F2A65A; --text: #1B2733; --muted: #5B6B7A;
   --line: #E2E8EE; --soft: #F3F6F8; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--soft); color: var(--text);
   font: 15px/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
 main { max-width: 860px; margin: 24px auto; background: #fff; padding: 40px 44px;
   border-radius: 14px; border: 1px solid var(--line); }
-header { display: flex; justify-content: space-between; align-items: flex-end;
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
   border-bottom: 3px solid var(--brand); padding-bottom: 14px; margin-bottom: 24px; }
+.who { display: flex; align-items: center; gap: 14px; }
+.badge { width: 52px; height: 52px; border-radius: 50%; background: var(--brand); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px;
+  flex: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+table.months { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.months th, .months td { padding: 8px 10px; border-bottom: 1px solid var(--line);
+  text-align: right; white-space: nowrap; }
+.months td:first-child { white-space: normal; }
+.months th:first-child, .months td:first-child { text-align: left; }
+.months th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.hint { background: var(--soft); border-radius: 8px; padding: 8px 12px; margin: 0 0 20px; }
 h1 { margin: 0; font-size: 28px; } h2 { font-size: 18px; margin: 28px 0 10px; color: var(--brand); }
 .muted { color: var(--muted); font-size: 13px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
@@ -118,10 +145,13 @@ h1 { margin: 0; font-size: 28px; } h2 { font-size: 18px; margin: 28px 0 10px; co
 .bars span.fill { display: block; background: var(--brand); height: 14px; border-radius: 4px; }
 .bars .value { text-align: right; font-variant-numeric: tabular-nums; }
 footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); }
+@page { size: A4; margin: 14mm; }
 @media print { body { background: #fff; } main { border: 0; margin: 0; padding: 0; }
-  h2 { break-after: avoid; } section { break-inside: avoid; } }
+  h2 { break-after: avoid; } section, .card, tr { break-inside: avoid; }
+  .no-print { display: none; } }
 @media (max-width: 600px) { main { padding: 22px; margin: 0; border-radius: 0; }
-  .bars div { grid-template-columns: 110px 1fr 80px; } header { display: block; } }
+  .bars div { grid-template-columns: 110px 1fr 80px; } header { display: block; }
+  .cards { grid-template-columns: 1fr 1fr; } .months th, .months td { padding: 8px 4px; } }
 """
 
 
@@ -181,6 +211,44 @@ class _Brief:
             )
         return f'<div class="cards">{"".join(cells)}</div>'
 
+    def month_table(self) -> str:
+        """This month against the one before, every number side by side."""
+        months = _chart(self.build, "sales_by_month")
+        rows = month_rows(self.build.by_month, months, self.today)
+        if not rows:
+            return ""
+        before, last = sorted(self.build.by_month)[-2:]
+        lines = []
+        for row in rows:
+            change = ""
+            if row.change is not None:
+                css = "down" if row.change < 0 else "up"
+                change = f'<span class="{css}">{row.change:+.0%}</span>'
+            lines.append(
+                f"<tr><td>{escape(self.t(f'metrics.{row.metric}.name'))}</td>"
+                f"<td>{escape(self.number(row.metric, row.before))}</td>"
+                f"<td>{escape(self.number(row.metric, row.last))}</td><td>{change}</td></tr>"
+            )
+        head = "".join(
+            f"<th>{escape(text)}</th>"
+            for text in (
+                self.t("brief.metric"),
+                self.month(before),
+                self.month(last),
+                self.t("brief.change"),
+            )
+        )
+        note = ""
+        pace = month_change(months, self.today)
+        if pace and pace.until_day and pace.month == last:
+            text = self.text("brief.pace_note", month=last, day=pace.until_day)
+            note = f'<p class="muted">{text}</p>'
+        return (
+            f"<section><h2>{escape(self.t('brief.month_table'))}</h2>"
+            f'<table class="months"><thead><tr>{head}</tr></thead>'
+            f"<tbody>{''.join(lines)}</tbody></table>{note}</section>"
+        )
+
     def todo(self) -> str:
         items = [
             f"<li>{self.text(f'brief.{r.code}', **r.params)}</li>"
@@ -213,9 +281,16 @@ class _Brief:
 
 
 def build_brief(
-    build: GoldBuildInfo, *, business: str, t: Translate, currency: str, timezone: str
+    build: GoldBuildInfo,
+    *,
+    business: str,
+    t: Translate,
+    currency: str,
+    timezone: str,
+    color: str = BRAND_COLORS[0],
 ) -> str:
-    """The whole report as one HTML page."""
+    """The whole report as one HTML page, in the client's color."""
+    style = _STYLE.replace("BRAND", brand_color(color))
     brief = _Brief(build, t, currency, brief_file_day(timezone))
     made = local_time(build.built_at, timezone)
     months = _chart(build, "sales_by_month")
@@ -230,12 +305,15 @@ def build_brief(
 <html lang="{escape(t("brief.lang"))}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{_CSP}">
-<title>{title} · {name}</title><style>{_STYLE}</style></head>
+<title>{title} · {name}</title><style>{style}</style></head>
 <body><main>
-<header><div><div class="muted">{title}</div><h1>{name}</h1></div>
+<header><div class="who"><div class="badge" aria-hidden="true">{escape(initials(business))}</div>
+<div><div class="muted">{title}</div><h1>{name}</h1></div></div>
 <div class="muted">{period}<br>{made_text}</div></header>
-<section><h2>{escape(t("brief.numbers"))}</h2>{brief.cards()}</section>
+<p class="hint muted no-print">{escape(t("brief.print_hint"))}</p>
 <section><h2>{escape(t("brief.todo"))}</h2>{brief.todo()}</section>
+<section><h2>{escape(t("brief.numbers"))}</h2>{brief.cards()}</section>
+{brief.month_table()}
 {charts}
 <footer class="muted">{escape(t("brief.footer"))}</footer>
 </main></body></html>

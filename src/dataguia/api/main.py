@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import RequestResponseEndpoint
 
 from dataguia import __version__
-from dataguia.api import advice, agent, ai, cleaning, files, model, review
+from dataguia.api import advice, agent, ai, cleaning, files, model, profile, review
 from dataguia.api.errors import install_error_handlers
 from dataguia.api.schemas import HealthResponse
 from dataguia.container import Container
@@ -143,6 +143,7 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
     app.include_router(model.router)
     app.include_router(review.router)
     app.include_router(agent.router)
+    app.include_router(profile.router)
     return app
 
 

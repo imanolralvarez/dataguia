@@ -29,6 +29,7 @@ from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationReq
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 from dataguia.settings import Locale
 from dataguia.storage.backup import DeleteResult, RestoreResult
+from dataguia.storage.profile import Profile
 from dataguia.storage.uploads import TableInfo, UploadResult
 from dataguia.storage.warehouse import PublishResult, WarehouseStatus
 
@@ -258,6 +259,14 @@ class ApiClient:
     def delete_rule(self, company: str, rule: str) -> None:
         """Forget a remembered decision."""
         self._send("DELETE", company, "rules", rule)
+
+    def profile(self, company: str) -> Profile | None:
+        """The name and color of the report, if they were saved."""
+        return self._get(Profile | None, "GET", company, "profile")  # type: ignore[arg-type]
+
+    def save_profile(self, company: str, profile: Profile) -> None:
+        """Save the name and color of the report."""
+        self._send("PUT", company, "profile", json=profile.model_dump())
 
     def list_audit(self, company: str) -> list[AuditRecord]:
         """Return the audit log."""

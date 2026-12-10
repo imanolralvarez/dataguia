@@ -35,7 +35,7 @@ from dataguia.modeling.gold_models import (
     RelationStatus,
     Source,
 )
-from dataguia.modeling.metrics import METRICS
+from dataguia.modeling.metrics import METRICS, MONTHLY
 from dataguia.modeling.star import (
     CUSTOMER_CODES,
     CUSTOMER_NAMES,
@@ -765,11 +765,13 @@ class GoldService:
         dictionary = self._dictionary(con, plan)
         metrics: list[MetricValue] = []
         charts: list[ChartData] = []
+        by_month: dict[str, dict[str, float | None]] = {}
         if published:
             self._publish(con, list(statements))
             existing = {f"{e.table}.{e.column}" for e in dictionary}
             metrics = self._metrics(con, existing, plan)
             charts = self._charts(con, existing)
+            by_month = self._by_month(con, existing, charts)
         return GoldBuildInfo(
             built_at=dt.datetime.now(dt.UTC),
             published=published,
@@ -779,7 +781,25 @@ class GoldService:
             metrics=metrics,
             dictionary=dictionary,
             charts=charts,
+            by_month=by_month,
         )
+
+    def _by_month(
+        self, con: duckdb.DuckDBPyConnection, existing: set[str], charts: list[ChartData]
+    ) -> dict[str, dict[str, float | None]]:
+        """The same metrics for each of the last two months of the sales chart (or the only one)."""
+        months = next((chart for chart in charts if chart.id == "sales_by_month"), None)
+        if months is None or not months.labels or "fact_sales.date" not in existing:
+            return {}
+        wanted = [m for m in METRICS if m.id in MONTHLY and m.is_available(existing)]
+        result: dict[str, dict[str, float | None]] = {}
+        for label in months.labels[-2:]:
+            values: dict[str, float | None] = {}
+            for metric in wanted:
+                value = self._rows(con, metric.sql(month=label))[0][0]
+                values[metric.id] = None if value is None else float(str(value))
+            result[label] = values
+        return result
 
     def _register_calendar(self, con: duckdb.DuckDBPyConnection, dates: dict[str, str]) -> None:
         limits: list[dt.date] = []

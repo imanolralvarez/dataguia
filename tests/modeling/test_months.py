@@ -36,6 +36,13 @@ def test_two_months_join(container: Container) -> None:
     assert _query(container, "SELECT COUNT(*) FROM gold.fact_sales") == [(59,)]
     assert [len(names) for names in status.months.values()] == [2]
     assert not status.overlaps
+    # The last two months, with every number the report compares.
+    assert status.build is not None
+    by_month = status.build.by_month
+    assert {month: values["net_sales"] for month, values in by_month.items()} == {
+        "2026-01": 310,
+        "2026-02": 280,
+    }
 
 
 def test_a_month_without_a_clean_version_waits(container: Container) -> None:

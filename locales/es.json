@@ -785,7 +785,8 @@
     "brief_name": "Nombre del negocio",
     "brief_download": "Descargar informe",
     "brief_file": "Informe-{company}-{day}.html",
-    "vs_month_pace": "por día vs {month} (datos hasta el día {day})"
+    "vs_month_pace": "por día vs {month} (datos hasta el día {day})",
+    "brief_profile": "El nombre y el color de siempre se guardan en «Tus datos»."
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",
@@ -975,10 +976,32 @@
     "footer": "Cada número sale de una sola consulta, siempre la misma, sobre tus datos limpios. Tu archivo original no se modificó. Preparado con DataGuía.",
     "vs_pace": "por día vs {month} (hasta el día {day})",
     "sales_down_pace": "{month} va {percent} % por debajo de {before} en venta por día (datos hasta el día {day}). Si sigue así, cerrará el mes por debajo.",
-    "sales_up_pace": "{month} va {percent} % por encima de {before} en venta por día (datos hasta el día {day})."
+    "sales_up_pace": "{month} va {percent} % por encima de {before} en venta por día (datos hasta el día {day}).",
+    "month_table": "Este mes contra el anterior",
+    "metric": "Número",
+    "change": "Cambio",
+    "pace_note": "{month} tiene datos hasta el día {day}: los totales se comparan por su ritmo diario.",
+    "print_hint": "Para guardarlo en PDF o imprimirlo: Ctrl+P en la computadora, o Compartir → Imprimir en el teléfono."
   },
   "demo": {
     "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url})).",
     "short": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales."
+  },
+  "profile": {
+    "title": "Tu marca en el informe",
+    "help": "El nombre y el color con que sale el informe para el cliente.",
+    "name": "Nombre del negocio",
+    "color": "Color",
+    "save": "Guardar",
+    "saved": "Guardado. El próximo informe sale con este nombre y color.",
+    "bad": "Escribe un nombre de hasta 80 letras.",
+    "colors": {
+      "0b6e79": "Azul petróleo",
+      "4263eb": "Azul",
+      "2f9e44": "Verde",
+      "c2571a": "Naranja",
+      "ae3ec9": "Morado",
+      "1b2733": "Carbón"
+    }
   }
 }

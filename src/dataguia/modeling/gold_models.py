@@ -123,6 +123,8 @@ class GoldBuildInfo(BaseModel):
     dictionary: list[DictionaryEntry]
     charts: list[ChartData] = []
     """Older models were saved without charts."""
+    by_month: dict[str, dict[str, float | None]] = {}
+    """The last two months (or the only one) -> metric -> value: report and operator panel."""
 
 
 class ModelStatus(BaseModel):

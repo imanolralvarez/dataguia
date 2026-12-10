@@ -5,7 +5,44 @@ import streamlit as st
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.regional import local_day
 from dataguia.settings import get_settings
+from dataguia.storage.profile import BRAND_COLORS, MAX_NAME, Profile
 from texts import error_text, plain, t
+
+
+def default_name(company: str) -> str:
+    """The company's id as a name, until the person writes the real one."""
+    return company.replace("-", " ").replace("_", " ").strip().title()
+
+
+def report_profile(client: ApiClient, company: str) -> Profile:
+    """Name and color of the client's report: saved, or made from the company's id."""
+    saved = client.profile(company)
+    return saved or Profile(name=default_name(company) or "?", color=BRAND_COLORS[0])
+
+
+def _draw_profile(client: ApiClient, company: str) -> None:
+    """The name and color the client's report carries."""
+    current = report_profile(client, company)
+    with st.container(border=True), st.form(f"profile_{company}", border=False):
+        st.markdown(f":material/badge: **{t('profile.title')}**")
+        st.caption(t("profile.help"))
+        name = st.text_input(t("profile.name"), value=current.name, max_chars=MAX_NAME)
+        # The names themselves are the options: the test runner can't see a format_func.
+        names = {t(f"profile.colors.{c.lstrip('#').lower()}"): c for c in BRAND_COLORS}
+        chosen = st.radio(
+            t("profile.color"),
+            list(names),
+            index=BRAND_COLORS.index(current.color),
+            horizontal=True,
+        )
+        color = names[chosen] if chosen else current.color
+        if st.form_submit_button(t("profile.save"), type="primary"):
+            try:
+                client.save_profile(company, Profile(name=name, color=color))
+            except (ApiError, ValueError) as error:
+                st.error(error_text(error) if isinstance(error, ApiError) else t("profile.bad"))
+            else:
+                st.toast(t("profile.saved"))
 
 
 def draw_data(client: ApiClient, company: str) -> None:
@@ -22,6 +59,7 @@ def draw_data(client: ApiClient, company: str) -> None:
     files.metric(t("data_page.files"), len({table.file_id for table in tables}), border=True)
     sheets.metric(t("data_page.tables"), len(tables), border=True)
     rows.metric(t("data_page.rows"), f"{sum(table.row_count for table in tables):,}", border=True)
+    _draw_profile(client, company)
 
     with st.container(border=True):
         st.markdown(f":material/cloud_download: **{t('data_page.backup_title')}**")

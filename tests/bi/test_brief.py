@@ -4,11 +4,13 @@ import datetime as dt
 
 import pytest
 
-from dataguia.bi.brief import Recommendation, build_brief, recommendations
+from dataguia.bi.brief import Recommendation, build_brief, initials, recommendations
+from dataguia.bi.compare import month_rows
 from dataguia.i18n import get_translator
 from dataguia.modeling.charts import ChartData
 from dataguia.modeling.gold_models import GoldBuildInfo, MetricValue, QualityResult
 from dataguia.settings import Locale
+from dataguia.storage.profile import BRAND_COLORS
 
 
 def _chart(id_: str, labels: list[str], values: list[float], money: bool = True) -> ChartData:
@@ -129,3 +131,92 @@ def test_an_unfinished_month_is_judged_by_its_pace() -> None:
     months = months.model_copy(update={"values": [784.0, 150.0]})
     found = _codes(_build(charts=[months], tests=[]))
     assert found["sales_down_pace"].params["day"] == 10
+
+
+def _t(key: str, **params: object) -> str:
+    return get_translator().t(key, Locale.ES, **params)
+
+
+def _brief(build: GoldBuildInfo, **options: str) -> str:
+    return build_brief(
+        build,
+        business=options.pop("business", "Ferretería El Tornillo"),
+        t=_t,
+        currency="B/.",
+        timezone="America/Panama",
+        **options,
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Ferretería El Tornillo", "FT"),
+        ("Abarrotería", "AB"),
+        ("ángel de la guarda", "ÁG"),
+        ("  ", "?"),
+        ("123 Ventas", "1V"),
+    ],
+)
+def test_initials_of_the_business(name: str, expected: str) -> None:
+    assert initials(name) == expected
+
+
+def test_the_report_carries_the_brand_of_the_client() -> None:
+    html = _brief(_build(), color=BRAND_COLORS[2])
+    assert f"--brand: {BRAND_COLORS[2]}" in html
+    assert ">FT<" in html
+    # Only CSS: no pictures from outside, no code.
+    assert "<img" not in html and "<script" not in html
+
+
+def test_a_color_outside_the_list_is_refused() -> None:
+    with pytest.raises(ValueError, match="color"):
+        _brief(_build(), color="red; background: url(x)")
+
+
+def _by_month() -> dict[str, dict[str, float | None]]:
+    return {
+        "2026-02": {"net_sales": 740.0, "invoices": 50, "units": 120, "average_ticket": 14.8},
+        "2026-03": {"net_sales": 552.2, "invoices": 40, "units": 100, "average_ticket": 13.81},
+    }
+
+
+def test_this_month_against_the_one_before() -> None:
+    html = _brief(_build(by_month=_by_month()))
+    assert _t("brief.month_table") in html
+    assert "B/. 740.00" in html and "B/. 552.20" in html
+    # Net sales fell 25 %, and the ticket 7 %.
+    assert "-25%" in html and "-7%" in html
+
+
+def test_what_to_do_comes_before_the_numbers() -> None:
+    html = _brief(_build())
+    assert html.index(_t("brief.todo")) < html.index(_t("brief.numbers"))
+
+
+def test_the_print_hint_is_not_printed() -> None:
+    html = _brief(_build())
+    assert _t("brief.print_hint") in html
+    assert ".no-print" in html and "@page" in html
+
+
+def test_an_unfinished_month_compares_totals_by_pace() -> None:
+    """March up to day 10: 300 in 10 days against 784 in 28 days is a rise in pace."""
+    months = ChartData(
+        id="sales_by_month",
+        kind="line",
+        money=True,
+        labels=["2026-02", "2026-03"],
+        values=[784.0, 300.0],
+        sql="",
+        last_day=dt.date(2026, 3, 10),
+    )
+    rows = month_rows(
+        {"2026-02": {"net_sales": 784.0}, "2026-03": {"net_sales": 300.0}},
+        months,
+        today=dt.date(2026, 3, 10),
+    )
+    (row,) = rows
+    assert row.metric == "net_sales"
+    assert row.change == pytest.approx((300 / 10) / (784 / 28) - 1)

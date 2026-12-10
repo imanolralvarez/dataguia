@@ -785,7 +785,8 @@
     "brief_name": "Business name",
     "brief_download": "Download report",
     "brief_file": "Report-{company}-{day}.html",
-    "vs_month_pace": "per day vs {month} (data up to day {day})"
+    "vs_month_pace": "per day vs {month} (data up to day {day})",
+    "brief_profile": "The usual name and color are saved in «Your data»."
   },
   "groups": {
     "drop_totals": "Remove the total rows",
@@ -975,10 +976,32 @@
     "footer": "Each number comes from a single query, always the same, over your clean data. Your original file was not changed. Prepared with DataGuía.",
     "vs_pace": "per day vs {month} (up to day {day})",
     "sales_down_pace": "{month} is {percent} % below {before} in sales per day (data up to day {day}). At this pace, the month will close lower.",
-    "sales_up_pace": "{month} is {percent} % above {before} in sales per day (data up to day {day})."
+    "sales_up_pace": "{month} is {percent} % above {before} in sales per day (data up to day {day}).",
+    "month_table": "This month against the one before",
+    "metric": "Number",
+    "change": "Change",
+    "pace_note": "{month} has data up to day {day}: totals are compared by their daily pace.",
+    "print_hint": "To save it as a PDF or print it: Ctrl+P on a computer, or Share → Print on a phone."
   },
   "demo": {
     "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url})).",
     "short": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
+  },
+  "profile": {
+    "title": "Your brand on the report",
+    "help": "The name and color the client's report carries.",
+    "name": "Business name",
+    "color": "Color",
+    "save": "Save",
+    "saved": "Saved. The next report carries this name and color.",
+    "bad": "Write a name of up to 80 letters.",
+    "colors": {
+      "0b6e79": "Petrol blue",
+      "4263eb": "Blue",
+      "2f9e44": "Green",
+      "c2571a": "Orange",
+      "ae3ec9": "Purple",
+      "1b2733": "Charcoal"
+    }
   }
 }

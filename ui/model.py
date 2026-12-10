@@ -3,6 +3,7 @@
 import streamlit as st
 
 from charts import draw_charts, money
+from data import report_profile
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.bi.brief import brief_file_day, build_brief
 from dataguia.bi.compare import month_change as compare_months
@@ -302,15 +303,17 @@ def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) 
                 type="primary",
             )
             with st.popover(t("numbers.brief"), icon=":material/description:"):
-                _draw_brief(company, build)
+                _draw_brief(client, company, build)
         _draw_undo(client, company)
 
 
-def _draw_brief(company: str, build: GoldBuildInfo) -> None:
-    """The one-page report for the client, with the name of their business."""
+def _draw_brief(client: ApiClient, company: str, build: GoldBuildInfo) -> None:
+    """The one-page report for the client, with the name and color of their business."""
     st.caption(t("numbers.brief_help"))
-    default = company.replace("-", " ").replace("_", " ").strip().title()
+    profile = report_profile(client, company)
+    default = profile.name
     business = st.text_input(t("numbers.brief_name"), value=default, key=f"brief_{company}")
+    st.caption(t("numbers.brief_profile"))
     settings = get_settings()
     day = brief_file_day(settings.validation.timezone).isoformat()
     st.download_button(
@@ -321,6 +324,7 @@ def _draw_brief(company: str, build: GoldBuildInfo) -> None:
             t=t,
             currency=settings.currency_symbol,
             timezone=settings.validation.timezone,
+            color=profile.color,
         ).encode("utf-8"),
         file_name=t("numbers.brief_file", company=company, day=day),
         mime="text/html",

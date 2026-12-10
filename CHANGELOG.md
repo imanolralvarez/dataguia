@@ -7,6 +7,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 ### Nuevo
 
 - **Mes a mes (fase 3):** subir el archivo de febrero ya no borra enero de «Tus números». Las ventas y los gastos de varias cargas se juntan; el inventario sigue siendo el más reciente. Si un archivo trae días que ya estaban (un febrero corregido, otra sucursal), la app pregunta si reemplaza esos días o se suman, y mientras tanto usa el más nuevo. Avisa si el formato cambió (una columna que falta o que llega) y no junta un mes cuyas columnas significan otra cosa. Una conexión confirmada vale para el mes siguiente. Archivos de prueba en `tests/fixtures/meses/`; decisión en `docs/decisions/0009-mes-a-mes.md`.
+- **Informe mensual con la marca del cliente:** en «Tus datos» se guarda el nombre del negocio y uno de 6 colores; el informe sale con sus iniciales en ese color (sin subir imágenes). Arriba va «Lo que hay que hacer», y una tabla nueva compara este mes con el anterior: venta neta, facturas, unidades y ticket promedio, con el mismo cuidado para un mes sin terminar. Se imprime en A4 y dice cómo guardarlo en PDF.
+- **Los respaldos de la versión anterior se pueden restaurar** aunque no tengan las tablas nuevas.
 - **Propuestas para vender el servicio** en `docs/MEJORAS.md`: competencia, ideas de otros proyectos y qué hacer primero.
 
 - **Demo pública** para probar DataGuía en el navegador, sin instalar nada (Hugging Face Spaces). Cada visitante tiene su propia empresa temporal, que se borra sola después de 2 horas sin uso; la IA y el envío a bases de datos no se pueden encender en modo demo. Un flujo de GitHub construye la imagen, la prueba y la publica en cada versión. Ver `docs/DEMO.md`.

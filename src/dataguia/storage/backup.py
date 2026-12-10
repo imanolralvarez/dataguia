@@ -366,8 +366,11 @@ def _check_metadata(metadata: object) -> None:
     if not isinstance(metadata, dict):
         raise RestoreError("restore_damaged")
     tables = {table.name: [column.name for column in table.c] for table in _company_tables()}
-    if set(metadata) != set(tables):
+    if not set(metadata) <= set(tables):
         raise RestoreError("restore_other_version")
+    # A table added after the backup was made: that version simply had nothing in it.
+    for name in tables.keys() - metadata.keys():
+        metadata[name] = {"columns": tables[name], "rows": []}
     for name, columns in tables.items():
         if metadata[name]["columns"] != columns:
             raise RestoreError("restore_other_version")
