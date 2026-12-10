@@ -41,7 +41,7 @@ Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on
 
 **Month after month:** February's file joins January's. If it brings days that were already there, you are asked whether it replaces them or they add up, and a changed column is pointed out.
 
-![First screen: the three steps and the button to try it with sample data](docs/img/welcome-en.png)
+![First screen: what the app does in one sentence, the three steps and the button to try it with sample data](docs/img/welcome-en.png)
 
 ### 2. Review what we found: nothing changes without your OK
 
@@ -183,7 +183,9 @@ docs/           plan, technical decisions and testing guide
 
 ## Want to offer it as a service?
 
-DataGuía is also built for people who provide data services to small businesses: one company per client, a monthly report with their name, a "Clients" screen with each one's state, backup and deletion at the end. The guide (in Spanish) is in [docs/VENDER.md](docs/VENDER.md).
+DataGuía is also built for people who provide data services to small businesses: one company per client, a monthly report with their name, a "Clients" screen with each one's state, backup and deletion at the end.
+
+![Clients: each business's state, last month's sales and last backup (screen in Spanish)](docs/img/clients.png) The guide (in Spanish) is in [docs/VENDER.md](docs/VENDER.md).
 
 ## Contributing
 

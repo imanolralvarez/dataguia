@@ -21,7 +21,7 @@ from dataguia.regional import local_day, local_time
 from dataguia.settings import get_settings
 from relations import draw_relation
 from review import APPLIED
-from steps import draw_header, link_to
+from steps import draw_empty, draw_header, link_to
 from texts import error_text, month_name, plain, t, table_name
 
 METRICS_PER_ROW = 4
@@ -339,6 +339,9 @@ def draw_numbers(client: ApiClient, company: str) -> None:
     draw_header("numbers")
     status = client.model_status(company)
     current = status.current
+    if not current and not status.build and not client.list_tables(company):
+        draw_empty(":material/monitoring:", "numbers", "upload", "empty.review_go")
+        return
     if current:
         _draw_context(current)
         _draw_metrics(current)

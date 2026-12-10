@@ -40,7 +40,9 @@
     "sample_help": "No file at hand? Use a sample grocery store, with sales and stock.",
     "private_demo": "Public demo: your files stay in a private space on this server and delete themselves. Don't upload real data.",
     "sample_first_title": "See it work in a minute",
-    "sample_first": "A sample grocery store, with the mistakes of a real spreadsheet: total rows, mixed dates, names written several ways. You decide what gets fixed and see its numbers."
+    "sample_first": "A sample grocery store, with the mistakes of a real spreadsheet: total rows, mixed dates, names written several ways. You decide what gets fixed and see its numbers.",
+    "hero": "Upload your business's spreadsheet. In minutes you see how much you sold, what is running out and what to do.",
+    "hero_sub": "No formulas or tables: the app puts your files in order, asks what it doesn't know and explains every number."
   },
   "tables": {
     "title": "Table details",
@@ -1027,5 +1029,12 @@
       "outdated": "Changes not applied yet",
       "ready": "Up to date"
     }
+  },
+  "empty": {
+    "review_title": "Nothing to review yet",
+    "review": "Once you upload a file, here you'll see what is worth fixing before getting your numbers.",
+    "review_go": "Upload my first file",
+    "numbers_title": "Your numbers show up here",
+    "numbers": "First upload your sales. After reviewing them, here you'll see sales, margin, stock and charts."
   }
 }

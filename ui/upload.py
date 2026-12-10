@@ -83,7 +83,18 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
     if not tables and demo and _draw_sample_first():
         _finish(_read_files(client, company, [(SAMPLE.name, SAMPLE.read_bytes())]), round_number)
     if not tables:
+        st.subheader(t("upload.hero"), anchor=False)
+        st.caption(t("upload.hero_sub"))
         _draw_how_it_works()
+    if not tables and not demo:
+        sample = st.container(horizontal=True, vertical_alignment="center")
+        sample.caption(t("upload.sample_help"))
+        clicked = sample.button(
+            t("upload.sample"), key="try_sample", icon=":material/storefront:", type="primary"
+        )
+        if clicked:
+            content = SAMPLE.read_bytes()
+            _finish(_read_files(client, company, [(SAMPLE.name, content)]), round_number)
     with st.container(border=True):
         st.write(t("upload.instructions"))
         files = st.file_uploader(
@@ -96,15 +107,6 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
         st.caption(f":material/lock: {t(private)}")
     if files:
         _finish(_read_files(client, company, [(f.name, f.getvalue()) for f in files]), round_number)
-    if not tables and not demo:
-        sample = st.container(horizontal=True, vertical_alignment="center")
-        sample.caption(t("upload.sample_help"))
-        clicked = sample.button(
-            t("upload.sample"), key="try_sample", icon=":material/storefront:", type="primary"
-        )
-        if clicked:
-            content = SAMPLE.read_bytes()
-            _finish(_read_files(client, company, [(SAMPLE.name, content)]), round_number)
     if not tables:
         return
     names = ", ".join(table_name(table.name) for table in tables)

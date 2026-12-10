@@ -40,7 +40,9 @@
     "sample_help": "¿No tienes un archivo a mano? Usa una abarrotería de ejemplo, con ventas e inventario.",
     "private_demo": "Demo pública: tus archivos quedan en un espacio privado de este servidor y se borran solos. No subas datos reales.",
     "sample_first_title": "Míralo funcionar en un minuto",
-    "sample_first": "Un minisúper de ejemplo, con los errores de un Excel de verdad: filas de totales, fechas mezcladas, nombres escritos de varias formas. Tú decides qué se arregla y ves sus números."
+    "sample_first": "Un minisúper de ejemplo, con los errores de un Excel de verdad: filas de totales, fechas mezcladas, nombres escritos de varias formas. Tú decides qué se arregla y ves sus números.",
+    "hero": "Sube el Excel de tu negocio. En minutos ves cuánto vendiste, qué se está acabando y qué conviene hacer.",
+    "hero_sub": "Sin fórmulas ni tablas: la app ordena tus archivos, te pregunta lo que no sabe y te explica cada cifra."
   },
   "tables": {
     "title": "Detalle de tablas",
@@ -1027,5 +1029,12 @@
       "outdated": "Hay cambios sin aplicar",
       "ready": "Al día"
     }
+  },
+  "empty": {
+    "review_title": "Aún no hay nada que revisar",
+    "review": "Cuando subas un archivo, aquí verás lo que conviene arreglar antes de sacar tus números.",
+    "review_go": "Subir mi primer archivo",
+    "numbers_title": "Tus números aparecen aquí",
+    "numbers": "Primero sube tus ventas. Después de revisarlas, aquí verás ventas, margen, existencias y gráficas."
   }
 }

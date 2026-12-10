@@ -818,3 +818,14 @@ def test_whoever_serves_several_clients_starts_at_their_list(api_url: str) -> No
     _click(app, "FormSubmitter:new_client-" + _t("clients.create"))
     assert app.session_state["company"] == "mi-empresa"
     assert _t("clients.new_bad") in [error.value for error in app.error]
+
+
+def test_empty_screens_say_what_comes_and_lead_to_the_upload(api_url: str) -> None:
+    app = _run()
+    _choose_language(app, Locale.ES)
+    assert _t("upload.hero") in [s.value for s in _run(app).subheader]
+    for page in ("review", "numbers"):
+        app = _open_page(page)
+        assert not app.error
+        _click(app, f"empty_{page}")
+        assert _title(app, "upload", 1)

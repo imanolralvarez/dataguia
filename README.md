@@ -41,7 +41,7 @@ Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no
 
 **Mes a mes:** el archivo de febrero se junta con el de enero. Si trae días que ya estaban, se pregunta si los reemplaza o se suman, y si cambió una columna, se avisa.
 
-![Primera pantalla: los tres pasos y el botón para probar con datos de ejemplo](docs/img/welcome.png)
+![Primera pantalla: qué hace la app en una frase, los tres pasos y el botón para probar con datos de ejemplo](docs/img/welcome.png)
 
 ### 2. Revisa lo que encontramos: nada cambia sin tu permiso
 
@@ -183,7 +183,9 @@ docs/           plan, decisiones técnicas y guía para probar
 
 ## ¿Lo quieres ofrecer como servicio?
 
-DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, una pantalla «Clientes» con el estado de cada uno, respaldo y borrado al terminar. La guía está en [docs/VENDER.md](docs/VENDER.md).
+DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, una pantalla «Clientes» con el estado de cada uno, respaldo y borrado al terminar.
+
+![Clientes: el estado de cada empresa, su venta del último mes y su último respaldo](docs/img/clients.png) La guía está en [docs/VENDER.md](docs/VENDER.md).
 
 ## Contribuir
 

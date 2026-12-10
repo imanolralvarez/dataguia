@@ -53,6 +53,17 @@ def start_at_top(page: str) -> bool:
     return True
 
 
+def draw_empty(icon: str, key: str, page: str, button: str) -> None:
+    """A screen with nothing yet: what it will show, and one button to what is missing."""
+    with st.container(border=True):
+        st.markdown(f"{icon} **{t(f'empty.{key}_title')}**")
+        st.write(t(f"empty.{key}"))
+        if st.button(
+            t(button), key=f"empty_{key}", type="primary", icon=":material/arrow_forward:"
+        ):
+            go_to(page)
+
+
 def draw_menu() -> None:
     """Everything that is not a step."""
     st.caption(t("steps.more"))
