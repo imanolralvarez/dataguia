@@ -80,7 +80,7 @@ class GoldTests:
     ) -> QualityTest:
         """The sum is the same as in the clean table, adding back what was set apart."""
 
-        def total(of: exp.Table, name: str, extra: str | None = None) -> exp.Expr:
+        def total(of: exp.Table | exp.Subquery, name: str, extra: str | None = None) -> exp.Expr:
             value = f"CAST({quote(name)} AS DOUBLE)"
             if extra:
                 value = f"{value} + COALESCE(CAST({extra} AS DOUBLE), 0)"

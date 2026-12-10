@@ -22,12 +22,29 @@ CUSTOMER_NAMES = ("customer", "person_name")
 
 
 @dataclass(frozen=True)
+class Earlier:
+    """An older load of the same source, without the days a newer load replaces."""
+
+    info: TableInfo
+    replaced: tuple[tuple[dt.date, dt.date], ...] = ()
+
+
+@dataclass(frozen=True)
 class SourceTable:
-    """A clean table, its columns by meaning and their types."""
+    """A clean table, its columns by meaning and their types.
+
+    ``earlier`` are older loads of the same source (other months), stacked under it.
+    """
 
     info: TableInfo
     concepts: dict[str, str]
     types: dict[str, str]
+    earlier: tuple[Earlier, ...] = ()
+
+    @property
+    def tables(self) -> list[TableInfo]:
+        """Every table it reads, the newest first."""
+        return [self.info, *(part.info for part in self.earlier)]
 
     def column(self, *concepts: str) -> str | None:
         """First column with any of the meanings."""
@@ -100,9 +117,29 @@ def _money(column: str | None) -> str:
     return f"CAST({quote(column) if column else 'NULL'} AS DECIMAL(18, 4))"
 
 
-def silver(table: SourceTable) -> exp.Table:
-    """The clean table."""
-    return exp.table_(table.info.name, db=SILVER, quoted=True)
+def _clean_table(info: TableInfo) -> exp.Table:
+    return exp.table_(info.name, db=SILVER, quoted=True)
+
+
+def silver(table: SourceTable) -> exp.Table | exp.Subquery:
+    """The clean table, with its older months stacked under it by column name."""
+    if not table.earlier:
+        return _clean_table(table.info)
+    date = table.column("date", "order_date")
+    query: exp.Query = exp.select("*").from_(_clean_table(table.info))
+    for part in table.earlier:
+        older = exp.select("*").from_(_clean_table(part.info))
+        for first, last in part.replaced:
+            if date is None:
+                break
+            between = f"DATE '{first.isoformat()}' AND DATE '{last.isoformat()}'"
+            # Parentheses: several ranges are joined with AND.
+            older = older.where(
+                f"({quote(date)} IS NULL OR {quote(date)} NOT BETWEEN {between})", dialect=DIALECT
+            )
+        # BY NAME: a column only one month has is empty in the others.
+        query = exp.Union(this=query, expression=older, distinct=False, by_name=True)
+    return query.subquery(exp.to_identifier(table.info.name, quoted=True))
 
 
 def gold(name: str, prefix: str = "") -> exp.Table:

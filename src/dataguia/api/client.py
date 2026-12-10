@@ -25,7 +25,7 @@ from dataguia.modeling.decisions import (
     SilverSummary,
     TableDecision,
 )
-from dataguia.modeling.gold_models import ModelStatus, RelationRequest
+from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationRequest
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 from dataguia.settings import Locale
 from dataguia.storage.backup import DeleteResult, RestoreResult
@@ -172,6 +172,10 @@ class ApiClient:
         """Confirm or reject a connection."""
         body = request.model_dump(mode="json")
         self._send("PUT", company, "model", "relations", json=body)
+
+    def decide_months(self, company: str, request: MonthRequest) -> None:
+        """Say whether a newer load replaces the days it shares with an older one."""
+        self._send("PUT", company, "model", "months", json=request.model_dump(mode="json"))
 
     def build_model(self, company: str, stock_date: dt.date | None) -> ModelStatus:
         """Build the gold layer."""

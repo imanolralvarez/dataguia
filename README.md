@@ -39,6 +39,8 @@ Una abarrotería, una ferretería o una farmacia tienen sus ventas e inventario 
 
 Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no esté en la primera fila y se detecta de qué es cada tabla: ventas, inventario, clientes… Si no tienes un archivo a mano, un botón carga una abarrotería de ejemplo.
 
+**Mes a mes:** el archivo de febrero se junta con el de enero. Si trae días que ya estaban, se pregunta si los reemplaza o se suman, y si cambió una columna, se avisa.
+
 ![Primera pantalla: los tres pasos y el botón para probar con datos de ejemplo](docs/img/welcome.png)
 
 ### 2. Revisa lo que encontramos: nada cambia sin tu permiso
@@ -160,7 +162,7 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · Postgres · SQLAlchemy · sql
 | --- | --- | --- |
 | 1 | Carga y diagnóstico, en español e inglés | ✅ |
 | 2 | Asesor, capas bronce/plata/oro, modelo estrella, pruebas de calidad, IA local y externa, agente | ✅ (falta probar la API externa con una clave real) |
-| 3 | Cambios de formato entre cargas y juntar varios meses | Siguiente |
+| 3 | Cambios de formato entre cargas y juntar varios meses | ✅ Juntar meses y avisar de cambios (faltan plantillas de estandarización) |
 | 4 | Preguntas en español: texto a SQL, solo lectura y validado | Pendiente |
 | 5 | Tableros guardados, metas, alertas, pronósticos, ABC y RFM | Pendiente (ya llegaron las gráficas, «por agotarse» y «dinero quieto») |
 | 6 | Cuentas con contraseña y varios usuarios | Pendiente (ya llegaron Postgres para metadatos y el envío del modelo a tu base) |

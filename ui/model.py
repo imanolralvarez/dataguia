@@ -8,7 +8,13 @@ from dataguia.bi.brief import brief_file_day, build_brief
 from dataguia.bi.compare import month_change as compare_months
 from dataguia.bi.report import build_report, made_today
 from dataguia.modeling.decisions import SilverSummary
-from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
+from dataguia.modeling.gold_models import (
+    GoldBuildInfo,
+    ModelStatus,
+    MonthOverlap,
+    MonthRequest,
+    QualityResult,
+)
 from dataguia.modeling.review_models import ApplyResult
 from dataguia.regional import local_day, local_time
 from dataguia.settings import get_settings
@@ -214,9 +220,62 @@ def _draw_undo(client: ApiClient, company: str) -> None:
         st.rerun()
 
 
+def _draw_months(status: ModelStatus) -> None:
+    """Which files of the same kind were joined, month after month."""
+    for kind, tables in status.months.items():
+        st.caption(
+            t(
+                "model.months_joined",
+                count=len(tables),
+                kind=t(f"model.kind_{kind}"),
+                tables=", ".join(f"«{table_name(name)}»" for name in tables),
+            )
+        )
+
+
+def _draw_overlap(client: ApiClient, company: str, overlap: MonthOverlap, key: str) -> None:
+    """Ask whether a newer file replaces the days it shares with an older one, or adds."""
+    st.write(
+        t(
+            "model.overlap",
+            newer=table_name(overlap.newer_table),
+            older=table_name(overlap.older_table),
+            first=overlap.first.strftime("%d/%m/%Y"),
+            last=overlap.last.strftime("%d/%m/%Y"),
+        )
+    )
+    st.caption(t("model.overlap_help"))
+    if overlap.add is None:
+        st.caption(t("model.overlap_replaced"))
+    else:
+        st.write(t("model.overlap_decided_add" if overlap.add else "model.overlap_decided_replace"))
+    buttons = st.container(horizontal=True)
+    answer: bool | None = None
+    if buttons.button(t("model.overlap_replace"), key=f"{key}_replace", type="primary"):
+        answer = False
+    if buttons.button(t("model.overlap_add"), key=f"{key}_add"):
+        answer = True
+    if answer is None:
+        return
+    request = MonthRequest(
+        newer_table=overlap.newer_table, older_table=overlap.older_table, add=answer
+    )
+    try:
+        client.decide_months(company, request)
+    except ApiError as error:
+        st.error(error_text(error))
+    else:
+        st.rerun()
+
+
 def _draw_missing(client: ApiClient, company: str, status: ModelStatus) -> None:
-    """Problems, and connections that only appeared after cleaning."""
+    """Problems, and questions that only appeared after cleaning."""
     _draw_problems(status)
+    _draw_months(status)
+    # Answered ones stay, so the answer can be changed.
+    for index, overlap in enumerate(status.overlaps):
+        with st.container(border=True):
+            _draw_overlap(client, company, overlap, key=f"month_{index}")
     for index, item in enumerate(status.relations):
         if item.accepted is None:
             with st.container(border=True):

@@ -153,7 +153,8 @@ def test_realistic_file_asks_one_connection(container: Container, fixtures_dir: 
     ]
 
 
-def test_extra_tables_of_the_same_kind_are_named(container: Container, tmp_path: Path) -> None:
+def test_two_months_of_sales_both_enter(container: Container, tmp_path: Path) -> None:
+    """A sheet per month: they join in the model, so none is left out."""
     import openpyxl
 
     book = openpyxl.Workbook()
@@ -165,4 +166,4 @@ def test_extra_tables_of_the_same_kind_are_named(container: Container, tmp_path:
     path = tmp_path / "ventas.xlsx"
     book.save(path)
     container.uploads.load("acme", "ana", "ventas.xlsx", path.read_bytes())
-    assert container.review.review("acme").unused_tables == ["ventas_enero"]
+    assert container.review.review("acme").unused_tables == []

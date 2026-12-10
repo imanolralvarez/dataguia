@@ -576,12 +576,22 @@
     "coverage": "Calculated with {percent} of the sales, because the cost of the rest is unknown.",
     "dictionary": "Dictionary: what each item means and where it comes from",
     "meaning": "What it means",
-    "source": "Where it comes from"
+    "source": "Where it comes from",
+    "months_joined": "Your numbers join {count} files of {kind}: {tables}.",
+    "kind_sales": "sales",
+    "kind_expenses": "expenses",
+    "overlap": "«{newer}» brings days that were already in «{older}»: from {first} to {last}.",
+    "overlap_help": "If it is the same business, corrected, replace. If they are different sales (another branch, another till), add them.",
+    "overlap_replace": "Replace those days",
+    "overlap_add": "Add them",
+    "overlap_replaced": "Until you answer, we use the newest file for those days.",
+    "overlap_decided_add": "✅ Both are added",
+    "overlap_decided_replace": "✅ The newest replaces those days"
   },
   "model_problems": {
     "no_facts": "To create the model you need to upload sales, inventory or expenses.",
     "no_silver": "Your decisions about “{table}” still have to be applied. Do it in “Review”.",
-    "newer_not_clean": "You uploaded “{table}”, but it has no clean version yet. We use the previous file.",
+    "newer_not_clean": "You uploaded «{table}», but it has no clean version yet. Your numbers don't include it yet: apply in «Review».",
     "silver_outdated": "You changed decisions about “{table}”. Apply again in “Review”.",
     "needs_number": "In “{table}”, the column “{column}” is still text. Accept converting it to a number.",
     "needs_date": "In “{table}”, the column “{column}” is still text. Accept converting it to a date.",
@@ -589,7 +599,10 @@
     "relation_missing": "We didn't find how to connect “{table}” with your other tables, so it is left out.",
     "relation_pending": "Confirm how “{table}” connects. Meanwhile it is left out of the model.",
     "zeros_collide": "In “{table}” some codes only differ in the zeros at the start. We don't merge them, to avoid mixing products.",
-    "joined_by_name": "“{table}” connects by name, not by code. Two people with the same name would count as one."
+    "joined_by_name": "“{table}” connects by name, not by code. Two people with the same name would count as one.",
+    "month_not_joined": "«{table}» is not joined with the newest file because its columns changed. Your numbers use only the newest one.",
+    "column_gone": "«{table}» no longer has the column «{column}», which the previous file had.",
+    "column_new": "«{table}» has a new column: «{column}»."
   },
   "quality_names": {
     "not_null": "No empty cells",

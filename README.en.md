@@ -39,6 +39,8 @@ A grocery store, a hardware store or a pharmacy keeps its sales and stock in Exc
 
 Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on the first row, and each table's kind is detected: sales, stock, customers… No file at hand? One button loads a sample grocery store.
 
+**Month after month:** February's file joins January's. If it brings days that were already there, you are asked whether it replaces them or they add up, and a changed column is pointed out.
+
 ![First screen: the three steps and the button to try it with sample data](docs/img/welcome-en.png)
 
 ### 2. Review what we found: nothing changes without your OK
@@ -160,7 +162,7 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · Postgres · SQLAlchemy · sql
 | --- | --- | --- |
 | 1 | Upload and diagnosis, in Spanish and English | ✅ |
 | 2 | Advisor, bronze/silver/gold layers, star model, quality tests, local and external AI, agent | ✅ (the external API still needs a test with a real key) |
-| 3 | Format changes between uploads and joining several months | Next |
+| 3 | Format changes between uploads and joining several months | ✅ Months join and changes are pointed out (standardization templates pending) |
 | 4 | Questions in plain language: text to SQL, read-only and validated | Planned |
 | 5 | Saved dashboards, goals, alerts, forecasts, ABC and RFM | Planned (charts, "running out" and "money sitting still" already arrived) |
 | 6 | Password accounts and several users | Planned (Postgres for metadata and sending the model to your database already arrived) |

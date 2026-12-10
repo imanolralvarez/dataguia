@@ -130,6 +130,20 @@ class RelationDecision(Base):
     decided_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class MonthDecision(Base):
+    """Whether a newer load replaces the days it shares with an older one, or adds to them."""
+
+    __tablename__ = "month_decisions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_new_id)
+    company_id: Mapped[str] = mapped_column(String(63), index=True)
+    newer_table: Mapped[str] = mapped_column(String(128))
+    older_table: Mapped[str] = mapped_column(String(128))
+    add: Mapped[bool]
+    decided_by: Mapped[str] = mapped_column(String(255))
+    decided_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class GoldBuild(Base):
     """An attempt to build the gold layer and its result."""
 
