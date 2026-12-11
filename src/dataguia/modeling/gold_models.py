@@ -1,6 +1,7 @@
 """Data structures of the gold layer."""
 
 import datetime as dt
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -17,6 +18,9 @@ class GoldConfig(BaseModel):
     max_future_days: int = Field(default=1, ge=0)
     min_volume_ratio: float = Field(default=0.5, gt=0, le=1)
     max_calendar_days: int = Field(default=36_525, ge=1)
+    order_days: int = Field(
+        default=14, ge=1, description="An order should cover this many days of sales."
+    )
 
 
 class ModelNotReadyError(Exception):
@@ -110,6 +114,35 @@ class MetricValue(BaseModel):
     """Share of the sales it could be calculated for, when it isn't all of them."""
 
 
+AbcClass = Literal["A", "B", "C"]
+
+
+class OrderLine(BaseModel):
+    """A product to order before it runs out, and how much."""
+
+    product: str
+    abc: AbcClass
+    stock: float
+    sold: float
+    """Units sold in the last 30 days."""
+    days_left: float
+    units: int
+    """Units to order so the stock lasts ``GoldConfig.order_days``."""
+    cost: float | None = None
+    """What those units cost, when the products have a cost."""
+
+
+class AbcSummary(BaseModel):
+    """How concentrated the sales are: the few products that make most of the money."""
+
+    products: int
+    a_products: int
+    a_share: float
+    """Share of the sales that the A products make (0-1)."""
+    a_names: list[str]
+    """The A products, best seller first (at most ``MAX_BARS``)."""
+
+
 class GoldBuildInfo(BaseModel):
     """Result of building the gold layer."""
 
@@ -125,6 +158,9 @@ class GoldBuildInfo(BaseModel):
     """Older models were saved without charts."""
     by_month: dict[str, dict[str, float | None]] = {}
     """The last two months (or the only one) -> metric -> value: report and operator panel."""
+    orders: list[OrderLine] = []
+    """What to order, most urgent first. Needs stock and sales by product."""
+    abc: AbcSummary | None = None
 
 
 class ModelStatus(BaseModel):

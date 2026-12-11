@@ -17,11 +17,13 @@ from sqlglot import exp
 
 from dataguia.advisor.models import AdvisorConfig, AdvisorTable, Relation
 from dataguia.advisor.relations import find_relations
+from dataguia.analytics.orders import abc_sql, classify, order_lines, order_sql
 from dataguia.audit.log import AuditLog
 from dataguia.modeling import star
 from dataguia.modeling.charts import CHARTS, ChartData
 from dataguia.modeling.cleaning import CleaningService
 from dataguia.modeling.gold_models import (
+    AbcSummary,
     DictionaryEntry,
     GoldBuildInfo,
     GoldConfig,
@@ -30,6 +32,7 @@ from dataguia.modeling.gold_models import (
     ModelStatus,
     MonthOverlap,
     MonthRequest,
+    OrderLine,
     Problem,
     RelationRequest,
     RelationStatus,
@@ -767,12 +770,15 @@ class GoldService:
         metrics: list[MetricValue] = []
         charts: list[ChartData] = []
         by_month: dict[str, dict[str, float | None]] = {}
+        orders: list[OrderLine] = []
+        abc: AbcSummary | None = None
         if published:
             self._publish(con, list(statements))
             existing = {f"{e.table}.{e.column}" for e in dictionary}
             metrics = self._metrics(con, existing, plan)
             charts = self._charts(con, existing)
             by_month = self._by_month(con, existing, charts)
+            orders, abc = self._orders(con, existing)
         return GoldBuildInfo(
             built_at=dt.datetime.now(dt.UTC),
             published=published,
@@ -783,7 +789,23 @@ class GoldService:
             dictionary=dictionary,
             charts=charts,
             by_month=by_month,
+            orders=orders,
+            abc=abc,
         )
+
+    def _orders(
+        self, con: duckdb.DuckDBPyConnection, existing: set[str]
+    ) -> tuple[list[OrderLine], AbcSummary | None]:
+        """What to order and the ABC summary. Like a chart, it never stops publishing."""
+        try:
+            abc_query = abc_sql(existing)
+            classes, abc = classify(self._rows(con, abc_query)) if abc_query else ({}, None)
+            order_query = order_sql(existing)
+            rows = self._rows(con, order_query) if order_query else []
+        except GuardError:
+            logger.warning("The order list could not be calculated", exc_info=True)
+            return [], None
+        return order_lines(rows, classes, self._config.order_days), abc
 
     def _by_month(
         self, con: duckdb.DuckDBPyConnection, existing: set[str], charts: list[ChartData]

@@ -12,6 +12,7 @@ from html import escape
 
 from pydantic import BaseModel
 
+from dataguia.analytics.forecast import forecast
 from dataguia.bi.compare import month_change, month_rows
 from dataguia.modeling.charts import ChartData
 from dataguia.modeling.gold_models import GoldBuildInfo
@@ -74,9 +75,17 @@ def recommendations(build: GoldBuildInfo, today: dt.date | None = None) -> list[
         soon = [label for label, value in pairs if 0 < value <= SOON_DAYS]
         if out:
             found.append(Recommendation(code="restock_now", params={"products": _names(out)}))
-        if soon:
+        if soon and not build.orders:
             params: dict[str, str | int | float] = {"products": _names(soon), "days": SOON_DAYS}
             found.append(Recommendation(code="restock_soon", params=params))
+    if build.orders:
+        # The order list says it better: how much of each, and what it costs.
+        costs = [line.cost for line in build.orders if line.cost is not None]
+        params = {"count": len(build.orders)}
+        if costs:
+            params["amount"] = round(sum(costs), 2)
+        code = "order_list_cost" if costs else "order_list"
+        found.append(Recommendation(code=code, params=params))
     if idle := _chart(build, "idle_stock"):
         amount = round(sum(idle.values), 2)
         if amount > 0:
@@ -258,6 +267,55 @@ class _Brief:
             items = [f"<li>{escape(self.t('brief.nothing'))}</li>"]
         return f'<ul class="todo">{"".join(items)}</ul>'
 
+    def outlook(self) -> str:
+        """Next month's sales and which products make the money, in two sentences."""
+        lines = []
+        if expected := forecast(_chart(self.build, "sales_by_month")):
+            lines.append(
+                self.text(
+                    "brief.forecast",
+                    month=expected.month,
+                    low=self.money(expected.low),
+                    high=self.money(expected.high),
+                    error=round(expected.error * 100),
+                )
+            )
+        if abc := self.build.abc:
+            lines.append(
+                self.text(
+                    "brief.abc",
+                    count=abc.a_products,
+                    total=abc.products,
+                    share=round(abc.a_share * 100),
+                    products=_names(abc.a_names),
+                )
+            )
+        if not lines:
+            return ""
+        items = "".join(f"<li>{line}</li>" for line in lines)
+        return f"<section><h2>{escape(self.t('brief.outlook'))}</h2><ul>{items}</ul></section>"
+
+    def orders(self) -> str:
+        """The order to place, ready to send to the supplier."""
+        if not self.build.orders:
+            return ""
+        head = "".join(
+            f"<th>{escape(self.t(f'orders.{key}'))}</th>"
+            for key in ("product", "class", "stock", "days_left", "units", "cost")
+        )
+        rows = "".join(
+            f"<tr><td>{escape(line.product)}</td><td>{line.abc}</td>"
+            f"<td>{line.stock:,.0f}</td><td>{line.days_left:,.1f}</td><td>{line.units:,}</td>"
+            f"<td>{'—' if line.cost is None else escape(self.money(line.cost))}</td></tr>"
+            for line in self.build.orders
+        )
+        return (
+            f"<section><h2>{escape(self.t('brief.orders'))}</h2>"
+            f"<p class='muted'>{escape(self.t('orders.how'))}</p>"
+            f'<table class="months"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+            "</section>"
+        )
+
     def bars(self, chart: ChartData) -> str:
         top = max((abs(v) for v in chart.values), default=0) or 1
         rows = []
@@ -313,6 +371,8 @@ def build_brief(
 <p class="hint muted no-print">{escape(t("brief.print_hint"))}</p>
 <section><h2>{escape(t("brief.todo"))}</h2>{brief.todo()}</section>
 <section><h2>{escape(t("brief.numbers"))}</h2>{brief.cards()}</section>
+{brief.outlook()}
+{brief.orders()}
 {brief.month_table()}
 {charts}
 <footer class="muted">{escape(t("brief.footer"))}</footer>

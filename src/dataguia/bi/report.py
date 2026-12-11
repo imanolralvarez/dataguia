@@ -147,6 +147,23 @@ class _Report:
             chart.series[0].graphicalProperties.solidFill = BRAND
             sheet.add_chart(chart, "D2")
 
+    def orders(self) -> None:
+        """The order to place, second in the book: ready to send to the supplier."""
+        if not self.build.orders:
+            return
+        sheet = self.book.create_sheet(_sheet_name(self.t("brief.orders")), 1)
+        keys = ("product", "class", "stock", "days_left", "units", "cost")
+        _header(sheet, 1, [self.t(f"orders.{key}") for key in keys])
+        rows = [
+            (o.product, o.abc, o.stock, o.days_left, o.units, MISSING if o.cost is None else o.cost)
+            for o in self.build.orders
+        ]
+        end = _rows(sheet, 2, rows)
+        for row in range(2, end):
+            sheet.cell(row=row, column=6).number_format = self.money
+        _write(sheet, end + 1, 1, self.t("orders.how")).font = Font(italic=True, color=MUTED)
+        _widths(sheet, ["wide", "narrow", "narrow", "narrow", "narrow", "narrow"])
+
     def quality(self) -> None:
         sheet = self.book.create_sheet(_sheet_name(self.t("report.quality")))
         _header(sheet, 1, [self.t("report.test"), self.t("report.table"), self.t("report.result")])
@@ -209,6 +226,7 @@ def build_report(
     report = _Report(build, company, t, currency, timezone)
     report.summary()
     report.charts()
+    report.orders()
     report.quality()
     report.dictionary()
     report.formulas()

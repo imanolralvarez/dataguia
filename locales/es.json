@@ -983,7 +983,13 @@
     "metric": "Número",
     "change": "Cambio",
     "pace_note": "{month} tiene datos hasta el día {day}: los totales se comparan por su ritmo diario.",
-    "print_hint": "Para guardarlo en PDF o imprimirlo: Ctrl+P en la computadora, o Compartir → Imprimir en el teléfono."
+    "print_hint": "Para guardarlo en PDF o imprimirlo: Ctrl+P en la computadora, o Compartir → Imprimir en el teléfono.",
+    "order_list": "Hacer el pedido de {count} {count:producto|productos} de la lista «Qué pedir», para que no falte nada en las próximas 2 semanas.",
+    "order_list_cost": "Hacer el pedido de {count} {count:producto|productos} de la lista «Qué pedir» (unos {amount}), para que no falte nada en las próximas 2 semanas.",
+    "outlook": "Lo que viene",
+    "forecast": "En {month} lo más probable es vender entre {low} y {high}. Este cálculo se equivocó {error} % en promedio en los meses pasados.",
+    "abc": "{count} de tus {total} productos hacen el {share} % de la venta: {products}. Que nunca falten.",
+    "orders": "Qué pedir"
   },
   "demo": {
     "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url})).",
@@ -1036,5 +1042,25 @@
     "review_go": "Subir mi primer archivo",
     "numbers_title": "Tus números aparecen aquí",
     "numbers": "Primero sube tus ventas. Después de revisarlas, aquí verás ventas, margen, existencias y gráficas."
+  },
+  "orders": {
+    "title": "Qué pedir y qué esperar",
+    "forecast": "Venta esperada en {month}",
+    "forecast_help": {
+      "average": "El promedio de los últimos 3 meses. Se probó en {tested} {tested:mes|meses} pasados, como si no hubieran pasado, y el rango de abajo es lo que se equivocó en promedio.",
+      "last_year": "El mismo mes del año pasado, ajustado a cómo van los últimos 3 meses. Se probó en {tested} {tested:mes|meses} pasados, y el rango de abajo es lo que se equivocó en promedio."
+    },
+    "range": "Lo más probable: entre {low} y {high}.",
+    "abc": "{count} de {total} productos hacen la mayor parte de la venta",
+    "abc_help": "Productos A: los pocos que, juntos, hacen el 80 % del dinero. Son los que nunca deben faltar. B son el siguiente 15 % y C el resto.",
+    "none": "No hace falta pedir nada: al ritmo de los últimos 30 días, el inventario alcanza.",
+    "product": "Producto",
+    "class": "Tipo",
+    "stock": "Hay",
+    "days_left": "Días que alcanza",
+    "units": "Pedir",
+    "cost": "Costo",
+    "total": "El pedido cuesta unos {amount} ({count} {count:producto|productos} con costo).",
+    "how": "Para que alcance 2 semanas al ritmo de venta de los últimos 30 días. Primero los productos A (los que más dinero hacen) y los que se acaban antes."
   }
 }

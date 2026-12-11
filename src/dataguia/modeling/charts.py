@@ -47,7 +47,7 @@ class Chart:
         if self.dimension:
             names["dim"] = gold(self.dimension).sql(DIALECT)
         if "fact_sales" in names:
-            names["recent"] = _RECENT.format(**names)
+            names["recent"] = RECENT.format(**names)
         return names
 
     def sql(self) -> str:
@@ -82,7 +82,7 @@ class ChartData(BaseModel):
 
 # The 30 days before the last sale that already happened: a year typed wrong (2062)
 # must not move the window to the future.
-_RECENT = (
+RECENT = (
     "recent AS (SELECT product_key, SUM(quantity) AS units FROM {fact_sales} "
     "WHERE date <= (SELECT MAX(date) FROM {fact_sales} WHERE date <= current_date) "
     "AND date > (SELECT MAX(date) FROM {fact_sales} WHERE date <= current_date) - 30 "

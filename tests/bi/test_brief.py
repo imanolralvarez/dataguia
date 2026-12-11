@@ -8,7 +8,13 @@ from dataguia.bi.brief import Recommendation, build_brief, initials, recommendat
 from dataguia.bi.compare import month_rows
 from dataguia.i18n import get_translator
 from dataguia.modeling.charts import ChartData
-from dataguia.modeling.gold_models import GoldBuildInfo, MetricValue, QualityResult
+from dataguia.modeling.gold_models import (
+    AbcSummary,
+    GoldBuildInfo,
+    MetricValue,
+    OrderLine,
+    QualityResult,
+)
 from dataguia.settings import Locale
 from dataguia.storage.profile import BRAND_COLORS
 
@@ -220,3 +226,41 @@ def test_an_unfinished_month_compares_totals_by_pace() -> None:
     (row,) = rows
     assert row.metric == "net_sales"
     assert row.change == pytest.approx((300 / 10) / (784 / 28) - 1)
+
+
+def _orders() -> list[OrderLine]:
+    return [
+        OrderLine(
+            product="Arroz <5 lb>", abc="A", stock=2, sold=60, days_left=1, units=26, cost=26
+        ),
+        OrderLine(product="Sal", abc="C", stock=1, sold=6, days_left=5, units=2),
+    ]
+
+
+def test_an_order_list_replaces_restock_soon_and_says_what_it_costs() -> None:
+    found = _codes(_build(orders=_orders()))
+    assert "restock_soon" not in found
+    assert "restock_now" in found  # what already ran out is still said first
+    assert found["order_list_cost"].params == {"count": 2, "amount": 26}
+    found = _codes(_build(orders=[_orders()[1]]))
+    assert found["order_list"].params == {"count": 1}
+
+
+def test_the_report_says_what_to_order_and_what_to_expect() -> None:
+    abc = AbcSummary(products=8, a_products=2, a_share=0.8, a_names=["Arroz", "Aceite"])
+    months = _chart(
+        "sales_by_month", ["2026-01", "2026-02", "2026-03", "2026-04"], [100, 110, 90, 120]
+    )
+    months = months.model_copy(update={"kind": "line", "last_day": dt.date(2026, 4, 30)})
+    page = _brief(_build(charts=[months], orders=_orders(), abc=abc))
+    assert _t("brief.orders") in page
+    assert "Arroz &lt;5 lb&gt;" in page and "<5 lb>" not in page
+    assert "B/. 26.00" in page
+    assert "may 2026" in page and "B/. 88.89" in page and "B/. 124.44" in page
+    assert "2 de tus 8 productos hacen el 80 %" in page
+    headings = [f"<h2>{_t(f'brief.{key}')}</h2>" for key in ("todo", "outlook", "orders")]
+    assert [page.index(h) for h in headings] == sorted(page.index(h) for h in headings)
+
+
+def test_no_orders_no_order_section() -> None:
+    assert _t("brief.orders") not in _brief(_build())
