@@ -138,11 +138,15 @@ class ReviewService:
         return self._cleaning.report(company_id, info).kind.kind
 
     def _tables(self, company_id: str) -> list[TableInfo]:
-        """The newest table of each kind, plus everything in the last file."""
+        """The newest table of each kind, every month of sales and expenses (they all join
+        the model), plus everything in the last file."""
         tables = self._uploads.list_tables(company_id)
         if not tables:
             return []
         wanted = {info.id for info in self._gold.questions(company_id).tables}
+        for kind, same in self._gold.tables_by_kind(company_id).items():
+            if kind in MONTHLY_KINDS:
+                wanted |= {info.id for info in same}
         last_file = tables[-1].file_id
         return [info for info in tables if info.id in wanted or info.file_id == last_file]
 

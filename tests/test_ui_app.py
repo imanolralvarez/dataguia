@@ -818,6 +818,13 @@ def test_whoever_serves_several_clients_starts_at_their_list(api_url: str) -> No
     _click(app, "FormSubmitter:new_client-" + _t("clients.create"))
     assert app.session_state["company"] == "mi-empresa"
     assert _t("clients.new_bad") in [error.value for error in app.error]
+    # A good name opens it, and it is on the list before it has any file.
+    app.text_input(key="_new_client").input("farmacia-central")
+    _click(app, "FormSubmitter:new_client-" + _t("clients.create"))
+    assert app.session_state["company"] == "farmacia-central"
+    listed = {item.company_id: item for item in client.clients() or []}
+    assert listed["farmacia-central"].state == "empty"
+    assert listed["farmacia-central"].name == "Farmacia Central"
 
 
 def test_empty_screens_say_what_comes_and_lead_to_the_upload(api_url: str) -> None:

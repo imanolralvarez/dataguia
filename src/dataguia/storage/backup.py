@@ -232,8 +232,13 @@ class BackupService:
                 con.begin()
                 for (schema, table), frame in backup.layers.items():
                     con.register("_restoring", frame)
-                    target = exp.table_(table, db=schema, quoted=True).sql("duckdb")
-                    con.execute(f"CREATE TABLE {target} AS SELECT * FROM _restoring")  # noqa: S608
+                    # Built as a tree, never as text: the names come from the zip.
+                    create = exp.Create(
+                        this=exp.table_(table, db=schema, quoted=True),
+                        kind="TABLE",
+                        expression=exp.select("*").from_("_restoring"),
+                    )
+                    con.execute(create.sql("duckdb"))
                     con.unregister("_restoring")
                 for stored_name, data in backup.files.items():
                     (workspace.files_dir / stored_name).write_bytes(data)

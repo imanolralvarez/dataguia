@@ -199,3 +199,11 @@ def test_three_months_and_a_correction(container: Container, fixtures_dir: Path)
         (dt.date(2026, 2, 15), dt.date(2026, 2, 28))
     ]
     assert ("column_new", "Vendedor") in {(p.code, p.column) for p in status.problems}
+
+
+def test_months_uploaded_together_are_all_reviewed(container: Container) -> None:
+    """January and February uploaded before applying: both must reach «Revisa»."""
+    container.uploads.load("acme", "ana", "enero.csv", _sales(1, range(1, 32)))
+    container.uploads.load("acme", "ana", "febrero.csv", _sales(2, range(1, 29)))
+    names = {table.table_name for table in container.review.review("acme").tables}
+    assert names == {"enero", "febrero"}

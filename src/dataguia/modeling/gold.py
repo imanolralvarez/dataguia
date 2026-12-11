@@ -252,7 +252,7 @@ class GoldService:
         """
         sources = {
             kind: self._bronze_source(company_id, tables[-1])
-            for kind, tables in self._tables_by_kind(company_id).items()
+            for kind, tables in self.tables_by_kind(company_id).items()
         }
         key = (company_id, tuple(sorted(source.info.id for source in sources.values())))
         last = self._last_proposals
@@ -301,7 +301,7 @@ class GoldService:
         """
         newest = {
             info.name: tables[-1].name
-            for tables in self._tables_by_kind(company_id).values()
+            for tables in self.tables_by_kind(company_id).values()
             for info in tables
         }
 
@@ -327,7 +327,8 @@ class GoldService:
 
         return decided
 
-    def _tables_by_kind(self, company_id: str) -> dict[TableKind, list[TableInfo]]:
+    def tables_by_kind(self, company_id: str) -> dict[TableKind, list[TableInfo]]:
+        """Every table of each known kind, oldest first."""
         by_kind: dict[TableKind, list[TableInfo]] = {}
         for info in self._uploads.list_tables(company_id):
             kind = self._cleaning.report(company_id, info).kind.kind
@@ -368,7 +369,7 @@ class GoldService:
         """The clean tables of each kind, oldest first: every month of the facts that add
         up, and only the most recent of the rest."""
         chosen: dict[TableKind, list[TableInfo]] = {}
-        for kind, tables in self._tables_by_kind(company_id).items():
+        for kind, tables in self.tables_by_kind(company_id).items():
             clean = [table for table in tables if table.id in builds]
             newest = tables[-1]
             if not clean:

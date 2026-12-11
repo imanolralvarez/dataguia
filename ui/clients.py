@@ -7,10 +7,12 @@ from typing import Literal
 import streamlit as st
 
 from charts import money
+from data import default_name
 from dataguia.api.client import ApiClient
 from dataguia.bi.clients import ClientState, ClientSummary
 from dataguia.regional import local_time
 from dataguia.settings import get_settings
+from dataguia.storage.profile import BRAND_COLORS, Profile
 from texts import month_name, plain, t
 
 COMPANY = "company"
@@ -45,9 +47,12 @@ def _open(company: str, page: str) -> None:
     st.session_state[_PENDING] = page
 
 
-def _create() -> None:
+def _create(client: ApiClient) -> None:
     name = st.session_state.get(_NEW, "").strip()
     if _NAME.fullmatch(name):
+        # A saved name is what puts a client without files on the list.
+        if client.profile(name) is None:
+            client.save_profile(name, Profile(name=default_name(name), color=BRAND_COLORS[0]))
         _open(name, "upload")
     else:
         st.session_state[_BAD] = True
@@ -119,7 +124,9 @@ def draw_clients(client: ApiClient, current: str) -> None:
     with st.form("new_client", border=False):
         field, button = st.columns([3, 2], vertical_alignment="bottom")
         field.text_input(t("clients.new"), help=t("clients.new_help"), key=_NEW)
-        button.form_submit_button(t("clients.create"), icon=":material/add:", on_click=_create)
+        button.form_submit_button(
+            t("clients.create"), icon=":material/add:", on_click=_create, args=(client,)
+        )
     if st.session_state.pop(_BAD, False):
         st.error(t("clients.new_bad"))
     for item in clients:
