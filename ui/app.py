@@ -14,6 +14,7 @@ from streamlit.runtime.scriptrunner_utils.exceptions import ScriptControlExcepti
 
 import steps
 from advisor import draw_advisor
+from clients import COMPANY, draw_clients
 from data import draw_data
 from dataguia import __version__
 from dataguia.api.client import ApiClient, ApiError
@@ -115,7 +116,9 @@ def choose_company() -> str:
         if st.query_params.get(DEMO_PARAM) != company:
             st.query_params[DEMO_PARAM] = company
         return company
-    return st.text_input(t("company.label"), value=DEFAULT_COMPANY, help=t("company.help")).strip()
+    # A key, so the clients screen can open another company.
+    st.session_state.setdefault(COMPANY, DEFAULT_COMPANY)
+    return str(st.text_input(t("company.label"), key=COMPANY, help=t("company.help"))).strip()
 
 
 def _page(path: str, title: str, draw: Callable[[], None], default: bool = False) -> st.Page:
@@ -143,7 +146,7 @@ def build_pages(client: ApiClient, company: str, *, first_visit: bool) -> dict[s
     def step(name: str) -> str:
         return f"{steps.STEPS.index(name) + 1}. {t(f'steps.{name}')}"
 
-    return {
+    pages = {
         "upload": _page(
             "upload",
             step("upload"),
@@ -158,6 +161,11 @@ def build_pages(client: ApiClient, company: str, *, first_visit: bool) -> dict[s
         "rules": _page("rules", t("rules.title"), lambda: draw_rules(client, company)),
         "audit": _page("audit", t("audit_view.title"), lambda: draw_audit(client, company)),
     }
+    # The list of every client is for the operator, never for demo visitors.
+    if not settings.demo.enabled:
+        clients = _page("clients", t("clients.title"), lambda: draw_clients(client, company))
+        pages = {"clients": clients, **pages}
+    return pages
 
 
 def main() -> None:
@@ -192,6 +200,11 @@ def main() -> None:
             st.info(t("demo.banner", hours=_hours(), url=REPOSITORY), icon=":material/science:")
         else:
             st.caption(f":material/science: {t('demo.short', hours=_hours())}")
+    # Whoever serves several clients starts at their list, once per visit.
+    if not settings.demo.enabled and not st.session_state.get("_started"):
+        st.session_state["_started"] = True
+        if current.url_path in ("", "upload") and len(client.clients() or []) > 1:
+            steps.go_to("clients")
     visited.add(company)
     if company:
         try:

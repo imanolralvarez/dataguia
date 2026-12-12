@@ -40,7 +40,9 @@
     "sample_help": "No file at hand? Use a sample grocery store, with sales and stock.",
     "private_demo": "Public demo: your files stay in a private space on this server and delete themselves. Don't upload real data.",
     "sample_first_title": "See it work in a minute",
-    "sample_first": "A sample grocery store, with the mistakes of a real spreadsheet: total rows, mixed dates, names written several ways. You decide what gets fixed and see its numbers."
+    "sample_first": "A sample grocery store, with the mistakes of a real spreadsheet: total rows, mixed dates, names written several ways. You decide what gets fixed and see its numbers.",
+    "hero": "Upload your business's spreadsheet. In minutes you see how much you sold, what is running out and what to do.",
+    "hero_sub": "No formulas or tables: the app puts your files in order, asks what it doesn't know and explains every number."
   },
   "tables": {
     "title": "Table details",
@@ -576,12 +578,22 @@
     "coverage": "Calculated with {percent} of the sales, because the cost of the rest is unknown.",
     "dictionary": "Dictionary: what each item means and where it comes from",
     "meaning": "What it means",
-    "source": "Where it comes from"
+    "source": "Where it comes from",
+    "months_joined": "Your numbers join {count} files of {kind}: {tables}.",
+    "kind_sales": "sales",
+    "kind_expenses": "expenses",
+    "overlap": "«{newer}» brings days that were already in «{older}»: from {first} to {last}.",
+    "overlap_help": "If it is the same business, corrected, replace. If they are different sales (another branch, another till), add them.",
+    "overlap_replace": "Replace those days",
+    "overlap_add": "Add them",
+    "overlap_replaced": "Until you answer, we use the newest file for those days.",
+    "overlap_decided_add": "✅ Both are added",
+    "overlap_decided_replace": "✅ The newest replaces those days"
   },
   "model_problems": {
     "no_facts": "To create the model you need to upload sales, inventory or expenses.",
     "no_silver": "Your decisions about “{table}” still have to be applied. Do it in “Review”.",
-    "newer_not_clean": "You uploaded “{table}”, but it has no clean version yet. We use the previous file.",
+    "newer_not_clean": "You uploaded «{table}», but it has no clean version yet. Your numbers don't include it yet: apply in «Review».",
     "silver_outdated": "You changed decisions about “{table}”. Apply again in “Review”.",
     "needs_number": "In “{table}”, the column “{column}” is still text. Accept converting it to a number.",
     "needs_date": "In “{table}”, the column “{column}” is still text. Accept converting it to a date.",
@@ -589,7 +601,10 @@
     "relation_missing": "We didn't find how to connect “{table}” with your other tables, so it is left out.",
     "relation_pending": "Confirm how “{table}” connects. Meanwhile it is left out of the model.",
     "zeros_collide": "In “{table}” some codes only differ in the zeros at the start. We don't merge them, to avoid mixing products.",
-    "joined_by_name": "“{table}” connects by name, not by code. Two people with the same name would count as one."
+    "joined_by_name": "“{table}” connects by name, not by code. Two people with the same name would count as one.",
+    "month_not_joined": "«{table}» is not joined with the newest file because its columns changed. Your numbers use only the newest one.",
+    "column_gone": "«{table}» no longer has the column «{column}», which the previous file had.",
+    "column_new": "«{table}» has a new column: «{column}»."
   },
   "quality_names": {
     "not_null": "No empty cells",
@@ -772,7 +787,8 @@
     "brief_name": "Business name",
     "brief_download": "Download report",
     "brief_file": "Report-{company}-{day}.html",
-    "vs_month_pace": "per day vs {month} (data up to day {day})"
+    "vs_month_pace": "per day vs {month} (data up to day {day})",
+    "brief_profile": "The usual name and color are saved in «Your data»."
   },
   "groups": {
     "drop_totals": "Remove the total rows",
@@ -962,10 +978,63 @@
     "footer": "Each number comes from a single query, always the same, over your clean data. Your original file was not changed. Prepared with DataGuía.",
     "vs_pace": "per day vs {month} (up to day {day})",
     "sales_down_pace": "{month} is {percent} % below {before} in sales per day (data up to day {day}). At this pace, the month will close lower.",
-    "sales_up_pace": "{month} is {percent} % above {before} in sales per day (data up to day {day})."
+    "sales_up_pace": "{month} is {percent} % above {before} in sales per day (data up to day {day}).",
+    "month_table": "This month against the one before",
+    "metric": "Number",
+    "change": "Change",
+    "pace_note": "{month} has data up to day {day}: totals are compared by their daily pace.",
+    "print_hint": "To save it as a PDF or print it: Ctrl+P on a computer, or Share → Print on a phone."
   },
   "demo": {
     "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url})).",
     "short": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
+  },
+  "profile": {
+    "title": "Your brand on the report",
+    "help": "The name and color the client's report carries.",
+    "name": "Business name",
+    "color": "Color",
+    "save": "Save",
+    "saved": "Saved. The next report carries this name and color.",
+    "bad": "Write a name of up to 80 letters.",
+    "colors": {
+      "0b6e79": "Petrol blue",
+      "4263eb": "Blue",
+      "2f9e44": "Green",
+      "c2571a": "Orange",
+      "ae3ec9": "Purple",
+      "1b2733": "Charcoal"
+    }
+  },
+  "clients": {
+    "title": "Clients",
+    "help": "Every business you serve, at a glance. Only dates and states show here, never what is inside their files.",
+    "none": "No clients yet. Type a short name for a new one and start by uploading its first file.",
+    "new": "New client",
+    "new_help": "A short name, lowercase and without spaces, for example central-pharmacy.",
+    "new_bad": "That name won't work. Use lowercase letters, numbers and dashes, without spaces or accents.",
+    "create": "Create client",
+    "open": "Open",
+    "backup": "Backup",
+    "files": "{count} {count:file|files}, the last one on {date}",
+    "no_files": "No files yet",
+    "sales": "Net sales of {month}: {amount}",
+    "last_backup": "Last backup: {date}",
+    "never_backed_up": "Never backed up",
+    "current": "Open now",
+    "state": {
+      "empty": "No data",
+      "to_review": "Needs a review",
+      "questions": "Has questions",
+      "outdated": "Changes not applied yet",
+      "ready": "Up to date"
+    }
+  },
+  "empty": {
+    "review_title": "Nothing to review yet",
+    "review": "Once you upload a file, here you'll see what is worth fixing before getting your numbers.",
+    "review_go": "Upload my first file",
+    "numbers_title": "Your numbers show up here",
+    "numbers": "First upload your sales. After reviewing them, here you'll see sales, margin, stock and charts."
   }
 }

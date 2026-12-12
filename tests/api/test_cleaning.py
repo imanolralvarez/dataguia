@@ -118,12 +118,19 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
         client.post(f"{base}/silver"),
         client.post(f"{base}/explanation", json={"language": "es"}),
         client.delete(f"/companies/otra/rules/{rule['id']}"),
+        client.put(
+            "/companies/otra/model/months",
+            json={"newer_table": "a", "older_table": "b", "add": True},
+        ),
     ]
     assert [r.status_code for r in blocked] == [404] * len(blocked)
     assert client.get("/companies/otra/tables").json() == []
     assert client.get("/companies/otra/advice").json()["kinds"] == []
     model = client.get("/companies/otra/model").json()
     assert (model["relations"], model["build"], model["current"]) == ([], None, None)
+    assert (model["months"], model["overlaps"]) == ({}, [])
+    client.put("/companies/acme/profile", json={"name": "Acme", "color": "#0B6E79"})
+    assert client.get("/companies/otra/profile").json() is None
     assert client.post("/companies/otra/model/build", json={}).status_code == 409
     review = client.get("/companies/otra/review").json()
     assert (review["tables"], review["relations"], review["stock_table"]) == ([], [], None)
@@ -142,7 +149,8 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
     routes = {
         (method.upper(), path)
         for path, operations in client.get("/openapi.json").json()["paths"].items()
-        if path not in ("/health", "/ai")
+        # The operator's panel lists every client on purpose: tests/api/test_operator.py.
+        if path not in ("/health", "/ai", "/operator/companies")
         for method in operations
     }
     company = "/companies/{company_id}"
@@ -160,6 +168,9 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("GET", f"{company}/advice"),
         ("GET", f"{company}/model"),
         ("PUT", f"{company}/model/relations"),
+        ("PUT", f"{company}/model/months"),
+        ("GET", f"{company}/profile"),
+        ("PUT", f"{company}/profile"),
         ("POST", f"{company}/model/build"),
         ("PUT", f"{company}/decisions"),
         ("POST", f"{company}/agent/runs"),

@@ -414,8 +414,10 @@ def test_volume_warns_when_half_of_the_rows_disappear(container: Container) -> N
     rows = "".join(f"{d:02d}/03/2026,A{d},5\n" for d in range(1, 21))
     _clean(container, "ventas.csv", f"Fecha,SKU,Total\n{rows}".encode())
     container.gold.build("acme", "ana")
-    short = "Fecha,SKU,Total\n" + "".join(f"{d:02d}/04/2026,A{d},5\n" for d in range(1, 6))
-    _clean(container, "ventas_abril.csv", short.encode())
+    # A corrected March that replaces every day of the old one, with far fewer rows.
+    days = (1, 5, 10, 15, 20)
+    short = "Fecha,SKU,Total\n" + "".join(f"{d:02d}/03/2026,A{d},5\n" for d in days)
+    _clean(container, "ventas_marzo_corregido.csv", short.encode())
     status = container.gold.build("acme", "ana")
     assert not _tests(status)["volume:fact_sales.None"]
 

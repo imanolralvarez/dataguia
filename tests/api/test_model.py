@@ -63,6 +63,18 @@ def test_unknown_relation(client: TestClient) -> None:
     assert client.put("/companies/acme/model/relations", json=body).status_code == 404
 
 
+def test_months_that_overlap_are_asked(client: TestClient) -> None:
+    _clean(client, "ventas.csv", SALES)
+    _clean(client, "ventas_corregidas.csv", SALES)
+    (overlap,) = client.get("/companies/acme/model").json()["overlaps"]
+    assert overlap["add"] is None
+    body = {"newer_table": overlap["newer_table"], "older_table": overlap["older_table"]}
+    url = "/companies/acme/model/months"
+    assert client.put(url, json={**body, "add": True}).status_code == 204
+    assert client.get("/companies/acme/model").json()["overlaps"][0]["add"] is True
+    assert client.put(url, json={**body, "older_table": "otra", "add": True}).status_code == 404
+
+
 def test_every_column_of_the_model_has_a_meaning(client: TestClient) -> None:
     _clean(client, "ventas.csv", SALES)
     built = client.post("/companies/acme/model/build", json={}).json()

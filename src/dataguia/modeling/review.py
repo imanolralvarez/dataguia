@@ -6,7 +6,7 @@ import threading
 from collections import defaultdict
 
 from dataguia.modeling.cleaning import CleaningService
-from dataguia.modeling.gold import GoldService
+from dataguia.modeling.gold import MONTHLY_KINDS, GoldService
 from dataguia.modeling.gold_models import GoldBuildInfo, RelationStatus
 from dataguia.modeling.review_models import (
     ApplyResult,
@@ -57,6 +57,7 @@ class ReviewService:
         used = {info.id for info in questions.tables}
         kinds = {self._kind(company_id, info) for info in questions.tables}
         is_current = model.current is not None and not model.outdated
+        not_joined = {p.table for p in model.problems if p.code == "month_not_joined"}
         return Review(
             tables=[self._cleaning.diagnose(company_id, info.id) for info in tables],
             relations=questions.relations,
@@ -65,7 +66,10 @@ class ReviewService:
             unused_tables=[
                 info.name
                 for info in tables
-                if info.id not in used and self._kind(company_id, info) in kinds
+                if info.id not in used
+                and (kind := self._kind(company_id, info)) in kinds
+                # Months of sales or expenses join, unless their columns changed.
+                and (kind not in MONTHLY_KINDS or info.name in not_joined)
             ],
             token=self._token(company_id, tables, questions.relations),
             applied=is_current and bool(tables) and not self._stale(company_id, tables),
@@ -134,19 +138,29 @@ class ReviewService:
         return self._cleaning.report(company_id, info).kind.kind
 
     def _tables(self, company_id: str) -> list[TableInfo]:
-        """The newest table of each kind, plus everything in the last file."""
+        """The newest table of each kind, every month of sales and expenses (they all join
+        the model), plus everything in the last file."""
         tables = self._uploads.list_tables(company_id)
         if not tables:
             return []
         wanted = {info.id for info in self._gold.questions(company_id).tables}
+        for kind, same in self._gold.tables_by_kind(company_id).items():
+            if kind in MONTHLY_KINDS:
+                wanted |= {info.id for info in same}
         last_file = tables[-1].file_id
         return [info for info in tables if info.id in wanted or info.file_id == last_file]
 
     def _stale(self, company_id: str, tables: list[TableInfo]) -> list[TableInfo]:
-        """Tables whose clean version is missing or doesn't match the decisions."""
+        """Tables whose clean version is missing or doesn't match the decisions.
+
+        Older months already applied count too: if a decision about one of them changed,
+        the model that joins them would be stuck until it is cleaned again.
+        """
         built = self._cleaning.built_signatures(company_id)
+        wanted = {info.id for info in tables}
         return [
             info
-            for info in tables
-            if built.get(info.id) != self._cleaning.signature(company_id, info)
+            for info in self._uploads.list_tables(company_id)
+            if (info.id in wanted or info.id in built)
+            and built.get(info.id) != self._cleaning.signature(company_id, info)
         ]

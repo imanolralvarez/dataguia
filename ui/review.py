@@ -22,7 +22,7 @@ from dataguia.modeling.gold_models import RelationStatus
 from dataguia.modeling.review_models import Review
 from groups import Group, group_cards
 from relations import draw_relation
-from steps import draw_header, go_to, link_to
+from steps import draw_empty, draw_header, go_to, link_to
 from texts import error_text, finding_text, plain, t, table_name
 
 _LATER = "review_later"
@@ -322,7 +322,6 @@ def draw_review(client: ApiClient, company: str) -> None:
     draw_header("review")
     review = client.review(company)
     if not review.tables:
-        st.info(t("upload.empty"))
-        link_to("upload", t("steps.upload"))
+        draw_empty(":material/upload_file:", "review", "upload", "empty.review_go")
         return
     ReviewScreen(client, company, review).draw()

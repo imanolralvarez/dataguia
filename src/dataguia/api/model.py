@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
-from dataguia.modeling.gold_models import ModelStatus, RelationRequest
+from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationRequest
 
 router = APIRouter(prefix="/companies/{company_id}/model", tags=["model"])
 
@@ -29,6 +29,12 @@ def decide_relation(
 ) -> None:
     """Confirm or reject a connection between two tables."""
     container.gold.decide_relation(company_id, LOCAL_USER, request)
+
+
+@router.put("/months", status_code=204)
+def decide_months(company_id: CompanyDep, request: MonthRequest, container: ContainerDep) -> None:
+    """Say whether a newer load replaces the days it shares with an older one, or adds."""
+    container.gold.decide_months(company_id, LOCAL_USER, request)
 
 
 @router.post("/build")

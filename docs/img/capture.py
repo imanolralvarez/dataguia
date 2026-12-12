@@ -57,6 +57,8 @@ SHOTS = {
     "audit": ("audit", "es", 1000),
     "tables": ("tables", "es", 1800),
     "data": ("data", "es", 1100),
+    # Needs two or more companies.
+    "clients": ("clients", "es", 1100),
 }
 
 

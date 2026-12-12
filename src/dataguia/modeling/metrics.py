@@ -24,11 +24,14 @@ class Metric:
         """Whether the model has every column it needs."""
         return all(column in existing for column in self.columns)
 
-    def sql(self, formula: str | None = None) -> str:
-        """Query that calculates it."""
+    def sql(self, formula: str | None = None, month: str | None = None) -> str:
+        """Query that calculates it, for every row or for one month ('2026-02')."""
         query = exp.select(formula or self.formula, dialect=DIALECT).from_(
             gold(self.table).as_("f")
         )
+        if month is not None:
+            label = exp.func("strftime", exp.column("date", table="f"), exp.Literal.string("%Y-%m"))
+            query = query.where(label.eq(exp.Literal.string(month)))
         if self.join_product:
             query = query.join(
                 gold("dim_product").as_("p"), on="f.product_key = p.product_key", dialect=DIALECT
@@ -37,6 +40,9 @@ class Metric:
             query = query.where(self.where, dialect=DIALECT)
         return query.sql(DIALECT)
 
+
+MONTHLY = ("net_sales", "invoices", "units", "average_ticket")
+"""Metrics the report compares month against month."""
 
 METRICS: tuple[Metric, ...] = (
     Metric("net_sales", "fact_sales", "ROUND(SUM(total), 2)", ("fact_sales.total",)),

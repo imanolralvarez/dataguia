@@ -66,12 +66,15 @@ def test_connections_are_asked_before_cleaning(container: Container) -> None:
     assert container.review.review("acme").relations[0].accepted is True
 
 
-def test_only_the_newest_table_of_each_kind_is_reviewed(container: Container) -> None:
+def test_every_month_of_sales_but_only_the_newest_stock_is_reviewed(
+    container: Container,
+) -> None:
     _load(container, "enero.csv", SALES)
     _load(container, "notas.csv", NOTES)
+    _load(container, "inventario_viejo.csv", STOCK)
     _load(container, "inventario.csv", STOCK)
     _load(container, "febrero.csv", SALES)
-    assert _names(container.review.review("acme")) == {"inventario", "febrero"}
+    assert _names(container.review.review("acme")) == {"inventario", "enero", "febrero"}
 
 
 def test_tables_of_the_last_file_are_reviewed_even_without_a_kind(container: Container) -> None:
@@ -153,7 +156,8 @@ def test_realistic_file_asks_one_connection(container: Container, fixtures_dir: 
     ]
 
 
-def test_extra_tables_of_the_same_kind_are_named(container: Container, tmp_path: Path) -> None:
+def test_two_months_of_sales_both_enter(container: Container, tmp_path: Path) -> None:
+    """A sheet per month: they join in the model, so none is left out."""
     import openpyxl
 
     book = openpyxl.Workbook()
@@ -165,4 +169,4 @@ def test_extra_tables_of_the_same_kind_are_named(container: Container, tmp_path:
     path = tmp_path / "ventas.xlsx"
     book.save(path)
     container.uploads.load("acme", "ana", "ventas.xlsx", path.read_bytes())
-    assert container.review.review("acme").unused_tables == ["ventas_enero"]
+    assert container.review.review("acme").unused_tables == []

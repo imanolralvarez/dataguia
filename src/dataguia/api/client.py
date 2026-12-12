@@ -17,6 +17,7 @@ from dataguia.api.ai import AIStatus, ExplainRequest
 from dataguia.api.review import UndoStatus
 from dataguia.api.schemas import HealthResponse, TablePreview
 from dataguia.audit.log import AuditRecord
+from dataguia.bi.clients import ClientSummary
 from dataguia.modeling.decisions import (
     DecisionRequest,
     Diagnosis,
@@ -25,10 +26,11 @@ from dataguia.modeling.decisions import (
     SilverSummary,
     TableDecision,
 )
-from dataguia.modeling.gold_models import ModelStatus, RelationRequest
+from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationRequest
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 from dataguia.settings import Locale
 from dataguia.storage.backup import DeleteResult, RestoreResult
+from dataguia.storage.profile import Profile
 from dataguia.storage.uploads import TableInfo, UploadResult
 from dataguia.storage.warehouse import PublishResult, WarehouseStatus
 
@@ -173,6 +175,10 @@ class ApiClient:
         body = request.model_dump(mode="json")
         self._send("PUT", company, "model", "relations", json=body)
 
+    def decide_months(self, company: str, request: MonthRequest) -> None:
+        """Say whether a newer load replaces the days it shares with an older one."""
+        self._send("PUT", company, "model", "months", json=request.model_dump(mode="json"))
+
     def build_model(self, company: str, stock_date: dt.date | None) -> ModelStatus:
         """Build the gold layer."""
         body = {"stock_date": stock_date.isoformat() if stock_date else None}
@@ -200,6 +206,21 @@ class ApiClient:
     def undo_apply(self, company: str) -> None:
         """Go back to how things were before the last apply."""
         self._send("DELETE", company, "apply")
+
+    # ------------------------------------------------------------ operator
+
+    def clients(self) -> list[ClientSummary] | None:
+        """Every client at a glance, or ``None`` where there is no panel (the demo)."""
+        try:
+            response = self._http.get("/operator/companies")
+            if response.status_code == 404:
+                return None
+            response.raise_for_status()
+            return TypeAdapter(list[ClientSummary]).validate_json(response.content)
+        except httpx.HTTPError as exc:
+            raise ApiError("unreachable") from exc
+        except ValidationError as exc:
+            raise ApiError("unexpected") from exc
 
     # ------------------------------------------------------------ AI
 
@@ -254,6 +275,14 @@ class ApiClient:
     def delete_rule(self, company: str, rule: str) -> None:
         """Forget a remembered decision."""
         self._send("DELETE", company, "rules", rule)
+
+    def profile(self, company: str) -> Profile | None:
+        """The name and color of the report, if they were saved."""
+        return self._get(Profile | None, "GET", company, "profile")  # type: ignore[arg-type]
+
+    def save_profile(self, company: str, profile: Profile) -> None:
+        """Save the name and color of the report."""
+        self._send("PUT", company, "profile", json=profile.model_dump())
 
     def list_audit(self, company: str) -> list[AuditRecord]:
         """Return the audit log."""

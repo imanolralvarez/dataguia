@@ -56,3 +56,41 @@ def month_change(months: ChartData | None, today: dt.date | None = None) -> Mont
             ratio=pace / pace_before - 1, month=label, before=before_label, until_day=day.day
         )
     return MonthChange(ratio=(last - before) / before, month=label, before=before_label)
+
+
+AVERAGES = frozenset({"average_ticket"})
+"""Metrics that don't grow with the days: an unfinished month compares them as they are."""
+
+
+class MonthRow(BaseModel):
+    """One metric in the last month and the one before, and how much it changed."""
+
+    metric: str
+    before: float | None
+    last: float | None
+    change: float | None
+
+
+def month_rows(
+    by_month: dict[str, dict[str, float | None]],
+    months: ChartData | None,
+    today: dt.date | None = None,
+) -> list[MonthRow]:
+    """Every metric of the last month against the one before, with the same fairness as
+    ``month_change``: totals of an unfinished month are compared by their daily pace."""
+    if len(by_month) < 2:
+        return []
+    before_label, last_label = sorted(by_month)[-2:]
+    pace = month_change(months, today)
+    until_day = pace.until_day if pace and pace.month == last_label else None
+    rows: list[MonthRow] = []
+    for metric, last in by_month[last_label].items():
+        before = by_month[before_label].get(metric)
+        change = None
+        if before and last is not None:
+            if until_day and metric not in AVERAGES:
+                change = (last / until_day) / (before / _days_in(before_label)) - 1
+            else:
+                change = (last - before) / before
+        rows.append(MonthRow(metric=metric, before=before, last=last, change=change))
+    return rows

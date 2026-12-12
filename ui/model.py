@@ -3,18 +3,25 @@
 import streamlit as st
 
 from charts import draw_charts, money
+from data import report_profile
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.bi.brief import brief_file_day, build_brief
 from dataguia.bi.compare import month_change as compare_months
 from dataguia.bi.report import build_report, made_today
 from dataguia.modeling.decisions import SilverSummary
-from dataguia.modeling.gold_models import GoldBuildInfo, ModelStatus, QualityResult
+from dataguia.modeling.gold_models import (
+    GoldBuildInfo,
+    ModelStatus,
+    MonthOverlap,
+    MonthRequest,
+    QualityResult,
+)
 from dataguia.modeling.review_models import ApplyResult
 from dataguia.regional import local_day, local_time
 from dataguia.settings import get_settings
 from relations import draw_relation
 from review import APPLIED
-from steps import draw_header, link_to
+from steps import draw_empty, draw_header, link_to
 from texts import error_text, month_name, plain, t, table_name
 
 METRICS_PER_ROW = 4
@@ -214,9 +221,62 @@ def _draw_undo(client: ApiClient, company: str) -> None:
         st.rerun()
 
 
+def _draw_months(status: ModelStatus) -> None:
+    """Which files of the same kind were joined, month after month."""
+    for kind, tables in status.months.items():
+        st.caption(
+            t(
+                "model.months_joined",
+                count=len(tables),
+                kind=t(f"model.kind_{kind}"),
+                tables=", ".join(f"«{table_name(name)}»" for name in tables),
+            )
+        )
+
+
+def _draw_overlap(client: ApiClient, company: str, overlap: MonthOverlap, key: str) -> None:
+    """Ask whether a newer file replaces the days it shares with an older one, or adds."""
+    st.write(
+        t(
+            "model.overlap",
+            newer=table_name(overlap.newer_table),
+            older=table_name(overlap.older_table),
+            first=overlap.first.strftime("%d/%m/%Y"),
+            last=overlap.last.strftime("%d/%m/%Y"),
+        )
+    )
+    st.caption(t("model.overlap_help"))
+    if overlap.add is None:
+        st.caption(t("model.overlap_replaced"))
+    else:
+        st.write(t("model.overlap_decided_add" if overlap.add else "model.overlap_decided_replace"))
+    buttons = st.container(horizontal=True)
+    answer: bool | None = None
+    if buttons.button(t("model.overlap_replace"), key=f"{key}_replace", type="primary"):
+        answer = False
+    if buttons.button(t("model.overlap_add"), key=f"{key}_add"):
+        answer = True
+    if answer is None:
+        return
+    request = MonthRequest(
+        newer_table=overlap.newer_table, older_table=overlap.older_table, add=answer
+    )
+    try:
+        client.decide_months(company, request)
+    except ApiError as error:
+        st.error(error_text(error))
+    else:
+        st.rerun()
+
+
 def _draw_missing(client: ApiClient, company: str, status: ModelStatus) -> None:
-    """Problems, and connections that only appeared after cleaning."""
+    """Problems, and questions that only appeared after cleaning."""
     _draw_problems(status)
+    _draw_months(status)
+    # Answered ones stay, so the answer can be changed.
+    for index, overlap in enumerate(status.overlaps):
+        with st.container(border=True):
+            _draw_overlap(client, company, overlap, key=f"month_{index}")
     for index, item in enumerate(status.relations):
         if item.accepted is None:
             with st.container(border=True):
@@ -243,15 +303,17 @@ def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) 
                 type="primary",
             )
             with st.popover(t("numbers.brief"), icon=":material/description:"):
-                _draw_brief(company, build)
+                _draw_brief(client, company, build)
         _draw_undo(client, company)
 
 
-def _draw_brief(company: str, build: GoldBuildInfo) -> None:
-    """The one-page report for the client, with the name of their business."""
+def _draw_brief(client: ApiClient, company: str, build: GoldBuildInfo) -> None:
+    """The one-page report for the client, with the name and color of their business."""
     st.caption(t("numbers.brief_help"))
-    default = company.replace("-", " ").replace("_", " ").strip().title()
+    profile = report_profile(client, company)
+    default = profile.name
     business = st.text_input(t("numbers.brief_name"), value=default, key=f"brief_{company}")
+    st.caption(t("numbers.brief_profile"))
     settings = get_settings()
     day = brief_file_day(settings.validation.timezone).isoformat()
     st.download_button(
@@ -262,6 +324,7 @@ def _draw_brief(company: str, build: GoldBuildInfo) -> None:
             t=t,
             currency=settings.currency_symbol,
             timezone=settings.validation.timezone,
+            color=profile.color,
         ).encode("utf-8"),
         file_name=t("numbers.brief_file", company=company, day=day),
         mime="text/html",
@@ -276,6 +339,9 @@ def draw_numbers(client: ApiClient, company: str) -> None:
     draw_header("numbers")
     status = client.model_status(company)
     current = status.current
+    if not current and not status.build and not client.list_tables(company):
+        draw_empty(":material/monitoring:", "numbers", "upload", "empty.review_go")
+        return
     if current:
         _draw_context(current)
         _draw_metrics(current)

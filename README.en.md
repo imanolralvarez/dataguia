@@ -39,7 +39,9 @@ A grocery store, a hardware store or a pharmacy keeps its sales and stock in Exc
 
 Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on the first row, and each table's kind is detected: sales, stock, customers… No file at hand? One button loads a sample grocery store.
 
-![First screen: the three steps and the button to try it with sample data](docs/img/welcome-en.png)
+**Month after month:** February's file joins January's. If it brings days that were already there, you are asked whether it replaces them or they add up, and a changed column is pointed out.
+
+![First screen: what the app does in one sentence, the three steps and the button to try it with sample data](docs/img/welcome-en.png)
 
 ### 2. Review what we found: nothing changes without your OK
 
@@ -49,7 +51,7 @@ Safe fixes are accepted with one button. Doubtful ones are asked one at a time, 
 
 ### 3. See your numbers
 
-Net sales (and how it went against the month before), returns, average ticket, margin and stock, with charts of sales by month, products, sellers and stock. Plus what matters most to a small business: **which products run out first** at the pace they sell, and **how much money sits still** in stock that didn't move in 30 days. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Everything downloads as an Excel report, with its charts ([sample](ejemplos/reporte_de_ejemplo.xlsx)), and as a **one-page report for the owner**, with "What to do": what to restock, where money sits still and how it went against the month before ([sample](ejemplos/informe_de_ejemplo.html)).
+Net sales (and how it went against the month before), returns, average ticket, margin and stock, with charts of sales by month, products, sellers and stock. Plus what matters most to a small business: **which products run out first** at the pace they sell, and **how much money sits still** in stock that didn't move in 30 days. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Everything downloads as an Excel report, with its charts ([sample](ejemplos/reporte_de_ejemplo.xlsx)), and as a **one-page report for the owner**, with "What to do": what to restock, where money sits still a table of this month against the one before, and the client's name and color; save it as PDF with Ctrl+P ([sample](ejemplos/informe_de_ejemplo.html)).
 
 ## Your data is yours
 
@@ -160,7 +162,7 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · Postgres · SQLAlchemy · sql
 | --- | --- | --- |
 | 1 | Upload and diagnosis, in Spanish and English | ✅ |
 | 2 | Advisor, bronze/silver/gold layers, star model, quality tests, local and external AI, agent | ✅ (the external API still needs a test with a real key) |
-| 3 | Format changes between uploads and joining several months | Next |
+| 3 | Format changes between uploads and joining several months | ✅ Months join and changes are pointed out (standardization templates pending) |
 | 4 | Questions in plain language: text to SQL, read-only and validated | Planned |
 | 5 | Saved dashboards, goals, alerts, forecasts, ABC and RFM | Planned (charts, "running out" and "money sitting still" already arrived) |
 | 6 | Password accounts and several users | Planned (Postgres for metadata and sending the model to your database already arrived) |
@@ -181,7 +183,9 @@ docs/           plan, technical decisions and testing guide
 
 ## Want to offer it as a service?
 
-DataGuía is also built for people who provide data services to small businesses: one company per client, a monthly report with their name, backup and deletion at the end. The guide (in Spanish) is in [docs/VENDER.md](docs/VENDER.md).
+DataGuía is also built for people who provide data services to small businesses: one company per client, a monthly report with their name, a "Clients" screen with each one's state, backup and deletion at the end.
+
+![Clients: each business's state, last month's sales and last backup (screen in Spanish)](docs/img/clients.png) The guide (in Spanish) is in [docs/VENDER.md](docs/VENDER.md).
 
 ## Contributing
 

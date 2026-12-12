@@ -28,12 +28,14 @@ from dataguia.modeling.gold_models import (
     MetricValue,
     ModelNotReadyError,
     ModelStatus,
+    MonthOverlap,
+    MonthRequest,
     Problem,
     RelationRequest,
     RelationStatus,
     Source,
 )
-from dataguia.modeling.metrics import METRICS
+from dataguia.modeling.metrics import METRICS, MONTHLY
 from dataguia.modeling.star import (
     CUSTOMER_CODES,
     CUSTOMER_NAMES,
@@ -41,15 +43,19 @@ from dataguia.modeling.star import (
     DIALECT,
     PRODUCT_CODES,
     PRODUCT_NAMES,
+    Earlier,
     Entity,
     SourceTable,
     StarSql,
 )
 from dataguia.profiling.table_kind import TableKind
 from dataguia.quality_tests.checks import GoldTests, QualityTest, check_volume, run_tests
+from dataguia.schema_drift.drift import compare
+from dataguia.schema_drift.months import Span, compatible, overlaps
 from dataguia.sql_guard import GuardError, SqlGuard, run_guarded
 from dataguia.storage.metadata import (
     GoldBuild,
+    MonthDecision,
     NotFoundError,
     RelationDecision,
     SilverBuild,
@@ -69,6 +75,8 @@ _KINDS = (
     TableKind.EXPENSES,
 )
 _FACT_KINDS = (TableKind.SALES, TableKind.INVENTORY, TableKind.EXPENSES)
+MONTHLY_KINDS = (TableKind.SALES, TableKind.EXPENSES)
+"""Facts that come month after month and add up. Stock is a photo of one day: the newest."""
 End = tuple[str, str]
 
 logger = logging.getLogger(__name__)
@@ -85,6 +93,8 @@ class _Plan:
     customer: Entity | None = None
     stock: SourceTable | None = None
     signature: str = ""
+    months: dict[str, list[str]] = field(default_factory=dict)
+    overlaps: list[MonthOverlap] = field(default_factory=list)
 
     def problem(self, code: str, table: str = "", column: str = "", *, blocking: bool) -> None:
         """Add a problem."""
@@ -177,6 +187,8 @@ class GoldService:
             build=GoldBuildInfo.model_validate(last.result) if last else None,
             current=GoldBuildInfo.model_validate(good.result) if good else None,
             outdated=last is not None and last.signature != plan.signature,
+            months=plan.months,
+            overlaps=plan.overlaps,
         )
 
     def decide_relation(self, company_id: str, user: str, request: RelationRequest) -> None:
@@ -205,6 +217,32 @@ class GoldService:
                 session, company_id, user, "relation_decided", None, **request.model_dump()
             )
 
+    def decide_months(self, company_id: str, user: str, request: MonthRequest) -> None:
+        """Say whether a newer load replaces the days it shares with an older one."""
+        pair = (request.newer_table, request.older_table)
+        known = {(o.newer_table, o.older_table) for o in self._plan(company_id).overlaps}
+        if pair not in known:
+            raise NotFoundError(request.newer_table)
+        with self._sessions.begin() as session:
+            session.execute(
+                delete(MonthDecision).where(
+                    MonthDecision.company_id == company_id,
+                    MonthDecision.newer_table == request.newer_table,
+                    MonthDecision.older_table == request.older_table,
+                )
+            )
+            session.add(
+                MonthDecision(company_id=company_id, decided_by=user, **request.model_dump())
+            )
+            self._audit.record(
+                session, company_id, user, "months_decided", None, **request.model_dump()
+            )
+
+    def _month_decisions(self, company_id: str) -> dict[tuple[str, str], bool]:
+        with self._sessions() as session:
+            query = select(MonthDecision).where(MonthDecision.company_id == company_id)
+            return {(d.newer_table, d.older_table): d.add for d in session.scalars(query)}
+
     # ------------------------------------------------------------ questions
 
     def questions(self, company_id: str) -> ModelQuestions:
@@ -214,7 +252,7 @@ class GoldService:
         """
         sources = {
             kind: self._bronze_source(company_id, tables[-1])
-            for kind, tables in self._tables_by_kind(company_id).items()
+            for kind, tables in self.tables_by_kind(company_id).items()
         }
         key = (company_id, tuple(sorted(source.info.id for source in sources.values())))
         last = self._last_proposals
@@ -237,7 +275,7 @@ class GoldService:
         return ModelQuestions(
             tables=[source.info for source in sources.values()],
             relations=[
-                RelationStatus(relation=relation, accepted=decided.get(_ends(relation)))
+                RelationStatus(relation=relation, accepted=decided(relation))
                 for relation in found
                 if not _ends(relation) <= unused
             ],
@@ -255,17 +293,42 @@ class GoldService:
                 concepts.setdefault(profile.concept.name, profile.name)
         return concepts
 
-    def _relation_decisions(self, company_id: str) -> dict[frozenset[End], bool]:
-        with self._sessions() as session:
-            query = select(RelationDecision).where(RelationDecision.company_id == company_id)
-            return {
-                frozenset({(d.left_table, d.left_column), (d.right_table, d.right_column)}): (
-                    d.accepted
-                )
-                for d in session.scalars(query)
-            }
+    def _relation_decisions(self, company_id: str) -> Callable[[Relation], bool | None]:
+        """What the user said about a connection.
 
-    def _tables_by_kind(self, company_id: str) -> dict[TableKind, list[TableInfo]]:
+        An answer given for an older load of the same kind (last month's sales) holds for
+        the newer one, through the same columns: the user isn't asked again every month.
+        """
+        newest = {
+            info.name: tables[-1].name
+            for tables in self.tables_by_kind(company_id).values()
+            for info in tables
+        }
+
+        def same(ends: frozenset[End]) -> frozenset[End]:
+            return frozenset((newest.get(table, table), column) for table, column in ends)
+
+        with self._sessions() as session:
+            query = (
+                select(RelationDecision)
+                .where(RelationDecision.company_id == company_id)
+                .order_by(RelationDecision.decided_at)
+            )
+            exact: dict[frozenset[End], bool] = {}
+            similar: dict[frozenset[End], bool] = {}
+            for d in session.scalars(query):
+                ends = frozenset({(d.left_table, d.left_column), (d.right_table, d.right_column)})
+                exact[ends] = d.accepted
+                similar[same(ends)] = d.accepted
+
+        def decided(relation: Relation) -> bool | None:
+            ends = _ends(relation)
+            return exact[ends] if ends in exact else similar.get(same(ends))
+
+        return decided
+
+    def tables_by_kind(self, company_id: str) -> dict[TableKind, list[TableInfo]]:
+        """Every table of each known kind, oldest first."""
         by_kind: dict[TableKind, list[TableInfo]] = {}
         for info in self._uploads.list_tables(company_id):
             kind = self._cleaning.report(company_id, info).kind.kind
@@ -280,8 +343,8 @@ class GoldService:
         builds = self._silver_builds(company_id)
         chosen = self._choose_tables(company_id, plan, builds)
         with self._workspace(company_id).connect() as con:
-            for kind, info in chosen.items():
-                source = self._source(company_id, con, info)
+            for kind, tables in chosen.items():
+                source = self._join_months(company_id, con, plan, kind, tables)
                 if self._check_source(plan, kind, source):
                     plan.sources[kind] = source
             self._find_relations(company_id, con, plan, builds)
@@ -289,8 +352,9 @@ class GoldService:
         if not any(kind in plan.sources for kind in _FACT_KINDS) and not plan.is_blocked:
             plan.problem("no_facts", blocking=True)
         decisions = [f"{sorted(_ends(i.relation))}{i.accepted}" for i in plan.relations]
-        used = [builds[s.info.id].build_id for s in plan.sources.values()]
-        text = "|".join([*sorted(used), *sorted(decisions)])
+        used = [builds[t.id].build_id for s in plan.sources.values() for t in s.tables]
+        months = [f"{o.newer_table}>{o.older_table}:{o.add}" for o in plan.overlaps]
+        text = "|".join([*sorted(used), *sorted(decisions), *sorted(months)])
         plan.signature = hashlib.sha256(text.encode()).hexdigest()
         return plan
 
@@ -301,10 +365,11 @@ class GoldService:
 
     def _choose_tables(
         self, company_id: str, plan: _Plan, builds: dict[str, SilverBuild]
-    ) -> dict[TableKind, TableInfo]:
-        """Use the most recent clean table of each kind."""
-        chosen: dict[TableKind, TableInfo] = {}
-        for kind, tables in self._tables_by_kind(company_id).items():
+    ) -> dict[TableKind, list[TableInfo]]:
+        """The clean tables of each kind, oldest first: every month of the facts that add
+        up, and only the most recent of the rest."""
+        chosen: dict[TableKind, list[TableInfo]] = {}
+        for kind, tables in self.tables_by_kind(company_id).items():
             clean = [table for table in tables if table.id in builds]
             newest = tables[-1]
             if not clean:
@@ -312,11 +377,78 @@ class GoldService:
                 continue
             if clean[-1].id != newest.id:
                 plan.problem("newer_not_clean", newest.name, blocking=False)
-            table = clean[-1]
-            if builds[table.id].signature != self._cleaning.signature(company_id, table):
-                plan.problem("silver_outdated", table.name, blocking=True)
-            chosen[kind] = table
+            used = clean if kind in MONTHLY_KINDS else clean[-1:]
+            for table in used:
+                if builds[table.id].signature != self._cleaning.signature(company_id, table):
+                    plan.problem("silver_outdated", table.name, blocking=True)
+            chosen[kind] = used
         return chosen
+
+    def _join_months(
+        self,
+        company_id: str,
+        con: duckdb.DuckDBPyConnection,
+        plan: _Plan,
+        kind: TableKind,
+        tables: list[TableInfo],
+    ) -> SourceTable:
+        """The newest load, with the older ones that mean the same stacked under it.
+
+        Where a newer load brings days an older one already had, it replaces them until
+        the user says both count (two branches, for example).
+        """
+        newest = self._source(company_id, con, tables[-1])
+        if len(tables) < 2:
+            return newest
+        drift = compare(tables[-2].columns, newest.info.columns)
+        for name in drift.gone:
+            plan.problem("column_gone", newest.info.name, name, blocking=False)
+        for name in drift.new:
+            plan.problem("column_new", newest.info.name, name, blocking=False)
+        parts: list[SourceTable] = []
+        for info in tables[:-1]:
+            older = self._source(company_id, con, info)
+            if compatible(newest.concepts, newest.types, older.concepts, older.types):
+                parts.append(older)
+            else:
+                plan.problem("month_not_joined", info.name, blocking=False)
+        if not parts:
+            return newest
+        replaced: dict[str, list[tuple[dt.date, dt.date]]] = {}
+        decisions = self._month_decisions(company_id)
+        for overlap in overlaps(self._spans(con, newest, [*parts, newest])):
+            add = decisions.get((overlap.newer, overlap.older))
+            plan.overlaps.append(
+                MonthOverlap(
+                    newer_table=overlap.newer,
+                    older_table=overlap.older,
+                    first=overlap.first,
+                    last=overlap.last,
+                    add=add,
+                )
+            )
+            if not add:
+                replaced.setdefault(overlap.older, []).append((overlap.first, overlap.last))
+        plan.months[kind.value] = [table.info.name for table in [*parts, newest]]
+        earlier = tuple(Earlier(p.info, tuple(replaced.get(p.info.name, []))) for p in parts)
+        return SourceTable(newest.info, newest.concepts, newest.types, earlier)
+
+    def _spans(
+        self, con: duckdb.DuckDBPyConnection, newest: SourceTable, tables: list[SourceTable]
+    ) -> list[Span]:
+        """First and last day of each load, when the date is a date in all of them."""
+        date = newest.column("date", "order_date")
+        if date is None or any(table.types.get(date) != "DATE" for table in tables):
+            return []
+        spans: list[Span] = []
+        for table in tables:
+            query = exp.select(
+                f"MIN({star.quote(date)})", f"MAX({star.quote(date)})", dialect=DIALECT
+            ).from_(exp.table_(table.info.name, db=SILVER, quoted=True))
+            first, last = self._rows(con, query.sql(DIALECT))[0]
+            if isinstance(first, dt.date) and isinstance(last, dt.date):
+                spans.append(Span(table.info.name, first, last))
+        return spans
 
     def _source(
         self, company_id: str, con: duckdb.DuckDBPyConnection, info: TableInfo
@@ -376,7 +508,10 @@ class GoldService:
         # The clean tables only change with a new build, so the same builds always give
         # the same relations. The company is part of the key, and only a local value is
         # returned: another request can replace the memory at any moment.
-        key = (company_id, tuple(sorted(builds[s.info.id].build_id for s in plan.sources.values())))
+        key = (
+            company_id,
+            tuple(sorted(builds[t.id].build_id for s in plan.sources.values() for t in s.tables)),
+        )
         last = self._last_relations
         if last is not None and last[0] == key:
             found = last[1]
@@ -387,8 +522,7 @@ class GoldService:
             self._last_relations = (key, found)
         decided = self._relation_decisions(company_id)
         plan.relations = [
-            RelationStatus(relation=relation, accepted=decided.get(_ends(relation)))
-            for relation in found
+            RelationStatus(relation=relation, accepted=decided(relation)) for relation in found
         ]
 
     def _measure_relations(
@@ -615,7 +749,7 @@ class GoldService:
     ) -> GoldBuildInfo:
         self._drop_tables(con, NEXT)
         statements = self._statements(plan, day, NEXT)
-        sources = {source.info.name for source in plan.sources.values()}
+        sources = {t.name for source in plan.sources.values() for t in source.tables}
         for table, sql in statements.items():
             if table == "dim_date":
                 self._register_calendar(con, self._date_columns(statements, plan))
@@ -632,11 +766,13 @@ class GoldService:
         dictionary = self._dictionary(con, plan)
         metrics: list[MetricValue] = []
         charts: list[ChartData] = []
+        by_month: dict[str, dict[str, float | None]] = {}
         if published:
             self._publish(con, list(statements))
             existing = {f"{e.table}.{e.column}" for e in dictionary}
             metrics = self._metrics(con, existing, plan)
             charts = self._charts(con, existing)
+            by_month = self._by_month(con, existing, charts)
         return GoldBuildInfo(
             built_at=dt.datetime.now(dt.UTC),
             published=published,
@@ -646,7 +782,25 @@ class GoldService:
             metrics=metrics,
             dictionary=dictionary,
             charts=charts,
+            by_month=by_month,
         )
+
+    def _by_month(
+        self, con: duckdb.DuckDBPyConnection, existing: set[str], charts: list[ChartData]
+    ) -> dict[str, dict[str, float | None]]:
+        """The same metrics for each of the last two months of the sales chart (or the only one)."""
+        months = next((chart for chart in charts if chart.id == "sales_by_month"), None)
+        if months is None or not months.labels or "fact_sales.date" not in existing:
+            return {}
+        wanted = [m for m in METRICS if m.id in MONTHLY and m.is_available(existing)]
+        result: dict[str, dict[str, float | None]] = {}
+        for label in months.labels[-2:]:
+            values: dict[str, float | None] = {}
+            for metric in wanted:
+                value = self._rows(con, metric.sql(month=label))[0][0]
+                values[metric.id] = None if value is None else float(str(value))
+            result[label] = values
+        return result
 
     def _register_calendar(self, con: duckdb.DuckDBPyConnection, dates: dict[str, str]) -> None:
         limits: list[dt.date] = []
@@ -833,7 +987,7 @@ class GoldService:
 
     def _file_names(self, plan: _Plan) -> dict[str, str]:
         with self._sessions() as session:
-            ids = {source.info.file_id for source in plan.sources.values()}
+            ids = {t.file_id for source in plan.sources.values() for t in source.tables}
             query = select(SourceFile).where(SourceFile.id.in_(ids))
             return {file.id: file.original_name for file in session.scalars(query)}
 
@@ -881,15 +1035,20 @@ class GoldService:
             name = source.column(*wanted)
             if name is None:
                 continue
-            original = next((c.original for c in source.info.columns if c.technical == name), None)
-            sources.append(
-                Source(
-                    file=files.get(source.info.file_id, ""),
-                    table=source.info.name,
-                    column=name,
-                    original=original,
+            for info in source.tables:
+                found = next((c for c in info.columns if c.technical == name), None)
+                if found is None:
+                    # An older month that didn't have this column.
+                    continue
+                original = found.original
+                sources.append(
+                    Source(
+                        file=files.get(info.file_id, ""),
+                        table=info.name,
+                        column=name,
+                        original=original,
+                    )
                 )
-            )
         return sources
 
     # ------------------------------------------------------------ records

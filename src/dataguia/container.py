@@ -20,6 +20,7 @@ from dataguia.sql_guard import SqlGuard
 from dataguia.storage.backup import BackupService
 from dataguia.storage.demo import SWEEPER, DemoSweeper
 from dataguia.storage.metadata import create_metadata_engine
+from dataguia.storage.profile import ProfileService
 from dataguia.storage.uploads import UploadService
 from dataguia.storage.warehouse import WarehouseService
 from dataguia.storage.workspace import Workspace
@@ -50,6 +51,11 @@ class Container:
     def audit(self) -> AuditLog:
         """The audit log."""
         return AuditLog(self.sessions)
+
+    @cached_property
+    def profiles(self) -> ProfileService:
+        """The name and color of each company's report."""
+        return ProfileService(self.sessions, self.audit)
 
     @cached_property
     def uploads(self) -> UploadService:

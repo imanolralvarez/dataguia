@@ -39,7 +39,9 @@ Una abarrotería, una ferretería o una farmacia tienen sus ventas e inventario 
 
 Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no esté en la primera fila y se detecta de qué es cada tabla: ventas, inventario, clientes… Si no tienes un archivo a mano, un botón carga una abarrotería de ejemplo.
 
-![Primera pantalla: los tres pasos y el botón para probar con datos de ejemplo](docs/img/welcome.png)
+**Mes a mes:** el archivo de febrero se junta con el de enero. Si trae días que ya estaban, se pregunta si los reemplaza o se suman, y si cambió una columna, se avisa.
+
+![Primera pantalla: qué hace la app en una frase, los tres pasos y el botón para probar con datos de ejemplo](docs/img/welcome.png)
 
 ### 2. Revisa lo que encontramos: nada cambia sin tu permiso
 
@@ -49,7 +51,7 @@ Lo seguro se acepta con un botón. Lo dudoso se pregunta una cosa a la vez, con 
 
 ### 3. Mira tus números
 
-Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, vendedores y existencias. Además, lo que más le importa a un negocio pequeño: **qué productos se acaban primero** al ritmo en que se venden, y **cuánto dinero está quieto** en inventario que no se movió en 30 días. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Todo se descarga como un reporte de Excel, con sus gráficas ([ejemplo](ejemplos/reporte_de_ejemplo.xlsx)), y como un **informe de una página para el dueño**, con «Lo que hay que hacer»: qué reponer, dónde hay dinero quieto y cómo le fue contra el mes anterior ([ejemplo](ejemplos/informe_de_ejemplo.html)).
+Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, vendedores y existencias. Además, lo que más le importa a un negocio pequeño: **qué productos se acaban primero** al ritmo en que se venden, y **cuánto dinero está quieto** en inventario que no se movió en 30 días. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Todo se descarga como un reporte de Excel, con sus gráficas ([ejemplo](ejemplos/reporte_de_ejemplo.xlsx)), y como un **informe de una página para el dueño**, con «Lo que hay que hacer»: qué reponer, dónde hay dinero quieto una tabla de este mes contra el anterior, y el nombre y el color del cliente; se guarda en PDF con Ctrl+P ([ejemplo](ejemplos/informe_de_ejemplo.html)).
 
 ## Tus datos son tuyos
 
@@ -160,7 +162,7 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · Postgres · SQLAlchemy · sql
 | --- | --- | --- |
 | 1 | Carga y diagnóstico, en español e inglés | ✅ |
 | 2 | Asesor, capas bronce/plata/oro, modelo estrella, pruebas de calidad, IA local y externa, agente | ✅ (falta probar la API externa con una clave real) |
-| 3 | Cambios de formato entre cargas y juntar varios meses | Siguiente |
+| 3 | Cambios de formato entre cargas y juntar varios meses | ✅ Juntar meses y avisar de cambios (faltan plantillas de estandarización) |
 | 4 | Preguntas en español: texto a SQL, solo lectura y validado | Pendiente |
 | 5 | Tableros guardados, metas, alertas, pronósticos, ABC y RFM | Pendiente (ya llegaron las gráficas, «por agotarse» y «dinero quieto») |
 | 6 | Cuentas con contraseña y varios usuarios | Pendiente (ya llegaron Postgres para metadatos y el envío del modelo a tu base) |
@@ -181,7 +183,9 @@ docs/           plan, decisiones técnicas y guía para probar
 
 ## ¿Lo quieres ofrecer como servicio?
 
-DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, respaldo y borrado al terminar. La guía está en [docs/VENDER.md](docs/VENDER.md).
+DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, una pantalla «Clientes» con el estado de cada uno, respaldo y borrado al terminar.
+
+![Clientes: el estado de cada empresa, su venta del último mes y su último respaldo](docs/img/clients.png) La guía está en [docs/VENDER.md](docs/VENDER.md).
 
 ## Contribuir
 

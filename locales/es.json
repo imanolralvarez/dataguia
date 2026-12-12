@@ -40,7 +40,9 @@
     "sample_help": "¿No tienes un archivo a mano? Usa una abarrotería de ejemplo, con ventas e inventario.",
     "private_demo": "Demo pública: tus archivos quedan en un espacio privado de este servidor y se borran solos. No subas datos reales.",
     "sample_first_title": "Míralo funcionar en un minuto",
-    "sample_first": "Un minisúper de ejemplo, con los errores de un Excel de verdad: filas de totales, fechas mezcladas, nombres escritos de varias formas. Tú decides qué se arregla y ves sus números."
+    "sample_first": "Un minisúper de ejemplo, con los errores de un Excel de verdad: filas de totales, fechas mezcladas, nombres escritos de varias formas. Tú decides qué se arregla y ves sus números.",
+    "hero": "Sube el Excel de tu negocio. En minutos ves cuánto vendiste, qué se está acabando y qué conviene hacer.",
+    "hero_sub": "Sin fórmulas ni tablas: la app ordena tus archivos, te pregunta lo que no sabe y te explica cada cifra."
   },
   "tables": {
     "title": "Detalle de tablas",
@@ -576,12 +578,22 @@
     "coverage": "Calculado con el {percent} de las ventas, porque del resto no se conoce el costo.",
     "dictionary": "Diccionario: qué significa cada dato y de dónde sale",
     "meaning": "Qué significa",
-    "source": "De dónde sale"
+    "source": "De dónde sale",
+    "months_joined": "Tus números juntan {count} archivos de {kind}: {tables}.",
+    "kind_sales": "ventas",
+    "kind_expenses": "gastos",
+    "overlap": "«{newer}» trae días que ya estaban en «{older}»: del {first} al {last}.",
+    "overlap_help": "Si es el mismo negocio corregido, reemplaza. Si son ventas distintas (otra sucursal, otra caja), se suman.",
+    "overlap_replace": "Reemplaza esos días",
+    "overlap_add": "Se suman",
+    "overlap_replaced": "Mientras no respondas, usamos el archivo más nuevo para esos días.",
+    "overlap_decided_add": "✅ Se suman los dos",
+    "overlap_decided_replace": "✅ El más nuevo reemplaza esos días"
   },
   "model_problems": {
     "no_facts": "Para crear el modelo necesitas subir ventas, inventario o gastos.",
     "no_silver": "Falta aplicar tus decisiones de «{table}». Hazlo en «Revisa».",
-    "newer_not_clean": "Subiste «{table}», pero todavía no tiene versión limpia. Usamos el archivo anterior.",
+    "newer_not_clean": "Subiste «{table}», pero todavía no tiene versión limpia. Tus números aún no lo incluyen: aplica en «Revisa».",
     "silver_outdated": "Cambiaste decisiones de «{table}». Aplica de nuevo en «Revisa».",
     "needs_number": "En «{table}», la columna «{column}» todavía es texto. Acepta convertirla a número.",
     "needs_date": "En «{table}», la columna «{column}» todavía es texto. Acepta convertirla a fecha.",
@@ -589,7 +601,10 @@
     "relation_missing": "No encontramos cómo conectar «{table}» con tus otras tablas, así que queda fuera.",
     "relation_pending": "Confirma cómo se conecta «{table}». Mientras tanto queda fuera del modelo.",
     "zeros_collide": "En «{table}» hay códigos que solo se diferencian por los ceros del inicio. No los juntamos para no mezclar productos.",
-    "joined_by_name": "«{table}» se conecta por nombre, no por código. Dos personas con el mismo nombre contarían como una."
+    "joined_by_name": "«{table}» se conecta por nombre, no por código. Dos personas con el mismo nombre contarían como una.",
+    "month_not_joined": "«{table}» no se junta con el archivo más nuevo porque sus columnas cambiaron. Tus números usan solo el más nuevo.",
+    "column_gone": "«{table}» ya no trae la columna «{column}», que sí venía en el archivo anterior.",
+    "column_new": "«{table}» trae una columna nueva: «{column}»."
   },
   "quality_names": {
     "not_null": "Sin vacíos",
@@ -772,7 +787,8 @@
     "brief_name": "Nombre del negocio",
     "brief_download": "Descargar informe",
     "brief_file": "Informe-{company}-{day}.html",
-    "vs_month_pace": "por día vs {month} (datos hasta el día {day})"
+    "vs_month_pace": "por día vs {month} (datos hasta el día {day})",
+    "brief_profile": "El nombre y el color de siempre se guardan en «Tus datos»."
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",
@@ -962,10 +978,63 @@
     "footer": "Cada número sale de una sola consulta, siempre la misma, sobre tus datos limpios. Tu archivo original no se modificó. Preparado con DataGuía.",
     "vs_pace": "por día vs {month} (hasta el día {day})",
     "sales_down_pace": "{month} va {percent} % por debajo de {before} en venta por día (datos hasta el día {day}). Si sigue así, cerrará el mes por debajo.",
-    "sales_up_pace": "{month} va {percent} % por encima de {before} en venta por día (datos hasta el día {day})."
+    "sales_up_pace": "{month} va {percent} % por encima de {before} en venta por día (datos hasta el día {day}).",
+    "month_table": "Este mes contra el anterior",
+    "metric": "Número",
+    "change": "Cambio",
+    "pace_note": "{month} tiene datos hasta el día {day}: los totales se comparan por su ritmo diario.",
+    "print_hint": "Para guardarlo en PDF o imprimirlo: Ctrl+P en la computadora, o Compartir → Imprimir en el teléfono."
   },
   "demo": {
     "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url})).",
     "short": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales."
+  },
+  "profile": {
+    "title": "Tu marca en el informe",
+    "help": "El nombre y el color con que sale el informe para el cliente.",
+    "name": "Nombre del negocio",
+    "color": "Color",
+    "save": "Guardar",
+    "saved": "Guardado. El próximo informe sale con este nombre y color.",
+    "bad": "Escribe un nombre de hasta 80 letras.",
+    "colors": {
+      "0b6e79": "Azul petróleo",
+      "4263eb": "Azul",
+      "2f9e44": "Verde",
+      "c2571a": "Naranja",
+      "ae3ec9": "Morado",
+      "1b2733": "Carbón"
+    }
+  },
+  "clients": {
+    "title": "Clientes",
+    "help": "Todas las empresas que atiendes, de un vistazo. Aquí solo se ven fechas y estados, nunca el contenido de sus archivos.",
+    "none": "Todavía no hay clientes. Escribe el nombre corto de uno nuevo y empieza subiendo su primer archivo.",
+    "new": "Cliente nuevo",
+    "new_help": "Un nombre corto, en minúsculas y sin espacios, por ejemplo farmacia-central.",
+    "new_bad": "Ese nombre no sirve. Usa minúsculas, números y guiones, sin espacios ni tildes.",
+    "create": "Crear cliente",
+    "open": "Abrir",
+    "backup": "Respaldo",
+    "files": "{count} {count:archivo|archivos}, el último el {date}",
+    "no_files": "Sin archivos todavía",
+    "sales": "Venta neta de {month}: {amount}",
+    "last_backup": "Último respaldo: {date}",
+    "never_backed_up": "Nunca se ha hecho un respaldo",
+    "current": "Abierto ahora",
+    "state": {
+      "empty": "Sin datos",
+      "to_review": "Hay que revisar",
+      "questions": "Tiene preguntas",
+      "outdated": "Hay cambios sin aplicar",
+      "ready": "Al día"
+    }
+  },
+  "empty": {
+    "review_title": "Aún no hay nada que revisar",
+    "review": "Cuando subas un archivo, aquí verás lo que conviene arreglar antes de sacar tus números.",
+    "review_go": "Subir mi primer archivo",
+    "numbers_title": "Tus números aparecen aquí",
+    "numbers": "Primero sube tus ventas. Después de revisarlas, aquí verás ventas, margen, existencias y gráficas."
   }
 }

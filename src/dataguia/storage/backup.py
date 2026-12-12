@@ -232,8 +232,13 @@ class BackupService:
                 con.begin()
                 for (schema, table), frame in backup.layers.items():
                     con.register("_restoring", frame)
-                    target = exp.table_(table, db=schema, quoted=True).sql("duckdb")
-                    con.execute(f"CREATE TABLE {target} AS SELECT * FROM _restoring")  # noqa: S608
+                    # Built as a tree, never as text: the names come from the zip.
+                    create = exp.Create(
+                        this=exp.table_(table, db=schema, quoted=True),
+                        kind="TABLE",
+                        expression=exp.select("*").from_("_restoring"),
+                    )
+                    con.execute(create.sql("duckdb"))
                     con.unregister("_restoring")
                 for stored_name, data in backup.files.items():
                     (workspace.files_dir / stored_name).write_bytes(data)
@@ -366,8 +371,11 @@ def _check_metadata(metadata: object) -> None:
     if not isinstance(metadata, dict):
         raise RestoreError("restore_damaged")
     tables = {table.name: [column.name for column in table.c] for table in _company_tables()}
-    if set(metadata) != set(tables):
+    if not set(metadata) <= set(tables):
         raise RestoreError("restore_other_version")
+    # A table added after the backup was made: that version simply had nothing in it.
+    for name in tables.keys() - metadata.keys():
+        metadata[name] = {"columns": tables[name], "rows": []}
     for name, columns in tables.items():
         if metadata[name]["columns"] != columns:
             raise RestoreError("restore_other_version")

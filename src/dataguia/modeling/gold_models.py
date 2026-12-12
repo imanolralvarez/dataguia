@@ -49,6 +49,27 @@ class RelationStatus(BaseModel):
     accepted: bool | None
 
 
+class MonthRequest(BaseModel):
+    """The user says whether a newer load replaces the days it shares, or adds to them."""
+
+    newer_table: str
+    older_table: str
+    add: bool
+
+
+class MonthOverlap(BaseModel):
+    """Days that a newer load shares with an older one, and what the user decided.
+
+    Until they answer (``add`` is None), the newer load replaces those days.
+    """
+
+    newer_table: str
+    older_table: str
+    first: dt.date
+    last: dt.date
+    add: bool | None
+
+
 class QualityResult(BaseModel):
     """Result of a quality test. Its text is ``quality_tests.<code>``."""
 
@@ -102,6 +123,8 @@ class GoldBuildInfo(BaseModel):
     dictionary: list[DictionaryEntry]
     charts: list[ChartData] = []
     """Older models were saved without charts."""
+    by_month: dict[str, dict[str, float | None]] = {}
+    """The last two months (or the only one) -> metric -> value: report and operator panel."""
 
 
 class ModelStatus(BaseModel):
@@ -115,3 +138,6 @@ class ModelStatus(BaseModel):
     current: GoldBuildInfo | None
     """The model that is published now."""
     outdated: bool
+    months: dict[str, list[str]] = {}
+    """Kind of fact -> the loads joined in it, oldest first. Only when there are two or more."""
+    overlaps: list[MonthOverlap] = []
