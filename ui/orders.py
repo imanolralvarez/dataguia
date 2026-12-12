@@ -10,8 +10,10 @@ from texts import month_name, t
 
 def _draw_outlook(build: GoldBuildInfo, expected: Forecast | None) -> None:
     """Next month's sales and how concentrated the sales are, side by side."""
-    left, right = st.columns(2)
+    cards = [card for card in (expected, build.abc) if card]
+    columns = iter(st.columns(len(cards)))
     if expected:
+        left = next(columns)
         left.metric(
             t("orders.forecast", month=month_name(expected.month)),
             money(expected.value),
@@ -20,13 +22,15 @@ def _draw_outlook(build: GoldBuildInfo, expected: Forecast | None) -> None:
         )
         left.caption(t("orders.range", low=money(expected.low), high=money(expected.high)))
     if build.abc:
+        right = next(columns)
         right.metric(
-            t("orders.abc", count=build.abc.a_products, total=build.abc.products),
-            f"{build.abc.a_share:.0%}",
+            t("orders.abc"),
+            t("orders.abc_value", count=build.abc.a_products, total=build.abc.products),
             help=t("orders.abc_help"),
             border=True,
         )
-        right.caption(", ".join(build.abc.a_names))
+        share = f"{build.abc.a_share:.0%}"
+        right.caption(t("orders.abc_names", share=share, products=", ".join(build.abc.a_names)))
 
 
 def _draw_list(build: GoldBuildInfo) -> None:
@@ -35,12 +39,13 @@ def _draw_list(build: GoldBuildInfo) -> None:
         return
     rows = [
         {
+            # What to buy first: on a phone the last columns are off screen.
             t("orders.product"): line.product,
-            t("orders.class"): line.abc,
-            t("orders.stock"): line.stock,
-            t("orders.days_left"): line.days_left,
             t("orders.units"): line.units,
             t("orders.cost"): None if line.cost is None else money(line.cost),
+            t("orders.stock"): line.stock,
+            t("orders.days_left"): line.days_left,
+            t("orders.class"): line.abc,
         }
         for line in build.orders
     ]

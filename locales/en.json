@@ -1051,7 +1051,7 @@
       "last_year": "The same month last year, adjusted to how the last 3 months are going. It was tried on {tested} past {tested:month|months}, and the range below is how much it missed on average."
     },
     "range": "Most likely: between {low} and {high}.",
-    "abc": "{count} of {total} products make most of the sales",
+    "abc": "A products",
     "abc_help": "A products: the few that together make 80% of the money. They must never run out. B are the next 15% and C the rest.",
     "none": "Nothing needs ordering: at the pace of the last 30 days, the stock is enough.",
     "product": "Product",
@@ -1061,6 +1061,8 @@
     "units": "Order",
     "cost": "Cost",
     "total": "The order costs about {amount} ({count} {count:product|products} with a cost).",
-    "how": "So it lasts 2 weeks at the pace of the last 30 days. A products first (the ones that make the most money), then those that run out sooner."
+    "how": "So it lasts 2 weeks at the pace of the last 30 days. What already ran out first, then A products (the ones that make the most money) and those that run out sooner.",
+    "abc_value": "{count} of {total}",
+    "abc_names": "They make {share} of the sales: {products}."
   }
 }

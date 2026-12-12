@@ -160,7 +160,8 @@ footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line);
   .no-print { display: none; } }
 @media (max-width: 600px) { main { padding: 22px; margin: 0; border-radius: 0; }
   .bars div { grid-template-columns: 110px 1fr 80px; } header { display: block; }
-  .cards { grid-template-columns: 1fr 1fr; } .months th, .months td { padding: 8px 4px; } }
+  .cards { grid-template-columns: 1fr 1fr; } .months th, .months td { padding: 8px 4px; }
+  .orders th { white-space: normal; } }
 """
 
 
@@ -301,18 +302,19 @@ class _Brief:
             return ""
         head = "".join(
             f"<th>{escape(self.t(f'orders.{key}'))}</th>"
-            for key in ("product", "class", "stock", "days_left", "units", "cost")
+            for key in ("product", "units", "cost", "stock", "days_left", "class")
         )
         rows = "".join(
-            f"<tr><td>{escape(line.product)}</td><td>{line.abc}</td>"
-            f"<td>{line.stock:,.0f}</td><td>{line.days_left:,.1f}</td><td>{line.units:,}</td>"
-            f"<td>{'—' if line.cost is None else escape(self.money(line.cost))}</td></tr>"
+            f"<tr><td>{escape(line.product)}</td><td>{line.units:,}</td>"
+            f"<td>{'—' if line.cost is None else escape(self.money(line.cost))}</td>"
+            f"<td>{line.stock:,.0f}</td><td>{line.days_left:,.1f}</td><td>{line.abc}</td></tr>"
             for line in self.build.orders
         )
         return (
             f"<section><h2>{escape(self.t('brief.orders'))}</h2>"
             f"<p class='muted'>{escape(self.t('orders.how'))}</p>"
-            f'<table class="months"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+            f'<table class="months orders"><thead><tr>{head}</tr></thead>'
+            f"<tbody>{rows}</tbody></table>"
             "</section>"
         )
 

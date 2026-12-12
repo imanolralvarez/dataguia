@@ -63,7 +63,7 @@ def test_negative_stock_counts_as_none_and_no_cost_stays_unknown() -> None:
     assert (line.stock, line.units, line.days_left, line.cost, line.abc) == (0, 10, 0, None, "C")
 
 
-def test_most_important_first_then_the_one_that_runs_out_sooner() -> None:
+def test_out_of_stock_first_then_most_important_then_sooner() -> None:
     rows = [
         ("c", "Chicle", 0, 30, None),
         ("a2", "Aceite", 5, 30, None),
@@ -72,7 +72,8 @@ def test_most_important_first_then_the_one_that_runs_out_sooner() -> None:
     ]
     classes = {"a1": "A", "a2": "A", "b": "B", "c": "C"}
     lines = order_lines(rows, classes, days=14)  # type: ignore[arg-type]
-    assert [line.product for line in lines] == ["Arroz", "Aceite", "Café", "Chicle"]
+    # Coffee and gum already ran out: those sales are lost today, whatever their class.
+    assert [line.product for line in lines] == ["Café", "Chicle", "Arroz", "Aceite"]
 
 
 def test_the_model_says_what_to_order(tmp_path: Path) -> None:

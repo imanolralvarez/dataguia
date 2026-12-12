@@ -1051,7 +1051,7 @@
       "last_year": "El mismo mes del año pasado, ajustado a cómo van los últimos 3 meses. Se probó en {tested} {tested:mes|meses} pasados, y el rango de abajo es lo que se equivocó en promedio."
     },
     "range": "Lo más probable: entre {low} y {high}.",
-    "abc": "{count} de {total} productos hacen la mayor parte de la venta",
+    "abc": "Productos A",
     "abc_help": "Productos A: los pocos que, juntos, hacen el 80 % del dinero. Son los que nunca deben faltar. B son el siguiente 15 % y C el resto.",
     "none": "No hace falta pedir nada: al ritmo de los últimos 30 días, el inventario alcanza.",
     "product": "Producto",
@@ -1061,6 +1061,8 @@
     "units": "Pedir",
     "cost": "Costo",
     "total": "El pedido cuesta unos {amount} ({count} {count:producto|productos} con costo).",
-    "how": "Para que alcance 2 semanas al ritmo de venta de los últimos 30 días. Primero los productos A (los que más dinero hacen) y los que se acaban antes."
+    "how": "Para que alcance 2 semanas al ritmo de venta de los últimos 30 días. Primero lo que ya se agotó, luego los productos A (los que más dinero hacen) y los que se acaban antes.",
+    "abc_value": "{count} de {total}",
+    "abc_names": "Hacen el {share} de la venta: {products}."
   }
 }

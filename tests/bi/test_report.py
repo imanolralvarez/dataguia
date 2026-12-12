@@ -164,7 +164,7 @@ def test_the_order_comes_second_ready_for_the_supplier() -> None:
     book = load_workbook(io.BytesIO(content))
     assert book.sheetnames[1] == _t("brief.orders")
     sheet = book.worksheets[1]
-    assert [c.value for c in sheet[2]] == [TRICK, "A", 2, 1, 26, 26]
+    assert [c.value for c in sheet[2]] == [TRICK, 26, 26, 2, 1, "A"]
     assert sheet.cell(row=2, column=1).data_type == "s"  # a name never runs as a formula
-    assert sheet.cell(row=2, column=6).number_format.startswith('"B/. "')
-    assert sheet.cell(row=3, column=6).value == "—"
+    assert sheet.cell(row=2, column=3).number_format.startswith('"B/. "')
+    assert sheet.cell(row=3, column=3).value == "—"

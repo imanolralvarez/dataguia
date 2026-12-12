@@ -152,15 +152,15 @@ class _Report:
         if not self.build.orders:
             return
         sheet = self.book.create_sheet(_sheet_name(self.t("brief.orders")), 1)
-        keys = ("product", "class", "stock", "days_left", "units", "cost")
+        keys = ("product", "units", "cost", "stock", "days_left", "class")
         _header(sheet, 1, [self.t(f"orders.{key}") for key in keys])
         rows = [
-            (o.product, o.abc, o.stock, o.days_left, o.units, MISSING if o.cost is None else o.cost)
+            (o.product, o.units, MISSING if o.cost is None else o.cost, o.stock, o.days_left, o.abc)
             for o in self.build.orders
         ]
         end = _rows(sheet, 2, rows)
         for row in range(2, end):
-            sheet.cell(row=row, column=6).number_format = self.money
+            sheet.cell(row=row, column=3).number_format = self.money
         _write(sheet, end + 1, 1, self.t("orders.how")).font = Font(italic=True, color=MUTED)
         _widths(sheet, ["wide", "narrow", "narrow", "narrow", "narrow", "narrow"])
 
