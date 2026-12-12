@@ -14,6 +14,7 @@ from dataguia.modeling.gold_models import (
     DictionaryEntry,
     GoldBuildInfo,
     MetricValue,
+    OrderLine,
     QualityResult,
     Source,
 )
@@ -151,3 +152,19 @@ def test_quality_dictionary_and_formulas() -> None:
     assert [c.value for c in next(dictionary.iter_rows(min_row=2))][:2] == ["fact_sales", "total"]
     formulas = book[_t("report.formulas")]
     assert "SELECT 1" in [r[1].value for r in formulas.iter_rows(min_row=2)]
+
+
+def test_the_order_comes_second_ready_for_the_supplier() -> None:
+    orders = [
+        OrderLine(product=TRICK, abc="A", stock=2, sold=60, days_left=1, units=26, cost=26),
+        OrderLine(product="Sal", abc="C", stock=1, sold=6, days_left=5, units=2),
+    ]
+    build = _build().model_copy(update={"orders": orders})
+    content = build_report(build, company="x", t=_t, currency="B/.", timezone="America/Panama")
+    book = load_workbook(io.BytesIO(content))
+    assert book.sheetnames[1] == _t("brief.orders")
+    sheet = book.worksheets[1]
+    assert [c.value for c in sheet[2]] == [TRICK, 26, 26, 2, 1, "A"]
+    assert sheet.cell(row=2, column=1).data_type == "s"  # a name never runs as a formula
+    assert sheet.cell(row=2, column=3).number_format.startswith('"B/. "')
+    assert sheet.cell(row=3, column=3).value == "—"

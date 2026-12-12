@@ -983,7 +983,13 @@
     "metric": "Number",
     "change": "Change",
     "pace_note": "{month} has data up to day {day}: totals are compared by their daily pace.",
-    "print_hint": "To save it as a PDF or print it: Ctrl+P on a computer, or Share → Print on a phone."
+    "print_hint": "To save it as a PDF or print it: Ctrl+P on a computer, or Share → Print on a phone.",
+    "order_list": "Place the order for the {count} {count:product|products} in \"What to order\", so nothing runs out in the next 2 weeks.",
+    "order_list_cost": "Place the order for the {count} {count:product|products} in \"What to order\" (about {amount}), so nothing runs out in the next 2 weeks.",
+    "outlook": "What's coming",
+    "forecast": "In {month} you will most likely sell between {low} and {high}. This estimate missed by {error}% on average in past months.",
+    "abc": "{count} of your {total} products make {share}% of the sales: {products}. Never let them run out.",
+    "orders": "What to order"
   },
   "demo": {
     "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url})).",
@@ -1036,5 +1042,27 @@
     "review_go": "Upload my first file",
     "numbers_title": "Your numbers show up here",
     "numbers": "First upload your sales. After reviewing them, here you'll see sales, margin, stock and charts."
+  },
+  "orders": {
+    "title": "What to order and what to expect",
+    "forecast": "Expected sales in {month}",
+    "forecast_help": {
+      "average": "The average of the last 3 months. It was tried on {tested} past {tested:month|months}, as if they hadn't happened, and the range below is how much it missed on average.",
+      "last_year": "The same month last year, adjusted to how the last 3 months are going. It was tried on {tested} past {tested:month|months}, and the range below is how much it missed on average."
+    },
+    "range": "Most likely: between {low} and {high}.",
+    "abc": "A products",
+    "abc_help": "A products: the few that together make 80% of the money. They must never run out. B are the next 15% and C the rest.",
+    "none": "Nothing needs ordering: at the pace of the last 30 days, the stock is enough.",
+    "product": "Product",
+    "class": "Type",
+    "stock": "In stock",
+    "days_left": "Days it lasts",
+    "units": "Order",
+    "cost": "Cost",
+    "total": "The order costs about {amount} ({count} {count:product|products} with a cost).",
+    "how": "So it lasts 2 weeks at the pace of the last 30 days. What already ran out first, then A products (the ones that make the most money) and those that run out sooner.",
+    "abc_value": "{count} of {total}",
+    "abc_names": "They make {share} of the sales: {products}."
   }
 }

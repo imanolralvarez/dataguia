@@ -19,6 +19,7 @@ from dataguia.modeling.gold_models import (
 from dataguia.modeling.review_models import ApplyResult
 from dataguia.regional import local_day, local_time
 from dataguia.settings import get_settings
+from orders import draw_orders
 from relations import draw_relation
 from review import APPLIED
 from steps import draw_empty, draw_header, link_to
@@ -349,6 +350,8 @@ def draw_numbers(client: ApiClient, company: str) -> None:
         st.info(t("numbers.none"))
     _draw_missing(client, company, status)
     _draw_actions(client, company, current)
+    if current:
+        draw_orders(current)
     if current and current.charts:
         st.subheader(f":material/bar_chart: {t('numbers.charts')}")
         draw_charts(current.charts)

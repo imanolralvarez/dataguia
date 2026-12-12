@@ -13,6 +13,7 @@ Lo que recibe cada mes:
 | Entregable | De dónde sale en DataGuía |
 | --- | --- |
 | **Informe de una página** con sus números y «Lo que hay que hacer» (qué reponer, dinero quieto, si vendió más o menos) | «Tus números» → «Informe para el cliente» |
+| **El pedido sugerido**: qué comprar, cuántas unidades y cuánto cuesta, con lo agotado primero | «Tus números» → «Qué pedir y qué esperar», el informe y la hoja «Qué pedir» del Excel |
 | **Reporte en Excel** con hojas, gráficas y la fórmula de cada número, para su contador | «Tus números» → «Descargar reporte en Excel» |
 | **Sus datos limpios**, en un respaldo o directo en su base de datos | «Tus datos» → respaldo `.zip` o «Enviar el modelo a tu base de datos» |
 | **Una lista de errores en sus archivos** (fechas, totales que no cuadran, nombres mal escritos) para que su equipo los corrija | «Revisa» y la «Bitácora» |
@@ -60,7 +61,8 @@ Para no prometer de más:
 
 - **No hay cuentas con contraseña:** quien use tu computadora puede abrir cualquier empresa. Para que el cliente entre por su cuenta desde la nube falta la fase 6.
 - **No se conecta sola** a sistemas contables ni de punto de venta: el cliente exporta a Excel o CSV.
-- **No hace pronósticos** todavía: muestra lo que pasó y qué hacer con eso.
+- **Los pronósticos son simples:** la venta esperada del próximo mes, con su margen de error, desde 4 meses de historia. No predice por producto ni por día.
+- **El PDF se guarda desde el navegador** («Imprimir» → «Guardar como PDF», en la computadora o el teléfono); no hay un botón que lo descargue de una vez.
 
 ## Para mostrarlo en una reunión
 
