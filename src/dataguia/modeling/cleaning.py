@@ -318,7 +318,9 @@ class CleaningService:
     def list_rules(self, company_id: str) -> list[RuleInfo]:
         """Decisions the company asked to remember."""
         with self._sessions() as session:
-            query = select(Rule).where(Rule.company_id == company_id).order_by(Rule.created_at)
+            query = (
+                select(Rule).where(Rule.company_id == company_id).order_by(Rule.created_at, Rule.id)
+            )
             return [RuleInfo.model_validate(rule) for rule in session.scalars(query)]
 
     def delete_rule(self, company_id: str, user: str, rule_id: str) -> None:

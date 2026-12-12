@@ -209,7 +209,9 @@ class UploadService:
         )
         created: list[BronzeTable] = []
         stem = PurePosixPath(file.original_name).stem
-        for raw in raw_tables:
+        # The clock can give every sheet the same instant: a microsecond apart keeps their order.
+        start = dt.datetime.now(dt.UTC)
+        for position, raw in enumerate(raw_tables):
             label = f"{stem} {raw.sheet}" if raw.sheet else stem
             name = unique_name(to_technical_name(label) or "table", taken)
             taken.add(name)
@@ -225,6 +227,7 @@ class UploadService:
                 header_row=raw.header_row,
                 row_count=len(raw.rows),
                 columns=[column.model_dump() for column in raw.columns],
+                created_at=start + dt.timedelta(microseconds=position),
             )
             session.add(table)
             session.flush()
