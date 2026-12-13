@@ -17,6 +17,22 @@
 [data-testid="stColumn"]:has([data-testid="stMetric"]) {
   min-width: 10rem;
 }
+/* Charts side by side go one under the other before they get too narrow: a laptop
+   with the sidebar open cut product names and shrank the amounts until unreadable. */
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .stPlotlyChart) {
+  flex-wrap: wrap;
+}
+[data-testid="stColumn"]:has(.stPlotlyChart) {
+  min-width: 20rem;
+}
+/* On a phone the cards go two by two; one left alone keeps half the width instead of
+   taking the whole row with a number twice as big as the others. */
+@media (max-width: 640px) {
+  [data-testid="stColumn"]:has([data-testid="stMetric"]) {
+    flex: 0 0 calc(50% - 0.5rem);
+    max-width: calc(50% - 0.5rem);
+  }
+}
 
 /* "vs feb 2026" goes to a second line instead of being cut or hidden. */
 div:has(> [data-testid="stMetricDeltaDescription"]) {
