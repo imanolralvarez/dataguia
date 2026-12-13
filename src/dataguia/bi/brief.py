@@ -310,11 +310,17 @@ class _Brief:
             f"<td>{line.stock:,.0f}</td><td>{line.days_left:,.1f}</td><td>{line.abc}</td></tr>"
             for line in self.build.orders
         )
+        costs = [line.cost for line in self.build.orders if line.cost is not None]
+        # What the supplier will charge: the number the owner needs to have ready.
+        total = ""
+        if costs:
+            text = self.text("orders.total", amount=round(sum(costs), 2), count=len(costs))
+            total = f"<p><b>{text}</b></p>"
         return (
             f"<section><h2>{escape(self.t('brief.orders'))}</h2>"
             f"<p class='muted'>{escape(self.t('orders.how'))}</p>"
             f'<table class="months orders"><thead><tr>{head}</tr></thead>'
-            f"<tbody>{rows}</tbody></table>"
+            f"<tbody>{rows}</tbody></table>{total}"
             "</section>"
         )
 

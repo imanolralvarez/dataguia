@@ -256,6 +256,8 @@ def test_the_report_says_what_to_order_and_what_to_expect() -> None:
     assert _t("brief.orders") in page
     assert "Arroz &lt;5 lb&gt;" in page and "<5 lb>" not in page
     assert "B/. 26.00" in page
+    # The total the supplier will charge, counting only the products that have a cost.
+    assert "El pedido cuesta unos B/. 26.00 (1 producto con costo)." in page
     assert "may 2026" in page and "B/. 88.89" in page and "B/. 124.44" in page
     assert "2 de tus 8 productos hacen el 80 %" in page
     headings = [f"<h2>{_t(f'brief.{key}')}</h2>" for key in ("todo", "outlook", "orders")]
