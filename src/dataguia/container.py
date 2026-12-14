@@ -181,7 +181,11 @@ class Container:
             return None
         return NightlyBackup(
             folder,
-            lambda: [client.company_id for client in list_clients(self.sessions, self.gold)],
+            # Only the IDs are used, so the day given for the clients' state doesn't matter.
+            lambda: [
+                client.company_id
+                for client in list_clients(self.sessions, self.gold, dt.datetime.now(dt.UTC).date())
+            ],
             self.backup.build,
             self.settings.backup.keep_days,
             self.settings.validation.timezone,
