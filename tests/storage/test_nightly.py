@@ -58,7 +58,8 @@ def test_the_api_writes_real_backups(tmp_path: Path) -> None:
     with TestClient(app) as client:
         client.post("/companies/sol/files", content=SALES, headers={"X-Filename": "v.csv"})
         nightly = app.state.container.nightly_backup
-        day = nightly.run_once(NOW + dt.timedelta(days=1))
+        # Far from today: the API's own thread may have just written today's folder.
+        day = nightly.run_once(NOW + dt.timedelta(days=1000))
         with zipfile.ZipFile(day / "sol.zip") as backup:
             assert any(name.endswith("v.csv") for name in backup.namelist())
         users = {entry["user"] for entry in client.get("/companies/sol/audit").json()}
