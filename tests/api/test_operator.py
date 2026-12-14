@@ -76,6 +76,10 @@ def test_a_client_with_last_months_numbers_is_closed(
     assert item["last_close_minutes"] == response.json()["minutes"]
     audit = client.get("/companies/ferreteria/audit").json()
     assert [e["action"] for e in audit][-1] == "month_close_finished"
+    # The next month's file is in but not applied: work to do, not a wait.
+    _upload(client, "ferreteria")
+    (item,) = client.get("/operator/companies").json()
+    assert item["state"] == "outdated"
 
 
 def test_a_close_with_questions_says_what_is_left(client: TestClient) -> None:

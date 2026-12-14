@@ -82,6 +82,11 @@ def _date(value: dt.datetime) -> str:
     return local_time(value, get_settings().validation.timezone).strftime("%d/%m/%Y")
 
 
+def _time(minutes: float) -> str:
+    """An automatic close takes seconds: say so instead of "0.0 min"."""
+    return t("clients.minutes", minutes=minutes) if minutes >= 1 else t("clients.under_minute")
+
+
 def _close(client: ApiClient, company: str, file: UploadedFile | None) -> None:
     """Upload the new month, if there is one, and close it. The result shows on the card."""
     try:
@@ -110,7 +115,7 @@ def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -
 def _draw_result(result: MonthClose) -> None:
     """Closed in so many minutes, or exactly what a person still has to answer."""
     if result.closed:
-        st.success(t("clients.closed", minutes=result.minutes or 0), icon=":material/task_alt:")
+        st.success(t("clients.closed", time=_time(result.minutes or 0)), icon=":material/task_alt:")
     else:
         lines = [t(f"closing.pending.{p.kind.value}", count=p.count) for p in result.pending]
         st.warning("  \n".join([t("clients.close_pending"), *(f"- {line}" for line in lines)]))
@@ -138,7 +143,7 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
             else t("clients.never_backed_up"),
         ]
         if item.last_close_minutes is not None:
-            lines.append(t("clients.last_close", minutes=item.last_close_minutes))
+            lines.append(t("clients.last_close", time=_time(item.last_close_minutes)))
         if item.last_month and item.net_sales is not None:
             lines.insert(
                 1,

@@ -1042,7 +1042,7 @@
       "waiting": "Waiting for a file",
       "questions": "Have questions"
     },
-    "reports": "Download the reports of the {count} {count:ready client|ready clients}",
+    "reports": "Download reports ({count} {count:ready client|ready clients})",
     "reports_file": "DataGuia-Reports-{day}.zip",
     "reports_help": "One .zip with a folder per client: their one-page report and their Excel report.",
     "close": "Close month",
@@ -1050,10 +1050,12 @@
     "close_file": "The month's file (optional if you already uploaded it)",
     "close_go": "Close the month",
     "closing": "Closing the month…",
-    "closed": "Month closed in {minutes} min. The report is ready.",
+    "closed": "Month closed in {time}. The report is ready.",
     "close_pending": "This needs your decision (open the client to answer):",
     "from_rules": "{count} remembered {count:answer was|answers were} applied on {count:its|their} own.",
-    "last_close": "Last close: {minutes} min"
+    "last_close": "Last close: {time}",
+    "minutes": "{minutes} min",
+    "under_minute": "under 1 min"
   },
   "closing": {
     "pending": {

@@ -56,8 +56,17 @@ def _valid(company_id: str) -> bool:
     return not is_demo(company_id)
 
 
+def _aware(moment: dt.datetime) -> dt.datetime:
+    # SQLite gives back UTC times without their zone.
+    return moment if moment.tzinfo else moment.replace(tzinfo=dt.UTC)
+
+
 def _state(
-    gold: GoldService, company_id: str, files: int, expected: str
+    gold: GoldService,
+    company_id: str,
+    files: int,
+    expected: str,
+    last_upload: dt.datetime | None = None,
 ) -> tuple[ClientState, str | None, float | None]:
     if files == 0:
         return ClientState.EMPTY, None, None
@@ -68,7 +77,10 @@ def _state(
         state = ClientState.TO_REVIEW
     elif any(overlap.add is None for overlap in status.overlaps):
         state = ClientState.QUESTIONS
-    elif status.outdated:
+    elif status.outdated or (
+        # A new month that was uploaded but not applied yet: there is work, not a wait.
+        last_upload and _aware(last_upload) > _aware(status.current.built_at)
+    ):
         state = ClientState.OUTDATED
     elif month is None or month < expected:
         state = ClientState.WAITING
@@ -111,7 +123,7 @@ def list_clients(
         if not _valid(company_id):
             continue
         files, last_upload = uploads.get(company_id, (0, None))
-        state, month, sales = _state(gold, company_id, files, expected)
+        state, month, sales = _state(gold, company_id, files, expected, last_upload)
         clients.append(
             ClientSummary(
                 company_id=company_id,
