@@ -2,7 +2,7 @@
 
 Esta guía es para quien nunca ha usado un servidor. Al terminar, DataGuía va a estar en una dirección `https://...` que puedes abrir desde cualquier computadora o celular, con candado y con tu usuario y contraseña. Tu computadora ya no tiene que quedar encendida.
 
-Toma más o menos una hora la primera vez. El diseño y el porqué están en [decisions/0011-servidor-y-login.md](decisions/0011-servidor-y-login.md).
+Toma más o menos una hora la primera vez. El diseño y el porqué están en [decisions/0012-servidor-y-login.md](decisions/0012-servidor-y-login.md).
 
 ## Qué necesitas
 

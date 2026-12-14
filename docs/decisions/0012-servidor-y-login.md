@@ -1,4 +1,4 @@
-# 0011 — Un servidor propio con login para el operador
+# 0012 — Un servidor propio con login para el operador
 
 - **Estado:** aceptada
 - **Fecha:** 2026-12-13
