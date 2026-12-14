@@ -66,7 +66,7 @@ Fuentes (consultadas el 2026-12-13):
 
 ## 4. Datos personales (Ley 81 de 2019)
 
-Los archivos de un minisúper pueden traer nombres, cédulas o teléfonos de clientes. Imanol actúa como **encargado del tratamiento** (procesa por cuenta de la tienda, que es la **responsable**). Se agrega `docs/negocio/consentimiento-piloto.md`: una hoja que la tienda firma, con qué datos se procesan, para qué, dónde se guardan, cuánto tiempo, quién los ve y cómo pedir que se borren. No es asesoría legal: conviene que un abogado la revise antes de firmar.
+Los archivos de un minisúper pueden traer nombres, cédulas o teléfonos de clientes. La tienda es la **responsable del tratamiento** e Imanol actúa como **custodio**: procesa los datos por cuenta de ella. Se agrega `docs/negocio/consentimiento-piloto.md`: una hoja que la tienda firma, con qué datos se procesan, para qué, dónde se guardan (un servidor en Europa es una transferencia fuera de Panamá, que la tienda autoriza), cuánto tiempo, quién los ve y cómo pedir que se borren. Pide a la tienda quitar las columnas con datos de personas antes de enviar. No es asesoría legal: conviene que un abogado la revise antes de firmar.
 
 ## Lo que no se hace ahora
 
@@ -80,7 +80,7 @@ Los archivos de un minisúper pueden traer nombres, cédulas o teléfonos de cli
 - `src/dataguia/auth.py` (nuevo): hash, sesiones, límite de intentos, comando para generar la huella.
 - `src/dataguia/settings.py`, `.env.example`: `AuthConfig`, `BackupConfig` y la validación de producción.
 - `src/dataguia/api/deps.py`, `main.py` y las rutas que usan `LOCAL_USER`: el usuario sale de la sesión. Rutas `/auth/login` y `/auth/logout`.
-- `src/dataguia/storage/nightly.py` (nuevo): respaldo diario.
+- `src/dataguia/storage/nightly.py` (nuevo): respaldo diario. La API revisa cada hora si ya existe el del día (en la zona horaria del negocio) y, si falta, lo arma.
 - `src/dataguia/api/client.py`, `ui/app.py`, `locales/*.json`: pantalla de entrada.
 - `deploy/servidor/` (nuevo): `compose.yml`, `Caddyfile`, `.env.example`.
 - `docs/DESPLIEGUE.md`, `docs/negocio/consentimiento-piloto.md`.

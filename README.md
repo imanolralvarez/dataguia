@@ -78,6 +78,8 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 
 **Sin instalar nada:** abre la **[demo pública](https://dataguia.streamlit.app)**. Cada visitante tiene su propio espacio, que se borra solo; no subas datos reales. Cómo se publica: [docs/DEMO.md](docs/DEMO.md).
 
+**En tu propio servidor, con HTTPS y login** (unos US$7 al mes): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
 **Windows, sin terminal:** instala [uv](https://docs.astral.sh/uv/) y haz doble clic en `iniciar.bat`. Abre la página sola.
 
 **Con uv** (Windows, macOS o Linux):

@@ -78,6 +78,8 @@ Net sales (and how it went against the month before), returns, average ticket, m
 
 **Nothing to install:** open the **[public demo](https://dataguia.streamlit.app/?lang=en)**. Each visitor gets a private space that deletes itself; don't upload real data. How it's published: [docs/DEMO.md](docs/DEMO.md) (in Spanish).
 
+**On your own server, with HTTPS and a login** (about US$7 a month): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) (in Spanish).
+
 **Windows, no terminal:** install [uv](https://docs.astral.sh/uv/) and double-click `iniciar.bat`. The page opens on its own.
 
 **With uv** (Windows, macOS or Linux):
