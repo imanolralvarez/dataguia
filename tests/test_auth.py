@@ -109,3 +109,7 @@ def test_production_refuses_to_start_without_a_login() -> None:
     Settings(env=Environment.PRODUCTION, auth=AuthConfig(password_hash=SecretStr(HASH)))
     # The public demo runs in production with its own limits instead.
     Settings(env=Environment.PRODUCTION, demo=DemoConfig(enabled=True))
+
+
+def test_an_empty_hash_in_env_means_no_login() -> None:
+    assert not AuthConfig.model_validate({"password_hash": ""}).enabled

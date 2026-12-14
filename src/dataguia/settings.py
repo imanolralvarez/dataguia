@@ -59,6 +59,12 @@ class AuthConfig(BaseModel):
     max_failures: int = Field(default=5, gt=0, description="Wrong passwords before a wait.")
     lockout_minutes: float = Field(default=15, gt=0, description="The wait, and its window.")
 
+    @field_validator("password_hash", mode="before")
+    @classmethod
+    def _empty_is_none(cls, value: object) -> object:
+        # "PASSWORD_HASH=" left empty in .env means no login, not a login nobody can pass.
+        return None if value == "" else value
+
     @property
     def enabled(self) -> bool:
         """Whether every request needs a session."""
