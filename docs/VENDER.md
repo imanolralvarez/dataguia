@@ -33,6 +33,19 @@ Empieza por negocios que ya tienen **ventas e inventario en Excel o en un sistem
 
 La primera vez toma más tiempo (conocer los archivos del cliente). Desde el segundo mes, la mayor parte es subir y revisar.
 
+### El cierre de mes, desde «Clientes»
+
+Desde el segundo mes no hace falta entrar a cada cliente:
+
+1. En la tarjeta del cliente, **«Cerrar mes»** → subes su archivo nuevo → **«Cerrar el mes»**.
+2. Se aplican solas las respuestas que ese cliente dejó recordadas. Si no hay nada nuevo, el mes queda cerrado y el informe listo. Si hay algo nuevo (una pregunta, una conexión, días repetidos entre meses), no se cambia nada y la tarjeta dice exactamente qué falta; «Abrir» te lleva a responderlo.
+3. Arriba ves cuántos clientes tienen el mes cerrado, cuántos esperan su archivo y cuántos tienen preguntas.
+4. **«Descargar los informes»** baja un solo `.zip` con el informe de una página y el Excel de todos los que están listos.
+
+![Cierre de mes con una decisión pendiente](img/clients-pending.png)
+
+Cada cierre queda en la bitácora con su inicio y su fin (`month_close_started` y `month_close_finished`, con los minutos). La tarjeta muestra «Último cierre: N min». Con eso compruebas con los pilotos si el mes de cada cliente baja de 2 horas a 1.25 o menos.
+
 ## Cómo cobrar
 
 Una estructura común en servicios así:

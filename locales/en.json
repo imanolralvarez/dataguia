@@ -1033,7 +1033,37 @@
       "to_review": "Needs a review",
       "questions": "Has questions",
       "outdated": "Changes not applied yet",
-      "ready": "Up to date"
+      "waiting": "Waiting for the month's file",
+      "ready": "Month closed"
+    },
+    "month_title": "Your clients' month",
+    "pile": {
+      "closed": "Month closed",
+      "waiting": "Waiting for a file",
+      "questions": "Have questions"
+    },
+    "reports": "Download reports ({count} {count:ready client|ready clients})",
+    "reports_file": "DataGuia-Reports-{day}.zip",
+    "reports_help": "One .zip with a folder per client: their one-page report and their Excel report.",
+    "close": "Close month",
+    "close_help": "Upload the new month's file. The answers this client already asked to remember apply on their own; anything new waits for your approval.",
+    "close_file": "The month's file (optional if you already uploaded it)",
+    "close_go": "Close the month",
+    "closing": "Closing the month…",
+    "closed": "Month closed in {time}. The report is ready.",
+    "close_pending": "This needs your decision (open the client to answer):",
+    "from_rules": "{count} remembered {count:answer was|answers were} applied on {count:its|their} own.",
+    "last_close": "Last close: {time}",
+    "minutes": "{minutes} min",
+    "under_minute": "under 1 min"
+  },
+  "closing": {
+    "pending": {
+      "fix": "{count} safe {count:fix that loses|fixes that lose} nothing: one click approves them",
+      "question": "{count} new {count:question|questions} about the data",
+      "relation": "{count} {count:connection|connections} between tables to confirm",
+      "months": "{count} {count:case|cases} of days repeated between months",
+      "blocked": "{count} {count:problem that keeps|problems that keep} the numbers from being built"
     }
   },
   "empty": {

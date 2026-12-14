@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.modeling.closing import MonthClose
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["review"])
@@ -36,7 +37,15 @@ def review(company_id: CompanyDep, container: ContainerDep) -> Review:
 @router.post("/apply")
 def apply(company_id: CompanyDep, request: ApplyRequest, container: ContainerDep) -> ApplyResult:
     """Create the clean tables and the model with what the user approved."""
-    return container.review.apply(company_id, LOCAL_USER, request.stock_date, request.token)
+    result = container.review.apply(company_id, LOCAL_USER, request.stock_date, request.token)
+    container.closing.finish(company_id, LOCAL_USER, result.model)
+    return result
+
+
+@router.post("/close")
+def close_month(company_id: CompanyDep, container: ContainerDep) -> MonthClose:
+    """Apply what the client already decided, if nothing new needs a person. Timed."""
+    return container.closing.close(company_id, LOCAL_USER)
 
 
 @router.get("/review/changes")

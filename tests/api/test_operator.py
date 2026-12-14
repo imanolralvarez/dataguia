@@ -45,7 +45,8 @@ def test_three_clients_each_in_its_state(client: TestClient) -> None:
     assert {key: item["state"] for key, item in clients.items()} == {
         "abarroteria": "to_review",
         "farmacia": "empty",
-        "ferreteria": "ready",
+        # Its last month is March: it waits for the file of the month that just ended.
+        "ferreteria": "waiting",
     }
     assert clients["farmacia"]["name"] == "Farmacia Sin Archivos"
     assert clients["farmacia"]["files"] == 0
@@ -56,6 +57,37 @@ def test_three_clients_each_in_its_state(client: TestClient) -> None:
     assert clients["abarroteria"]["last_backup"] is None
     # A summary, never what is inside the files.
     assert "ARROZ-SECRETO" not in response.text
+
+
+def test_a_client_with_last_months_numbers_is_closed(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import datetime as dt
+
+    from dataguia.api import operator
+
+    monkeypatch.setattr(operator, "local_day", lambda **_: dt.date(2026, 4, 3))
+    _clean(client, "ferreteria")
+    response = client.post("/companies/ferreteria/close")
+    assert response.status_code == 200
+    assert response.json()["closed"] is True
+    (item,) = client.get("/operator/companies").json()
+    assert item["state"] == "ready"
+    assert item["last_close_minutes"] == response.json()["minutes"]
+    audit = client.get("/companies/ferreteria/audit").json()
+    assert [e["action"] for e in audit][-1] == "month_close_finished"
+    # The next month's file is in but not applied: work to do, not a wait.
+    _upload(client, "ferreteria")
+    (item,) = client.get("/operator/companies").json()
+    assert item["state"] == "outdated"
+
+
+def test_a_close_with_questions_says_what_is_left(client: TestClient) -> None:
+    _upload(client, "abarroteria")
+    body = client.post("/companies/abarroteria/close").json()
+    assert body["closed"] is False
+    assert body["pending"]
+    assert body["finished_at"] is None
 
 
 def test_the_demo_has_no_panel(tmp_path: Path) -> None:

@@ -183,7 +183,7 @@ docs/           plan, decisiones técnicas y guía para probar
 
 ## ¿Lo quieres ofrecer como servicio?
 
-DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, una pantalla «Clientes» con el estado de cada uno, respaldo y borrado al terminar.
+DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, una pantalla «Clientes» con el estado de cada uno, cierre de mes con un clic (aplica solo lo ya aprobado y mide cuánto tardó), todos los informes listos en un `.zip`, respaldo y borrado al terminar.
 
 ![Clientes: el estado de cada empresa, su venta del último mes y su último respaldo](docs/img/clients.png) La guía está en [docs/VENDER.md](docs/VENDER.md).
 

@@ -1033,7 +1033,37 @@
       "to_review": "Hay que revisar",
       "questions": "Tiene preguntas",
       "outdated": "Hay cambios sin aplicar",
-      "ready": "Al día"
+      "waiting": "Espera el archivo del mes",
+      "ready": "Mes cerrado"
+    },
+    "month_title": "El mes de tus clientes",
+    "pile": {
+      "closed": "Mes cerrado",
+      "waiting": "Esperan archivo",
+      "questions": "Tienen preguntas"
+    },
+    "reports": "Descargar informes ({count} {count:cliente listo|clientes listos})",
+    "reports_file": "Informes-DataGuia-{day}.zip",
+    "reports_help": "Un solo .zip con una carpeta por cliente: su informe de una página y su reporte en Excel.",
+    "close": "Cerrar mes",
+    "close_help": "Sube el archivo del mes nuevo. Se aplican solas las respuestas que este cliente ya dejó recordadas; lo nuevo espera tu aprobación.",
+    "close_file": "Archivo del mes (opcional si ya lo subiste)",
+    "close_go": "Cerrar el mes",
+    "closing": "Cerrando el mes…",
+    "closed": "Mes cerrado en {time}. El informe está listo.",
+    "close_pending": "Falta tu decisión en esto (ábrelo para responder):",
+    "from_rules": "{count} {count:respuesta recordada se aplicó sola|respuestas recordadas se aplicaron solas}.",
+    "last_close": "Último cierre: {time}",
+    "minutes": "{minutes} min",
+    "under_minute": "menos de 1 min"
+  },
+  "closing": {
+    "pending": {
+      "fix": "{count} {count:arreglo seguro que no pierde nada|arreglos seguros que no pierden nada}: se aprueban con un clic",
+      "question": "{count} {count:pregunta nueva|preguntas nuevas} sobre los datos",
+      "relation": "{count} {count:conexión|conexiones} entre tablas por confirmar",
+      "months": "{count} {count:caso|casos} de días repetidos entre meses",
+      "blocked": "{count} {count:problema|problemas} que impiden armar los números"
     }
   },
   "empty": {

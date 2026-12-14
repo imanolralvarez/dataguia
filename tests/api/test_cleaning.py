@@ -139,9 +139,18 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
     assert client.post("/companies/otra/apply", json={"token": token}).status_code == 409
     assert client.get("/companies/otra/apply").json() == {"can_undo": False}
     assert client.delete("/companies/otra/apply").status_code == 409
+    # Closing the month of another company sees none of acme's files.
+    closed = client.post("/companies/otra/close").json()
+    assert (closed["closed"], closed["from_rules"]) == (False, 0)
+    assert "month_close_started" not in {
+        e["action"] for e in client.get("/companies/acme/audit").json()
+    }
     assert client.get("/companies/otra/rules").json() == []
-    assert client.get("/companies/otra/audit").json() == []
-    assert client.get("/companies/otra/audit.sql").text.strip() == ""
+    assert [e["action"] for e in client.get("/companies/otra/audit").json()] == [
+        "month_close_started"
+    ]
+    script = client.get("/companies/otra/audit.sql").text.strip().splitlines()
+    assert len(script) == 1 and "month_close_started" in script[0]
 
 
 def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient) -> None:
@@ -181,6 +190,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("POST", f"{company}/apply"),
         ("GET", f"{company}/apply"),
         ("DELETE", f"{company}/apply"),
+        ("POST", f"{company}/close"),
         ("GET", f"{company}/rules"),
         ("DELETE", f"{company}/rules/{{rule_id}}"),
         ("GET", f"{company}/audit"),

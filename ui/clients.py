@@ -1,25 +1,34 @@
 """The operator's screen: every client at a glance, to open one or take its backup."""
 
 import datetime as dt
+import io
 import re
+import zipfile
 from typing import Literal
 
 import streamlit as st
+from streamlit.delta_generator import DeltaGenerator
+from streamlit.runtime.uploaded_file_manager import UploadedFile
 
 from charts import money
-from data import default_name
-from dataguia.api.client import ApiClient
+from data import default_name, report_profile
+from dataguia.api.client import ApiClient, ApiError
+from dataguia.bi.brief import brief_file_day, build_brief
 from dataguia.bi.clients import ClientState, ClientSummary
+from dataguia.modeling.closing import MonthClose
 from dataguia.regional import local_time
 from dataguia.settings import get_settings
 from dataguia.storage.profile import BRAND_COLORS, Profile
-from texts import month_name, plain, t
+from model import excel_report
+from texts import error_text, month_name, plain, t
 
 COMPANY = "company"
 """Key of the company field in the sidebar."""
 _PENDING = "_open_client"
 _NEW = "_new_client"
 _BAD = "_new_client_bad"
+_CLOSED = "_month_close"
+"""Company -> what its last close said, to show it on its card."""
 # Same rule as the workspace folder; the API checks it again.
 _NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,62}")
 # Not only a color: each state also has its own icon and words.
@@ -29,7 +38,17 @@ _LOOK: dict[ClientState, tuple[_Color, str]] = {
     ClientState.TO_REVIEW: ("orange", ":material/rule:"),
     ClientState.QUESTIONS: ("orange", ":material/help:"),
     ClientState.OUTDATED: ("blue", ":material/sync:"),
+    ClientState.WAITING: ("gray", ":material/schedule:"),
     ClientState.READY: ("green", ":material/check_circle:"),
+}
+# The three piles of the month: closed, waiting for a file, or with questions.
+_PILE = {
+    ClientState.READY: "closed",
+    ClientState.EMPTY: "waiting",
+    ClientState.WAITING: "waiting",
+    ClientState.TO_REVIEW: "questions",
+    ClientState.QUESTIONS: "questions",
+    ClientState.OUTDATED: "questions",
 }
 # Where each state is worked on.
 _PAGE = {
@@ -37,6 +56,7 @@ _PAGE = {
     ClientState.TO_REVIEW: "review",
     ClientState.QUESTIONS: "numbers",
     ClientState.OUTDATED: "review",
+    ClientState.WAITING: "upload",
     ClientState.READY: "numbers",
 }
 
@@ -62,6 +82,47 @@ def _date(value: dt.datetime) -> str:
     return local_time(value, get_settings().validation.timezone).strftime("%d/%m/%Y")
 
 
+def _time(minutes: float) -> str:
+    """An automatic close takes seconds: say so instead of "0.0 min"."""
+    return t("clients.minutes", minutes=minutes) if minutes >= 1 else t("clients.under_minute")
+
+
+def _close(client: ApiClient, company: str, file: UploadedFile | None) -> None:
+    """Upload the new month, if there is one, and close it. The result shows on the card."""
+    try:
+        with st.spinner(t("clients.closing")):
+            if file is not None:
+                client.upload(company, file.name, file.getvalue())
+            st.session_state.setdefault(_CLOSED, {})[company] = client.close_month(company)
+    except ApiError as error:
+        st.error(error_text(error))
+    else:
+        st.rerun()
+
+
+def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -> None:
+    with where.popover(t("clients.close"), icon=":material/event_available:"):
+        st.caption(t("clients.close_help"))
+        file = st.file_uploader(
+            t("clients.close_file"),
+            type=["csv", "xlsx", "xls", "json"],
+            key=f"close_file_{item.company_id}",
+        )
+        if st.button(t("clients.close_go"), key=f"close_{item.company_id}", type="primary"):
+            _close(client, item.company_id, file)
+
+
+def _draw_result(result: MonthClose) -> None:
+    """Closed in so many minutes, or exactly what a person still has to answer."""
+    if result.closed:
+        st.success(t("clients.closed", time=_time(result.minutes or 0)), icon=":material/task_alt:")
+    else:
+        lines = [t(f"closing.pending.{p.kind.value}", count=p.count) for p in result.pending]
+        st.warning("  \n".join([t("clients.close_pending"), *(f"- {line}" for line in lines)]))
+    if result.from_rules:
+        st.caption(t("clients.from_rules", count=result.from_rules))
+
+
 def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
     color, icon = _LOOK[item.state]
     with st.container(border=True):
@@ -81,6 +142,8 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
             if item.last_backup
             else t("clients.never_backed_up"),
         ]
+        if item.last_close_minutes is not None:
+            lines.append(t("clients.last_close", time=_time(item.last_close_minutes)))
         if item.last_month and item.net_sales is not None:
             lines.insert(
                 1,
@@ -97,6 +160,7 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
             args=(item.company_id, _PAGE[item.state]),
             type="primary" if item.state != ClientState.READY else "secondary",
         )
+        _draw_close(client, item, buttons)
         if item.files:
             buttons.download_button(
                 t("clients.backup"),
@@ -107,6 +171,60 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
                 key=f"backup_{item.company_id}",
                 icon=":material/download:",
             )
+        result = st.session_state.get(_CLOSED, {}).get(item.company_id)
+        if result:
+            _draw_result(result)
+
+
+def _reports(client: ApiClient, ready: list[ClientSummary]) -> bytes:
+    """One zip with the one-page report and the Excel of every closed client."""
+    settings = get_settings()
+    day = brief_file_day(settings.validation.timezone).isoformat()
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for item in ready:
+            company = item.company_id
+            build = client.model_status(company).current
+            if build is None:
+                continue
+            profile = report_profile(client, company)
+            brief = build_brief(
+                build,
+                business=profile.name,
+                t=t,
+                currency=settings.currency_symbol,
+                timezone=settings.validation.timezone,
+                color=profile.color,
+            )
+            folder = f"{company}/"
+            archive.writestr(folder + t("numbers.brief_file", company=company, day=day), brief)
+            excel = excel_report(company, build)
+            archive.writestr(folder + t("numbers.report_file", company=company, day=day), excel)
+    return buffer.getvalue()
+
+
+def _draw_month(client: ApiClient, clients: list[ClientSummary]) -> None:
+    """How the month goes: closed, waiting for a file, with questions; and every report."""
+    piles = {name: [i for i in clients if _PILE[i.state] == name] for name in _PILE.values()}
+    with st.container(border=True):
+        st.markdown(f":material/calendar_month: **{t('clients.month_title')}**")
+        columns = st.columns(3)
+        for column, name in zip(columns, ("closed", "waiting", "questions"), strict=True):
+            column.metric(t(f"clients.pile.{name}"), len(piles[name]))
+        ready = piles["closed"]
+        day = brief_file_day(get_settings().validation.timezone).isoformat()
+        st.download_button(
+            t("clients.reports", count=len(ready)),
+            lambda: _reports(client, ready),
+            file_name=t("clients.reports_file", day=day),
+            mime="application/zip",
+            on_click="ignore",
+            icon=":material/folder_zip:",
+            type="primary",
+            disabled=not ready,
+            key="all_reports",
+        )
+        st.caption(t("clients.reports_help"))
 
 
 def draw_clients(client: ApiClient, current: str) -> None:
@@ -121,6 +239,8 @@ def draw_clients(client: ApiClient, current: str) -> None:
     clients = client.clients() or []
     if not clients:
         st.info(t("clients.none"), icon=":material/group_add:")
+    else:
+        _draw_month(client, clients)
     with st.form("new_client", border=False):
         field, button = st.columns([3, 2], vertical_alignment="bottom")
         field.text_input(t("clients.new"), help=t("clients.new_help"), key=_NEW)

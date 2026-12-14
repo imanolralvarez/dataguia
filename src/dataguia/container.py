@@ -12,6 +12,7 @@ from dataguia.audit.log import AuditLog
 from dataguia.llm import LLMProvider, create_provider
 from dataguia.llm.metering import CallLedger
 from dataguia.modeling.cleaning import CleaningService
+from dataguia.modeling.closing import MonthCloseService
 from dataguia.modeling.gold import GoldService
 from dataguia.modeling.review import ReviewService
 from dataguia.modeling.snapshots import SnapshotService
@@ -135,6 +136,11 @@ class Container:
     def review(self) -> ReviewService:
         """Review of every table and single apply."""
         return ReviewService(self.uploads, self.cleaning, self.gold, self.snapshots)
+
+    @cached_property
+    def closing(self) -> MonthCloseService:
+        """Month close of each client, timed."""
+        return MonthCloseService(self.sessions, self.audit, self.review, self.gold)
 
     @cached_property
     def warehouse(self) -> WarehouseService:
