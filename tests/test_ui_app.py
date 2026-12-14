@@ -836,3 +836,64 @@ def test_empty_screens_say_what_comes_and_lead_to_the_upload(api_url: str) -> No
         assert not app.error
         _click(app, f"empty_{page}")
         assert _title(app, "upload", 1)
+
+
+def test_the_month_of_every_client_and_its_close(api_url: str) -> None:
+    client = ApiClient(api_url)
+    client.upload("mi-empresa", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _open_page("clients")
+    assert _t("clients.month_title") in "".join(m.value for m in app.markdown)
+    piles = {m.label: m.value for m in app.metric}
+    assert piles[_t("clients.pile.questions")] == "1"
+    assert piles[_t("clients.pile.closed")] == "0"
+    # Nothing is closed yet, so there is no report to download.
+    assert app.get("download_button")[0].proto.disabled
+    # The close applies nothing new: it says what is left to decide.
+    app = _click(app, "close_mi-empresa")
+    (warning,) = app.warning
+    assert _t("clients.close_pending") in warning.value
+    assert client.model_status("mi-empresa").current is None
+    actions = [entry.action for entry in client.list_audit("mi-empresa")]
+    assert "month_close_started" in actions
+
+
+def test_the_reports_of_every_closed_client_come_in_one_zip(
+    api_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import io
+    import sys
+    import zipfile
+
+    from dataguia.modeling.decisions import TableDecision, safe_cards
+
+    sys.path.insert(0, str(APP_PATH.parent))
+    import clients
+    import model
+
+    for module in (clients, model):
+        monkeypatch.setattr(module, "t", _t)
+
+    client = ApiClient(api_url)
+    ended = local_day().replace(day=1) - dt.timedelta(days=1)
+    day = ended.replace(day=15).strftime("%d/%m/%Y")
+    client.upload("bodega", "v.csv", f"Fecha,Total\n{day},5\n{day},7\n".encode())
+    assert not client.close_month("bodega").closed
+    accept = DecisionRequest(action=Action.ACCEPT)
+    client.decide_many(
+        "bodega",
+        [
+            TableDecision(table_id=table.table_id, finding_id=card.finding.id, request=accept)
+            for table in client.review("bodega").tables
+            for card in safe_cards(table)
+        ],
+    )
+    assert client.close_month("bodega").closed
+    (item,) = client.clients() or []
+    assert item.state == "ready"
+    assert item.last_close_minutes is not None
+
+    with zipfile.ZipFile(io.BytesIO(clients._reports(client, [item]))) as archive:
+        names = archive.namelist()
+    assert len(names) == 2
+    assert all(name.startswith("bodega/") for name in names)
+    assert {name.rsplit(".", 1)[1] for name in names} == {"html", "xlsx"}
