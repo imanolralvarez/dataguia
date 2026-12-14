@@ -475,11 +475,12 @@ class GoldService:
         dates: list[str | None] = []
         match kind:
             case TableKind.SALES:
-                numbers = [source.column(c) for c in ("quantity", "price", "total")]
+                amounts = ("quantity", "price", "total", "total_with_tax")
+                numbers = [source.column(c) for c in amounts]
                 dates = [source.column("date", "order_date")]
                 # Without a total, quantity times price; without a quantity either, each
                 # row is one sale at its price (a haircut, a dish).
-                if not source.column("total", "price"):
+                if not source.column("total", "total_with_tax", "price"):
                     plan.problem("no_total", source.info.name, blocking=True)
                     return False
             case TableKind.INVENTORY:
@@ -1043,6 +1044,8 @@ class GoldService:
             origin = [(sales, concepts)]
             if column == "tip_in_total":
                 origin = [(sales, (part,)) for part in ("total", "price", "tax", "tip")]
+            elif column == "total" and not sales.column("total") and sales.column("total_with_tax"):
+                origin = [(sales, (part,)) for part in ("total_with_tax", "tax")]
             elif column == "is_return" or (column == "total" and not sales.column("total")):
                 parts = ("quantity", "total") if column == "is_return" else ("quantity", "price")
                 origin = [(sales, (part,)) for part in parts]
