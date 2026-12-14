@@ -104,11 +104,9 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
         nightly = container.nightly_backup
         if nightly is not None and not demo.enabled:
             # The first check runs at once, in the thread, so the API starts without waiting.
-            def backups() -> None:
-                nightly.run_once()
-                nightly.run_every(NIGHTLY_CHECK, stop)
-
-            threading.Thread(target=backups, daemon=True).start()
+            threading.Thread(
+                target=nightly.run_every, args=(NIGHTLY_CHECK, stop), daemon=True
+            ).start()
         yield
         stop.set()
 

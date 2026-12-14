@@ -41,7 +41,9 @@ def _login(client: TestClient) -> dict[str, str]:
 def test_without_a_session_everything_is_refused(
     client: TestClient, method: str, path: str
 ) -> None:
-    for headers in ({}, {"Authorization": "Bearer inventado"}, {"Authorization": "Basic x"}):
+    # Bytes, as they arrive over the wire: an accent must give 401, never a 500.
+    tokens = (b"Bearer inventado", b"Basic x", "Bearer é".encode(), b"Bearer ")
+    for headers in ({}, *({"Authorization": token} for token in tokens)):
         response = client.request(method, path, json=PROFILE, headers=headers)
         assert response.status_code == 401
         assert response.json()["error"]["code"] == "unauthorized"

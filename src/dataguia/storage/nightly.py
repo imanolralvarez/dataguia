@@ -66,10 +66,16 @@ class NightlyBackup:
             if today - made > self._keep:
                 shutil.rmtree(day)
 
+    def run_safely(self) -> Path | None:
+        """``run_once`` that logs a folder problem instead of raising: fixing it is enough."""
+        try:
+            return self.run_once()
+        except OSError:
+            logger.exception("The nightly backup folder can't be written")
+            return None
+
     def run_every(self, period: dt.timedelta, stop: threading.Event) -> None:
-        """Check every ``period`` until ``stop`` is set."""
+        """Check now, then every ``period`` until ``stop`` is set."""
+        self.run_safely()
         while not stop.wait(period.total_seconds()):
-            try:
-                self.run_once()
-            except OSError:
-                logger.exception("The nightly backup folder can't be written")
+            self.run_safely()

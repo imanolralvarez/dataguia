@@ -66,7 +66,7 @@ class LoginLockedError(Exception):
 
 def _fingerprint(token: str) -> str:
     # Only the token's hash is kept: a memory dump doesn't hand out live sessions.
-    return hashlib.sha256(token.encode("ascii")).hexdigest()
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 class AuthService:

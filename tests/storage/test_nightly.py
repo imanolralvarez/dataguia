@@ -64,3 +64,13 @@ def test_the_api_writes_real_backups(tmp_path: Path) -> None:
             assert any(name.endswith("v.csv") for name in backup.namelist())
         users = {entry["user"] for entry in client.get("/companies/sol/audit").json()}
         assert NIGHTLY_USER in users
+
+
+def test_a_folder_problem_is_logged_and_the_next_check_works(tmp_path: Path) -> None:
+    # A file where the folder should be: like a folder the app may not write to.
+    folder = tmp_path / "respaldos"
+    folder.write_text("not a folder")
+    nightly = _nightly(folder, ["sol"], [])
+    assert nightly.run_safely() is None
+    folder.unlink()
+    assert nightly.run_safely() is not None
