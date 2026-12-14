@@ -1,0 +1,9 @@
+﻿Handle,SKU,Name,Category,Description,Sold by weight,Option 1 name,Option 1 value,Cost,Barcode,Track stock,Available for sale [Minisúper La Brisa],Price [Minisúper La Brisa],In stock [Minisúper La Brisa],Low stock [Minisúper La Brisa],"Tax - ""ITBMS"""
+arroz-5-lb,10001,Arroz 5 lb,Granos,,N,,,2.90,7400000000011,Y,Y,3.75,40,5,N
+aceite-1-l,10002,Aceite 1 L,Abarrotes,,N,,,3.20,7400000000028,Y,Y,4.25,18,5,N
+leche-entera-1-l,10003,Leche entera 1 L,Lácteos,,N,,,1.20,7400000000035,Y,Y,1.65,30,5,N
+soda-2-l,10004,Soda 2 L,Bebidas,,N,,,1.35,7400000000042,Y,Y,2.10,24,5,Y
+galletas-surtidas,10005,Galletas surtidas,Snacks,,N,,,0.80,7400000000059,Y,Y,1.25,3,5,Y
+detergente-1-kg,10006,Detergente 1 kg,Limpieza,,N,,,2.30,7400000000066,Y,Y,3.40,9,5,Y
+huevos-docena,10007,Huevos docena,Frescos,,N,,,2.20,7400000000073,Y,Y,2.95,12,5,N
+café-molido-425-g,10008,Café molido 425 g,Abarrotes,,N,,,4.10,7400000000080,Y,Y,5.50,6,5,N
