@@ -48,6 +48,30 @@ class DemoConfig(BaseModel):
     )
 
 
+class AuthConfig(BaseModel):
+    """The operator's single account. Without a password hash there is no login (local use)."""
+
+    username: str = Field(default="operador", min_length=1, max_length=64)
+    password_hash: SecretStr | None = Field(
+        default=None, description="Made with `python -m dataguia.auth`. Never the password."
+    )
+    session_hours: float = Field(default=8, gt=0, description="A session ends after this.")
+    max_failures: int = Field(default=5, gt=0, description="Wrong passwords before a wait.")
+    lockout_minutes: float = Field(default=15, gt=0, description="The wait, and its window.")
+
+    @property
+    def enabled(self) -> bool:
+        """Whether every request needs a session."""
+        return self.password_hash is not None
+
+
+class BackupConfig(BaseModel):
+    """A backup of every company, once a day. Off without a folder."""
+
+    dir: Path | None = Field(default=None, description="Where each day's folder goes.")
+    keep_days: int = Field(default=14, gt=0, description="Older day folders are deleted.")
+
+
 class Settings(BaseSettings):
     """Typed configuration for the API and the UI."""
 
@@ -115,6 +139,8 @@ class Settings(BaseSettings):
         description="Share of equal columns for two files to count as similar.",
     )
     demo: DemoConfig = DemoConfig()
+    auth: AuthConfig = AuthConfig()
+    backup: BackupConfig = BackupConfig()
 
     @model_validator(mode="after")
     def _demo_keeps_data_inside(self) -> "Settings":
@@ -123,6 +149,13 @@ class Settings(BaseSettings):
             raise ValueError("the public demo runs without AI")
         if self.demo.enabled and self.warehouse_url is not None:
             raise ValueError("the public demo can't send models to a database")
+        return self
+
+    @model_validator(mode="after")
+    def _production_needs_login(self) -> "Settings":
+        """A server must never start open by mistake. The demo has its own limits."""
+        if self.env is Environment.PRODUCTION and not self.demo.enabled and not self.auth.enabled:
+            raise ValueError("production needs DATAGUIA_AUTH__PASSWORD_HASH")
         return self
 
 

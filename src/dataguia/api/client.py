@@ -3,6 +3,7 @@
 The UI never opens DuckDB directly: everything goes through these calls.
 """
 
+import contextlib
 import datetime as dt
 from typing import Any
 from urllib.parse import quote
@@ -14,6 +15,7 @@ from dataguia.advisor import Advice
 from dataguia.advisor.explain import Explanation
 from dataguia.agent.models import AgentRun, Recommendation
 from dataguia.api.ai import AIStatus, ExplainRequest
+from dataguia.api.login import LoginResult, LoginStatus
 from dataguia.api.review import UndoStatus
 from dataguia.api.schemas import HealthResponse, TablePreview
 from dataguia.audit.log import AuditRecord
@@ -67,8 +69,43 @@ class ApiClient:
         base_url: str,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         transport: httpx.BaseTransport | None = None,
+        token: str | None = None,
     ) -> None:
-        self._http = httpx.Client(base_url=base_url, timeout=timeout, transport=transport)
+        # The session token goes in every call; without a login there is none.
+        headers = {"Authorization": f"Bearer {token}"} if token else None
+        self._http = httpx.Client(
+            base_url=base_url, timeout=timeout, transport=transport, headers=headers
+        )
+
+    # ------------------------------------------------------------ login
+
+    def login_required(self) -> bool:
+        """Whether this server asks for a login. Unreachable counts as no: health says why."""
+        try:
+            response = self._http.get("/auth")
+            response.raise_for_status()
+            return LoginStatus.model_validate_json(response.content).required
+        except (httpx.HTTPError, ValidationError):
+            return False
+
+    def login(self, username: str, password: str) -> str:
+        """Open a session and return its token."""
+        body = {"username": username, "password": password}
+        try:
+            response = self._http.post("/auth/login", json=body)
+        except httpx.HTTPError as exc:
+            raise ApiError("unreachable") from exc
+        if response.is_error:
+            raise _error_from(response)
+        try:
+            return LoginResult.model_validate_json(response.content).token
+        except ValidationError as exc:
+            raise ApiError("unexpected") from exc
+
+    def logout(self) -> None:
+        """Close this session. If the server can't be reached, it ends by itself."""
+        with contextlib.suppress(httpx.HTTPError):
+            self._http.post("/auth/logout")
 
     def health(self) -> HealthResponse | None:
         """Return the API status, or ``None`` if it can't be reached or answers badly."""
@@ -220,7 +257,8 @@ class ApiClient:
             response = self._http.get("/operator/companies")
             if response.status_code == 404:
                 return None
-            response.raise_for_status()
+            if response.is_error:
+                raise _error_from(response)
             return TypeAdapter(list[ClientSummary]).validate_json(response.content)
         except httpx.HTTPError as exc:
             raise ApiError("unreachable") from exc
@@ -233,7 +271,8 @@ class ApiClient:
         """Tell whether the AI can be used."""
         try:
             response = self._http.get("/ai")
-            response.raise_for_status()
+            if response.is_error:
+                raise _error_from(response)
             return AIStatus.model_validate_json(response.content)
         except httpx.HTTPError as exc:
             raise ApiError("unreachable") from exc

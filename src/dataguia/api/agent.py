@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from dataguia.agent.models import AgentRun, Recommendation
-from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.api.deps import CompanyDep, ContainerDep, UserDep
 from dataguia.settings import Locale
 
 router = APIRouter(prefix="/companies/{company_id}/agent/runs", tags=["agent"])
@@ -23,20 +23,26 @@ class QuestionRequest(BaseModel):
 
 
 @router.post("", status_code=201)
-def plan(company_id: CompanyDep, request: PlanRequest, container: ContainerDep) -> AgentRun:
+def plan(
+    company_id: CompanyDep, request: PlanRequest, container: ContainerDep, user: UserDep
+) -> AgentRun:
     """Plan what to check. Nothing is measured until the user starts it."""
-    return container.agent.plan(company_id, LOCAL_USER, request.language)
+    return container.agent.plan(company_id, user, request.language)
 
 
 @router.post("/{run_id}/question")
 def ask(
-    company_id: CompanyDep, run_id: str, request: QuestionRequest, container: ContainerDep
+    company_id: CompanyDep,
+    run_id: str,
+    request: QuestionRequest,
+    container: ContainerDep,
+    user: UserDep,
 ) -> Recommendation:
     """Study one question of the plan. Changes nothing."""
-    return container.agent.ask(company_id, LOCAL_USER, run_id, request.key)
+    return container.agent.ask(company_id, user, run_id, request.key)
 
 
 @router.delete("/{run_id}", status_code=204)
-def stop(company_id: CompanyDep, run_id: str, container: ContainerDep) -> None:
+def stop(company_id: CompanyDep, run_id: str, container: ContainerDep, user: UserDep) -> None:
     """Stop and forget a run."""
-    container.agent.stop(company_id, LOCAL_USER, run_id)
+    container.agent.stop(company_id, user, run_id)

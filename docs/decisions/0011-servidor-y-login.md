@@ -1,8 +1,8 @@
-# 0010 — Un servidor propio con login para el operador
+# 0011 — Un servidor propio con login para el operador
 
-- **Estado:** propuesta (espera la aprobación de Imanol)
+- **Estado:** aceptada
 - **Fecha:** 2026-12-13
-- **Decide:** Imanol (es un cambio de seguridad)
+- **Decidió:** Imanol («Sí, apruébalo», 2026-12-14). Es un cambio de seguridad
 
 ## Contexto
 
@@ -15,7 +15,7 @@ La demo pública (`docs/DEMO.md`) sigue igual: sin login, empresas temporales, s
 | Decisión | Por qué |
 | --- | --- |
 | **Una sola cuenta**, definida en `.env`: `DATAGUIA_AUTH__USERNAME` y `DATAGUIA_AUTH__PASSWORD_HASH` | No hace falta una tabla de usuarios ni una pantalla para crear cuentas mientras el único usuario es Imanol |
-| **La contraseña nunca se guarda**, solo su huella con **scrypt** (`hashlib.scrypt` de Python, n=2¹⁴, r=8, p=1, sal al azar de 16 bytes). Se genera con `uv run python -m dataguia.auth` | scrypt es un hash lento y resistente a tarjetas gráficas, recomendado por OWASP. Viene con Python: **no agrega dependencias** |
+| **La contraseña nunca se guarda**, solo su huella con **scrypt** (`hashlib.scrypt` de Python, N=2¹⁵, r=8, p=3, uno de los mínimos de OWASP, sal al azar de 16 bytes). Se genera con `uv run python -m dataguia.auth` | scrypt es un hash lento y resistente a tarjetas gráficas, recomendado por OWASP. Viene con Python: **no agrega dependencias** |
 | **Se exige una contraseña de 12 caracteres o más** al generar la huella | Una contraseña corta se adivina aunque el hash sea fuerte |
 | **La comparación es de tiempo constante** (`hmac.compare_digest`) | Que el tiempo de respuesta no revele cuánto se acertó |
 | **Sesión:** al entrar, la API devuelve una ficha al azar (`secrets.token_urlsafe(32)`) que **vence a las 8 horas** (`DATAGUIA_AUTH__SESSION_HOURS`). La API guarda solo la huella SHA-256 de la ficha, en memoria. Salir la borra | Una ficha robada sirve poco tiempo. Guardar en memoria es lo más simple: si el servidor se reinicia, hay que entrar otra vez, y eso es aceptable con un solo usuario |
