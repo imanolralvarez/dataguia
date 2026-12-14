@@ -37,7 +37,7 @@ Una abarrotería, una ferretería o una farmacia tienen sus ventas e inventario 
 
 ### 1. Sube tus archivos tal como los tienes
 
-Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no esté en la primera fila y se detecta de qué es cada tabla: ventas, inventario, clientes… Si no tienes un archivo a mano, un botón carga una abarrotería de ejemplo.
+Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no esté en la primera fila y se detecta de qué es cada tabla: ventas, inventario, clientes… También entiende lo que exporta la caja o la factura electrónica en Panamá (Loyverse, el facturador gratuito de la DGI y los PAC), con el ITBMS fuera de la venta ([formatos](docs/negocio/sistemas-de-caja.md)). Si no tienes un archivo a mano, un botón carga una abarrotería de ejemplo.
 
 **Mes a mes:** el archivo de febrero se junta con el de enero. Si trae días que ya estaban, se pregunta si los reemplaza o se suman, y si cambió una columna, se avisa.
 
