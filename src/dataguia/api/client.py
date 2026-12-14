@@ -18,6 +18,7 @@ from dataguia.api.review import UndoStatus
 from dataguia.api.schemas import HealthResponse, TablePreview
 from dataguia.audit.log import AuditRecord
 from dataguia.bi.clients import ClientSummary
+from dataguia.modeling.closing import MonthClose
 from dataguia.modeling.decisions import (
     DecisionRequest,
     Diagnosis,
@@ -198,6 +199,10 @@ class ApiClient:
         """Create the clean tables and the model with what was approved."""
         body = {"token": token, "stock_date": stock_date.isoformat() if stock_date else None}
         return self._get(ApplyResult, "POST", company, "apply", json=body)
+
+    def close_month(self, company: str) -> MonthClose:
+        """Apply what the client already decided, if nothing new needs a person."""
+        return self._get(MonthClose, "POST", company, "close")
 
     def can_undo(self, company: str) -> bool:
         """Say whether the last apply can be undone."""

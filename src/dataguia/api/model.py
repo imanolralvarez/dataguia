@@ -42,4 +42,6 @@ def build_model(
     company_id: CompanyDep, request: BuildRequest, container: ContainerDep
 ) -> ModelStatus:
     """Build, test and publish the gold layer."""
-    return container.gold.build(company_id, LOCAL_USER, request.stock_date)
+    status = container.gold.build(company_id, LOCAL_USER, request.stock_date)
+    container.closing.finish(company_id, LOCAL_USER, status)
+    return status

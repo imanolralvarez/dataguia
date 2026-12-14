@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from dataguia.api.deps import ContainerDep
 from dataguia.bi.clients import ClientSummary, list_clients
+from dataguia.regional import local_day
 from dataguia.storage.metadata import NotFoundError
 
 router = APIRouter(prefix="/operator", tags=["operator"])
@@ -15,4 +16,7 @@ def companies(container: ContainerDep) -> list[ClientSummary]:
     # In the demo every visitor would see the others' companies.
     if container.settings.demo.enabled:
         raise NotFoundError("operator")
-    return list_clients(container.sessions, container.gold)
+    today = local_day(timezone=container.settings.validation.timezone)
+    return list_clients(
+        container.sessions, container.gold, today, container.closing.last_minutes()
+    )
