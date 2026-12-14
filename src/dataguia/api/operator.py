@@ -17,6 +17,4 @@ def companies(container: ContainerDep) -> list[ClientSummary]:
     if container.settings.demo.enabled:
         raise NotFoundError("operator")
     today = local_day(timezone=container.settings.validation.timezone)
-    return list_clients(
-        container.sessions, container.gold, today, container.closing.last_minutes()
-    )
+    return list_clients(container.sessions, container.gold, today, container.closing.last_minutes())

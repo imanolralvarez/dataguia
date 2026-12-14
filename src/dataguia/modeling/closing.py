@@ -133,9 +133,7 @@ class MonthCloseService:
         if finished is None:
             # Some questions only show once the new month is clean, like days it repeats.
             left = pending_decisions(self._review.review(company_id), model) + _blocked(model)
-            return MonthClose(
-                closed=False, pending=left, from_rules=from_rules, started_at=started
-            )
+            return MonthClose(closed=False, pending=left, from_rules=from_rules, started_at=started)
         return finished.model_copy(update={"from_rules": from_rules})
 
     def finish(self, company_id: str, user: str, model: ModelStatus) -> MonthClose | None:
