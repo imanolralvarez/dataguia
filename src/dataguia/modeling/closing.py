@@ -123,6 +123,9 @@ class MonthCloseService:
         )
         model = self._gold.status(company_id)
         pending = pending_decisions(review, model)
+        if not review.tables:
+            # No file yet: nothing to apply, and the model can't be built.
+            pending = _blocked(model)
         if pending:
             return MonthClose(
                 closed=False, pending=pending, from_rules=from_rules, started_at=started

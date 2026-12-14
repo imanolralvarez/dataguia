@@ -142,3 +142,10 @@ def test_the_minutes_count_from_start_to_finish(container: Container) -> None:
 
     start = dt.datetime(2026, 12, 1, 9, 0, tzinfo=dt.UTC)
     assert minutes_between(start, start + dt.timedelta(minutes=42, seconds=30)) == 42.5
+
+
+def test_a_client_without_files_has_nothing_to_apply(container: Container) -> None:
+    result = container.closing.close("acme", "ana")
+    assert not result.closed
+    assert [item.kind for item in result.pending] == [PendingKind.BLOCKED]
+    assert _actions(container) == ["month_close_started"]
