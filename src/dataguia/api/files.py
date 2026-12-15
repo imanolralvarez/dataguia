@@ -6,7 +6,7 @@ from urllib.parse import unquote
 from fastapi import APIRouter, Header, Query, Request
 from fastapi.concurrency import run_in_threadpool
 
-from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.api.deps import CompanyDep, ContainerDep, UserDep
 from dataguia.api.schemas import TablePreview
 from dataguia.audit.log import AuditRecord
 from dataguia.ingestion import IngestionError, IngestionErrorCode
@@ -30,6 +30,7 @@ async def upload_file(
     request: Request,
     company_id: CompanyDep,
     container: ContainerDep,
+    user: UserDep,
     x_filename: Annotated[str, Header(min_length=1, max_length=2000)],
 ) -> UploadResult:
     """Upload a file as the raw request body. ``X-Filename`` is percent-encoded."""
@@ -39,7 +40,7 @@ async def upload_file(
         await run_in_threadpool(container.demo_sweeper.make_room, demo.max_total_mb)
     content = await read_limited(request, container.settings.max_upload_mb)
     return await run_in_threadpool(
-        container.uploads.load, company_id, LOCAL_USER, unquote(x_filename), content
+        container.uploads.load, company_id, user, unquote(x_filename), content
     )
 
 

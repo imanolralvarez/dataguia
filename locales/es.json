@@ -462,7 +462,10 @@
     "restore_damaged": "Este archivo no es un respaldo de DataGuía o está dañado. No se cambió nada.",
     "restore_old_backup": "Este respaldo es de una versión anterior y no trae lo necesario para restaurarlo. Puedes volver a subir los archivos de su carpeta «originales».",
     "restore_other_version": "Este respaldo es de otra versión de DataGuía y no se puede restaurar en esta. Usa la misma versión con la que se hizo.",
-    "restore_demo": "En la demo pública no se restauran respaldos."
+    "restore_demo": "En la demo pública no se restauran respaldos.",
+    "login_failed": "El usuario o la contraseña no coinciden.",
+    "login_locked": "Hubo demasiados intentos. Espera {minutes} minutos y prueba de nuevo.",
+    "unauthorized": "Tu sesión terminó. Entra de nuevo."
   },
   "rule_names": {
     "type_conversion": "fechas y números",
@@ -1094,5 +1097,12 @@
     "how": "Para que alcance 2 semanas al ritmo de venta de los últimos 30 días. Primero lo que ya se agotó, luego los productos A (los que más dinero hacen) y los que se acaban antes.",
     "abc_value": "{count} de {total}",
     "abc_names": "Hacen el {share} de la venta: {products}."
+  },
+  "login": {
+    "title": "Entra a DataGuía",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "logout": "Salir"
   }
 }

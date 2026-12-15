@@ -1,0 +1,89 @@
+# DataGuía on your own server, with HTTPS and a login. Step by step: docs/DESPLIEGUE.md
+#   cp .env.example .env    (and fill it in)
+#   docker compose up -d --build
+# With the local AI too:
+#   docker compose --profile ia up -d --build
+#
+# Only Caddy is reachable from the internet (ports 80 and 443). The page and the API
+# live in Docker's private network; the API isn't reachable from outside at all.
+
+x-app: &app
+  build:
+    context: ../..
+    dockerfile: docker/Dockerfile
+  image: dataguia:servidor
+  env_file: .env
+  restart: unless-stopped
+
+services:
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DATAGUIA_DOMAIN: ${DATAGUIA_DOMAIN:?write your domain in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The HTTPS certificates: kept, so a restart doesn't ask Let's Encrypt again.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - ui
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    environment:
+      DATAGUIA_ENV: production
+      DATAGUIA_BACKUP__DIR: /app/backups
+    volumes:
+      - dataguia-data:/app/data
+      # A plain folder of the server, next to this file: easy to copy to your computer.
+      - ./respaldos:/app/backups
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ui:
+    <<: *app
+    command:
+      - sh
+      - -c
+      - >-
+        exec streamlit run ui/app.py
+        --server.address=0.0.0.0
+        --server.port=8501
+        --server.headless=true
+        --server.maxUploadSize=$${DATAGUIA_MAX_UPLOAD_MB:-25}
+    environment:
+      DATAGUIA_ENV: production
+      DATAGUIA_API_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Optional (docker compose --profile ia): Ollama inside the API's own network, so the
+  # API reaches it at 127.0.0.1 and the data never leaves this server.
+  # Download the model once: docker compose exec ollama ollama pull qwen2.5:7b
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ia]
+    network_mode: service:api
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  dataguia-data:
+  caddy-data:
+  caddy-config:
+  ollama-models:

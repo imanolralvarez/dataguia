@@ -5,7 +5,7 @@ import datetime as dt
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.api.deps import CompanyDep, ContainerDep, UserDep
 from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationRequest
 
 router = APIRouter(prefix="/companies/{company_id}/model", tags=["model"])
@@ -25,23 +25,25 @@ def model_status(company_id: CompanyDep, container: ContainerDep) -> ModelStatus
 
 @router.put("/relations", status_code=204)
 def decide_relation(
-    company_id: CompanyDep, request: RelationRequest, container: ContainerDep
+    company_id: CompanyDep, request: RelationRequest, container: ContainerDep, user: UserDep
 ) -> None:
     """Confirm or reject a connection between two tables."""
-    container.gold.decide_relation(company_id, LOCAL_USER, request)
+    container.gold.decide_relation(company_id, user, request)
 
 
 @router.put("/months", status_code=204)
-def decide_months(company_id: CompanyDep, request: MonthRequest, container: ContainerDep) -> None:
+def decide_months(
+    company_id: CompanyDep, request: MonthRequest, container: ContainerDep, user: UserDep
+) -> None:
     """Say whether a newer load replaces the days it shares with an older one, or adds."""
-    container.gold.decide_months(company_id, LOCAL_USER, request)
+    container.gold.decide_months(company_id, user, request)
 
 
 @router.post("/build")
 def build_model(
-    company_id: CompanyDep, request: BuildRequest, container: ContainerDep
+    company_id: CompanyDep, request: BuildRequest, container: ContainerDep, user: UserDep
 ) -> ModelStatus:
     """Build, test and publish the gold layer."""
-    status = container.gold.build(company_id, LOCAL_USER, request.stock_date)
-    container.closing.finish(company_id, LOCAL_USER, status)
+    status = container.gold.build(company_id, user, request.stock_date)
+    container.closing.finish(company_id, user, status)
     return status

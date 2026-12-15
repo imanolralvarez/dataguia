@@ -72,7 +72,7 @@ Cosas sensatas desde el primer día (confírmalas con un abogado):
 
 Para no prometer de más:
 
-- **No hay cuentas con contraseña:** quien use tu computadora puede abrir cualquier empresa. Para que el cliente entre por su cuenta desde la nube falta la fase 6.
+- **Los clientes no tienen cuenta propia:** en tu servidor solo entras tú, con usuario y contraseña ([DESPLIEGUE.md](DESPLIEGUE.md)), y les mandas los informes. Para que el cliente entre por su cuenta falta la fase 6. En tu computadora, sin servidor, no hay login.
 - **No se conecta sola** a sistemas contables ni de punto de venta: el cliente exporta a Excel o CSV.
 - **Los pronósticos son simples:** la venta esperada del próximo mes, con su margen de error, desde 4 meses de historia. No predice por producto ni por día.
 - **El PDF se guarda desde el navegador** («Imprimir» → «Guardar como PDF», en la computadora o el teléfono); no hay un botón que lo descargue de una vez.

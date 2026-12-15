@@ -1,0 +1,16 @@
+# Caddy gets and renews the HTTPS certificate for this name by itself (Let's Encrypt).
+{$DATAGUIA_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# Browsers only ever talk to this site over HTTPS.
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# Only the page is published. The API stays inside Docker's private network.
+	reverse_proxy ui:8501
+}

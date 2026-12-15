@@ -462,7 +462,10 @@
     "restore_damaged": "This file is not a DataGuía backup, or it is damaged. Nothing was changed.",
     "restore_old_backup": "This backup is from an earlier version and doesn't carry what is needed to restore it. You can upload the files in its «originales» folder again.",
     "restore_other_version": "This backup is from another version of DataGuía and can't be restored in this one. Use the same version it was made with.",
-    "restore_demo": "Backups are not restored in the public demo."
+    "restore_demo": "Backups are not restored in the public demo.",
+    "login_failed": "The username or password doesn't match.",
+    "login_locked": "Too many tries. Wait {minutes} minutes and try again.",
+    "unauthorized": "Your session ended. Sign in again."
   },
   "rule_names": {
     "type_conversion": "dates and numbers",
@@ -1094,5 +1097,12 @@
     "how": "So it lasts 2 weeks at the pace of the last 30 days. What already ran out first, then A products (the ones that make the most money) and those that run out sooner.",
     "abc_value": "{count} of {total}",
     "abc_names": "They make {share} of the sales: {products}."
+  },
+  "login": {
+    "title": "Sign in to DataGuía",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "logout": "Sign out"
   }
 }

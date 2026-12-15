@@ -13,8 +13,20 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import RequestResponseEndpoint
 
 from dataguia import __version__
-from dataguia.api import advice, agent, ai, cleaning, files, model, operator, profile, review
-from dataguia.api.errors import install_error_handlers
+from dataguia.api import (
+    advice,
+    agent,
+    ai,
+    cleaning,
+    files,
+    login,
+    model,
+    operator,
+    profile,
+    review,
+)
+from dataguia.api.errors import error_response, install_error_handlers
+from dataguia.api.login import bearer_token, login_required
 from dataguia.api.schemas import HealthResponse
 from dataguia.container import Container
 from dataguia.llm import LLMProvider
@@ -45,6 +57,10 @@ SECURITY_HEADERS = {
 }
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
 DOC_PATHS = ("/docs", "/redoc", "/openapi.json")
+# How often the API looks for a missing day of backups.
+NIGHTLY_CHECK = dt.timedelta(hours=1)
+# The only routes open without a session: is it alive, does it ask for a login, log in.
+OPEN_PATHS = ("/health", "/auth", "/auth/login", *DOC_PATHS)
 
 TAGS = [
     {"name": "files", "description": "Upload spreadsheets and look at what was read."},
@@ -54,6 +70,7 @@ TAGS = [
     {"name": "advisor", "description": "How tables connect and what else is worth uploading."},
     {"name": "ai", "description": "Optional AI: status and plain-language explanations."},
     {"name": "agent", "description": "The agent that studies questions and recommends answers."},
+    {"name": "auth", "description": "The operator's login, when the server asks for one."},
     {"name": "system", "description": "Health of the service."},
 ]
 
@@ -84,6 +101,12 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
             threading.Thread(
                 target=container.demo_sweeper.run_every, args=(period, stop), daemon=True
             ).start()
+        nightly = container.nightly_backup
+        if nightly is not None and not demo.enabled:
+            # The first check runs at once, in the thread, so the API starts without waiting.
+            threading.Thread(
+                target=nightly.run_every, args=(NIGHTLY_CHECK, stop), daemon=True
+            ).start()
         yield
         stop.set()
 
@@ -99,6 +122,17 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
     )
     app.state.container = container
     install_error_handlers(app)
+
+    @app.middleware("http")
+    async def require_session(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        """With a login, every route but the open ones needs a live session (401)."""
+        if login_required(container) and request.url.path not in OPEN_PATHS:
+            token = bearer_token(request)
+            user = container.auth.user_for(token) if token else None
+            if user is None:
+                return error_response(401, "unauthorized")
+            request.state.user = user
+        return await call_next(request)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next: RequestResponseEndpoint) -> Response:
@@ -136,6 +170,7 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
             return HealthResponse(status="unavailable", version=__version__)
         return HealthResponse(status="ok", version=__version__)
 
+    app.include_router(login.router)
     app.include_router(files.router)
     app.include_router(cleaning.router)
     app.include_router(advice.router)
