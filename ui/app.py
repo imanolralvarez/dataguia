@@ -35,7 +35,7 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.svg"
 ICON = ASSETS / "icon.svg"
 STYLE = ASSETS / "style.css"
-TOKEN = "_session_token"
+SESSION_KEY = "_session"
 
 settings = get_settings()
 if "locale" not in st.session_state:
@@ -100,7 +100,7 @@ def draw_login(client: ApiClient) -> None:
         )
         if st.form_submit_button(t("login.submit"), type="primary"):
             try:
-                st.session_state[TOKEN] = client.login(username, password)
+                st.session_state[SESSION_KEY] = client.login(username, password)
             except ApiError as error:
                 st.error(error_text(error))
             else:
@@ -109,15 +109,15 @@ def draw_login(client: ApiClient) -> None:
 
 def signed_out(error: ApiError) -> None:
     """A session that ended (it expired, or the server restarted) shows the login again."""
-    if error.code == "unauthorized" and st.session_state.pop(TOKEN, None) is not None:
+    if error.code == "unauthorized" and st.session_state.pop(SESSION_KEY, None) is not None:
         st.rerun()
 
 
 def draw_logout(client: ApiClient) -> None:
     """Close the session: the token stops working on the server, not only here."""
-    if TOKEN in st.session_state and st.button(t("login.logout"), icon=":material/logout:"):
+    if SESSION_KEY in st.session_state and st.button(t("login.logout"), icon=":material/logout:"):
         client.logout()
-        del st.session_state[TOKEN]
+        del st.session_state[SESSION_KEY]
         st.rerun()
 
 
@@ -214,8 +214,8 @@ def main() -> None:
             format_func=lambda code: t(f"language.{code}"),
             key="locale",
         )
-    client = ApiClient(settings.api_base_url, token=st.session_state.get(TOKEN))
-    if TOKEN not in st.session_state and client.login_required():
+    client = ApiClient(settings.api_base_url, token=st.session_state.get(SESSION_KEY))
+    if SESSION_KEY not in st.session_state and client.login_required():
         draw_login(client)
         return
     with st.sidebar:
