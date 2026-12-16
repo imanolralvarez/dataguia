@@ -4,7 +4,7 @@
 
 ## Problema
 
-Cada cliente toma unas 2 horas al mes ([rentabilidad.md](../negocio/rentabilidad.md)). Bajarlas a 1.25 horas es lo que más sube la ganancia. La mayor parte de ese tiempo es entrar a cada cliente, subir, revisar y aplicar, aunque el mes se parezca al anterior.
+Cada cliente toma unas 2 horas al mes. Bajarlas a 1.25 horas es lo que más sube la ganancia. La mayor parte de ese tiempo es entrar a cada cliente, subir, revisar y aplicar, aunque el mes se parezca al anterior.
 
 ## Decisión
 

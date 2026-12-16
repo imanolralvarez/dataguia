@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Las tiendas que van a pagar el servicio no arman sus archivos a mano: los exporta la caja (Loyverse u otro POS) o el sistema de factura electrónica (el facturador gratuito de la DGI o un PAC). La investigación está en [docs/negocio/sistemas-de-caja.md](../negocio/sistemas-de-caja.md). Esos archivos traen cosas que la app no entendía:
+Las tiendas que van a pagar el servicio no arman sus archivos a mano: los exporta la caja (Loyverse u otro POS) o el sistema de factura electrónica (el facturador gratuito de la DGI o un PAC). Esos archivos traen cosas que la app no entendía:
 
 - **El ITBMS aparte**, y a veces un total que ya lo incluye.
 - **El descuento ya restado** en una columna («Ventas netas», «Precio del ítem») y además mostrado en otra.
