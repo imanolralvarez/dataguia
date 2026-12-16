@@ -25,6 +25,7 @@ from dataguia.storage.demo import is_demo, new_company
 from model import draw_numbers
 from owner import PAGE as OWNER
 from owner import draw_owner
+from protection import draw_notice, draw_protection
 from review import draw_review
 from tables import draw_tables
 from texts import (
@@ -117,6 +118,8 @@ def draw_login(client: ApiClient) -> None:
                 st.error(error_text(error))
             else:
                 st.rerun()
+    with st.expander(t("protection.notice_title"), icon=":material/shield_person:"):
+        draw_notice(signing_in=True)
 
 
 def signed_out(error: ApiError) -> None:
@@ -217,6 +220,9 @@ def build_pages(client: ApiClient, company: str, *, first_visit: bool) -> dict[s
         "advisor": _page("advisor", t("advisor.title"), lambda: draw_advisor(client, company)),
         "tables": _page("tables", t("tables.title"), lambda: draw_tables(client, company)),
         "data": _page("data", t("data_page.title"), lambda: draw_data(client, company)),
+        "protection": _page(
+            "protection", t("protection.title"), lambda: draw_protection(client, company)
+        ),
         "rules": _page("rules", t("rules.title"), lambda: draw_rules(client, company)),
         "audit": _page("audit", t("audit_view.title"), lambda: draw_audit(client, company)),
     }

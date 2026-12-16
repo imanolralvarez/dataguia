@@ -131,6 +131,7 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
     assert (model["months"], model["overlaps"]) == ({}, [])
     client.put("/companies/acme/profile", json={"name": "Acme", "color": "#0B6E79"})
     assert client.get("/companies/otra/profile").json() is None
+    assert client.get("/companies/otra/personal-data").json() == []
     assert client.post("/companies/otra/model/build", json={}).status_code == 409
     review = client.get("/companies/otra/review").json()
     assert (review["tables"], review["relations"], review["stock_table"]) == ([], [], None)
@@ -190,6 +191,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("PUT", f"{company}/model/relations"),
         ("PUT", f"{company}/model/months"),
         ("GET", f"{company}/profile"),
+        ("GET", f"{company}/personal-data"),
         ("PUT", f"{company}/profile"),
         ("POST", f"{company}/model/build"),
         ("PUT", f"{company}/decisions"),

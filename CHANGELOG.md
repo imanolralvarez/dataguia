@@ -6,6 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Nuevo
 
+- **Pregunta con tus palabras:** «¿cuánto arroz vendí en octubre?», «¿y en noviembre?». La IA local solo llena un formulario cerrado; el código arma la consulta, la pasa por el Guardián SQL y responde con textos fijos. Los botones de sugerencia funcionan sin IA. Decisión en `docs/decisions/0013-conversar-y-dos-modulos.md`.
+- **Vista del cliente:** una pantalla de solo lectura para el dueño del negocio, separada de las herramientas de quien presta el servicio.
+- **Protección de datos:** aviso de privacidad dentro de la app, aviso cuando un archivo trae datos de personas, y ficha técnica con procedimientos en `docs/PROTECCION-DE-DATOS.md`. Quién responde por los datos se pone en `DATAGUIA_PRIVACY__RESPONSIBLE` y `DATAGUIA_PRIVACY__CONTACT`.
+- **Licencias de terceros** en `THIRD-PARTY-NOTICES.md`.
 - **Archivos de la caja y de la factura electrónica:** la app reconoce sin preguntar lo que exportan Loyverse («Recibos por artículo» y la lista de artículos con existencias), el Excel de documentos emitidos del facturador gratuito de la DGI o de un PAC, y los reportes de PAC con los nombres de la ficha técnica (`dPrItem`, `dValITBMS`…). La venta se cuenta **sin ITBMS**: si el archivo solo trae el total con impuesto, se le resta. Columnas que parecen costo, impuesto o existencia y no lo son («Costo de los bienes», «Tasa ITBMS», «Low stock») ya no se confunden. Investigación y fuentes en `docs/negocio/sistemas-de-caja.md`; archivos de prueba en `tests/fixtures/pos/`; decisión en `docs/decisions/0010-sistemas-de-caja.md`.
 - **En tu propio servidor, con login:** `deploy/servidor/` arranca DataGuía con HTTPS automático (Caddy), la API escondida en la red interna, respaldos diarios de cada empresa en una carpeta (14 días) y Ollama opcional. Una sola cuenta de operador: la contraseña se guarda como huella scrypt, la sesión vence a las 8 horas y cinco intentos malos bloquean 15 minutos. Sin sesión la API responde 401, salvo la salud y la demo. La bitácora guarda el usuario real. En producción no arranca sin contraseña. En tu computadora todo sigue igual, sin login. Paso a paso en `docs/DESPLIEGUE.md`; decisión y costos en `docs/decisions/0012-servidor-y-login.md`; hoja de consentimiento para el piloto (Ley 81) en `docs/negocio/consentimiento-piloto.md`.
 - **Mes a mes (fase 3):** subir el archivo de febrero ya no borra enero de «Tus números». Las ventas y los gastos de varias cargas se juntan; el inventario sigue siendo el más reciente. Si un archivo trae días que ya estaban (un febrero corregido, otra sucursal), la app pregunta si reemplaza esos días o se suman, y mientras tanto usa el más nuevo. Avisa si el formato cambió (una columna que falta o que llega) y no junta un mes cuyas columnas significan otra cosa. Una conexión confirmada vale para el mes siguiente. Si subes varios meses juntos, «Revisa» muestra todos, no solo el último. Archivos de prueba en `tests/fixtures/meses/`; decisión en `docs/decisions/0009-mes-a-mes.md`.
@@ -28,6 +32,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Mejor
 
+- **«Revisa» más simple:** una pregunta a la vez, con «No sé, sigue», y una sola aprobación al final. También se puede contestar escribiendo: la app dice qué entendió y se confirma con un botón.
+- **Corregido:** al aprobar, la app podía saltar a otro cliente.
 - **Preguntas más claras** para las filas repetidas sin número de factura («¿Son copias o ventas distintas?») y para el total que parece del pedido entero, con un ejemplo de cada caso.
 
 ### Corregido

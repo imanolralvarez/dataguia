@@ -32,6 +32,7 @@ from dataguia.modeling.decisions import (
 )
 from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationRequest
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
+from dataguia.privacy import PersonalColumns
 from dataguia.settings import Locale
 from dataguia.storage.backup import DeleteResult, RestoreResult
 from dataguia.storage.profile import Profile
@@ -361,6 +362,10 @@ class ApiClient:
     def profile(self, company: str) -> Profile | None:
         """The name and color of the report, if they were saved."""
         return self._get(Profile | None, "GET", company, "profile")  # type: ignore[arg-type]
+
+    def personal_data(self, company: str) -> list[PersonalColumns]:
+        """The columns that look like data about people."""
+        return self._get(list[PersonalColumns], "GET", company, "personal-data")
 
     def save_profile(self, company: str, profile: Profile) -> None:
         """Save the name and color of the report."""

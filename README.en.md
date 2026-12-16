@@ -13,8 +13,8 @@
   <a href="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0B6E79">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0B6E79">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1340%2B-2F9E44">
-  <img alt="Coverage" src="https://img.shields.io/badge/coverage-97%25-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1710%2B-2F9E44">
+  <img alt="Coverage" src="https://img.shields.io/badge/coverage-95%25-2F9E44">
   <img alt="Spanish and English" src="https://img.shields.io/badge/languages-ES%20%7C%20EN-4263EB">
 </p>
 
@@ -45,20 +45,29 @@ Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on
 
 ### 2. Review what we found: nothing changes without your OK
 
-Safe fixes are accepted with one button. Doubtful ones are asked one at a time, with examples from your own rows: *"Row 193: 6 × 1.05 ≠ 63. Recalculate the total?"*. Below, you see exactly what will change, and every change can be undone.
+One question at a time, with examples from your own rows: *"Row 193: 6 × 1.05 ≠ 63. Recalculate the total?"*. If you don't know, you move on to the next one. At the end you see exactly what will change and approve it all with one button. It can be undone.
 
-![Review: safe fixes, one question at a time and the summary of what will change](docs/img/review.png)
+![Review: one question at a time, with buttons or writing the answer](docs/img/review.png)
 
 ### 3. See your numbers
 
 Net sales (and how it went against the month before), returns, average ticket, margin and stock, with charts of sales by month, products, sellers and stock. Plus what matters most to a small business: **which products run out first** at the pace they sell, and **how much money sits still** in stock that didn't move in 30 days. Every number shows the exact SQL query behind it and which column of your spreadsheet it comes from. Everything downloads as an Excel report, with its charts ([sample](ejemplos/reporte_de_ejemplo.xlsx)), and as a **one-page report for the owner**, with "What to do": what to restock, where money sits still a table of this month against the one before, and the client's name and color; save it as PDF with Ctrl+P ([sample](ejemplos/informe_de_ejemplo.html)).
 
+### 4. Ask in your own words
+
+*"How much rice did I sell in October?"*, *"and in November?"*, *"what should I order?"*. The AI only understands the question; code works out the numbers from your data, and the answer says what it looked for and in which days. Without AI, the buttons with common questions still answer.
+
+**Client's view:** a simple screen for the owner of the business, with their numbers, what to do, where to ask and their report. No tables or tools.
+
+![Client's view: their numbers, what to do, the box to ask and their report](docs/img/owner.png)
+
 ## Your data is yours
 
 - **Kept on your computer:** each company has its own database (DuckDB) and folder. Nothing goes to the internet unless you turn on the external AI.
-- **Full backup in one click** ("More" → "Your data"): a `.zip` with your original files, the clean tables, the model and the audit log, with a README and the fingerprint (sha256) of each original to check nothing changed. **It can be restored** into an empty company, on this computer or another one: the files, decisions, tables and numbers come back. It never overwrites a company with data, and it is off in the public demo.
+- **Full backup in one click** ("Your data", in the menu): a `.zip` with your original files, the clean tables, the model and the audit log, with a README and the fingerprint (sha256) of each original to check nothing changed. **It can be restored** into an empty company, on this computer or another one: the files, decisions, tables and numbers come back. It never overwrites a company with data, and it is off in the public demo.
 - **Ready for Power BI and Excel:** the model comes as Parquet (keeps dates and numbers) and CSV, with tables linked by their keys.
 - **In your own database (Postgres):** with `DATAGUIA_WAREHOUSE_URL`, one button sends the clean model to your business's database, in its own schema, so Power BI or your system always read it up to date. Decisions and the audit log can also live in Postgres (`DATAGUIA_METADATA_URL`). Passwords are never shown.
+- **Privacy notice in the app**, and a warning when a file has data about people. How the work follows Panama's Law 81 (in Spanish): [docs/PROTECCION-DE-DATOS.md](docs/PROTECCION-DE-DATOS.md).
 - **No lock-in:** if you stop using DataGuía, you take everything with you in open formats.
 
 ## Why you can trust the numbers
@@ -120,7 +129,7 @@ flowchart LR
 
 ## Optional AI
 
-Everything above works without AI. With it, the advisor explains your tables and the **"Help me answer"** panel studies the pending questions: it makes a plan, tries each fix on a copy and recommends an answer with its evidence. **It decides nothing:** you press the button, and the code can turn its recommendation into "you decide" if it erases data or looks like a return.
+Everything above works without AI. With it, the advisor explains your tables, you can **ask about your business** by writing, and answer the review's questions in your own words. **It decides nothing:** it tells you what it understood and you confirm. It writes no queries or figures: it fills in a form and code does the rest.
 
 | | Local (Ollama) | External (Claude) |
 | --- | --- | --- |
@@ -136,7 +145,7 @@ DATAGUIA_LLM__ALLOW_REMOTE=true
 DATAGUIA_LLM__API_KEY=your-key
 ```
 
-The key is created at https://platform.claude.com and is never committed. There is a limit of 50 calls per company and day, and each one goes in the audit log with its tokens. To measure how well a model answers: `uv run python -m dataguia.llm.evals` and `uv run python -m dataguia.agent.evals tests/fixtures/agent`.
+The key is created at https://platform.claude.com and is never committed. There is a limit of 50 calls per company and day, and each one goes in the audit log with its tokens. To measure how well a model answers: `uv run python -m dataguia.llm.evals` and `uv run python -m dataguia.agent.chat_evals`.
 
 ## Quality
 
@@ -144,7 +153,7 @@ A full review against the [everything-claude-code](https://github.com/affaan-m/e
 
 | Tool | What for |
 | --- | --- |
-| **pytest** | More than 1,340 tests, 97 % coverage, with truly messy files in `tests/fixtures/` |
+| **pytest** | More than 1,710 tests, 95 % coverage, with truly messy files in `tests/fixtures/` |
 | **ruff** and **mypy** | Style and types across the code |
 | **bandit** and **pip-audit** | Security analysis and dependencies with known flaws |
 | **Docker smoke test** | `docker/smoke.py` starts everything and walks the whole flow |
@@ -165,7 +174,7 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · Postgres · SQLAlchemy · sql
 | 1 | Upload and diagnosis, in Spanish and English | ✅ |
 | 2 | Advisor, bronze/silver/gold layers, star model, quality tests, local and external AI, agent | ✅ (the external API still needs a test with a real key) |
 | 3 | Format changes between uploads and joining several months | ✅ Months join and changes are pointed out (standardization templates pending) |
-| 4 | Questions in plain language: text to SQL, read-only and validated | Planned |
+| 4 | Questions in Spanish and English, read-only and validated | ✅ With a closed form instead of text to SQL ([why, in Spanish](docs/decisions/0013-conversar-y-dos-modulos.md)) |
 | 5 | Saved dashboards, goals, alerts, forecasts, ABC and RFM | Planned (charts, "running out" and "money sitting still" already arrived) |
 | 6 | Password accounts and several users | Planned (Postgres for metadata and sending the model to your database already arrived) |
 | 7 | Full security review and launch | Planned |
@@ -195,4 +204,4 @@ Ideas, reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTIN
 
 ## License
 
-[MIT](LICENSE) © 2026 Imanol Rodríguez
+[MIT](LICENSE) © 2026 Imanol Rodríguez. The libraries it uses are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -20,6 +20,7 @@ from dataguia.regional import local_day
 from dataguia.settings import get_settings
 from model import brief_button, metric_text
 from orders import draw_list
+from protection import draw_notice
 from texts import month_name, plain, t
 
 PAGE = "owner"
@@ -103,3 +104,5 @@ def draw_owner(client: ApiClient, company: str) -> None:
     st.subheader(t("owner.report"))
     st.write(t("owner.report_help"))
     brief_button(company, build, profile.name, profile.color)
+    with st.expander(t("protection.notice_title"), icon=":material/shield_person:"):
+        draw_notice()

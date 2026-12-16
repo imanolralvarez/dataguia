@@ -18,6 +18,7 @@ from dataguia.modeling.decisions import (
 from dataguia.modeling.gold_models import RelationStatus, is_sure
 from dataguia.modeling.review_models import Review
 from groups import Group, group_cards
+from protection import draw_personal_hint
 from questions import (
     UPLOAD_DAY,
     Question,
@@ -110,7 +111,8 @@ class ReviewScreen:
             unsure = draw_question(self._client, self._company, question)
             with st.expander(t("review.help_me"), icon=":material/help:"):
                 st.write(question.how)
-                draw_own_words(self._client, self._company, question)
+            # Outside the box above: sending closes it, and what was understood was hidden.
+            draw_own_words(self._client, self._company, question)
         if unsure:
             later.add(question.key)
             st.rerun()
@@ -362,4 +364,5 @@ def draw_review(client: ApiClient, company: str) -> None:
     if not review.tables:
         draw_empty(":material/upload_file:", "review", "upload", "empty.review_go")
         return
+    draw_personal_hint(client, company)
     ReviewScreen(client, company, review).draw()

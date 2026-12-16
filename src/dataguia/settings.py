@@ -78,6 +78,13 @@ class BackupConfig(BaseModel):
     keep_days: int = Field(default=14, gt=0, description="Older day folders are deleted.")
 
 
+class PrivacyConfig(BaseModel):
+    """Who answers for the data. Shown in the privacy notice, so both are public."""
+
+    responsible: str | None = Field(default=None, max_length=120)
+    contact: str | None = Field(default=None, max_length=120, description="Email or phone.")
+
+
 class Settings(BaseSettings):
     """Typed configuration for the API and the UI."""
 
@@ -147,6 +154,7 @@ class Settings(BaseSettings):
     demo: DemoConfig = DemoConfig()
     auth: AuthConfig = AuthConfig()
     backup: BackupConfig = BackupConfig()
+    privacy: PrivacyConfig = PrivacyConfig()
 
     @model_validator(mode="after")
     def _demo_keeps_data_inside(self) -> "Settings":

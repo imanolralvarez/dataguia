@@ -22,6 +22,7 @@ from dataguia.api import (
     login,
     model,
     operator,
+    privacy,
     profile,
     review,
 )
@@ -179,6 +180,7 @@ def create_app(settings: Settings | None = None, llm: LLMProvider | None = None)
     app.include_router(review.router)
     app.include_router(agent.router)
     app.include_router(profile.router)
+    app.include_router(privacy.router)
     app.include_router(operator.router)
     return app
 

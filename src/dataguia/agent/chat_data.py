@@ -4,12 +4,13 @@ import calendar
 import datetime as dt
 
 import duckdb
+from sqlglot import exp
 
 from dataguia.agent import chat_sql as sql
 from dataguia.agent.chat_models import ChatRequest, Line, Period
 from dataguia.modeling.charts import ChartData
 from dataguia.modeling.gold_models import GoldBuildInfo
-from dataguia.modeling.star import DIALECT, gold, quote
+from dataguia.modeling.star import DIALECT, gold
 from dataguia.profiling.values import normalize_text
 from dataguia.sql_guard import SqlGuard, run_guarded
 
@@ -135,8 +136,13 @@ class ChatData:
         for table in build.tables:
             # A view per table: the Guard only accepts plain names in a SELECT.
             con.execute(
-                f"CREATE OR REPLACE TEMP VIEW {quote(table)} AS "
-                f"SELECT * FROM {gold(table).sql(DIALECT)}"
+                exp.Create(
+                    this=exp.to_table(table, dialect=DIALECT),
+                    kind="VIEW",
+                    replace=True,
+                    properties=exp.Properties(expressions=[exp.TemporaryProperty()]),
+                    expression=exp.select("*").from_(gold(table)),
+                ).sql(DIALECT)
             )
 
     def rows(self, query: str) -> list[tuple[object, ...]]:

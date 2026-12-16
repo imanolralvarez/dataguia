@@ -733,6 +733,8 @@ def test_a_question_of_review_can_be_answered_by_writing(
     app = _open_page("review")
     asked = _asked(app)
     model.override = [json.dumps({"choice": "ask_user"})]
+    # A box that closes when sending would hide what was understood.
+    assert not any(box.text_input for box in app.expander)
     _write(app, _t("review.ask"), "no sé")
     assert _t("review.understood_unsure") in [i.value for i in app.info]
     model.override = [json.dumps({"choice": "yes"})]
@@ -742,6 +744,26 @@ def test_a_question_of_review_can_be_answered_by_writing(
     _click(app, f"confirm_{asked}")
     assert client.review("mi-empresa").relations[0].accepted is True
     assert _asked(app) != asked
+
+
+def test_data_about_people_is_pointed_out(api_url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    people = b"Fecha,Cliente,Total\n15/03/2026,Ana Ruiz,5\n16/03/2026,Luis Paz,3\n"
+    ApiClient(api_url).upload("mi-empresa", "v.csv", people)
+    app = _open_page("review")
+    assert _t("protection.hint", columns="Cliente") in [m.value for m in app.markdown]
+    _choose_language(app, Locale.ES)
+    _open_page("protection", app)
+    assert any("Cliente" in m.value for m in app.markdown)
+    # Nobody answers for the data yet: the operator is told, and then it is shown.
+    assert _t("protection.set_contact") in [w.value for w in app.warning]
+    monkeypatch.setenv("DATAGUIA_PRIVACY__RESPONSIBLE", "Ana [x](y)")
+    monkeypatch.setenv("DATAGUIA_PRIVACY__CONTACT", "6000-0000")
+    get_settings.cache_clear()
+    _choose_language(app, Locale.ES)
+    _run(app)
+    assert not app.warning
+    shown = [m.value for m in app.markdown]
+    assert any("6000" in text for text in shown) and not any("[x](y)" in text for text in shown)
 
 
 def test_the_clients_view_shows_only_their_business(api_url: str) -> None:

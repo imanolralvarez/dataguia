@@ -8,17 +8,18 @@ Una guía para revisar la app con tus propios ojos, en unos 15 minutos. Usa el a
 2. Haz doble clic en `iniciar.bat`. La primera vez puede tardar uno o dos minutos.
 3. En la barra de la izquierda, cambia **Empresa** a `prueba`. Así todo queda separado de tus datos: cada empresa tiene su propia carpeta y su propia base.
 
-Para el panel de IA, abre Ollama antes. Sin Ollama todo lo demás funciona igual.
+Para escribirle a la app con tus palabras, abre Ollama antes. Sin Ollama todo lo demás funciona igual.
 
 ## El recorrido (5 acciones)
 
 | Paso | Qué haces | Qué deberías ver |
 | --- | --- | --- |
 | 1. Sube | «Probar con datos de ejemplo» (o suelta `tests/fixtures/abarroteria_realista.xlsx`) | Antes, los tres pasos explicados. Después pasa sola a «Revisa», y las tablas se llaman **Ventas** e **Inventario**, como las hojas del Excel |
-| 2. Revisa | «Aceptar estos arreglos» | «Listo para arreglar (6)» y 6 líneas: el número coincide con lo que ves |
-| | «Sí, se conectan» | La pregunta dice «**Cód. Art.** de Ventas se conecta con **SKU** de Inventario», con los nombres de tu Excel |
-| | «Es del día en que lo subí» | En el resumen, la fecha es la de **hoy en Panamá**, también si lo pruebas después de las 7 p. m. |
-| | «Aplicar» (abajo del todo) | Tarda unos segundos y muestra el avance |
+| 2. Revisa | Abre «Lo que arreglo por ti (6)» | 6 líneas: el número coincide con lo que ves. Cada una se puede apartar |
+| | «Sí, son lo mismo» | La pregunta dice «¿**Cód. Art.** de Ventas y **SKU** de Inventario son lo mismo?», con los nombres de tu Excel. Con Ollama también puedes escribir la respuesta y confirmar lo que entendió |
+| | «No sé, sigue» en las demás | Pasa a la siguiente sin cambiar nada |
+| | «Del día en que subí el archivo» | En el resumen, la fecha es la de **hoy en Panamá**, también si lo pruebas después de las 7 p. m. |
+| | «Aprobar y ver mis números» | Tarda unos segundos y muestra el avance |
 | 3. Tus números | Nada | La pantalla abre **arriba**, con la Venta neta a la vista: **B/. 2,092.20**. Debajo, cuatro gráficas y el detalle en pestañas |
 
 Si en vez de dejar preguntas para después contestas «Calcular el total de nuevo» en la fila 193, la venta neta da **B/. 2,035.50**, porque ese total pasa de 63 a 6.30.
@@ -36,7 +37,7 @@ Si en vez de dejar preguntas para después contestas «Calcular el total de nuev
 ## Lo que cambió en el pulido anterior, y cómo verlo
 
 1. **Fechas de tu negocio, no de UTC.** Antes, después de las 7 p. m. la app creía que ya era mañana. Mira el resumen en «Revisa» o la «Bitácora»: la hora es la de Panamá. Se cambia con `DATAGUIA_VALIDATION__TIMEZONE` en `.env`.
-2. **Cada pantalla empieza arriba.** Baja hasta «Aplicar» y aprieta: «Tus números» abre en su título, no a media página.
+2. **Cada pantalla empieza arriba.** Baja hasta «Aprobar y ver mis números» y aprieta: «Tus números» abre en su título, no a media página.
 3. **Tablas y columnas con tus nombres.** «Ventas» en vez de `abarroteria_realista_ventas`, y «Cód. Art.» en vez de `cod_art`. Si una hoja se llama «Hoja1», o dos hojas tienen el mismo nombre, se usa el nombre interno para no confundirlas.
 4. **Singular y plural de verdad.** «Queda 1 pregunta», «1 fila», «Aceptar este arreglo». Antes decía «1 pregunta(s)».
 5. **No pregunta dos veces por lo mismo.** Contesta «Calcular el total de nuevo»: la pregunta «Total tiene valores fuera de lo normal» desaparece, porque era sobre ese mismo total. Si deshaces la respuesta, vuelve.
