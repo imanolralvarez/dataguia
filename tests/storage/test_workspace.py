@@ -1,6 +1,7 @@
 """Each company has its own folder and its own locked-down DuckDB database."""
 
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import pytest
@@ -57,3 +58,37 @@ def test_local_python_variables_are_not_visible_to_sql(tmp_path: Path) -> None:
     with Workspace(tmp_path, "uno").connect() as con, pytest.raises(duckdb.CatalogException):
         con.execute("SELECT * FROM secreto")
     assert secreto is not None
+
+
+def _busy(monkeypatch: pytest.MonkeyPatch, times: int) -> list[float]:
+    """Another program holds the file for the first ``times`` tries. Returns the waits."""
+    real = duckdb.connect
+    waits: list[float] = []
+    left = iter(range(times))
+
+    def connect(*args: Any, **kwargs: Any) -> duckdb.DuckDBPyConnection:
+        if next(left, None) is not None:
+            raise duckdb.IOException("being used by another process")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr("dataguia.storage.workspace.duckdb.connect", connect)
+    monkeypatch.setattr("dataguia.storage.workspace.time.sleep", waits.append)
+    return waits
+
+
+def test_a_file_busy_for_a_moment_is_tried_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    waits = _busy(monkeypatch, times=2)
+    with Workspace(tmp_path, "acme").connect() as con:
+        assert con.execute("SELECT 1").fetchone() == (1,)
+    assert len(waits) == 2
+
+
+def test_a_file_that_stays_busy_still_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    waits = _busy(monkeypatch, times=100)
+    with pytest.raises(duckdb.IOException), Workspace(tmp_path, "acme").connect():
+        pass
+    assert sum(waits) < 1
