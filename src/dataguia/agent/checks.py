@@ -25,6 +25,27 @@ def _find(evidence: Sequence[Evidence], code: str, **params: object) -> Evidence
     return None
 
 
+def suggest(code: FindingCode, evidence: Sequence[Evidence]) -> str:
+    """What the numbers of the file alone settle, without any AI. Otherwise, the owner.
+
+    - The total of a row is the odd one out when its quantity and price are the usual ones
+      of that product: then it is recomputed.
+    - Quantity and total both negative are a return: it stays.
+    """
+    if code is FindingCode.COHERENCE_TOTAL:
+        usual = [item.params for item in evidence if item.code == "usual"]
+        if len(usual) == 3:  # noqa: PLR2004 (quantity, price and total)
+            *parts, total = usual
+            parts_usual = all(p["rows"] and p["usual"] == p["rows"] for p in parts)
+            if parts_usual and total["usual"] == 0:
+                return FixId.RECOMPUTE_TOTAL
+    if code is FindingCode.NUMBER_NEGATIVE:
+        returns = _find(evidence, "return")
+        if returns and returns.params["both"] == returns.params["rows"]:
+            return LEAVE
+    return ASK_USER
+
+
 def check_connection(choice: str, evidence: Sequence[Evidence], sure_match: float) -> str | None:
     """Say why a connection can't be recommended, or ``None`` if it can."""
     if choice != YES:

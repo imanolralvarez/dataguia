@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from dataguia.advisor.models import Relation
 from dataguia.agent import prompts
-from dataguia.agent.checks import check_connection, check_finding
+from dataguia.agent.checks import check_connection, check_finding, suggest
 from dataguia.agent.models import (
     ASK_USER,
     CONNECTION,
@@ -190,15 +190,30 @@ class AgentService:
             chosen.append(question)
         return chosen, len(questions) - len(chosen)
 
+    # ------------------------------------------------------------ without AI
+
+    def hint(self, company_id: str, key: str) -> Recommendation:
+        """What the file itself says about a question. No model, nothing is changed."""
+        question = self._question(company_id, key)
+        choice, evidence = ASK_USER, list[Evidence]()
+        if question.finding is not None and question.finding.code in _NUMBERS:
+            evidence = self._compare_product(company_id, question)
+            choice = suggest(question.finding.code, evidence)
+        return Recommendation(key=key, choice=choice, reason=None, evidence=evidence, note=None)
+
+    def _question(self, company_id: str, key: str) -> _Question:
+        question = next((q for q in self._questions(company_id) if q.key == key), None)
+        if question is None:
+            raise NotFoundError(key)
+        return question
+
     # ------------------------------------------------------------ act and check
 
     def ask(self, company_id: str, user: str, run_id: str, key: str) -> Recommendation:
         """Run the steps of a question and recommend an answer."""
         provider = self._ready(company_id, user)
         run = self._start_question(company_id, run_id, key)
-        question = next((q for q in self._questions(company_id) if q.key == key), None)
-        if question is None:
-            raise NotFoundError(key)
+        question = self._question(company_id, key)
         evidence: list[Evidence] = []
         for step in run.steps[key]:
             found = self._measure(company_id, question, step)

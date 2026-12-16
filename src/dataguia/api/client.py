@@ -228,13 +228,24 @@ class ApiClient:
         """Return everything there is to decide."""
         return self._get(Review, "GET", company, "review")
 
-    def changes(self, company: str) -> list[TableChange]:
+    def changes(self, company: str, accept_safe: bool = False) -> list[TableChange]:
         """Measure what applying would change."""
-        return self._get(list[TableChange], "GET", company, "review", "changes")
+        params = {"accept_safe": str(accept_safe).lower()}
+        return self._get(list[TableChange], "GET", company, "review", "changes", params=params)
 
-    def apply(self, company: str, token: str, stock_date: dt.date | None) -> ApplyResult:
+    def apply(
+        self,
+        company: str,
+        token: str,
+        stock_date: dt.date | None,
+        accept_safe: bool = False,
+    ) -> ApplyResult:
         """Create the clean tables and the model with what was approved."""
-        body = {"token": token, "stock_date": stock_date.isoformat() if stock_date else None}
+        body = {
+            "token": token,
+            "stock_date": stock_date.isoformat() if stock_date else None,
+            "accept_safe": accept_safe,
+        }
         return self._get(ApplyResult, "POST", company, "apply", json=body)
 
     def close_month(self, company: str) -> MonthClose:
@@ -292,6 +303,10 @@ class ApiClient:
             json=request.model_dump(mode="json"),
             timeout=AI_TIMEOUT_SECONDS,
         )
+
+    def hint(self, company: str, key: str) -> Recommendation:
+        """What the file itself suggests about a question. Works without AI."""
+        return self._get(Recommendation, "GET", company, "agent", "hint", params={"key": key})
 
     def agent_plan(self, company: str, language: Locale) -> AgentRun:
         """Ask the agent what it would check."""

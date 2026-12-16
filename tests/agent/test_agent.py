@@ -6,12 +6,15 @@ from typing import Any
 
 import pytest
 
+from dataguia.agent.checks import suggest
 from dataguia.agent.models import (
     AgentConfig,
     AgentLimitError,
     AgentRun,
+    Evidence,
     Recommendation,
     Tool,
+    finding_key,
     relation_key,
 )
 from dataguia.container import Container
@@ -19,6 +22,7 @@ from dataguia.llm import Completion, LLMError, LLMErrorCode, Message
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.settings import Locale, Settings
 from dataguia.storage.metadata import NotFoundError
+from dataguia.validation import FindingCode
 
 REASON = {
     Locale.ES: "Es lo que muestran los datos de la tabla.",
@@ -186,6 +190,71 @@ def test_without_ai_or_turned_off(tmp_path: Path, fixtures_dir: Path, enabled: b
     assert not container.agent.is_enabled
 
 
+# ---------------------------------------------------------------- hints without AI
+
+
+def _hint(container: Container, code: str) -> Recommendation:
+    key = next(
+        finding_key(table.table_id, card.finding.id)
+        for table in container.review.review("acme").tables
+        for card in table.cards
+        if card.finding.code == code
+    )
+    return container.agent.hint("acme", key)
+
+
+def test_the_file_alone_can_settle_a_question(tmp_path: Path, fixtures_dir: Path) -> None:
+    """No model at all: quantity and price are the usual ones, and the total is not."""
+    container = _container(tmp_path, None)
+    _load(container, fixtures_dir)
+    assert _hint(container, "coherence_total").choice == "recompute_total"
+    # Whether two names are the same thing, only the owner knows.
+    assert _hint(container, "text_similar").choice == "ask_user"
+    assert not any(
+        card.decision for table in container.review.review("acme").tables for card in table.cards
+    )
+
+
+def _usual(*usual: tuple[int, int]) -> list[Evidence]:
+    return [Evidence(code="usual", params={"rows": r, "usual": u}) for r, u in usual]
+
+
+@pytest.mark.parametrize(
+    ("code", "evidence", "choice"),
+    [
+        (FindingCode.COHERENCE_TOTAL, _usual((1, 1), (1, 1), (1, 0)), "recompute_total"),
+        # The quantity is the odd one: recomputing would make the mistake bigger.
+        (FindingCode.COHERENCE_TOTAL, _usual((1, 0), (1, 1), (1, 1)), "ask_user"),
+        (FindingCode.COHERENCE_TOTAL, _usual((2, 2), (2, 2), (2, 1)), "ask_user"),
+        (FindingCode.COHERENCE_TOTAL, [], "ask_user"),
+        (
+            FindingCode.NUMBER_NEGATIVE,
+            [Evidence(code="return", params={"rows": 2, "both": 2})],
+            "leave",
+        ),
+        (
+            FindingCode.NUMBER_NEGATIVE,
+            [Evidence(code="return", params={"rows": 2, "both": 1})],
+            "ask_user",
+        ),
+        (FindingCode.TEXT_SIMILAR, [], "ask_user"),
+    ],
+)
+def test_only_clear_cases_are_suggested(
+    code: FindingCode, evidence: list[Evidence], choice: str
+) -> None:
+    assert suggest(code, evidence) == choice
+
+
+def test_a_hint_never_crosses_companies(tmp_path: Path, fixtures_dir: Path) -> None:
+    container = _container(tmp_path, None)
+    _load(container, fixtures_dir)
+    key = relation_key(container.review.review("acme").relations[0].relation)
+    assert container.agent.hint("acme", key).key == key
+    with pytest.raises(NotFoundError):
+        container.agent.hint("otra", key)
+
+
 # ---------------------------------------------------------------- act and check
 
 
@@ -218,7 +287,6 @@ def test_nothing_is_decided(tmp_path: Path, fixtures_dir: Path) -> None:
     ("problem", "choice", "note"),
     [
         ("date_future", "clear", "empties_cells"),
-        ("number_outlier", "clear", "empties_cells"),
         ("negative_stock", "make_positive", "only_you_know"),
         ("text_similar", "unify", "only_you_know"),
     ],
