@@ -16,14 +16,14 @@ def client(tmp_path: Path) -> TestClient:
     return TestClient(create_app(Settings(data_dir=tmp_path)))
 
 
-def _upload(client: TestClient, company: str) -> str:
+def _upload(client: TestClient, company: str, sales: bytes = SALES) -> str:
     headers = {"X-Filename": "ventas.csv"}
-    response = client.post(f"/companies/{company}/files", content=SALES, headers=headers)
+    response = client.post(f"/companies/{company}/files", content=sales, headers=headers)
     return str(response.json()["tables"][0]["id"])
 
 
-def _clean(client: TestClient, company: str) -> None:
-    base = f"/companies/{company}/tables/{_upload(client, company)}"
+def _clean(client: TestClient, company: str, sales: bytes = SALES) -> None:
+    base = f"/companies/{company}/tables/{_upload(client, company, sales)}"
     for card in client.get(f"{base}/diagnosis").json()["cards"]:
         finding = card["finding"]
         if any(option["is_default"] for option in finding["options"]):
@@ -67,7 +67,8 @@ def test_a_client_with_last_months_numbers_is_closed(
     from dataguia.api import operator
 
     monkeypatch.setattr(operator, "local_day", lambda **_: dt.date(2026, 4, 3))
-    _clean(client, "ferreteria")
+    # March 31 without sales: the shop may have been closed, the month counts.
+    _clean(client, "ferreteria", SALES.replace(b"16/03", b"30/03"))
     response = client.post("/companies/ferreteria/close")
     assert response.status_code == 200
     assert response.json()["closed"] is True
@@ -80,6 +81,21 @@ def test_a_client_with_last_months_numbers_is_closed(
     _upload(client, "ferreteria")
     (item,) = client.get("/operator/companies").json()
     assert item["state"] == "outdated"
+
+
+def test_a_file_cut_mid_month_is_not_a_closed_month(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import datetime as dt
+
+    from dataguia.api import operator
+
+    monkeypatch.setattr(operator, "local_day", lambda **_: dt.date(2026, 4, 3))
+    _clean(client, "ferreteria")
+    client.post("/companies/ferreteria/close")
+    (item,) = client.get("/operator/companies").json()
+    assert item["state"] == "cut"
+    assert item["last_day"] == "2026-03-16"
 
 
 def test_a_close_with_questions_says_what_is_left(client: TestClient) -> None:

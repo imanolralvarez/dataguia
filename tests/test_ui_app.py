@@ -880,7 +880,7 @@ def test_the_reports_of_every_closed_client_come_in_one_zip(
 
     client = ApiClient(api_url)
     ended = local_day().replace(day=1) - dt.timedelta(days=1)
-    day = ended.replace(day=15).strftime("%d/%m/%Y")
+    day = ended.strftime("%d/%m/%Y")
     client.upload("bodega", "v.csv", f"Fecha,Total\n{day},5\n{day},7\n".encode())
     assert not client.close_month("bodega").closed
     accept = DecisionRequest(action=Action.ACCEPT)
@@ -902,3 +902,29 @@ def test_the_reports_of_every_closed_client_come_in_one_zip(
     assert len(names) == 2
     assert all(name.startswith("bodega/") for name in names)
     assert {name.rsplit(".", 1)[1] for name in names} == {"html", "xlsx"}
+
+
+def test_a_month_cut_short_says_so_instead_of_closed(api_url: str) -> None:
+    from dataguia.modeling.decisions import TableDecision, safe_cards
+
+    client = ApiClient(api_url)
+    ended = local_day().replace(day=1) - dt.timedelta(days=1)
+    day = ended.replace(day=15).strftime("%d/%m/%Y")
+    client.upload("mi-empresa", "v.csv", f"Fecha,Total\n{day},5\n{day},7\n".encode())
+    accept = DecisionRequest(action=Action.ACCEPT)
+    client.decide_many(
+        "mi-empresa",
+        [
+            TableDecision(table_id=table.table_id, finding_id=card.finding.id, request=accept)
+            for table in client.review("mi-empresa").tables
+            for card in safe_cards(table)
+        ],
+    )
+    app = _click(_open_page("clients"), "close_mi-empresa")
+    assert client.model_status("mi-empresa").current is not None
+    assert not app.success
+    (warning,) = app.warning
+    assert warning.value == _t("clients.cut", date=day)
+    piles = {m.label: m.value for m in app.metric}
+    assert piles[_t("clients.pile.closed")] == "0"
+    assert piles[_t("clients.pile.waiting")] == "1"

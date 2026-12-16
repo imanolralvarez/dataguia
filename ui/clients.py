@@ -39,6 +39,7 @@ _LOOK: dict[ClientState, tuple[_Color, str]] = {
     ClientState.QUESTIONS: ("orange", ":material/help:"),
     ClientState.OUTDATED: ("blue", ":material/sync:"),
     ClientState.WAITING: ("gray", ":material/schedule:"),
+    ClientState.CUT: ("orange", ":material/event_busy:"),
     ClientState.READY: ("green", ":material/check_circle:"),
 }
 # The three piles of the month: closed, waiting for a file, or with questions.
@@ -46,6 +47,7 @@ _PILE = {
     ClientState.READY: "closed",
     ClientState.EMPTY: "waiting",
     ClientState.WAITING: "waiting",
+    ClientState.CUT: "waiting",
     ClientState.TO_REVIEW: "questions",
     ClientState.QUESTIONS: "questions",
     ClientState.OUTDATED: "questions",
@@ -57,6 +59,8 @@ _PAGE = {
     ClientState.QUESTIONS: "numbers",
     ClientState.OUTDATED: "review",
     ClientState.WAITING: "upload",
+    # Its numbers are there: its own report can still be sent if the shop was closed.
+    ClientState.CUT: "numbers",
     ClientState.READY: "numbers",
 }
 
@@ -172,7 +176,9 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
                 icon=":material/download:",
             )
         result = st.session_state.get(_CLOSED, {}).get(item.company_id)
-        if result:
+        if item.state == ClientState.CUT and item.last_day:
+            st.warning(t("clients.cut", date=item.last_day.strftime("%d/%m/%Y")))
+        elif result:
             _draw_result(result)
 
 

@@ -1042,6 +1042,7 @@
       "questions": "Tiene preguntas",
       "outdated": "Hay cambios sin aplicar",
       "waiting": "Espera el archivo del mes",
+      "cut": "Puede faltar parte del mes",
       "ready": "Mes cerrado"
     },
     "month_title": "El mes de tus clientes",
@@ -1059,6 +1060,7 @@
     "close_go": "Cerrar el mes",
     "closing": "Cerrando el mes…",
     "closed": "Mes cerrado en {time}. El informe está listo.",
+    "cut": "La última venta es del {date}. Si el archivo se sacó antes de terminar el mes, sube el completo con «Cerrar mes». Si la tienda cerró esos días, ábrelo y descarga su informe desde ahí.",
     "close_pending": "Falta tu decisión en esto (ábrelo para responder):",
     "from_rules": "{count} {count:respuesta recordada se aplicó sola|respuestas recordadas se aplicaron solas}.",
     "last_close": "Último cierre: {time}",
