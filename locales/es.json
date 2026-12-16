@@ -118,8 +118,8 @@
     "decided_ignore": "Ignorado",
     "from_rule": "Decidido por una regla que guardaste antes. Puedes cambiarlo.",
     "accept_safe": "Aceptar las {count} que no pierden datos",
-    "accept_safe_help": "Acepta solo las correcciones recomendadas que no dejan celdas vacías ni necesitan tu respuesta. Nada cambia hasta que aprietes «Aplicar» en «Revisa», y puedes deshacer cada una.",
-    "settled": "Ya no hace falta decidirlo: otra respuesta tuya reemplaza estos valores."
+    "accept_safe_help": "Acepta solo las correcciones recomendadas que no dejan celdas vacías ni necesitan tu respuesta. Nada cambia hasta que apruebes en «Revisa», y puedes deshacer cada una.",
+    "settled": "Ya no hace falta decidirlo: otra pregunta o respuesta cubre estos mismos valores."
   },
   "silver": {
     "score": "Calidad",
@@ -569,7 +569,7 @@
     "mask_forced": "Fuera de tu computadora los datos personales siempre van ocultos."
   },
   "model": {
-    "zeros": "Un archivo perdió los ceros del inicio. Si confirmas, 123 y 00123 se tratan como el mismo código.",
+    "zeros": "En una de las tablas los códigos perdieron los ceros del inicio: en una dice 00123 y en la otra 123. Si dices que sí, los trato como el mismo código.",
     "confirmed": "✅ Confirmada",
     "rejected": "❌ Rechazada",
     "yes": "Sí, se conectan",
@@ -720,55 +720,62 @@
     "numbers": "Tus números",
     "more": "Más",
     "upload_help": "Trae tus archivos tal como los tienes. La app los lee y te dice qué encontró.",
-    "review_help": "Decide qué se arregla. Nada cambia hasta que aprietes «Aplicar».",
+    "review_help": "Te hago unas pocas preguntas y arreglo lo demás. Nada cambia hasta que tú apruebes.",
     "numbers_help": "Cada número se calcula de una sola manera, con tus datos limpios."
   },
   "review": {
-    "ready": "Listo para arreglar ({count})",
-    "ready_none": "No queda nada por arreglar sin preguntarte.",
-    "ready_help": "Estos arreglos no borran ningún valor que no esté repetido o sea un total. Puedes deshacer cada uno.",
-    "accept_ready": "Aceptar {count:este arreglo|estos arreglos}",
-    "questions": "Necesito tu respuesta ({count})",
-    "questions_none": "No hay preguntas pendientes.",
-    "questions_later": "Dejaste {count} {count:pregunta|preguntas} para después. Mientras tanto, esos datos quedan igual.",
-    "see_again": "Ver las preguntas",
-    "question_of": "{left:Queda|Quedan} {left} {left:pregunta|preguntas}",
-    "later": "Responder después",
-    "leave": "Dejar como está",
-    "detail": "Ver el detalle",
-    "remember_where": "Para que se recuerde en archivos parecidos, decide desde «Detalle de tablas», a la izquierda.",
-    "stock_day": "¿De qué día es el inventario «{table}»?",
-    "stock_day_help": "Sirve para saber a qué fecha corresponden las existencias.",
-    "pick_day": "Elige el día",
-    "upload_day": "Es del día en que lo subí",
+    "ready_help": "Trabajo sobre una copia: tu archivo original no se toca y lo puedes deshacer.",
+    "stock_day": "¿De qué día es tu inventario?",
+    "stock_day_help": "Las existencias cambian cada día. Con la fecha sé para cuántos días te alcanza.",
+    "pick_day": "Si fue otro día, elígelo aquí",
+    "upload_day": "Del día en que subí el archivo",
     "notices": "Para que sepas ({count})",
     "unused_table": "«{table}» no entra en los números todavía: hay otra tabla más reciente del mismo tipo.",
-    "summary": "Lo que va a cambiar",
-    "no_changes": "Por ahora no hay cambios aprobados. La copia sería igual al original.",
     "own_sql": "Corrección escrita a mano",
-    "ignored": "{count} {count:hallazgo|hallazgos} {count:se deja como está|se dejan como están}, porque así lo decidiste.",
-    "stock_upload_day": "El inventario cuenta como del día en que lo subiste.",
+    "stock_upload_day": "El inventario es del día en que lo subiste.",
     "stock_is": "El inventario es del {day}.",
-    "unanswered": "{count:Queda|Quedan} {count} {count:pregunta|preguntas} sin responder. Esos datos quedan igual.",
-    "applied": "Todo esto ya está aplicado.",
+    "applied": "Tus números ya están al día con todo esto.",
     "see_numbers": "Ver tus números",
-    "apply_help": "Se crea una copia limpia y con ella tus números. Tu archivo original no se toca.",
-    "apply": "Aplicar",
-    "applying": "Limpiando y calculando…",
+    "applying": "Arreglando la copia y calculando…",
     "group_line": "{table}: {what} · {where}",
     "rows": "{count} {count:fila|filas}",
     "measure": "Ver el antes y el después",
     "measuring": "Probando en una copia…",
-    "example": "Fila {row}: {value}",
-    "suggestion": "→ ¿{value}?",
-    "relation_question": "¿Estas dos tablas se conectan así?",
-    "option_loses": "«{option}» borraría: {values}",
-    "quick_title": "¿Quieres ver tus números ya?",
-    "quick_help": "Se {count:acepta|aceptan} {count} {count:arreglo seguro|arreglos seguros} de abajo y se aplica. Las preguntas quedan para después: esos datos no se cambian, y puedes deshacerlo.",
-    "quick": "Aceptar lo seguro y ver mis números"
+    "relation_question": "¿«{left_column}» de {left} y «{right_column}» de {right} son lo mismo?",
+    "lead": "Leí {tables} {tables:tabla|tablas} con {rows} filas y arreglo {fixes} {fixes:cosa|cosas} por ti. Solo necesito que me respondas esto:",
+    "progress": "Pregunta {number} de {total}",
+    "unsure": "No sé, sigue",
+    "skip": "Saltar las preguntas que faltan",
+    "skip_help": "Esos datos quedan como están. Puedes responderlas después.",
+    "help_me": "Ayúdame a decidir",
+    "suggested": "Yo elegiría: **{choice}**",
+    "suggested_total": "En esa venta, la cantidad y el precio son los de siempre para ese producto. Lo raro es el total.",
+    "suggested_return": "La cantidad y el total son negativos, como en una devolución.",
+    "erases": "«{option}» quita estos valores: {values}",
+    "for_example": "Por ejemplo: {values}",
+    "pair": "«{value}» y «{suggestion}»",
+    "relation_why": "Si lo son, junto las dos tablas. Coincide el {percent} de los valores.",
+    "relation_how": "Suele ser el código o el nombre del producto. Mira si los valores de las dos columnas se parecen.",
+    "relation_yes": "Sí, son lo mismo",
+    "relation_no": "No, son cosas distintas",
+    "ready_title": "Todo listo para sacar tus números",
+    "fixes": "Lo que arreglo por ti",
+    "answers": "Lo que ya decidiste",
+    "leave_out": "No lo hagas",
+    "change": "Cambiar",
+    "join": "Juntar {left} con {right}. Coincide el {percent} de los valores.",
+    "not_joined": "{left} y {right} no se juntan.",
+    "join_again": "Sí, juntarlas",
+    "same": "Lo que se queda igual ({count})",
+    "skipped": "Quedan {count} {count:pregunta|preguntas} sin responder. Esos datos se quedan igual.",
+    "answer_now": "Responder ahora",
+    "approve": "Aprobar y ver mis números",
+    "ready_help_fixes": "Nada de esto borra una venta: solo ordena, quita copias exactas y filas de totales. Si algo no te convence, apártalo.",
+    "in_table": "En «{table}»",
+    "expected": "Cantidad × precio"
   },
   "numbers": {
-    "none": "Todavía no hay números. Aplica tus decisiones en «Revisa».",
+    "none": "Todavía no hay números. Apruébalos en «Revisa».",
     "review": "Revisar mis decisiones",
     "changed": "Ver qué cambió en cada tabla",
     "undo": "Deshacer lo último que apliqué",
@@ -1111,5 +1118,138 @@
     "password": "Contraseña",
     "submit": "Entrar",
     "logout": "Salir"
+  },
+  "asks": {
+    "type_conversion": {
+      "question": "En «{column}» hay valores que no son {type}. ¿Los dejo vacíos?",
+      "why": "Sin ese cambio no puedo sumar ni ordenar esa columna.",
+      "how": "Mira los valores: si son textos como «N/A» o «pendiente», puedes dejarlos vacíos. Si son datos de verdad, corrígelos en tu archivo y súbelo otra vez.",
+      "convert": "Sí, déjalos vacíos",
+      "keep": "No, déjalos como están"
+    },
+    "type_mismatch": {
+      "question": "¿«{column}» debería ser {type}?",
+      "why": "Por su nombre parece que sí, pero casi todo lo que tiene es otra cosa.",
+      "how": "Abre tu archivo y mira esa columna. Si los datos son de otra cosa, quizá se corrieron las columnas al exportarlo.",
+      "convert": "Sí, y lo que no encaje queda vacío",
+      "keep": "No, está bien así"
+    },
+    "type_unclear": {
+      "question": "¿«{column}» es {type}?",
+      "why": "Unos valores lo parecen y otros no, así que prefiero preguntarte.",
+      "how": "Piensa para qué usas esa columna. Si la sumas u ordenas por fecha, responde que sí. Si es una nota, déjala como está.",
+      "convert": "Sí, y lo que no encaje queda vacío",
+      "keep": "No, déjala como texto"
+    },
+    "date_conversion": {
+      "question": "En «{column}» hay valores que no son fechas. ¿Los dejo vacíos?",
+      "why": "Con las fechas claras puedo separar tus ventas por mes.",
+      "how": "Mira los valores: si son textos sueltos, puedes dejarlos vacíos. Si son fechas mal escritas, corrígelas en tu archivo y súbelo otra vez.",
+      "convert": "Sí, déjalos vacíos",
+      "keep": "No, déjalos como están"
+    },
+    "date_mixed_formats": {
+      "question": "En «{column}» hay valores que no son fechas. ¿Los dejo vacíos?",
+      "why": "Las demás fechas las escribo todas igual para separar tus ventas por mes.",
+      "how": "Mira los valores: si son textos sueltos, puedes dejarlos vacíos. Si son fechas mal escritas, corrígelas en tu archivo y súbelo otra vez.",
+      "convert": "Sí, déjalos vacíos",
+      "keep": "No, déjalos como están"
+    },
+    "date_ambiguous": {
+      "question": "En «{column}», ¿qué va primero: el día o el mes?",
+      "why": "01/02 puede ser 1 de febrero o 2 de enero. Si me equivoco, tus ventas caen en otro mes.",
+      "how": "Busca una venta que recuerdes y mira cómo quedó escrita su fecha. En Panamá lo usual es el día primero.",
+      "day_first": "El día (día/mes/año)",
+      "month_first": "El mes (mes/día/año)",
+      "keep": "Déjala como texto"
+    },
+    "date_future": {
+      "question": "Hay {affected} {affected:fecha que todavía no ha llegado|fechas que todavía no han llegado}. ¿Es un error?",
+      "why": "Un año mal escrito manda la venta a un mes que no es.",
+      "how": "Busca esa fila en tu factura o en tu sistema de caja. Si sabes la fecha correcta, corrígela en tu archivo y súbelo otra vez.",
+      "clear": "Sí, es un error: quita la fecha",
+      "keep": "No, está bien"
+    },
+    "date_too_old": {
+      "question": "Hay {affected} {affected:fecha muy antigua|fechas muy antiguas}. ¿Es un error?",
+      "why": "Suele ser un año mal escrito, y esa venta no sale en el mes que toca.",
+      "how": "Busca esa fila en tu factura o en tu sistema de caja. Si sabes la fecha correcta, corrígela en tu archivo y súbelo otra vez.",
+      "clear": "Sí, es un error: quita la fecha",
+      "keep": "No, está bien"
+    },
+    "number_mixed_format": {
+      "question": "¿Cómo escribes los decimales en «{column}»?",
+      "why": "1.234 puede ser mil doscientos treinta y cuatro o uno con decimales.",
+      "how": "Mira un precio que conozcas. Si el arroz cuesta uno con veinticinco y dice 1.25, usas punto.",
+      "point": "Con punto: 1,234.56",
+      "comma": "Con coma: 1.234,56",
+      "keep": "Déjala como texto"
+    },
+    "number_negative": {
+      "question": "¿Por qué hay números negativos en «{column}»?",
+      "why": "Puede ser una devolución o un error al escribir. Solo tú lo sabes.",
+      "how": "Busca esa fila en tu caja. Si el cliente devolvió algo, es una devolución y está bien.",
+      "make_positive": "El signo menos sobra",
+      "clear": "El número está mal: déjalo vacío",
+      "keep": "Es una devolución, está bien"
+    },
+    "negative_stock": {
+      "question": "¿Por qué «{column}» está por debajo de cero?",
+      "why": "No se puede tener menos de cero en la tienda. Suele faltar anotar una compra.",
+      "how": "Lo mejor es contar ese producto en la tienda y corregir el número en tu archivo. Mientras tanto puedes dejarlo como está: cuenta como si no quedara nada.",
+      "make_positive": "El signo menos sobra",
+      "clear": "Déjalo vacío hasta contarlo",
+      "keep": "Déjalo así por ahora"
+    },
+    "number_outlier": {
+      "question": "{affected:¿Este número es correcto?|¿Estos números son correctos?}",
+      "why": "En «{column}» lo normal va de {low} a {high}.",
+      "how": "Compáralo con la factura. Un cero de más es el error más común.",
+      "clear": "No, es un error: déjalo vacío",
+      "keep": "Sí, es correcto"
+    },
+    "number_zero": {
+      "question": "¿De verdad «{column}» es cero?",
+      "why": "A veces el cero significa que faltaba el dato.",
+      "how": "Si regalaste el producto, el cero está bien. Si no sabías el precio, faltaba el dato.",
+      "clear": "No, faltaba el dato",
+      "keep": "Sí, es cero"
+    },
+    "text_similar": {
+      "question": "{groups:¿Estos dos nombres son lo mismo?|¿Estos nombres son lo mismo?}",
+      "why": "Si son lo mismo y quedan separados, sus ventas salen repartidas.",
+      "how": "Fíjate si es el mismo producto, del mismo tamaño y la misma marca. Si cambia algo de eso, son distintos.",
+      "unify": "Sí, son lo mismo: únelos",
+      "keep": "No, son distintos"
+    },
+    "catalog_unknown": {
+      "question": "No reconozco estos nombres en «{column}». ¿Están bien?",
+      "why": "Puede ser un error al escribir o un nombre que no tengo en mi lista.",
+      "how": "Léelos con calma. Si los conoces, están bien.",
+      "use_catalog": "Usa el nombre sugerido",
+      "clear": "Están mal: déjalos vacíos",
+      "keep": "Sí, están bien"
+    },
+    "repeated_rows": {
+      "question": "¿Son copias o ventas distintas?",
+      "why": "Estas filas son idénticas y tu archivo no trae número de factura. Si son copias, estarías contando la venta dos veces.",
+      "how": "Si el archivo se pegó dos veces, son copias. Si ese día dos personas compraron lo mismo, son ventas distintas.",
+      "drop_duplicates": "Son copias: deja una sola",
+      "keep": "Son ventas distintas: deja todas"
+    },
+    "total_larger": {
+      "question": "¿«{total}» es de cada producto o del pedido entero?",
+      "why": "Casi siempre es mayor que cantidad por precio. Si el total del pedido se repite en cada línea, la suma sale inflada.",
+      "how": "Busca un pedido con varios productos. Si todas sus líneas dicen el mismo total, es del pedido entero. Si la diferencia es impuesto o envío, está bien así.",
+      "recompute_total": "Del pedido entero: calcúlalo por línea",
+      "keep": "De cada producto: está bien"
+    },
+    "coherence_total": {
+      "question": "{affected:¿El total de esta venta está bien?|¿Los totales de estas ventas están bien?}",
+      "why": "No es lo mismo que cantidad por precio. Alguno de los tres números está mal.",
+      "how": "Mira la factura. Si la cantidad y el precio están bien, calcula el total de nuevo. Si hubo un descuento, el total puede estar bien.",
+      "recompute_total": "No: usa cantidad × precio",
+      "keep": "Sí, el total está bien"
+    }
   }
 }

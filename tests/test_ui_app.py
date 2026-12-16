@@ -27,7 +27,6 @@ from dataguia.modeling.gold_models import RelationRequest
 from dataguia.regional import local_day
 from dataguia.settings import DemoConfig, Locale, Settings, get_settings
 from dataguia.storage.demo import is_demo
-from dataguia.validation import FindingCode, FixId
 from tests.agent.test_agent import FakeModel
 
 APP_PATH = Path(__file__).resolve().parents[1] / "ui" / "app.py"
@@ -333,6 +332,18 @@ def test_an_old_excel_says_how_to_fix_it(api_url: str) -> None:
     assert any(_t("errors.legacy_excel") in error.value for error in app.error)
 
 
+def _asked(app: AppTest) -> str | None:
+    """Key of the question on screen, if there is one."""
+    found = [b.key for b in app.button if b.key and b.key.startswith("unsure_")]
+    assert len(found) <= 1
+    return found[0].removeprefix("unsure_") if found else None
+
+
+def _answer(app: AppTest, choice: str) -> AppTest:
+    """Press an answer of the question on screen."""
+    return _click(app, f"answer_{_asked(app)}_{choice}")
+
+
 def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path) -> None:
     content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
     app = _run()
@@ -340,14 +351,17 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     _drop_files(app, ("abarroteria.xlsx", content))
     assert _title(app, "review", 2)
     actions = ["drop the file"]
-    for key in ("accept_ready", "review_yes", "stock_upload_day"):
-        _click(app, key)
-        actions.append(key)
+    _answer(app, "yes")
+    actions.append("say that the two tables go together")
+    _answer(app, "upload_day")
+    actions.append("say what day the stock is from")
+    _click(app, "skip")
+    actions.append("skip what only the owner knows")
     client = ApiClient(api_url)
     audit = {entry.action for entry in client.list_audit("mi-empresa")}
     assert not audit & {"silver_built", "gold_built"}
-    _click(app, "apply")
-    actions.append("apply")
+    _click(app, "approve")
+    actions.append("approve")
     assert _title(app, "numbers", 3)
     metrics = {m.label: m.value for m in app.metric}
     assert metrics[_t("metrics.net_sales.name")] == "B/. 2,092.20"
@@ -462,29 +476,30 @@ def test_which_name_is_shown(
     assert [table_labels(sheets).get(name, name) for name, _ in sheets] == expected
 
 
-def test_a_recomputed_total_is_not_asked_about_again(api_url: str, fixtures_dir: Path) -> None:
+def test_a_wrong_total_comes_with_its_row_and_a_suggestion(
+    api_url: str, fixtures_dir: Path
+) -> None:
+    """No AI here: the file itself says that the total is the odd one."""
     client = ApiClient(api_url)
     content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
     client.upload("mi-empresa", "abarroteria_realista.xlsx", content)
-    sales = next(t for t in client.review("mi-empresa").tables if "ventas" in t.table_name)
-    unusual = _t("findings.number_outlier.title", column="Total")
-
-    def asked() -> list[str]:
-        app = _open_page("review")
-        for _ in range(12):
-            buttons = [b for b in app.button if b.key and b.key.startswith("later_")]
-            if not buttons:
-                break
-            if any(unusual in m.value for m in app.markdown):
-                return [unusual]
-            _click(app, str(buttons[0].key))
-        return []
-
-    assert asked() == [unusual]
-    wrong = next(c for c in sales.cards if c.finding.code is FindingCode.COHERENCE_TOTAL)
-    recompute = DecisionRequest(action=Action.EDIT, option_id=FixId.RECOMPUTE_TOTAL)
-    client.decide("mi-empresa", sales.table_id, wrong.finding.id, recompute)
-    assert asked() == []
+    app = _open_page("review")
+    titles = []
+    wrong_total = _t("asks.coherence_total.question", affected=1)
+    for _ in range(12):
+        if _asked(app) is None:
+            break
+        titles.append(next(m.value for m in app.markdown if m.value.startswith("#### ")))
+        if wrong_total in titles[-1]:
+            row = app.dataframe[0].value
+            assert {"Cant.", "Total", _t("review.expected")} <= set(row.columns)
+            choice = _t("asks.coherence_total.recompute_total")
+            text = _t("review.suggested", choice=choice)
+            assert any(text in m.value for m in app.markdown)
+        _click(app, f"unsure_{_asked(app)}")
+    assert any(wrong_total in title for title in titles)
+    # That same total is also unusual, but nobody is asked twice about one number.
+    assert not any(_t("asks.number_outlier.question", affected=1) in title for title in titles)
 
 
 def test_review_is_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> None:
@@ -499,35 +514,66 @@ def test_review_is_shown_in_both_languages(api_url: str, fixtures_dir: Path) -> 
         assert any(line in m.value for m in app.markdown)
 
 
-def test_one_question_at_a_time_and_later_means_unchanged(api_url: str, fixtures_dir: Path) -> None:
+def test_one_question_at_a_time_and_not_knowing_changes_nothing(
+    api_url: str, fixtures_dir: Path
+) -> None:
     client = ApiClient(api_url)
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
     client.upload("mi-empresa", "ventas.csv", content)
     app = _open_page("review")
     seen = []
-    while later := [b.key for b in app.button if b.key and b.key.startswith("later_")]:
-        assert len(later) == 1
-        seen += later
-        _click(app, later[0])
+    while key := _asked(app):
+        # One thing to do: the approval only comes when there is nothing left to ask.
+        assert not any(b.key == "approve" for b in app.button)
+        seen.append(key)
+        _click(app, f"unsure_{key}")
     assert len(seen) == len(set(seen)) > 1
-    assert _t("review.questions_later", count=len(seen)) in [i.value for i in app.info]
+    assert any(_t("review.skipped", count=len(seen)) in m.value for m in app.markdown)
     assert not any(c.decision for c in client.review("mi-empresa").tables[0].cards)
-    _click(app, "see_again")
-    assert any(b.key == seen[0] for b in app.button)
+    _click(app, "answer_now")
+    assert _asked(app) == seen[0]
 
 
-def test_answering_and_undoing_in_the_summary(api_url: str, fixtures_dir: Path) -> None:
+def test_answering_and_changing_the_answer(api_url: str, fixtures_dir: Path) -> None:
     client = ApiClient(api_url)
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
     client.upload("mi-empresa", "ventas.csv", content)
     app = _open_page("review")
-    key = next(b.key for b in app.button if b.key and b.key.startswith("answer_"))
+    asked = str(_asked(app))
+    key = next(b.key for b in app.button if b.key and b.key.startswith(f"answer_{asked}_"))
     _click(app, key)
-    ((decided,),) = [[c for c in client.review("mi-empresa").tables[0].cards if c.decision]]
+    (decided,) = [c for c in client.review("mi-empresa").tables[0].cards if c.decision]
     assert decided.finding.id in key
-    undo = next(b.key for b in app.button if b.key and b.key.startswith("undo_"))
-    _click(app, undo)
+    _click(app, "skip")
+    _click(app, next(b.key for b in app.button if b.key and b.key.startswith("undo_")))
     assert not any(c.decision for c in client.review("mi-empresa").tables[0].cards)
+
+
+def test_a_fix_can_be_left_out_before_approving(api_url: str, fixtures_dir: Path) -> None:
+    client = ApiClient(api_url)
+    content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
+    client.upload("mi-empresa", "ventas.csv", content)
+    app = _click(_open_page("review"), "skip")
+    fixes = [b.key for b in app.button if b.key and b.key.startswith("leave_out_")]
+    _click(app, fixes[0])
+    assert fixes[0] not in [b.key for b in app.button]
+    left = [c for c in client.review("mi-empresa").tables[0].cards if c.decision]
+    assert left
+    assert all(c.decision and c.decision.action is Action.IGNORE for c in left)
+    _click(app, "approve")
+    assert _title(app, "numbers", 3)
+
+
+def test_approving_stays_with_the_same_client(api_url: str) -> None:
+    """Streamlit forgets the sidebar when a button opens another screen."""
+    client = ApiClient(api_url)
+    client.upload("otra-tienda", "v.csv", b"Fecha,SKU,Total\n15/03/2026,A1,5\n")
+    app = _run()
+    app.text_input(key="company").input("otra-tienda")
+    _open_page("review", app)
+    _click(app, "approve")
+    assert _title(app, "numbers", 3)
+    assert app.session_state["company"] == "otra-tienda"
 
 
 def test_leaving_a_finding_as_it_is_counts_as_an_answer(api_url: str, fixtures_dir: Path) -> None:
@@ -535,11 +581,12 @@ def test_leaving_a_finding_as_it_is_counts_as_an_answer(api_url: str, fixtures_d
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
     client.upload("mi-empresa", "ventas.csv", content)
     app = _open_page("review")
-    _click(app, next(b.key for b in app.button if b.key and b.key.startswith("leave_")))
+    _answer(app, "leave")
     (decided,) = [c for c in client.review("mi-empresa").tables[0].cards if c.decision]
     assert decided.decision is not None
     assert decided.decision.action is Action.IGNORE
-    assert _t("review.ignored", count=1) in [c.value for c in app.caption]
+    _click(app, "skip")
+    assert _t("review.same", count=1) in [e.label for e in app.expander]
 
 
 def test_a_bad_file_does_not_stop_the_others(api_url: str) -> None:
@@ -584,8 +631,10 @@ def test_similar_cards_are_one_line(api_url: str, fixtures_dir: Path) -> None:
     assert len(sales) == 1
     for column in ("Fecha", "Total", "Cant"):
         assert column in sales[0]
-    # Undoing the line in the summary undoes all its cards.
-    _click(app, "accept_ready")
+    # Once approved, changing a line changes all its cards.
+    _click(app, "skip")
+    _click(app, "approve")
+    _open_page("review", app)
     client = ApiClient(api_url)
     before = [c for t in client.review("mi-empresa").tables for c in t.cards if c.decision]
     for key in [b.key for b in app.button if b.key and b.key.startswith("undo_")]:
@@ -602,7 +651,7 @@ def test_undo_from_the_numbers(api_url: str) -> None:
         request = DecisionRequest(action=Action.ACCEPT)
         client.decide("mi-empresa", table.id, card.finding.id, request)
     app = _open_page("review")
-    _click(app, "apply")
+    _click(app, "approve")
     assert _title(app, "numbers", 3)
     _click(_open_page("numbers", app), "undo_apply")
     assert _t("numbers.none") in [i.value for i in app.info]
@@ -629,70 +678,6 @@ def _open_assistant(app: AppTest) -> AppTest:
     app.session_state["agent_mi-empresa_es_panel"] = True
     _choose_language(app, Locale.ES)
     return _run(app)
-
-
-def test_the_ai_is_not_contacted_until_the_panel_is_open(
-    ai_url: str, fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
-    ApiClient(ai_url).upload("mi-empresa", "abarroteria.xlsx", content)
-    calls = _count_calls(monkeypatch, "ai_status", "agent_plan", "agent_ask")
-    app = _open_page("review")
-    assert calls == []
-    _open_assistant(app)
-    assert calls == ["ai_status"]
-
-
-def test_the_agent_shows_its_plan_and_then_recommends(
-    ai_url: str, fixtures_dir: Path, model: FakeModel
-) -> None:
-    client = ApiClient(ai_url)
-    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
-    client.upload("mi-empresa", "abarroteria.xlsx", content)
-    app = _open_assistant(_open_page("review"))
-    _click(app, "agent_plan")
-    # Only the plan was asked: nothing runs until the user starts it.
-    assert len(model.asked) == 1
-    steps = _t("agent_steps.check_connection")
-    assert any(steps in m.value for m in app.markdown)
-    _click(app, "agent_start")
-    text = _t("agent.recommends", choice=_t("agent_choices.yes"))
-    assert any(text in m.value for m in app.markdown)
-    assert any(_t("agent_evidence.connection", percent=100) in c.value for c in app.caption)
-    # It decided nothing: the question is still there, and the button is the user's.
-    review = client.review("mi-empresa")
-    assert review.relations[0].accepted is None
-    assert not any(card.decision for table in review.tables for card in table.cards)
-    _click(app, "review_yes")
-    _click(app, "later_" + next(b.key for b in app.button if b.key.startswith("later_"))[6:])
-    assert client.review("mi-empresa").relations[0].accepted is True
-    text = _t("agent.recommends", choice=_t("groups.recompute_total"))
-    assert any(text in m.value for m in app.markdown)
-
-
-def test_what_the_agent_writes_is_escaped(
-    ai_url: str, fixtures_dir: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from tests.agent import test_agent
-
-    evil = {Locale.ES: "Mira ![x](y) los datos que hay en la tabla."}
-    monkeypatch.setattr(test_agent, "WHY", evil)
-    monkeypatch.setattr(test_agent, "REASON", evil)
-    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
-    ApiClient(ai_url).upload("mi-empresa", "abarroteria.xlsx", content)
-    app = _open_assistant(_open_page("review"))
-    _click(app, "agent_plan")
-    _click(app, "agent_start")
-    texts = [m.value for m in app.markdown] + [c.value for c in app.caption]
-    assert any("los datos que hay" in text for text in texts)
-    assert not any("![x](" in text for text in texts)
-
-
-def test_without_ai_the_panel_says_how_to_turn_it_on(api_url: str, fixtures_dir: Path) -> None:
-    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
-    ApiClient(api_url).upload("mi-empresa", "abarroteria.xlsx", content)
-    app = _open_assistant(_open_page("review"))
-    assert _t("errors.ai_disabled") in [i.value for i in app.info]
 
 
 def test_outside_this_computer_personal_data_is_always_hidden(
@@ -789,12 +774,13 @@ def test_the_public_demo_gives_each_visitor_a_private_company(
         )
 
 
-def test_the_quick_path_goes_from_the_sample_to_the_numbers_in_two_clicks(api_url: str) -> None:
-    """Who only wants to see the numbers: accept the safe fixes and apply, in one click."""
+def test_the_sample_reaches_the_numbers_without_answering(api_url: str) -> None:
+    """Who only wants to see the numbers: skip the questions and approve."""
     app = _run()
     _click(app, "try_sample")
     assert _title(app, "review", 2)
-    _click(app, "quick_path")
+    _click(app, "skip")
+    _click(app, "approve")
     assert _title(app, "numbers", 3)
     assert _t("metrics.net_sales.name") in {m.label for m in app.metric}
     # Only the safe fixes were taken: every question is still open.

@@ -7,6 +7,7 @@ from texts import t
 STEPS = ("upload", "review", "numbers")
 _PAGES = "_pages"
 _LAST_PAGE = "_last_page"
+_FIELDS = "_sidebar_fields"
 _OPENED = "_screens_opened"
 # Streamlit keeps the scroll of the screen before. A fixed script: only a counter goes in.
 # It scrolls again for a moment, because the old screen is still drawn while the new loads.
@@ -17,6 +18,20 @@ SCROLL_UP = (
     "for (const wait of [0, 100, 300, 700, 1500]) {{ setTimeout(up, wait); }}"
     "}})();</script>"
 )
+
+
+def keep_fields(*keys: str) -> None:
+    """Bring back the sidebar's fields after a button opened another screen.
+
+    ``st.switch_page`` forgets every field, also those outside the page: the client being
+    worked on went back to the first one. Call it before drawing them.
+    """
+    kept: dict[str, object] = st.session_state.setdefault(_FIELDS, {})
+    for key in keys:
+        if key in st.session_state:
+            kept[key] = st.session_state[key]
+        elif key in kept:
+            st.session_state[key] = kept[key]
 
 
 def register(pages: dict[str, st.Page]) -> None:

@@ -46,6 +46,7 @@ ICON = ASSETS / "icon.svg"
 STYLE = ASSETS / "style.css"
 
 settings = get_settings()
+steps.keep_fields("locale", COMPANY)
 if "locale" not in st.session_state:
     # A shared link can choose the language: ...?lang=en
     asked = st.query_params.get("lang")

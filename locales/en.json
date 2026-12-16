@@ -118,8 +118,8 @@
     "decided_ignore": "Ignored",
     "from_rule": "Decided by a rule you saved before. You can change it.",
     "accept_safe": "Accept the {count} that lose no data",
-    "accept_safe_help": "Accepts only the recommended fixes that don't empty any cell and don't need your answer. Nothing changes until you press “Apply” in “Review”, and you can undo each one.",
-    "settled": "No need to decide this anymore: another answer of yours replaces these values."
+    "accept_safe_help": "Accepts only the recommended corrections that don't leave empty cells or need your answer. Nothing changes until you approve in “Review”, and you can undo each one.",
+    "settled": "No need to decide it any more: another question or answer covers these same values."
   },
   "silver": {
     "score": "Quality",
@@ -569,7 +569,7 @@
     "mask_forced": "Outside your computer, personal data is always hidden."
   },
   "model": {
-    "zeros": "One file lost the zeros at the start. If you confirm, 123 and 00123 are treated as the same code.",
+    "zeros": "In one of the tables the codes lost the zeros at the start: one says 00123 and the other 123. If you say yes, I treat them as the same code.",
     "confirmed": "✅ Confirmed",
     "rejected": "❌ Rejected",
     "yes": "Yes, they connect",
@@ -720,55 +720,62 @@
     "numbers": "Your numbers",
     "more": "More",
     "upload_help": "Bring your files just as they are. The app reads them and tells you what it found.",
-    "review_help": "Decide what gets fixed. Nothing changes until you press “Apply”.",
+    "review_help": "I ask you a few questions and fix the rest. Nothing changes until you approve.",
     "numbers_help": "Every number is calculated in only one way, with your clean data."
   },
   "review": {
-    "ready": "Ready to fix ({count})",
-    "ready_none": "There is nothing left to fix without asking you.",
-    "ready_help": "These fixes don't delete any value that isn't repeated or a total. You can undo each one.",
-    "accept_ready": "Accept {count:this fix|these fixes}",
-    "questions": "I need your answer ({count})",
-    "questions_none": "There are no pending questions.",
-    "questions_later": "You left {count} {count:question|questions} for later. Meanwhile, that data stays the same.",
-    "see_again": "See the questions",
-    "question_of": "{left} {left:question|questions} left",
-    "later": "Answer later",
-    "leave": "Leave as it is",
-    "detail": "See the detail",
-    "remember_where": "To remember it for similar files, decide from “Table details”, on the left.",
-    "stock_day": "What day is the inventory “{table}” from?",
-    "stock_day_help": "It tells which date the stock belongs to.",
-    "pick_day": "Pick the day",
-    "upload_day": "It is from the day I uploaded it",
+    "ready_help": "I work on a copy: your original file is not touched, and you can undo it.",
+    "stock_day": "What day is your inventory from?",
+    "stock_day_help": "Stock changes every day. With the date I know how many days it will last.",
+    "pick_day": "If it was another day, pick it here",
+    "upload_day": "The day I uploaded the file",
     "notices": "Good to know ({count})",
     "unused_table": "“{table}” is not in the numbers yet: there is a newer table of the same kind.",
-    "summary": "What will change",
-    "no_changes": "There are no approved changes yet. The copy would be the same as the original.",
     "own_sql": "Hand-written correction",
-    "ignored": "{count} {count:finding|findings} {count:stays as it is|stay as they are}, because you decided so.",
-    "stock_upload_day": "The inventory counts as from the day you uploaded it.",
+    "stock_upload_day": "The inventory is from the day you uploaded it.",
     "stock_is": "The inventory is from {day}.",
-    "unanswered": "{count} {count:question has|questions have} no answer. That data stays the same.",
-    "applied": "All of this is already applied.",
+    "applied": "Your numbers are up to date with all this.",
     "see_numbers": "See your numbers",
-    "apply_help": "A clean copy is created, and your numbers with it. Your original file is not touched.",
-    "apply": "Apply",
-    "applying": "Cleaning and calculating…",
+    "applying": "Fixing the copy and calculating…",
     "group_line": "{table}: {what} · {where}",
     "rows": "{count} {count:row|rows}",
     "measure": "See before and after",
     "measuring": "Trying it on a copy…",
-    "example": "Row {row}: {value}",
-    "suggestion": "→ {value}?",
-    "relation_question": "Do these two tables connect like this?",
-    "option_loses": "“{option}” would erase: {values}",
-    "quick_title": "Want to see your numbers now?",
-    "quick_help": "The {count} {count:safe fix|safe fixes} below are accepted and applied. Questions wait for later: that data stays as it is, and you can undo it.",
-    "quick": "Accept the safe ones and see my numbers"
+    "relation_question": "Are “{left_column}” in {left} and “{right_column}” in {right} the same thing?",
+    "lead": "I read {tables} {tables:table|tables} with {rows} rows and I fix {fixes} {fixes:thing|things} for you. I only need your answer to this:",
+    "progress": "Question {number} of {total}",
+    "unsure": "I don't know, go on",
+    "skip": "Skip the questions left",
+    "skip_help": "That data stays as it is. You can answer them later.",
+    "help_me": "Help me decide",
+    "suggested": "I would choose: **{choice}**",
+    "suggested_total": "In that sale, the quantity and the price are the usual ones for that product. The odd one is the total.",
+    "suggested_return": "The quantity and the total are negative, as in a return.",
+    "erases": "“{option}” removes these values: {values}",
+    "for_example": "For example: {values}",
+    "pair": "“{value}” and “{suggestion}”",
+    "relation_why": "If they are, I join the two tables. {percent} of the values match.",
+    "relation_how": "It is usually the product's code or name. See whether the values in both columns look alike.",
+    "relation_yes": "Yes, they are the same",
+    "relation_no": "No, they are different things",
+    "ready_title": "Everything is ready to get your numbers",
+    "fixes": "What I fix for you",
+    "answers": "What you already decided",
+    "leave_out": "Don't do it",
+    "change": "Change",
+    "join": "Join {left} with {right}. {percent} of the values match.",
+    "not_joined": "{left} and {right} are not joined.",
+    "join_again": "Yes, join them",
+    "same": "What stays as it is ({count})",
+    "skipped": "{count} {count:question is|questions are} unanswered. That data stays as it is.",
+    "answer_now": "Answer now",
+    "approve": "Approve and see my numbers",
+    "ready_help_fixes": "None of this deletes a sale: it only tidies up, and removes exact copies and total rows. If you are not sure about one, leave it out.",
+    "in_table": "In “{table}”",
+    "expected": "Quantity × price"
   },
   "numbers": {
-    "none": "There are no numbers yet. Apply your decisions in “Review”.",
+    "none": "There are no numbers yet. Approve them in “Review”.",
     "review": "Review my decisions",
     "changed": "See what changed in each table",
     "undo": "Undo what I applied last",
@@ -1111,5 +1118,138 @@
     "password": "Password",
     "submit": "Sign in",
     "logout": "Sign out"
+  },
+  "asks": {
+    "type_conversion": {
+      "question": "“{column}” has values that are not {type}. Should I leave them empty?",
+      "why": "Without that change I can't add up or sort that column.",
+      "how": "Look at the values: if they are words like “N/A” or “pending”, you can leave them empty. If they are real data, correct them in your file and upload it again.",
+      "convert": "Yes, leave them empty",
+      "keep": "No, leave them as they are"
+    },
+    "type_mismatch": {
+      "question": "Should “{column}” be {type}?",
+      "why": "Its name says so, but almost everything in it is something else.",
+      "how": "Open your file and look at that column. If the data is something else, the columns may have shifted when it was exported.",
+      "convert": "Yes, and what doesn't fit stays empty",
+      "keep": "No, it is fine"
+    },
+    "type_unclear": {
+      "question": "Is “{column}” {type}?",
+      "why": "Some values look like it and others don't, so I'd rather ask you.",
+      "how": "Think what you use that column for. If you add it up or sort it by date, say yes. If it is a note, leave it as it is.",
+      "convert": "Yes, and what doesn't fit stays empty",
+      "keep": "No, keep it as text"
+    },
+    "date_conversion": {
+      "question": "“{column}” has values that are not dates. Should I leave them empty?",
+      "why": "With clear dates I can split your sales by month.",
+      "how": "Look at the values: if they are stray words, you can leave them empty. If they are dates typed wrong, correct them in your file and upload it again.",
+      "convert": "Yes, leave them empty",
+      "keep": "No, leave them as they are"
+    },
+    "date_mixed_formats": {
+      "question": "“{column}” has values that are not dates. Should I leave them empty?",
+      "why": "I write the other dates all the same way, to split your sales by month.",
+      "how": "Look at the values: if they are stray words, you can leave them empty. If they are dates typed wrong, correct them in your file and upload it again.",
+      "convert": "Yes, leave them empty",
+      "keep": "No, leave them as they are"
+    },
+    "date_ambiguous": {
+      "question": "In “{column}”, what goes first: the day or the month?",
+      "why": "01/02 can be February 1 or January 2. If I get it wrong, your sales land in another month.",
+      "how": "Find a sale you remember and see how its date was written. In Panama the day usually goes first.",
+      "day_first": "The day (day/month/year)",
+      "month_first": "The month (month/day/year)",
+      "keep": "Keep it as text"
+    },
+    "date_future": {
+      "question": "There {affected:is|are} {affected} {affected:date|dates} still to come. Is it a mistake?",
+      "why": "A year typed wrong sends the sale to the wrong month.",
+      "how": "Look for that row in your invoice or your till. If you know the right date, correct it in your file and upload it again.",
+      "clear": "Yes, a mistake: remove the date",
+      "keep": "No, it is right"
+    },
+    "date_too_old": {
+      "question": "There {affected:is|are} {affected} very old {affected:date|dates}. Is it a mistake?",
+      "why": "It is usually a year typed wrong, and that sale is missing from its month.",
+      "how": "Look for that row in your invoice or your till. If you know the right date, correct it in your file and upload it again.",
+      "clear": "Yes, a mistake: remove the date",
+      "keep": "No, it is right"
+    },
+    "number_mixed_format": {
+      "question": "How do you write decimals in “{column}”?",
+      "why": "1.234 can be one thousand two hundred thirty-four, or one with decimals.",
+      "how": "Look at a price you know. If the rice costs one twenty-five and it says 1.25, you use a point.",
+      "point": "With a point: 1,234.56",
+      "comma": "With a comma: 1.234,56",
+      "keep": "Keep it as text"
+    },
+    "number_negative": {
+      "question": "Why are there negative numbers in “{column}”?",
+      "why": "It can be a return or a typing mistake. Only you know.",
+      "how": "Look for that row in your till. If the customer returned something, it is a return and it is right.",
+      "make_positive": "The minus sign shouldn't be there",
+      "clear": "The number is wrong: leave it empty",
+      "keep": "It is a return, it is right"
+    },
+    "negative_stock": {
+      "question": "Why is “{column}” below zero?",
+      "why": "A shop can't have less than zero. Usually a purchase was never written down.",
+      "how": "The best thing is to count that product in the shop and correct the number in your file. Meanwhile you can leave it as it is: it counts as if there was none left.",
+      "make_positive": "The minus sign shouldn't be there",
+      "clear": "Leave it empty until I count it",
+      "keep": "Leave it like that for now"
+    },
+    "number_outlier": {
+      "question": "{affected:Is this number right?|Are these numbers right?}",
+      "why": "In “{column}” the usual goes from {low} to {high}.",
+      "how": "Compare it with the invoice. One zero too many is the most common mistake.",
+      "clear": "No, a mistake: leave it empty",
+      "keep": "Yes, it is right"
+    },
+    "number_zero": {
+      "question": "Is “{column}” really zero?",
+      "why": "Sometimes a zero means the data was missing.",
+      "how": "If you gave the product away, the zero is right. If you didn't know the price, the data was missing.",
+      "clear": "No, the data was missing",
+      "keep": "Yes, it is zero"
+    },
+    "text_similar": {
+      "question": "{groups:Are these two names the same thing?|Are these names the same thing?}",
+      "why": "If they are the same and stay apart, their sales come out split.",
+      "how": "Check that it is the same product, the same size and the same brand. If any of that changes, they are different.",
+      "unify": "Yes, the same: join them",
+      "keep": "No, they are different"
+    },
+    "catalog_unknown": {
+      "question": "I don't recognize these names in “{column}”. Are they right?",
+      "why": "It can be a typing mistake or a name missing from my list.",
+      "how": "Read them slowly. If you know them, they are right.",
+      "use_catalog": "Use the suggested name",
+      "clear": "They are wrong: leave them empty",
+      "keep": "Yes, they are right"
+    },
+    "repeated_rows": {
+      "question": "Are they copies or different sales?",
+      "why": "These rows are identical and your file has no invoice number. If they are copies, that sale is being counted twice.",
+      "how": "If the file was pasted twice, they are copies. If two people bought the same that day, they are different sales.",
+      "drop_duplicates": "Copies: keep only one",
+      "keep": "Different sales: keep them all"
+    },
+    "total_larger": {
+      "question": "Is “{total}” for each product or for the whole order?",
+      "why": "It is almost always bigger than quantity times price. If the order's total is repeated on each line, the sum is inflated.",
+      "how": "Look for an order with several products. If all its lines say the same total, it is the whole order. If the difference is tax or shipping, it is right as it is.",
+      "recompute_total": "The whole order: calculate it per line",
+      "keep": "Each product: it is right"
+    },
+    "coherence_total": {
+      "question": "{affected:Is the total of this sale right?|Are the totals of these sales right?}",
+      "why": "It is not the same as quantity times price. One of the three numbers is wrong.",
+      "how": "Look at the invoice. If the quantity and the price are right, calculate the total again. If there was a discount, the total may be right.",
+      "recompute_total": "No: use quantity × price",
+      "keep": "Yes, the total is right"
+    }
   }
 }

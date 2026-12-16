@@ -135,6 +135,10 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
     review = client.get("/companies/otra/review").json()
     assert (review["tables"], review["relations"], review["stock_table"]) == ([], [], None)
     assert client.get("/companies/otra/review/changes").json() == []
+    for item in client.get("/companies/acme/review").json()["tables"]:
+        for card in item["cards"]:
+            params = {"key": f"{item['table_id']}_{card['finding']['id']}"}
+            assert client.get("/companies/otra/agent/hint", params=params).status_code == 404
     token = client.get("/companies/acme/review").json()["token"]
     assert client.post("/companies/otra/apply", json={"token": token}).status_code == 409
     assert client.get("/companies/otra/apply").json() == {"can_undo": False}
@@ -183,6 +187,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("PUT", f"{company}/profile"),
         ("POST", f"{company}/model/build"),
         ("PUT", f"{company}/decisions"),
+        ("GET", f"{company}/agent/hint"),
         ("POST", f"{company}/agent/runs"),
         ("POST", f"{company}/agent/runs/{{run_id}}/question"),
         ("DELETE", f"{company}/agent/runs/{{run_id}}"),

@@ -7,6 +7,24 @@ from dataguia.modeling.gold_models import RelationRequest, RelationStatus
 from texts import column_name, error_text, t, table_name
 
 
+def answer_relation(client: ApiClient, company: str, item: RelationStatus, accepted: bool) -> None:
+    """Save whether the two tables connect, and draw the screen again."""
+    relation = item.relation
+    request = RelationRequest(
+        left_table=relation.left_table,
+        left_column=relation.left_column,
+        right_table=relation.right_table,
+        right_column=relation.right_column,
+        accepted=accepted,
+    )
+    try:
+        client.decide_relation(company, request)
+    except ApiError as error:
+        st.error(error_text(error))
+    else:
+        st.rerun()
+
+
 def draw_relation(client: ApiClient, company: str, item: RelationStatus, key: str) -> None:
     """Explain the connection, and ask whether it is right."""
     relation = item.relation
@@ -27,24 +45,7 @@ def draw_relation(client: ApiClient, company: str, item: RelationStatus, key: st
     if item.accepted is not None:
         st.write(t("model.confirmed" if item.accepted else "model.rejected"))
     buttons = st.container(horizontal=True)
-    yes, no = buttons, buttons
-    answer: bool | None = None
-    if yes.button(t("model.yes"), key=f"{key}_yes", type="primary"):
-        answer = True
-    if no.button(t("model.no"), key=f"{key}_no"):
-        answer = False
-    if answer is None:
-        return
-    request = RelationRequest(
-        left_table=relation.left_table,
-        left_column=relation.left_column,
-        right_table=relation.right_table,
-        right_column=relation.right_column,
-        accepted=answer,
-    )
-    try:
-        client.decide_relation(company, request)
-    except ApiError as error:
-        st.error(error_text(error))
-    else:
-        st.rerun()
+    if buttons.button(t("model.yes"), key=f"{key}_yes", type="primary"):
+        answer_relation(client, company, item, accepted=True)
+    if buttons.button(t("model.no"), key=f"{key}_no"):
+        answer_relation(client, company, item, accepted=False)

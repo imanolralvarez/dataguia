@@ -171,6 +171,12 @@ def finding_text(finding: Finding, part: str) -> str:
     return t(f"findings.{finding.code}.{part}", affected=finding.affected_rows, **params)
 
 
+def asked_text(finding: Finding, part: str) -> str:
+    """The question about a finding, why it matters, how to know, or what a button says."""
+    params = _translate_params(finding.params)
+    return t(f"asks.{finding.code}.{part}", affected=finding.affected_rows, **params)
+
+
 def fix_label(option: FixOption) -> str:
     """Name of a correction."""
     return t(f"fixes.{option.id}", **_translate_params(option.params))

@@ -7,7 +7,7 @@ import pytest
 from dataguia.container import Container
 from dataguia.modeling.decisions import Action, Card, DecisionRequest, safe_cards
 from dataguia.settings import Settings
-from dataguia.validation import FindingCode, FixId
+from dataguia.validation import FindingCode
 
 COMPANY = "acme"
 LOST = ["TOTAL GENERAL"]
