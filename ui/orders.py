@@ -5,6 +5,8 @@ import streamlit as st
 from charts import money
 from dataguia.analytics.forecast import Forecast, forecast
 from dataguia.modeling.gold_models import GoldBuildInfo
+from dataguia.regional import local_day
+from dataguia.settings import get_settings
 from texts import month_name, t
 
 
@@ -59,7 +61,7 @@ def _draw_list(build: GoldBuildInfo) -> None:
 def draw_orders(build: GoldBuildInfo) -> None:
     """The section, only when there is something to show."""
     months = next((chart for chart in build.charts if chart.id == "sales_by_month"), None)
-    expected = forecast(months)
+    expected = forecast(months, local_day(timezone=get_settings().validation.timezone))
     has_stock = "fact_stock" in build.tables
     if not (expected or build.abc or has_stock):
         return
