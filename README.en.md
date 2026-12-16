@@ -22,7 +22,7 @@
   <a href="README.md">Español</a> · <b>English</b> ·
   <a href="#try-it-in-2-minutes">Try it</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="docs/COMO-PROBAR.md">Step-by-step guide (Spanish)</a>
+  <a href="docs/GUIA-CON-FOTOS.md">Photo guide (Spanish)</a>
 </p>
 
 ![Your numbers: indicators, charts and how each one was calculated](docs/img/numbers-en.png)

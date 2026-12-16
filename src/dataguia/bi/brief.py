@@ -203,23 +203,32 @@ class _Brief:
 
     def cards(self) -> str:
         months = _chart(self.build, "sales_by_month")
+        change = month_change(months, self.today)
         cells = []
         for metric in self.build.metrics:
             note = ""
-            change = month_change(months, self.today)
             if metric.id == "net_sales" and change:
                 css = "down" if change.ratio < 0 else "up"
                 if change.until_day:
-                    vs = self.text("brief.vs_pace", month=change.before, day=change.until_day)
+                    vs = self.text(
+                        "brief.vs_pace",
+                        last=change.month,
+                        month=change.before,
+                        day=change.until_day,
+                    )
                 else:
-                    vs = self.text("brief.vs", month=change.before)
+                    vs = self.text("brief.vs", last=change.month, month=change.before)
                 note = f'<div class="{css}">{change.ratio:+.0%} {vs}</div>'
             name = escape(self.t(f"metrics.{metric.id}.name"))
             value = escape(self.number(metric.id, metric.value))
             cells.append(
                 f'<div class="card"><span class="muted">{name}</span><b>{value}</b>{note}</div>'
             )
-        return f'<div class="cards">{"".join(cells)}</div>'
+        total = ""
+        if change:
+            text = self.text("brief.all_months", last=change.month, month=change.before)
+            total = f'<p class="muted">{text}</p>'
+        return f'<div class="cards">{"".join(cells)}</div>{total}'
 
     def month_table(self) -> str:
         """This month against the one before, every number side by side."""

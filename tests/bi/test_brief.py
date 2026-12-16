@@ -194,6 +194,8 @@ def test_this_month_against_the_one_before() -> None:
     assert "B/. 740.00" in html and "B/. 552.20" in html
     # Net sales fell 25 %, and the ticket 7 %.
     assert "-25%" in html and "-7%" in html
+    # The card adds up the whole period, so the page says what the percentage compares.
+    assert html.count("El porcentaje compara solo") == 1
 
 
 def test_what_to_do_comes_before_the_numbers() -> None:

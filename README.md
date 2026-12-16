@@ -22,7 +22,11 @@
   <b>Español</b> · <a href="README.en.md">English</a> ·
   <a href="#pruébalo-en-2-minutos">Pruébalo</a> ·
   <a href="#cómo-funciona">Cómo funciona</a> ·
-  <a href="docs/COMO-PROBAR.md">Guía paso a paso</a>
+  <a href="docs/GUIA-CON-FOTOS.md">Guía con fotos</a>
+</p>
+
+<p align="center">
+  📷 <b><a href="docs/GUIA-CON-FOTOS.md">Míralo paso a paso, con fotos</a></b> &nbsp;·&nbsp; 👉 <b><a href="https://dataguia.streamlit.app">Pruébalo en el navegador</a></b>
 </p>
 
 ![Tus números: indicadores, gráficas y el detalle de cómo se calcularon](docs/img/numbers.png)
