@@ -49,6 +49,10 @@ def test_login_comes_first_and_then_the_app(api_url: str) -> None:
     _sign_in(app, PASSWORD)
     assert not app.exception
     assert _t("login.title", Locale.ES) not in [title.value for title in app.title]
+    # On a server the data isn't on "this computer", and the page must not say so.
+    footer = " ".join(caption.value for caption in app.sidebar.caption)
+    assert _t("footer.private_server", Locale.ES) in footer
+    assert _t("footer.private", Locale.ES) not in footer
     logout = [b for b in app.sidebar.button if b.label == _t("login.logout", Locale.ES)]
     logout[0].click()
     _rerun(app)

@@ -328,6 +328,11 @@ def _title(app: AppTest, step: str, number: int, locale: Locale = Locale.ES) -> 
     return app.title[0].value == title
 
 
+def test_an_old_excel_says_how_to_fix_it(api_url: str) -> None:
+    app = _drop_files(_run(), ("caja.xls", b"\xd0\xcf\x11\xe0"))
+    assert any(_t("errors.legacy_excel") in error.value for error in app.error)
+
+
 def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path) -> None:
     content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
     app = _run()

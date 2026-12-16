@@ -36,6 +36,9 @@
     "how_numbers_title": "3. Mira tus números",
     "how_numbers": "Ventas, devoluciones, margen y existencias, con gráficas y la fórmula de cada cifra.",
     "private": "Tus archivos no salen de esta computadora, y el original queda guardado sin cambios.",
+    "private_server": "Tus archivos se guardan en el servidor donde está instalada DataGuía, y el original queda sin cambios.",
+    "button": "Buscar archivo",
+    "limit": "Hasta {size} MB por archivo",
     "sample": "Probar con datos de ejemplo",
     "sample_help": "¿No tienes un archivo a mano? Usa una abarrotería de ejemplo, con ventas e inventario.",
     "private_demo": "Demo pública: tus archivos quedan en un espacio privado de este servidor y se borran solos. No subas datos reales.",
@@ -920,6 +923,7 @@
   },
   "footer": {
     "private": "Tus datos se quedan en esta computadora.",
+    "private_server": "Tus datos se quedan en el servidor donde está instalada DataGuía, y se entra con contraseña.",
     "version": "DataGuía {version} · código abierto (MIT) · [ver el código]({url})",
     "remote_ai": "La IA externa está encendida: lo que se le manda va con los datos personales ocultos.",
     "demo": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales."
@@ -946,7 +950,7 @@
     "powerbi_title": "Usar tus datos en Power BI o Excel",
     "powerbi_steps": "1. Descarga el respaldo y descomprímelo.\n2. **Power BI:** *Obtener datos* → *Parquet* (o *Carpeta*) y elige los archivos de la carpeta `modelo`. Parquet conserva los tipos: fechas, números y textos.\n3. **Excel:** abre los `.csv` de `modelo` o de `tablas_limpias`.\n4. Las tablas ya vienen conectadas por sus claves: `fact_sales.product_key` con `dim_product.product_key`, y así con cliente, vendedor y fecha.",
     "where_title": "Dónde se guardan",
-    "where": "- **En esta computadora.** Cada empresa tiene su propia base de datos (DuckDB) y su carpeta, separadas de las demás. Todavía no hay cuentas con contraseña: quien use esta computadora puede abrir cualquier empresa.\n- **Nada va a internet**, salvo que enciendas la IA externa, y entonces los datos personales van ocultos.\n- **Tu archivo original nunca se modifica.** Los arreglos se hacen sobre copias.\n- Para guardarlo también fuera de tu computadora, descarga el respaldo y guárdalo donde prefieras.",
+    "where": "- **En esta computadora.** Cada empresa tiene su propia base de datos (DuckDB) y su carpeta, separadas de las demás. No hay una contraseña puesta: quien use esta computadora puede abrir cualquier empresa.\n- **Nada va a internet**, salvo que enciendas la IA externa, y entonces los datos personales van ocultos.\n- **Tu archivo original nunca se modifica.** Los arreglos se hacen sobre copias.\n- Para guardarlo también fuera de tu computadora, descarga el respaldo y guárdalo donde prefieras.",
     "warehouse_title": "Tu base de datos",
     "warehouse_none": "Puedes enviar el modelo a la base de datos de tu negocio (Postgres), para que Power BI, Excel o tu sistema lo lean siempre al día. Todavía no está configurada.",
     "warehouse_how_title": "Cómo conectarla",
@@ -960,6 +964,7 @@
     "delete_confirm": "Escribe «{company}» para confirmar",
     "delete_button": "Borrar todo, para siempre",
     "deleted": "Se borraron todos los datos de «{company}».",
+    "where_server": "- **En el servidor donde está instalada DataGuía.** Cada empresa tiene su propia base de datos (DuckDB) y su carpeta, separadas de las demás. Para entrar hace falta el usuario y la contraseña.\n- **Nada se manda a otro servicio**, salvo que enciendas la IA externa, y entonces los datos personales van ocultos, o que envíes el modelo a tu base de datos.\n- **Tu archivo original nunca se modifica.** Los arreglos se hacen sobre copias.\n- Para guardarlo también fuera del servidor, descarga el respaldo y guárdalo donde prefieras.",
     "where_demo": "- **En un servidor de prueba.** Tu espacio tiene un nombre al azar y nadie más lo ve.\n- **Se borra solo** después de unas horas sin uso, o al reiniciarse el servidor.\n- **Nada va a otro servicio:** la IA y el envío a bases de datos están apagados en la demo.\n- **Para tus datos reales,** instala DataGuía en tu computadora: ahí nada sale de ella."
   },
   "brief": {
@@ -1017,7 +1022,7 @@
   },
   "clients": {
     "title": "Clientes",
-    "help": "Todas las empresas que atiendes, de un vistazo. Aquí solo se ven fechas y estados, nunca el contenido de sus archivos.",
+    "help": "Todas las empresas que atiendes, de un vistazo. Aquí se ven fechas, estados y la venta del último mes; para el resto, abre el cliente.",
     "none": "Todavía no hay clientes. Escribe el nombre corto de uno nuevo y empieza subiendo su primer archivo.",
     "new": "Cliente nuevo",
     "new_help": "Un nombre corto, en minúsculas y sin espacios, por ejemplo farmacia-central.",

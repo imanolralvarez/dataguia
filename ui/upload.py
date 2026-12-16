@@ -7,7 +7,7 @@ import streamlit as st
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.settings import get_settings
 from steps import draw_header, go_to, link_to
-from texts import error_text, plain, t, table_name
+from texts import error_text, plain, private_text, t, table_name
 
 _ROUND = "upload_round"
 _ERRORS = "upload_errors"
@@ -55,7 +55,7 @@ def _draw_how_it_works() -> None:
     """The three steps, so a first visit knows what will happen."""
     columns = st.columns(3)
     for column, (step, icon) in zip(columns, _STEPS, strict=True):
-        with column.container(border=True):
+        with column.container(border=True, height="stretch"):
             st.markdown(f"{icon} **{t(f'upload.how_{step}_title')}**")
             st.caption(t(f"upload.how_{step}"))
 
@@ -99,12 +99,12 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
         st.write(t("upload.instructions"))
         files = st.file_uploader(
             t("upload.label"),
-            type=["xlsx", "csv", "json"],
+            # An old .xls can't be read, but then the app says how to fix it, in plain words.
+            type=["xlsx", "csv", "json", "xls"],
             accept_multiple_files=True,
             key=f"files_{round_number}",
         )
-        private = "upload.private_demo" if get_settings().demo.enabled else "upload.private"
-        st.caption(f":material/lock: {t(private)}")
+        st.caption(f":material/lock: {private_text('upload.private')}")
     if files:
         _finish(_read_files(client, company, [(f.name, f.getvalue()) for f in files]), round_number)
     if not tables:

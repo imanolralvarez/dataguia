@@ -24,7 +24,16 @@ from dataguia.storage.demo import is_demo, new_company
 from model import draw_numbers
 from review import draw_review
 from tables import draw_tables
-from texts import audit_detail, error_text, plain, remember_tables, t
+from texts import (
+    SESSION_KEY,
+    audit_detail,
+    error_text,
+    plain,
+    private_text,
+    remember_tables,
+    t,
+    translate_uploader,
+)
 from upload import draw_upload
 
 logger = logging.getLogger("dataguia.ui")
@@ -35,7 +44,6 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.svg"
 ICON = ASSETS / "icon.svg"
 STYLE = ASSETS / "style.css"
-SESSION_KEY = "_session"
 
 settings = get_settings()
 if "locale" not in st.session_state:
@@ -128,7 +136,7 @@ def draw_footer() -> None:
         st.caption(f":material/timer: {t('footer.demo', hours=_hours())}")
     # Only true while no AI outside this computer is turned on.
     elif settings.llm.is_local:
-        st.caption(f":material/lock: {t('footer.private')}")
+        st.caption(f":material/lock: {private_text('footer.private')}")
     else:
         st.caption(f":material/cloud: {t('footer.remote_ai')}")
     st.caption(t("footer.version", version=__version__, url=REPOSITORY))
@@ -214,6 +222,7 @@ def main() -> None:
             format_func=lambda code: t(f"language.{code}"),
             key="locale",
         )
+        translate_uploader(st.get_option("server.maxUploadSize"))
     client = ApiClient(settings.api_base_url, token=st.session_state.get(SESSION_KEY))
     if SESSION_KEY not in st.session_state and client.login_required():
         draw_login(client)

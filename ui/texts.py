@@ -1,5 +1,6 @@
 """Translated texts for the UI, safe to render."""
 
+import json
 import re
 from collections import Counter
 from collections.abc import Iterable
@@ -8,12 +9,14 @@ import streamlit as st
 
 from dataguia.api.client import ApiError
 from dataguia.i18n import MissingTranslationError, get_translator
+from dataguia.settings import get_settings
 from dataguia.storage.uploads import TableInfo
 from dataguia.validation import Finding, FixOption
 
 _MARKDOWN = re.compile(r"([\\`*_{}\[\]()<>#+\-.!|~$:&])")
 
-
+SESSION_KEY = "_session"
+"""The login's token. Only a server with a password has one."""
 _LABELS = "_table_labels"
 _COLUMNS = "_column_labels"
 # Excel's own names say nothing about the table, so those keep the file's name.
@@ -23,6 +26,24 @@ _GENERIC_SHEET = re.compile(r"^(hoja|sheet|tabla|table|libro|book)\s*\d*$", re.I
 def t(key: str, **params: object) -> str:
     """Translate into the language the user picked."""
     return get_translator().t(key, st.session_state.locale, **params)
+
+
+def private_text(key: str) -> str:
+    """A text about where the data is kept: the demo, a server with a login or this computer."""
+    if get_settings().demo.enabled:
+        return t(f"{key}_demo")
+    return t(f"{key}_server" if SESSION_KEY in st.session_state else key)
+
+
+def translate_uploader(limit_mb: int, where: str = ":root") -> None:
+    """Streamlit writes its upload box in English only: style.css shows these words instead.
+
+    ``where`` is the CSS selector of one box whose limit is not the usual one.
+    """
+    limit = t("upload.limit", size=limit_mb)
+    words = {"--upload-button": t("upload.button"), "--upload-limit": limit}
+    rules = "".join(f"{name}: {json.dumps(text)};" for name, text in words.items())
+    st.html(f"<style>{where} {{{rules}}}</style>")
 
 
 def provider_name(code: str | None) -> str:
