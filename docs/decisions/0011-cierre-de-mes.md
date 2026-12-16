@@ -1,4 +1,4 @@
-# 0010 · Cierre de mes desde «Clientes»
+# 0011 · Cierre de mes desde «Clientes»
 
 **Fecha:** 2026-12-13
 

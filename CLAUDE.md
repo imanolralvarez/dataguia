@@ -63,6 +63,7 @@ dataguia/
 │   ├── analytics/              # catálogo de análisis (ciencia de datos)
 │   ├── bi/                     # KPIs, dashboards, reportes
 │   ├── advisor/                # recomendaciones de bases complementarias
+│   ├── agent/                  # agente de IA: prompts, chequeos y casos de evaluación
 │   ├── llm/                    # LLMProvider, prompts, glosario bilingüe
 │   ├── audit/                  # bitácora
 │   ├── i18n/                   # carga de traducciones
