@@ -37,7 +37,7 @@ A grocery store, a hardware store or a pharmacy keeps its sales and stock in Exc
 
 ### 1. Upload your files as they are
 
-Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on the first row, and each table's kind is detected: sales, stock, customers… It also understands what Panamanian cash registers and e-invoicing systems export (Loyverse, the DGI free biller and the PACs), keeping ITBMS out of sales ([formats, in Spanish](docs/negocio/sistemas-de-caja.md)). No file at hand? One button loads a sample grocery store.
+Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on the first row, and each table's kind is detected: sales, stock, customers… It also understands what Panamanian cash registers and e-invoicing systems export (Loyverse, the DGI free biller and the PACs), keeping ITBMS out of sales ([formats, in Spanish](docs/decisions/0010-sistemas-de-caja.md)). No file at hand? One button loads a sample grocery store.
 
 **Month after month:** February's file joins January's. If it brings days that were already there, you are asked whether it replaces them or they add up, and a changed column is pointed out.
 

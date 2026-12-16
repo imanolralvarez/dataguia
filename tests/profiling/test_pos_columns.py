@@ -1,6 +1,6 @@
 """Column names of the cash registers and billing systems used in Panama.
 
-See ``docs/negocio/sistemas-de-caja.md``. Some get a meaning the model doesn't use on
+See ``docs/decisions/0010-sistemas-de-caja.md``. Some get a meaning the model doesn't use on
 purpose: a line's cost is not a unit cost, and a tax rate is not money.
 """
 

@@ -1,7 +1,7 @@
 """Regenerate the cash-register exports: ``uv run python tests/fixtures/pos/build_pos.py``.
 
 Invented shop, products and sales: no real person or business. The columns follow what
-each system documents (see ``docs/negocio/sistemas-de-caja.md``).
+each system documents (see ``docs/decisions/0010-sistemas-de-caja.md``).
 """
 
 import csv

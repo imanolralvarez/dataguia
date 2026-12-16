@@ -40,3 +40,6 @@ Thumbs.db
 
 # Assembled Hugging Face Space (deploy/huggingface/assemble.sh)
 /space/
+
+# Business plans are private: they live outside this repository.
+docs/negocio/

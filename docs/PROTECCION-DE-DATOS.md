@@ -1,6 +1,6 @@
 # Protección de datos: ficha técnica y procedimientos
 
-> **Es una guía de trabajo, no asesoría legal.** Está basada en la Ley 81 de 2019 de Panamá (leída completa) y en la guía de la ANTAI para el sector privado. El Decreto Ejecutivo 285 de 2021, que la reglamenta, **no se leyó completo**. Antes de cobrar por el servicio, pide a un abogado que revise este documento y la [hoja de autorización](negocio/consentimiento-piloto.md).
+> **Es una guía de trabajo, no asesoría legal.** Está basada en la Ley 81 de 2019 de Panamá (leída completa) y en la guía de la ANTAI para el sector privado. El Decreto Ejecutivo 285 de 2021, que la reglamenta, **no se leyó completo**. Antes de cobrar por el servicio, pide a un abogado que revise este documento y la hoja de autorización que firma cada tienda.
 
 ## Quién es quién
 

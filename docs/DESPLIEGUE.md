@@ -214,4 +214,4 @@ Te toca:
 - No compartir el archivo `.env` ni tu llave SSH (`id_ed25519`, sin `.pub`).
 - Bajar los respaldos cada semana.
 - Actualizar una vez al mes (`git pull && docker compose up -d --build`).
-- Hacer firmar a cada tienda la [hoja de consentimiento del piloto](negocio/consentimiento-piloto.md) antes de recibir sus archivos.
+- Hacer firmar a cada tienda una hoja de autorización revisada por un abogado antes de recibir sus archivos.

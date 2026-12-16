@@ -66,7 +66,7 @@ Fuentes (consultadas el 2026-12-13):
 
 ## 4. Datos personales (Ley 81 de 2019)
 
-Los archivos de un minisúper pueden traer nombres, cédulas o teléfonos de clientes. La tienda es la **responsable del tratamiento** e Imanol actúa como **custodio**: procesa los datos por cuenta de ella. Se agrega `docs/negocio/consentimiento-piloto.md`: una hoja que la tienda firma, con qué datos se procesan, para qué, dónde se guardan (un servidor en Europa es una transferencia fuera de Panamá, que la tienda autoriza), cuánto tiempo, quién los ve y cómo pedir que se borren. Pide a la tienda quitar las columnas con datos de personas antes de enviar. No es asesoría legal: conviene que un abogado la revise antes de firmar.
+Los archivos de un minisúper pueden traer nombres, cédulas o teléfonos de clientes. La tienda es la **responsable del tratamiento** e Imanol actúa como **custodio**: procesa los datos por cuenta de ella. Hay una hoja (fuera de este repositorio) que la tienda firma, con qué datos se procesan, para qué, dónde se guardan (un servidor en Europa es una transferencia fuera de Panamá, que la tienda autoriza), cuánto tiempo, quién los ve y cómo pedir que se borren. Pide a la tienda quitar las columnas con datos de personas antes de enviar. No es asesoría legal: conviene que un abogado la revise antes de firmar.
 
 ## Lo que no se hace ahora
 
@@ -83,5 +83,5 @@ Los archivos de un minisúper pueden traer nombres, cédulas o teléfonos de cli
 - `src/dataguia/storage/nightly.py` (nuevo): respaldo diario. La API revisa cada hora si ya existe el del día (en la zona horaria del negocio) y, si falta, lo arma.
 - `src/dataguia/api/client.py`, `ui/app.py`, `locales/*.json`: pantalla de entrada.
 - `deploy/servidor/` (nuevo): `compose.yml`, `Caddyfile`, `.env.example`.
-- `docs/DESPLIEGUE.md`, `docs/negocio/consentimiento-piloto.md`.
+- `docs/DESPLIEGUE.md`.
 - Pruebas: hash y verificación, vencimiento, bloqueo, 401 sin sesión, salud y demo abiertas, bitácora con el usuario real, respaldo diario y su limpieza.

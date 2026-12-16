@@ -17,7 +17,7 @@ Qué pedir:
 - **El total de ventas de cada mes según su caja**, para comparar con el de DataGuía.
 - **Tal como lo tiene.** Si el dueño «lo limpia» antes, se pierde justo lo que queremos ver.
 
-Qué negocios buscar: **minisúpers y abarroterías**, que son los primeros clientes del servicio ([a quién ofrecerlo](negocio/clientes.md)). Mejor si usan cajas distintas, para probar varios formatos de archivo.
+Qué negocios buscar: **minisúpers y abarroterías**, que son los primeros clientes del servicio. Mejor si usan cajas distintas, para probar varios formatos de archivo.
 
 ## 2. Antes de recibirlos: datos personales
 
@@ -25,7 +25,7 @@ Los archivos pueden traer datos de **sus** clientes. Lee primero [Datos personal
 
 Para el piloto:
 
-- [ ] Un acuerdo corto por escrito ([borrador](negocio/consentimiento-piloto.md), que debe revisar un abogado): para qué usas el archivo, que no lo compartes y que lo borras al terminar.
+- [ ] Un acuerdo corto por escrito (que debe revisar un abogado): para qué usas el archivo, que no lo compartes y que lo borras al terminar.
 - [ ] Pide que quiten o tapen **cédulas, teléfonos, correos y direcciones**. Los nombres de productos y los montos se quedan.
 - [ ] Si los nombres de clientes hacen falta (para ver quién compra más), que los cambien por un código («Cliente 1»).
 - [ ] Guarda los archivos solo en tu computadora, no en carpetas compartidas ni en las que se copian solas a la nube (OneDrive, Google Drive).
