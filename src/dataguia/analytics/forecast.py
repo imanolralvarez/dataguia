@@ -51,7 +51,7 @@ def _next(month: dt.date) -> dt.date:
     return (month + dt.timedelta(days=32)).replace(day=1)
 
 
-def _finished(day: dt.date, today: dt.date | None) -> bool:
+def month_finished(day: dt.date, today: dt.date | None = None) -> bool:
     """Whether the month of the last sale is over. A shop may be closed on its last days,
     so once the month has passed it counts without a sale on the very last one."""
     after = _next(day.replace(day=1))
@@ -68,7 +68,7 @@ def monthly_series(
         return None
     sales = dict(zip(chart.labels, chart.values, strict=True))
     month, last = _month(chart.labels[0]), _month(chart.labels[-1])
-    if chart.last_day and not _finished(chart.last_day, today):
+    if chart.last_day and not month_finished(chart.last_day, today):
         last = last.replace(day=1) - dt.timedelta(days=1)
         last = last.replace(day=1)
     series: list[float] = []

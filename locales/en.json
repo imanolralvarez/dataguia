@@ -1042,6 +1042,7 @@
       "questions": "Has questions",
       "outdated": "Changes not applied yet",
       "waiting": "Waiting for the month's file",
+      "cut": "Part of the month may be missing",
       "ready": "Month closed"
     },
     "month_title": "Your clients' month",
@@ -1059,6 +1060,7 @@
     "close_go": "Close the month",
     "closing": "Closing the month…",
     "closed": "Month closed in {time}. The report is ready.",
+    "cut": "The last sale is from {date}. If the file was taken before the month ended, upload the whole one with «Close month». If the shop was closed those days, open the client and download its report from there.",
     "close_pending": "This needs your decision (open the client to answer):",
     "from_rules": "{count} remembered {count:answer was|answers were} applied on {count:its|their} own.",
     "last_close": "Last close: {time}",

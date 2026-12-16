@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from dataguia.analytics.forecast import month_finished
 from dataguia.modeling.gold import GoldService
 from dataguia.storage.demo import is_demo
 from dataguia.storage.metadata import AuditEntry, CompanyProfile, SourceFile
@@ -23,6 +24,9 @@ class ClientState(StrEnum):
     OUTDATED = "outdated"
     WAITING = "waiting"
     """Up to date, but the month that just ended is not in yet: its file is awaited."""
+    CUT = "cut"
+    """The month that just ended is in, but its last days are missing: the file may have
+    been taken before the month was over."""
     READY = "ready"
     """The month that just ended is closed."""
 
@@ -38,6 +42,8 @@ class ClientSummary(BaseModel):
     last_month: str | None = None
     net_sales: float | None = None
     """Net sales of the last month of the published model."""
+    last_day: dt.date | None = None
+    """The last day with a sale."""
     last_backup: dt.datetime | None = None
     last_close_minutes: float | None = None
     """How long the last month close took, from start to finish."""
@@ -65,14 +71,17 @@ def _state(
     gold: GoldService,
     company_id: str,
     files: int,
-    expected: str,
+    today: dt.date,
     last_upload: dt.datetime | None = None,
-) -> tuple[ClientState, str | None, float | None]:
+) -> tuple[ClientState, str | None, float | None, dt.date | None]:
     if files == 0:
-        return ClientState.EMPTY, None, None
+        return ClientState.EMPTY, None, None, None
+    expected = last_month(today)
     status = gold.status(company_id)
     month = max(status.current.by_month, default=None) if status.current else None
     sales = status.current.by_month[month].get("net_sales") if status.current and month else None
+    charts = status.current.charts if status.current else []
+    last_day = next((chart.last_day for chart in charts if chart.id == "sales_by_month"), None)
     if status.current is None or any(problem.blocking for problem in status.problems):
         state = ClientState.TO_REVIEW
     elif any(overlap.add is None for overlap in status.overlaps):
@@ -84,9 +93,11 @@ def _state(
         state = ClientState.OUTDATED
     elif month is None or month < expected:
         state = ClientState.WAITING
+    elif month == expected and last_day and not month_finished(last_day, today):
+        state = ClientState.CUT
     else:
         state = ClientState.READY
-    return state, month, sales
+    return state, month, sales, last_day
 
 
 def list_clients(
@@ -99,7 +110,6 @@ def list_clients(
 
     ``today`` is the business's day: it says which month should be closed by now.
     """
-    expected = last_month(today)
     close_minutes = close_minutes or {}
     with sessions() as session:
         uploads = {
@@ -123,7 +133,7 @@ def list_clients(
         if not _valid(company_id):
             continue
         files, last_upload = uploads.get(company_id, (0, None))
-        state, month, sales = _state(gold, company_id, files, expected, last_upload)
+        state, month, sales, last_day = _state(gold, company_id, files, today, last_upload)
         clients.append(
             ClientSummary(
                 company_id=company_id,
@@ -133,6 +143,7 @@ def list_clients(
                 state=state,
                 last_month=month,
                 net_sales=sales,
+                last_day=last_day,
                 last_backup=backups.get(company_id),
                 last_close_minutes=close_minutes.get(company_id),
             )
