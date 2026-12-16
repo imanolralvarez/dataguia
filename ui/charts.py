@@ -67,6 +67,8 @@ def _line(chart: ChartData) -> go.Figure:
             fill="tozeroy",
             fillcolor="rgba(11, 110, 121, 0.08)",
             hovertemplate=hover,
+            # The first and last months sit on the edge: without this, half a dot is cut.
+            cliponaxis=False,
         )
     )
     figure.update_xaxes(type="category")
@@ -101,7 +103,8 @@ def _bars(chart: ChartData) -> go.Figure:
             text=text,
             textposition=positions,
             cliponaxis=False,
-            insidetextfont={"color": "#FFFFFF"},
+            # White on orange is too faint to read.
+            insidetextfont={"color": [TEXT if c == ACCENT else "#FFFFFF" for c in colors]},
             outsidetextfont={"color": TEXT},
             customdata=list(reversed(chart.labels)),
             hovertemplate=hover,

@@ -32,6 +32,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Corregido
 
+- **La venta esperada ya no es de un mes que pasó:** si la tienda cierra el último día (el 31 de enero de 2027 es domingo), ese mes igual cuenta como terminado. Si le faltan más de 3 días al final, se toma como un archivo incompleto y no cuenta.
+- **La app dice la verdad sobre dónde están los datos:** en un servidor con contraseña ya no dice «Tus datos se quedan en esta computadora».
+- **Un Excel antiguo (`.xls`) recibe una explicación** de cómo guardarlo para poder subirlo, en vez de un rechazo en inglés.
+- **Casilla para subir archivos en el idioma elegido**, con su límite de tamaño; tarjetas del mismo tamaño en cualquier pantalla; puntos completos en la gráfica de ventas, y montos legibles sobre la barra naranja.
 - **«Tus números» en teléfono y laptop:** en el teléfono las tarjetas van de dos en dos y la que queda sola ya no ocupa toda la fila con un número el doble de grande. En una laptop con el menú abierto, las gráficas que iban de dos en dos quedaban tan angostas que cortaban los nombres de los productos; ahora pasan una debajo de otra antes de que eso pase.
 - **Las tarjetas de números ya no se aplastan** en pantallas medianas con la barra lateral abierta (quedaban de 95 px, con «Vent…» y sin la comparación): pasan a la fila siguiente, y «vs feb 2026» puede ocupar dos líneas.
 

@@ -271,7 +271,7 @@ class _Brief:
     def outlook(self) -> str:
         """Next month's sales and which products make the money, in two sentences."""
         lines = []
-        if expected := forecast(_chart(self.build, "sales_by_month")):
+        if expected := forecast(_chart(self.build, "sales_by_month"), self.today):
             lines.append(
                 self.text(
                     "brief.forecast",

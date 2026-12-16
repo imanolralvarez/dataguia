@@ -1,22 +1,23 @@
 # Piloto con negocios reales
 
-DataGuía se probó con archivos creados a imagen de los reales ([EVALUACION.md](EVALUACION.md)). Los de verdad siempre traen sorpresas. Este kit sirve para probarla con **2 o 3 negocios reales** y aprender lo más posible de cada uno.
+DataGuía se probó con archivos creados a imagen de los reales ([EVALUACION.md](EVALUACION.md)). Los de verdad siempre traen sorpresas. Este kit sirve para probarla con **3 negocios reales** y aprender lo más posible de cada uno.
 
-**La meta del piloto** no es vender: es ver dónde se traba un dueño y qué número no le cuadra. Cada traba es una mejora.
+**La meta del piloto** es ver dónde se traba un dueño, qué número no le cuadra y si pagaría por el servicio. Cada traba es una mejora.
 
 ## 1. Cómo pedir los archivos
 
 Un mensaje corto, por WhatsApp o en persona:
 
-> Estoy probando una herramienta que ordena las ventas de un negocio y dice cómo le fue cada mes. ¿Me prestarías tu archivo de ventas de los últimos 2 o 3 meses, tal como lo tienes? No lo arregles: quiero ver cómo viene de verdad. A cambio te doy tu informe gratis.
+> Estoy probando una herramienta que ordena las ventas de un negocio y dice cómo le fue cada mes. ¿Me prestarías tu archivo de ventas de los últimos 4 meses completos, tal como lo tienes? No lo arregles: quiero ver cómo viene de verdad. A cambio te doy tu informe gratis.
 
 Qué pedir:
 
-- **Ventas** de 2 o 3 meses (Excel, CSV o lo que exporte su sistema).
-- **Inventario o lista de productos**, si lo tiene.
+- **Ventas de 4 meses completos** (Excel `.xlsx`, CSV o lo que exporte su sistema). Con menos, la app no calcula la venta esperada.
+- **Inventario actual con costos**, si lo tiene. Sin él no hay lista de pedidos ni margen.
+- **El total de ventas de cada mes según su caja**, para comparar con el de DataGuía.
 - **Tal como lo tiene.** Si el dueño «lo limpia» antes, se pierde justo lo que queremos ver.
 
-Qué negocios buscar: distintos entre sí, por ejemplo uno de productos (minisúper, ferretería), uno de servicios (salón, taller) y uno que venda en línea.
+Qué negocios buscar: **minisúpers y abarroterías**, que son los primeros clientes del servicio ([a quién ofrecerlo](negocio/clientes.md)). Mejor si usan cajas distintas, para probar varios formatos de archivo.
 
 ## 2. Antes de recibirlos: datos personales
 
@@ -24,10 +25,10 @@ Los archivos pueden traer datos de **sus** clientes. Lee primero [Datos personal
 
 Para el piloto:
 
-- [ ] Un acuerdo corto por escrito: para qué usas el archivo, que no lo compartes y que lo borras al terminar.
+- [ ] Un acuerdo corto por escrito ([borrador](negocio/consentimiento-piloto.md), que debe revisar un abogado): para qué usas el archivo, que no lo compartes y que lo borras al terminar.
 - [ ] Pide que quiten o tapen **cédulas, teléfonos, correos y direcciones**. Los nombres de productos y los montos se quedan.
 - [ ] Si los nombres de clientes hacen falta (para ver quién compra más), que los cambien por un código («Cliente 1»).
-- [ ] Guarda los archivos solo en tu computadora, no en carpetas compartidas.
+- [ ] Guarda los archivos solo en tu computadora, no en carpetas compartidas ni en las que se copian solas a la nube (OneDrive, Google Drive).
 - [ ] Al terminar: entrega el informe, borra la empresa en «Tus datos» y borra los archivos.
 
 ## 3. La sesión: mirar sin ayudar

@@ -25,7 +25,6 @@ from review import APPLIED
 from steps import draw_empty, draw_header, link_to
 from texts import error_text, month_name, plain, t, table_name
 
-METRICS_PER_ROW = 4
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 MONEY = frozenset({"net_sales", "returns", "average_ticket", "gross_margin", "expenses"})
 
@@ -66,11 +65,9 @@ def month_change(build: GoldBuildInfo) -> tuple[str, str] | None:
 def _draw_metrics(build: GoldBuildInfo) -> None:
     """One card per number, all the same size. Net sales says how the last month went."""
     change = month_change(build)
-    for start in range(0, len(build.metrics), METRICS_PER_ROW):
-        columns = st.columns(METRICS_PER_ROW)
-        for column, metric in zip(
-            columns, build.metrics[start : start + METRICS_PER_ROW], strict=False
-        ):
+    if build.metrics:
+        # One row: style.css splits it into as many lines as the screen needs.
+        for column, metric in zip(st.columns(len(build.metrics)), build.metrics, strict=True):
             help_text = t(f"metrics.{metric.id}.help")
             if metric.coverage is not None:
                 help_text += " " + t("model.coverage", percent=f"{metric.coverage:.0%}")

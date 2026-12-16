@@ -39,6 +39,19 @@ def test_a_finished_last_month_counts() -> None:
     assert monthly_series(chart) == ([10, 20], dt.date(2026, 3, 1))
 
 
+def test_a_shop_closed_on_the_last_day_still_finished_the_month() -> None:
+    # January 31, 2027 is a Sunday: the last sale is on Saturday the 30th.
+    chart = _chart({"2026-12": 10, "2027-01": 20}, dt.date(2027, 1, 30))
+    assert monthly_series(chart, dt.date(2027, 2, 2)) == ([10, 20], dt.date(2027, 2, 1))
+    # The same day it isn't over yet.
+    assert monthly_series(chart, dt.date(2027, 1, 30)) == ([10], dt.date(2027, 1, 1))
+
+
+def test_a_file_cut_before_the_end_does_not_count_as_a_whole_month() -> None:
+    chart = _chart({"2026-12": 10, "2027-01": 20}, dt.date(2027, 1, 20))
+    assert monthly_series(chart, dt.date(2027, 2, 2)) == ([10], dt.date(2027, 1, 1))
+
+
 def test_too_little_history_gives_no_forecast() -> None:
     assert forecast(_chart(_months("2026-01", [100, 110, 120]), dt.date(2026, 3, 31))) is None
     assert forecast(None) is None

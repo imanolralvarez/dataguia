@@ -36,6 +36,9 @@
     "how_numbers_title": "3. See your numbers",
     "how_numbers": "Sales, returns, margin and stock, with charts and the formula behind each figure.",
     "private": "Your files never leave this computer, and the original is kept unchanged.",
+    "private_server": "Your files are kept on the server where DataGuía is installed, and the original stays unchanged.",
+    "button": "Browse files",
+    "limit": "Up to {size} MB per file",
     "sample": "Try it with sample data",
     "sample_help": "No file at hand? Use a sample grocery store, with sales and stock.",
     "private_demo": "Public demo: your files stay in a private space on this server and delete themselves. Don't upload real data.",
@@ -920,6 +923,7 @@
   },
   "footer": {
     "private": "Your data stays on this computer.",
+    "private_server": "Your data stays on the server where DataGuía is installed, behind a password.",
     "version": "DataGuía {version} · open source (MIT) · [see the code]({url})",
     "remote_ai": "The external AI is on: what is sent to it has personal data hidden.",
     "demo": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
@@ -946,7 +950,7 @@
     "powerbi_title": "Use your data in Power BI or Excel",
     "powerbi_steps": "1. Download the backup and unzip it.\n2. **Power BI:** *Get data* → *Parquet* (or *Folder*) and pick the files in the `modelo` folder. Parquet keeps the types: dates, numbers and text.\n3. **Excel:** open the `.csv` files in `modelo` or `tablas_limpias`.\n4. Tables already connect through their keys: `fact_sales.product_key` with `dim_product.product_key`, and likewise for customer, seller and date.",
     "where_title": "Where it is kept",
-    "where": "- **On this computer.** Each company has its own database (DuckDB) and folder, kept apart from the others. There are no password-protected accounts yet: whoever uses this computer can open any company.\n- **Nothing goes to the internet**, unless you turn on the external AI, and then personal data is hidden.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside your computer too, download the backup and store it wherever you prefer.",
+    "where": "- **On this computer.** Each company has its own database (DuckDB) and folder, kept apart from the others. No password is set: whoever uses this computer can open any company.\n- **Nothing goes to the internet**, unless you turn on the external AI, and then personal data is hidden.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside your computer too, download the backup and store it wherever you prefer.",
     "warehouse_title": "Your database",
     "warehouse_none": "You can send the model to your business's database (Postgres), so Power BI, Excel or your system always read it up to date. It isn't set up yet.",
     "warehouse_how_title": "How to connect it",
@@ -960,6 +964,7 @@
     "delete_confirm": "Type “{company}” to confirm",
     "delete_button": "Delete everything, for good",
     "deleted": "All of “{company}”'s data was deleted.",
+    "where_server": "- **On the server where DataGuía is installed.** Each company has its own database (DuckDB) and folder, kept apart from the others. Getting in takes the username and password.\n- **Nothing is sent to another service**, unless you turn on the external AI, and then personal data is hidden, or you send the model to your database.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside the server too, download the backup and store it wherever you prefer.",
     "where_demo": "- **On a test server.** Your space has a random name and nobody else sees it.\n- **It deletes itself** after a few hours without use, or when the server restarts.\n- **Nothing goes to another service:** AI and sending to databases are off in the demo.\n- **For your real data,** install DataGuía on your computer: there, nothing leaves it."
   },
   "brief": {
@@ -1017,7 +1022,7 @@
   },
   "clients": {
     "title": "Clients",
-    "help": "Every business you serve, at a glance. Only dates and states show here, never what is inside their files.",
+    "help": "Every business you serve, at a glance. Dates, states and last month's sales show here; open the client for the rest.",
     "none": "No clients yet. Type a short name for a new one and start by uploading its first file.",
     "new": "New client",
     "new_help": "A short name, lowercase and without spaces, for example central-pharmacy.",

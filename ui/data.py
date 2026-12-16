@@ -6,7 +6,7 @@ from dataguia.api.client import ApiClient, ApiError
 from dataguia.regional import local_day
 from dataguia.settings import get_settings
 from dataguia.storage.profile import BRAND_COLORS, MAX_NAME, Profile
-from texts import error_text, plain, t
+from texts import error_text, plain, private_text, t, translate_uploader
 
 
 def default_name(company: str) -> str:
@@ -82,13 +82,14 @@ def draw_data(client: ApiClient, company: str) -> None:
     with st.expander(f":material/bar_chart: {t('data_page.powerbi_title')}"):
         st.markdown(t("data_page.powerbi_steps"))
     with st.expander(f":material/lock: {t('data_page.where_title')}"):
-        st.markdown(t("data_page.where_demo" if get_settings().demo.enabled else "data_page.where"))
+        st.markdown(private_text("data_page.where"))
     _draw_delete(client, company)
 
 
 def _draw_restore(client: ApiClient, company: str) -> None:
     """Bring a backup back. Only shown while the company is empty."""
-    with st.container(border=True):
+    with st.container(border=True, key="restore_box"):
+        translate_uploader(get_settings().max_company_mb, ".st-key-restore_box")
         st.markdown(f":material/settings_backup_restore: **{t('data_page.restore_title')}**")
         st.write(t("data_page.restore_help"))
         upload = st.file_uploader(

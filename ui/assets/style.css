@@ -4,18 +4,20 @@
   container-type: inline-size;
 }
 [data-testid="stMetricValue"] > div {
-  font-size: min(2.25rem, 12.5cqi);
+  font-size: min(1.85rem, 12.5cqi);
   overflow: visible;
   text-overflow: clip;
 }
 
-/* A row of cards wraps before a card gets too narrow to read (a laptop with the
-   sidebar open left them at 95 px, with «Vent…» and no comparison at all). */
+/* Cards fill the row and go to the next line before they get too narrow to read. A
+   grid, so one left alone keeps the size of the others. On a phone, two by two. */
 [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 50% - 0.5rem), 1fr));
 }
 [data-testid="stColumn"]:has([data-testid="stMetric"]) {
-  min-width: 10rem;
+  width: auto;
+  min-width: 0;
 }
 /* Charts side by side go one under the other before they get too narrow: a laptop
    with the sidebar open cut product names and shrank the amounts until unreadable. */
@@ -25,15 +27,6 @@
 [data-testid="stColumn"]:has(.stPlotlyChart) {
   min-width: 20rem;
 }
-/* On a phone the cards go two by two; one left alone keeps half the width instead of
-   taking the whole row with a number twice as big as the others. */
-@media (max-width: 640px) {
-  [data-testid="stColumn"]:has([data-testid="stMetric"]) {
-    flex: 0 0 calc(50% - 0.5rem);
-    max-width: calc(50% - 0.5rem);
-  }
-}
-
 /* "vs feb 2026" goes to a second line instead of being cut or hidden. */
 div:has(> [data-testid="stMetricDeltaDescription"]) {
   flex-wrap: wrap;
@@ -43,4 +36,21 @@ div:has(> [data-testid="stMetricDeltaDescription"]) {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
+}
+
+/* Streamlit's upload box only speaks English: app.py puts the words in the user's
+   language in these two variables. */
+[data-testid="stFileUploaderDropzone"] > span button p,
+[data-testid="stFileUploaderDropzoneInstructions"] span {
+  font-size: 0;
+}
+[data-testid="stFileUploaderDropzone"] > span button p::after,
+[data-testid="stFileUploaderDropzoneInstructions"] span::after {
+  font-size: 0.875rem;
+}
+[data-testid="stFileUploaderDropzone"] > span button p::after {
+  content: var(--upload-button);
+}
+[data-testid="stFileUploaderDropzoneInstructions"] span::after {
+  content: var(--upload-limit);
 }
