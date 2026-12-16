@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+- **Guía con fotos** para quien llega por primera vez: `docs/GUIA-CON-FOTOS.md`.
+- **El informe del cliente dice qué compara el porcentaje:** la tarjeta suma todo el período, y el porcentaje es solo del último mes contra el anterior.
+
 ## [0.7.0] · 2026-12-16
 
 ### Nuevo

@@ -992,7 +992,7 @@
     "nothing": "Todo en orden: no hay nada urgente este mes.",
     "period": "De {first} a {last}",
     "made": "Preparado el {day}",
-    "vs": "vs {month}",
+    "vs": "{last} vs {month}",
     "restock_now": "Reponer ya, porque se agotó: {products}. Sin existencias no se puede vender.",
     "restock_soon": "Reponer esta semana: {products} se acaban en menos de {days} días al ritmo actual.",
     "idle_money": "Hay {amount} quietos en inventario que no se vendió en 30 días (sobre todo {products}). Considera una promoción o no volver a comprar.",
@@ -1001,7 +1001,7 @@
     "top_product": "{product} es tu producto que más vende: {share} % de la venta. Que nunca falte.",
     "data_to_check": "Hay {count} {count:dato|datos} por revisar en tus archivos; no cambian estos números, pero conviene corregirlos.",
     "footer": "Cada número sale de una sola consulta, siempre la misma, sobre tus datos limpios. Tu archivo original no se modificó. Preparado con DataGuía.",
-    "vs_pace": "por día vs {month} (hasta el día {day})",
+    "vs_pace": "{last} por día vs {month} (hasta el día {day})",
     "sales_down_pace": "{month} va {percent} % por debajo de {before} en venta por día (datos hasta el día {day}). Si sigue así, cerrará el mes por debajo.",
     "sales_up_pace": "{month} va {percent} % por encima de {before} en venta por día (datos hasta el día {day}).",
     "month_table": "Este mes contra el anterior",
@@ -1014,7 +1014,8 @@
     "outlook": "Lo que viene",
     "forecast": "En {month} lo más probable es vender entre {low} y {high}. Este cálculo se equivocó {error} % en promedio en los meses pasados.",
     "abc": "{count} de tus {total} productos hacen el {share} % de la venta: {products}. Que nunca falten.",
-    "orders": "Qué pedir"
+    "orders": "Qué pedir",
+    "all_months": "Cada número suma todo el período del informe. El porcentaje compara solo {last} con {month}."
   },
   "demo": {
     "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url})).",
