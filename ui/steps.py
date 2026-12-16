@@ -5,6 +5,8 @@ import streamlit as st
 from texts import t
 
 STEPS = ("upload", "review", "numbers")
+FOR_CLIENT = ("ask", "owner")
+"""Screens that can be shown to the owner of the business."""
 _PAGES = "_pages"
 _LAST_PAGE = "_last_page"
 _FIELDS = "_sidebar_fields"
@@ -80,10 +82,16 @@ def draw_empty(icon: str, key: str, page: str, button: str) -> None:
 
 
 def draw_menu() -> None:
-    """Everything that is not a step."""
-    st.caption(t("steps.more"))
-    for name, page in st.session_state[_PAGES].items():
-        if name not in STEPS:
+    """Everything that is not a step: first what is for the client, then the tools."""
+    pages: dict[str, st.Page] = st.session_state[_PAGES]
+    if "clients" in pages:
+        st.page_link(pages["clients"])
+    st.caption(t("steps.menu_client"))
+    for name in FOR_CLIENT:
+        st.page_link(pages[name])
+    st.caption(t("steps.menu_tools"))
+    for name, page in pages.items():
+        if name not in (*STEPS, *FOR_CLIENT, "clients"):
             st.page_link(page)
 
 

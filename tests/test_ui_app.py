@@ -1,6 +1,7 @@
 """Tests of the Streamlit page, run headless against the real API."""
 
 import datetime as dt
+import json
 import socket
 import threading
 import time
@@ -674,10 +675,91 @@ def test_a_change_in_another_window_stops_the_apply(api_url: str) -> None:
 # ---------------------------------------------------------------- the agent
 
 
-def _open_assistant(app: AppTest) -> AppTest:
-    app.session_state["agent_mi-empresa_es_panel"] = True
+def _write(app: AppTest, label: str, text: str) -> AppTest:
+    """Write in a box that is inside a form, and send it."""
+    next(box for box in app.text_input if box.label == label).input(text)
+    sent = next(b for b in app.button if b.label == _t("review.ask_send"))
+    sent.click()
     _choose_language(app, Locale.ES)
     return _run(app)
+
+
+def _publish(url: str, company: str, content: bytes) -> ApiClient:
+    client = ApiClient(url)
+    client.upload(company, "ventas.csv", content)
+    client.apply(company, client.review(company).token, None, accept_safe=True)
+    return client
+
+
+TWO_MONTHS = b"""Fecha,Factura,SKU,Producto,Total
+15/01/2026,F1,A1,Arroz ![x](y),8
+16/01/2026,F2,A2,Leche,2
+15/02/2026,F3,A1,Arroz ![x](y),5
+"""
+
+
+def test_the_owner_asks_in_their_words_and_the_code_answers(ai_url: str, model: FakeModel) -> None:
+    _publish(ai_url, "mi-empresa", TWO_MONTHS)
+    app = _open_page("ask")
+    model.override = [json.dumps({"topic": "sales", "product": "arroz"})]
+    _write(app, _t("chat.lead"), "¿cuánto arroz vendí?")
+    texts = [m.value for m in app.markdown]
+    assert any("13\\.00" in text for text in texts)
+    # A suggestion goes on with the same conversation, without asking the model.
+    asked = len(model.asked)
+    _click(app, "suggest_top")
+    assert len(model.asked) == asked
+    assert any(_t("chat.suggest.top") in m.value.replace("\\", "") for m in app.markdown)
+    assert not any("![x](" in m.value for m in app.markdown)
+    _click(app, "clear_chat")
+    assert len(app.chat_message) == 0
+
+
+def test_without_ai_the_suggestions_still_answer(api_url: str) -> None:
+    _publish(api_url, "mi-empresa", TWO_MONTHS)
+    app = _open_page("ask")
+    assert _t("chat.no_ai") in [c.value for c in app.caption]
+    assert _t("chat.lead") not in [box.label for box in app.text_input]
+    _click(app, "suggest_change")
+    assert any("**50 %**" in m.value for m in app.markdown)
+
+
+def test_a_question_of_review_can_be_answered_by_writing(
+    ai_url: str, fixtures_dir: Path, model: FakeModel
+) -> None:
+    client = ApiClient(ai_url)
+    content = (fixtures_dir / "abarroteria_realista.xlsx").read_bytes()
+    client.upload("mi-empresa", "abarroteria.xlsx", content)
+    app = _open_page("review")
+    asked = _asked(app)
+    model.override = [json.dumps({"choice": "ask_user"})]
+    _write(app, _t("review.ask"), "no sé")
+    assert _t("review.understood_unsure") in [i.value for i in app.info]
+    model.override = [json.dumps({"choice": "yes"})]
+    _write(app, _t("review.ask"), "sí, es el mismo código")
+    # Understanding is not deciding: the owner still has to confirm.
+    assert client.review("mi-empresa").relations[0].accepted is None
+    _click(app, f"confirm_{asked}")
+    assert client.review("mi-empresa").relations[0].accepted is True
+    assert _asked(app) != asked
+
+
+def test_the_clients_view_shows_only_their_business(api_url: str) -> None:
+    _publish(api_url, "mi-empresa", TWO_MONTHS)
+    _publish(api_url, "otra-tienda", b"Fecha,SKU,Total\n15/03/2026,Z9,5\n")
+    app = _open_page("owner")
+    assert app.title[0].value == "Mi Empresa"
+    assert _t("metrics.net_sales.name") in [m.label for m in app.metric]
+    shown = [m.value for m in app.markdown] + [c.value for c in app.caption]
+    assert any("50 %" in text for text in shown)  # What to do: sales went down.
+    assert not any("otra" in text.lower() for text in shown)
+    # Nothing to change there: no company box, no tools, no steps.
+    assert not [box for box in app.text_input if box.key == "company"]
+    links = [link.label for link in app.get("page_link")]
+    assert links == [_t("owner.back")]
+    # Back at the tools, the same client is still open.
+    _open_page("numbers", app)
+    assert app.session_state["company"] == "mi-empresa"
 
 
 def test_outside_this_computer_personal_data_is_always_hidden(

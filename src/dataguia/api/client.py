@@ -13,6 +13,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from dataguia.advisor import Advice
 from dataguia.advisor.explain import Explanation
+from dataguia.agent.chat_models import ChatAnswer, ChatRequest, ReadAnswer
 from dataguia.agent.models import AgentRun, Recommendation
 from dataguia.api.ai import AIStatus, ExplainRequest
 from dataguia.api.login import LoginResult, LoginStatus
@@ -307,6 +308,28 @@ class ApiClient:
     def hint(self, company: str, key: str) -> Recommendation:
         """What the file itself suggests about a question. Works without AI."""
         return self._get(Recommendation, "GET", company, "agent", "hint", params={"key": key})
+
+    def chat(self, company: str, question: str, previous: ChatRequest | None) -> ChatAnswer:
+        """Ask about the numbers in plain words."""
+        body = {
+            "question": question,
+            "previous": previous.model_dump(mode="json") if previous else None,
+        }
+        return self._get(
+            ChatAnswer, "POST", company, "agent", "chat", json=body, timeout=AI_TIMEOUT_SECONDS
+        )
+
+    def chat_request(self, company: str, request: ChatRequest) -> ChatAnswer:
+        """Ask one of the suggestions. Works without AI."""
+        body = request.model_dump(mode="json")
+        return self._get(ChatAnswer, "POST", company, "agent", "chat", "request", json=body)
+
+    def reply(self, company: str, key: str, text: str, language: Locale) -> str:
+        """Which answer of a pending question the person means."""
+        body = {"key": key, "text": text, "language": language.value}
+        return self._get(
+            ReadAnswer, "POST", company, "agent", "reply", json=body, timeout=AI_TIMEOUT_SECONDS
+        ).choice
 
     def agent_plan(self, company: str, language: Locale) -> AgentRun:
         """Ask the agent what it would check."""

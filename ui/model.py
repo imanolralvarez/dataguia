@@ -39,7 +39,8 @@ def _draw_problems(status: ModelStatus) -> None:
         (st.error if problem.blocking else st.warning)(text)
 
 
-def _metric_text(metric_id: str, value: float | None) -> str:
+def metric_text(metric_id: str, value: float | None) -> str:
+    """A metric as people read it."""
     if value is None:
         return "—"
     return money(value) if metric_id in MONEY else f"{value:,.0f}"
@@ -74,7 +75,7 @@ def _draw_metrics(build: GoldBuildInfo) -> None:
             delta, versus = change if metric.id == "net_sales" and change else (None, None)
             column.metric(
                 t(f"metrics.{metric.id}.name"),
-                _metric_text(metric.id, metric.value),
+                metric_text(metric.id, metric.value),
                 delta=delta,
                 delta_description=versus,
                 help=help_text,
@@ -312,17 +313,22 @@ def _draw_brief(client: ApiClient, company: str, build: GoldBuildInfo) -> None:
     default = profile.name
     business = st.text_input(t("numbers.brief_name"), value=default, key=f"brief_{company}")
     st.caption(t("numbers.brief_profile"))
+    brief_button(company, build, business or default, profile.color)
+
+
+def brief_button(company: str, build: GoldBuildInfo, business: str, color: str) -> None:
+    """Download the one-page report."""
     settings = get_settings()
     day = brief_file_day(settings.validation.timezone).isoformat()
     st.download_button(
         t("numbers.brief_download"),
         lambda: build_brief(
             build,
-            business=business or default,
+            business=business,
             t=t,
             currency=settings.currency_symbol,
             timezone=settings.validation.timezone,
-            color=profile.color,
+            color=color,
         ).encode("utf-8"),
         file_name=t("numbers.brief_file", company=company, day=day),
         mime="text/html",

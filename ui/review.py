@@ -24,6 +24,7 @@ from questions import (
     about_finding,
     about_relation,
     about_stock,
+    draw_own_words,
     draw_question,
 )
 from relations import answer_relation
@@ -109,6 +110,7 @@ class ReviewScreen:
             unsure = draw_question(self._client, self._company, question)
             with st.expander(t("review.help_me"), icon=":material/help:"):
                 st.write(question.how)
+                draw_own_words(self._client, self._company, question)
         if unsure:
             later.add(question.key)
             st.rerun()

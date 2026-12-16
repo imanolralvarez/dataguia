@@ -34,6 +34,7 @@ from dataguia.agent.models import (
 )
 from dataguia.agent.prompts import Answer, Plan, QuestionFacts
 from dataguia.audit.log import AuditLog
+from dataguia.i18n import get_translator
 from dataguia.llm import (
     LLMConfig,
     LLMError,
@@ -200,6 +201,20 @@ class AgentService:
             evidence = self._compare_product(company_id, question)
             choice = suggest(question.finding.code, evidence)
         return Recommendation(key=key, choice=choice, reason=None, evidence=evidence, note=None)
+
+    def wording(self, company_id: str, key: str, locale: Locale) -> tuple[str, dict[str, str]]:
+        """A question and what its buttons say, as the app writes them: without the values."""
+        question = self._question(company_id, key)
+        texts = get_translator().catalogs[locale]
+        if question.finding is None:
+            return texts["review.relation_question"], {
+                YES: texts["review.relation_yes"],
+                NO: texts["review.relation_no"],
+            }
+        asks = f"asks.{question.finding.code.value}"
+        fixes = [option.id.value for option in question.finding.options]
+        answers = {fix: texts[f"{asks}.{fix}"] for fix in fixes}
+        return texts[f"{asks}.question"], {**answers, LEAVE: texts[f"{asks}.keep"]}
 
     def _question(self, company_id: str, key: str) -> _Question:
         question = next((q for q in self._questions(company_id) if q.key == key), None)

@@ -1,156 +1,192 @@
-"""The agent in the review screen: it shows its plan, studies and recommends."""
+"""Talk to the app: ask about the business in plain words and get the real numbers."""
+
+import datetime as dt
+import time
 
 import streamlit as st
 
-from dataguia.agent.models import AgentRun, Evidence, Recommendation, finding_key
+from charts import money
+from dataguia.agent.chat_models import ChatAnswer, ChatRequest, Group, Measure, Period, Sentence
+from dataguia.agent.chat_models import Topic as Ask
+from dataguia.api.ai import AIStatus
 from dataguia.api.client import ApiClient, ApiError
-from dataguia.modeling.decisions import Diagnosis
-from dataguia.modeling.review_models import Review
-from dataguia.settings import Locale, get_settings
-from dataguia.validation import FixId
-from texts import error_text, finding_text, plain, provider_name, t, table_name
+from dataguia.settings import get_settings
+from texts import error_text, month_name, plain, provider_name, t
 
-_FIXES = frozenset(fix.value for fix in FixId)
+MAX_QUESTION = 300
+RETRY_SECONDS = 60
+"""A model that is off is asked again after this, not on every click."""
+MAX_SHOWN = 20
+"""Questions kept on screen."""
+_MONEY = frozenset({"amount", "amount_before", "low", "high"})
+_MONTHS = frozenset({"month", "before"})
+_DAYS = frozenset({"start", "end"})
+
+# What an owner asks first. They work without AI: each one is already a form.
+SUGGESTIONS: dict[str, ChatRequest] = {
+    "advice": ChatRequest(topic=Ask.ADVICE),
+    "last_month": ChatRequest(topic=Ask.SALES, period=Period.LAST_MONTH),
+    "top": ChatRequest(topic=Ask.SALES, group=Group.PRODUCT),
+    "change": ChatRequest(topic=Ask.CHANGE),
+    "order": ChatRequest(topic=Ask.ORDER),
+    "profit": ChatRequest(topic=Ask.SALES, group=Group.PRODUCT, measure=Measure.PROFIT),
+    "weekday": ChatRequest(topic=Ask.SALES, group=Group.WEEKDAY),
+    "idle": ChatRequest(topic=Ask.IDLE),
+}
+
+Talk = list[tuple[str, ChatAnswer]]
 
 
-class Assistant:
-    """Keeps the plan and the recommendations of this session."""
+# ---------------------------------------------------------------- an answer in words
 
-    def __init__(self, client: ApiClient, company: str, review: Review) -> None:
-        self._client = client
-        self._company = company
-        self._review = review
-        self._prefix = f"agent_{company}_{st.session_state.locale}"
 
-    @property
-    def _run(self) -> AgentRun | None:
-        run: AgentRun | None = st.session_state.get(f"{self._prefix}_run")
-        return run
+def _value(value: object, measure: Measure) -> str:
+    number = float(str(value))
+    if measure in (Measure.MONEY, Measure.PROFIT):
+        return plain(money(number))
+    return t(f"chat.values.{measure.value}", value=plain(f"{number:,.10g}"))
 
-    @property
-    def _results(self) -> dict[str, Recommendation]:
-        results: dict[str, Recommendation] = st.session_state.setdefault(
-            f"{self._prefix}_results", {}
+
+def _label(label: str, group: Group) -> str:
+    """A label as people read it. The ones from the files come as they are written."""
+    if group is Group.MONTH:
+        return month_name(label)
+    if group is Group.WEEKDAY:
+        return t(f"weekdays.{int(float(label))}")
+    return _day(label) if group is Group.DAY else label
+
+
+def _day(text: str) -> str:
+    return dt.date.fromisoformat(text).strftime("%d/%m/%Y")
+
+
+def sentence_text(
+    sentence: Sentence, measure: Measure = Measure.MONEY, group: Group = Group.NONE
+) -> str:
+    """One sentence, with its values formatted and everything from the files escaped."""
+    shown: dict[str, object] = {}
+    for name, value in sentence.params.items():
+        if name == "value":
+            shown[name] = _value(value, measure)
+        elif name in _MONEY:
+            shown[name] = plain(money(float(str(value))))
+        elif name in _MONTHS:
+            shown[name] = month_name(str(value))
+        elif name in _DAYS:
+            shown[name] = _day(str(value))
+        elif name == "units":
+            shown[name] = plain(f"{float(str(value)):,.10g}")
+        elif name == "label":
+            shown[name] = plain(_label(str(value), group))
+        else:
+            # Counts stay as numbers: the texts choose singular or plural with them.
+            shown[name] = value if isinstance(value, int) else plain(value)
+    return t(sentence.key, **shown)
+
+
+def draw_answer(answer: ChatAnswer) -> None:
+    """The sentences, the list and where it comes from."""
+    texts = [sentence_text(item, answer.measure, answer.group) for item in answer.sentences]
+    if answer.request.topic is Ask.ADVICE and len(texts) > 1:
+        st.markdown("\n".join(f"{number}. {text}" for number, text in enumerate(texts, 1)))
+    else:
+        for text in texts:
+            st.markdown(text)
+    if answer.lines:
+        is_money = answer.measure in (Measure.MONEY, Measure.PROFIT)
+        st.dataframe(
+            {
+                t(f"chat.groups.{answer.group.value}"): [
+                    _label(line.label, answer.group) for line in answer.lines
+                ],
+                t(f"chat.measures.{answer.measure.value}"): [
+                    money(line.value) if is_money else f"{line.value:,.10g}"
+                    for line in answer.lines
+                ],
+            },
+            hide_index=True,
         )
-        return results
+    if answer.notes:
+        st.caption(" ".join(sentence_text(note) for note in answer.notes))
 
-    # ------------------------------------------------------------ panel
 
-    def draw(self) -> None:
-        """Draw the panel. The AI is only contacted when the user opens it."""
-        if get_settings().demo.enabled:
-            return  # The public demo has no AI: nothing to offer.
-        panel = st.expander(t("agent.title"), key=f"{self._prefix}_panel", on_change="rerun")
-        if not panel.open:
-            return
-        with panel:
-            status = self._client.ai_status()
-            if not status.agent:
-                st.info(t("agent.off") if status.ready else t(f"errors.ai_{status.problem}"))
-                return
-            st.write(t("agent.help"))
-            privacy = "agent.privacy" if status.local else "agent.privacy_remote"
-            provider = provider_name(status.provider)
-            st.caption(t(privacy, model=plain(status.model), provider=provider))
-            if self._run is None:
-                self._draw_start()
+# ---------------------------------------------------------------- the conversation
+
+
+def _talk(company: str) -> Talk:
+    talks: dict[str, Talk] = st.session_state.setdefault("_talks", {})
+    return talks.setdefault(company, [])
+
+
+def ai_status(client: ApiClient) -> AIStatus | None:
+    """Whether questions can be written. ``None`` in the public demo, which has no AI."""
+    if get_settings().demo.enabled:
+        return None
+    asked, status = st.session_state.get("_ai_status", (0.0, None))
+    if status is None or (not status.ready and time.monotonic() - asked > RETRY_SECONDS):
+        status = client.ai_status()
+        st.session_state["_ai_status"] = (time.monotonic(), status)
+    kept: AIStatus = status
+    return kept
+
+
+def _ask(client: ApiClient, company: str, question: str, request: ChatRequest | None) -> None:
+    talk = _talk(company)
+    previous = talk[-1][1].request if talk else None
+    try:
+        with st.spinner(t("chat.thinking")):
+            if request:
+                answer = client.chat_request(company, request)
             else:
-                self._draw_plan(self._run)
+                answer = client.chat(company, question, previous)
+    except ApiError as error:
+        st.error(error_text(error))
+        return
+    talk.append((question, answer))
+    del talk[:-MAX_SHOWN]
+    st.rerun()
 
-    def _draw_start(self) -> None:
-        if not st.button(t("agent.make_plan"), key="agent_plan", type="primary"):
-            return
-        try:
-            with st.spinner(t("agent.planning")):
-                run = self._client.agent_plan(self._company, Locale(st.session_state.locale))
-        except ApiError as error:
-            st.error(error_text(error))
-            return
-        st.session_state[f"{self._prefix}_run"] = run
-        st.rerun()
 
-    def _draw_plan(self, run: AgentRun) -> None:
-        pending = [item for item in run.items if item.key not in self._results]
-        if not run.items:
-            st.caption(t("agent.nothing"))
-        for item in run.items:
-            icon = "✅" if item.key in self._results else "▫️"
-            steps = ", ".join(t(f"agent_steps.{step}") for step in item.steps)
-            st.write(f"{icon} **{self._problem(item.key)}**: {steps}")
-            st.caption(plain(item.why))
-        if run.left_out:
-            st.caption(t("agent.left_out", count=run.left_out))
-        buttons = st.container(horizontal=True)
-        # Pressing it while the loop below runs interrupts the loop.
-        if buttons.button(t("agent.stop" if pending else "agent.close"), key="agent_stop"):
-            self._forget(run)
-        if pending and buttons.button(t("agent.start"), key="agent_start", type="primary"):
-            self._study(run, [item.key for item in pending])
-
-    def _study(self, run: AgentRun, keys: list[str]) -> None:
-        progress = st.progress(0.0, text=t("agent.studying", done=0, total=len(keys)))
-        for done, key in enumerate(keys, start=1):
-            try:
-                self._results[key] = self._client.agent_ask(self._company, run.id, key)
-            except ApiError as error:
-                st.error(error_text(error))
-                return
-            text = t("agent.studying", done=done, total=len(keys))
-            progress.progress(done / len(keys), text=text)
-        st.rerun()
-
-    def _forget(self, run: AgentRun) -> None:
-        try:
-            self._client.agent_stop(self._company, run.id)
-        except ApiError as error:
-            # The server may have forgotten it already.
-            if error.code != "not_found":
-                st.error(error_text(error))
-                return
-        st.session_state.pop(f"{self._prefix}_run", None)
-        st.rerun()
-
-    def _problem(self, key: str) -> str:
-        """Title of the question, with the names the user knows."""
-        for table in self._review.tables:
-            for card in table.cards:
-                if finding_key(table.table_id, card.finding.id) == key:
-                    title = finding_text(card.finding, "title")
-                    return f"{table_name(table.table_name)}: {title}"
-        return t("review.relation_question")
-
-    # ------------------------------------------------------------ recommendation
-
-    def draw_recommendation(self, key: str, table: Diagnosis | None = None) -> None:
-        """Show what the agent suggests about a question, if it studied it."""
-        result = self._results.get(key)
-        if result is None:
-            return
-        with st.container(border=True):
-            st.write(f"💡 **{t('agent.recommends', choice=_choice_text(result.choice))}**")
-            if result.reason:
-                # The model wrote it, so it is escaped like any other data.
-                st.write(plain(result.reason))
-            if result.note:
-                st.caption(t(f"agent_notes.{result.note}"))
-            names = (
-                {c.technical: c.original or c.technical for c in table.column_names}
-                if table
-                else {}
+def draw_chat(client: ApiClient, company: str) -> None:
+    """The conversation, what can be asked and the box to write in."""
+    status = ai_status(client)
+    talk = _talk(company)
+    for question, answer in talk:
+        with st.chat_message("user"):
+            st.markdown(plain(question))
+        with st.chat_message("assistant", avatar=":material/storefront:"):
+            draw_answer(answer)
+    asked: tuple[str, ChatRequest | None] | None = None
+    if status and status.ready:
+        # Inside a form, so the box is part of the page and not stuck to the bottom.
+        with st.form("ask", clear_on_submit=True, border=False):
+            box, button = st.columns([5, 1], vertical_alignment="bottom")
+            text = box.text_input(
+                t("chat.lead"), placeholder=t("chat.placeholder"), max_chars=MAX_QUESTION
             )
-            for item in result.evidence:
-                st.caption(f"• {_evidence_text(item, names)}")
+            sent = button.form_submit_button(t("review.ask_send"), type="primary", width="stretch")
+        if sent and len(text.strip()) > 1:
+            asked = text.strip(), None
+        st.caption(t("chat.try"))
+    else:
+        st.caption(t("chat.no_ai"))
+    chips = st.container(horizontal=True)
+    for name, request in SUGGESTIONS.items():
+        label = t(f"chat.suggest.{name}")
+        if chips.button(label, key=f"suggest_{name}"):
+            asked = label, request
+    if asked:
+        _ask(client, company, *asked)
+    if status and status.ready:
+        key = "chat.private" if status.local else "chat.private_remote"
+        st.caption(f":material/lock: {t(key, provider=provider_name(status.provider))}")
+    if talk and st.button(t("chat.clear"), key="clear_chat", type="tertiary"):
+        talk.clear()
+        st.rerun()
 
 
-def _choice_text(choice: str) -> str:
-    return t(f"groups.{choice}" if choice in _FIXES else f"agent_choices.{choice}")
-
-
-def _evidence_text(item: Evidence, names: dict[str, str]) -> str:
-    params: dict[str, object] = dict(item.params)
-    if "option" in params:
-        params["option"] = t(f"groups.{params['option']}")
-    if "column" in params:
-        column = str(params["column"])
-        params["column"] = plain(names.get(column, column))
-    return t(f"agent_evidence.{item.code}", **params)
+def draw_ask(client: ApiClient, company: str) -> None:
+    """The whole screen."""
+    st.title(t("chat.title"))
+    st.write(t("chat.lead"))
+    draw_chat(client, company)

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from dataguia.advisor.explain import ExplainService
 from dataguia.advisor.service import AdvisorService
+from dataguia.agent.chat import ChatService
 from dataguia.agent.service import AgentService
 from dataguia.audit.log import AuditLog
 from dataguia.auth import AuthService
@@ -196,6 +197,22 @@ class Container:
         """Copies to go back to."""
         return SnapshotService(
             self.sessions, self.audit, self.workspace, self.settings.query_timeout_seconds
+        )
+
+    @cached_property
+    def chat(self) -> ChatService:
+        """Answers questions about the numbers."""
+        return ChatService(
+            sessions=self.sessions,
+            audit=self.audit,
+            gold=self.gold,
+            workspace=self.workspace,
+            guard=self.guard,
+            provider=self.llm,
+            ledger=self.ledger,
+            llm_config=self.settings.llm,
+            timeout_seconds=self.settings.query_timeout_seconds,
+            today=self.cleaning.today,
         )
 
     @cached_property

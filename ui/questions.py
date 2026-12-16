@@ -7,10 +7,12 @@ from dataclasses import dataclass
 
 import streamlit as st
 
+from assistant import MAX_QUESTION, ai_status
 from dataguia.agent.models import ASK_USER, LEAVE, NO, YES, finding_key, relation_key
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis
 from dataguia.modeling.gold_models import RelationStatus
+from dataguia.settings import Locale
 from dataguia.validation import Finding, FindingCode, FixId
 from relations import answer_relation
 from texts import asked_text, column_name, error_text, plain, t, table_name
@@ -35,6 +37,7 @@ _SHOWS_ROWS = frozenset(
     }
 )
 _HINTS = "review_hints"
+_UNDERSTOOD = "_understood"
 _REASONS = {FixId.RECOMPUTE_TOTAL.value: "suggested_total", LEAVE: "suggested_return"}
 
 
@@ -54,6 +57,8 @@ class Question:
     where: str | None = None
     default: str | None = None
     has_hint: bool = False
+    reads_text: bool = True
+    """Whether it can be answered in the owner's own words."""
 
 
 def _hint(client: ApiClient, company: str, key: str) -> str | None:
@@ -89,6 +94,40 @@ def draw_question(client: ApiClient, company: str, question: Question) -> bool:
         if buttons.button(label, key=f"answer_{question.key}_{choice}", type=kind):
             question.decide(choice)
     return buttons.button(t("review.unsure"), key=f"unsure_{question.key}", type="tertiary")
+
+
+def draw_own_words(client: ApiClient, company: str, question: Question) -> None:
+    """Answer by writing. The AI only says which button that is; the owner confirms it."""
+    status = ai_status(client) if question.reads_text else None
+    if not (status and status.ready):
+        return
+    with st.form(f"words_{question.key}", clear_on_submit=True, border=False):
+        box, button = st.columns([4, 1], vertical_alignment="bottom")
+        text = box.text_input(
+            t("review.ask"), placeholder=t("review.ask_placeholder"), max_chars=MAX_QUESTION
+        )
+        sent = button.form_submit_button(t("review.ask_send"), width="stretch")
+    if sent and text.strip():
+        try:
+            with st.spinner(t("review.ask_reading")):
+                locale = Locale(st.session_state.locale)
+                choice = client.reply(company, question.key, text.strip(), locale)
+        except ApiError as error:
+            st.error(error_text(error))
+            return
+        st.session_state[_UNDERSTOOD] = (question.key, choice)
+    key, choice = st.session_state.get(_UNDERSTOOD, (None, ""))
+    if key != question.key:
+        return
+    if choice not in question.choices:
+        st.info(t("review.understood_unsure"))
+        return
+    row = st.container(horizontal=True, vertical_alignment="center")
+    label = question.choices[choice]
+    row.markdown(t("review.understood", choice=label), width="stretch")
+    if row.button(t("review.understood_yes"), key=f"confirm_{question.key}", type="primary"):
+        del st.session_state[_UNDERSTOOD]
+        question.decide(choice)
 
 
 # ---------------------------------------------------------------- about a problem
@@ -225,4 +264,5 @@ def about_stock(key: str, answer: Callable[[dt.date | str], None]) -> Question:
         decide=answer,
         show=show,
         default=UPLOAD_DAY,
+        reads_text=False,
     )

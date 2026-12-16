@@ -176,7 +176,9 @@
     "no": "no",
     "target": "Destino",
     "schema": "Esquema",
-    "files": "Archivos"
+    "files": "Archivos",
+    "topic": "tema",
+    "product": "producto"
   },
   "audit_decisions": {
     "accept": "aceptada",
@@ -214,7 +216,10 @@
     "backup_made": "Se descargó un respaldo",
     "backup_restored": "Se restauró un respaldo",
     "warehouse_published": "Se envió el modelo a tu base de datos",
-    "company_deleted": "Se borraron todos los datos de la empresa"
+    "company_deleted": "Se borraron todos los datos de la empresa",
+    "chat_answered": "Se respondió una pregunta",
+    "chat_read": "La IA leyó una respuesta escrita",
+    "chat_failed": "La IA no pudo leer una pregunta"
   },
   "severity": {
     "critical": "Muy importante",
@@ -718,10 +723,11 @@
     "upload": "Sube",
     "review": "Revisa",
     "numbers": "Tus números",
-    "more": "Más",
     "upload_help": "Trae tus archivos tal como los tienes. La app los lee y te dice qué encontró.",
     "review_help": "Te hago unas pocas preguntas y arreglo lo demás. Nada cambia hasta que tú apruebes.",
-    "numbers_help": "Cada número se calcula de una sola manera, con tus datos limpios."
+    "numbers_help": "Cada número se calcula de una sola manera, con tus datos limpios.",
+    "menu_client": "Este cliente",
+    "menu_tools": "Mis herramientas"
   },
   "review": {
     "ready_help": "Trabajo sobre una copia: tu archivo original no se toca y lo puedes deshacer.",
@@ -772,7 +778,14 @@
     "approve": "Aprobar y ver mis números",
     "ready_help_fixes": "Nada de esto borra una venta: solo ordena, quita copias exactas y filas de totales. Si algo no te convence, apártalo.",
     "in_table": "En «{table}»",
-    "expected": "Cantidad × precio"
+    "expected": "Cantidad × precio",
+    "ask": "Escríbelo con tus palabras",
+    "ask_placeholder": "Ej.: eso fue un error, el precio sí está bien",
+    "ask_send": "Enviar",
+    "ask_reading": "Leyendo lo que escribiste…",
+    "understood": "Entendí: **{choice}**. ¿Lo dejo así?",
+    "understood_yes": "Sí, así",
+    "understood_unsure": "Con eso no me atrevo a elegir por ti. Arriba te digo cómo saberlo. Si dudas, toca «No sé, sigue» y no cambio nada."
   },
   "numbers": {
     "none": "Todavía no hay números. Apruébalos en «Revisa».",
@@ -983,7 +996,7 @@
     "period": "De {first} a {last}",
     "made": "Preparado el {day}",
     "vs": "vs {month}",
-    "restock_now": "Reponer ya: {products} se agotaron y no se pueden vender.",
+    "restock_now": "Reponer ya, porque se agotó: {products}. Sin existencias no se puede vender.",
     "restock_soon": "Reponer esta semana: {products} se acaban en menos de {days} días al ritmo actual.",
     "idle_money": "Hay {amount} quietos en inventario que no se vendió en 30 días (sobre todo {products}). Considera una promoción o no volver a comprar.",
     "sales_down": "Las ventas de {month} bajaron {percent} % frente a {before}. Revisa si faltó algún producto o si hubo menos días de venta.",
@@ -1251,5 +1264,155 @@
       "recompute_total": "No: usa cantidad × precio",
       "keep": "Sí, el total está bien"
     }
+  },
+  "weekdays": {
+    "0": "domingo",
+    "1": "lunes",
+    "2": "martes",
+    "3": "miércoles",
+    "4": "jueves",
+    "5": "viernes",
+    "6": "sábado"
+  },
+  "chat": {
+    "title": "Pregunta",
+    "lead": "Pregúntame sobre tu negocio como se lo dirías a una persona. Los números salen siempre de tus datos.",
+    "placeholder": "Ej.: ¿cuánto vendí de arroz en octubre?",
+    "thinking": "Buscando en tus números…",
+    "try": "Prueba con una de estas",
+    "clear": "Empezar de nuevo",
+    "private": "La IA trabaja en esta computadora y solo lee tu pregunta, nunca tus datos.",
+    "private_remote": "Tu pregunta se le manda a {provider} para entenderla. Tus datos no.",
+    "no_ai": "La IA está apagada, así que por ahora no puedo leer preguntas escritas. Estos botones sí funcionan:",
+    "how": "De dónde sale",
+    "label": "Nombre",
+    "other": "Eso no lo sé responder. Puedo hablarte de tus ventas, productos, clientes, existencias, pedidos, gastos, ganancia y de cómo usar la app.",
+    "no_numbers": "Todavía no tengo tus números. Sube tus archivos, responde las preguntas de «Revisa» y aprueba.",
+    "no_product": "No encontré «{product}» entre tus productos. Prueba con una parte del nombre, como sale en tu archivo.",
+    "nothing": "No hay nada de eso en tus datos.",
+    "nothing_then": "No hay nada en esos días. Tus datos van del {start} al {end}.",
+    "searched": "Busqué «{product}»: {count} {count:producto|productos}.",
+    "one_day": "Solo el {start}.",
+    "days": "Del {start} al {end}.",
+    "profit_note": "La ganancia es la venta menos el costo del producto. No resta alquiler, luz ni salarios, y solo cuenta productos con costo.",
+    "weekday_note": "Es el promedio de cada día de la semana.",
+    "least_first": "Muestro los {count} que tienen menos.",
+    "stock_day": "Existencias del {start}.",
+    "total": {
+      "money": "Vendiste **{value}**.",
+      "units": "Vendiste **{value}**.",
+      "invoices": "Hiciste **{value}**.",
+      "profit": "Ganaste **{value}** con lo que vendiste."
+    },
+    "total_product": {
+      "money": "De «{product}» vendiste **{value}**.",
+      "units": "De «{product}» vendiste **{value}**.",
+      "invoices": "«{product}» salió en **{value}**.",
+      "profit": "Con «{product}» ganaste **{value}**."
+    },
+    "values": {
+      "units": "{value} unidades",
+      "invoices": "{value} ventas"
+    },
+    "measures": {
+      "money": "Monto",
+      "units": "Unidades",
+      "invoices": "Ventas",
+      "profit": "Ganancia"
+    },
+    "groups": {
+      "none": "Nombre",
+      "product": "Producto",
+      "category": "Categoría",
+      "customer": "Cliente",
+      "seller": "Vendedor",
+      "branch": "Sucursal",
+      "month": "Mes",
+      "weekday": "Día",
+      "day": "Día"
+    },
+    "first": {
+      "product": "El producto que va primero es **{label}**, con {value}.",
+      "category": "La categoría que va primero es **{label}**, con {value}.",
+      "customer": "Tu mejor cliente es **{label}**, con {value}.",
+      "seller": "Quien más vendió es **{label}**, con {value}.",
+      "branch": "La sucursal que va primero es **{label}**, con {value}.",
+      "month": "El mejor mes fue **{label}**, con {value}.",
+      "weekday": "El mejor día de la semana es el **{label}**, con {value}.",
+      "day": "El mejor día fue el **{label}**, con {value}."
+    },
+    "last": {
+      "product": "El producto que va de último es **{label}**, con {value}.",
+      "category": "La categoría que va de última es **{label}**, con {value}.",
+      "customer": "El cliente que menos compró es **{label}**, con {value}.",
+      "seller": "Quien menos vendió es **{label}**, con {value}.",
+      "branch": "La sucursal que va de última es **{label}**, con {value}.",
+      "month": "El mes más flojo fue **{label}**, con {value}.",
+      "weekday": "El día más flojo de la semana es el **{label}**, con {value}.",
+      "day": "El día más flojo fue el **{label}**, con {value}."
+    },
+    "change": {
+      "up": "Subiste **{percent} %**: {amount} en {month}, contra {amount_before} en {before}.",
+      "down": "Bajaste **{percent} %**: {amount} en {month}, contra {amount_before} en {before}.",
+      "same": "Vas casi igual: {amount} en {month}, contra {amount_before} en {before}.",
+      "movers": "Estos productos son los que más cambiaron:"
+    },
+    "one_month_only": "Para comparar necesito al menos dos meses de ventas.",
+    "stock_product": "De «{product}» te quedan **{value}**.",
+    "stock_total": "Tienes **{value}** en total.",
+    "no_stock": "No encontré existencias de «{product}» en tu inventario.",
+    "order": "Conviene pedir **{count} {count:producto|productos}**. Esto es lo que falta y cuánto:",
+    "not_needed": "No hace falta pedir «{product}»: lo que hay alcanza para las próximas 2 semanas.",
+    "idle": "Tienes **{amount}** en {count} {count:producto que no se vendió|productos que no se vendieron} en 30 días. Prueba una oferta o no los vuelvas a comprar.",
+    "no_idle": "Buena noticia: todo lo que tienes en inventario se vendió en los últimos 30 días.",
+    "no_forecast": "Para calcular el mes que viene necesito al menos 4 meses completos de ventas.",
+    "spent": "Gastaste **{amount}**.",
+    "missing": {
+      "sales": "Para eso necesito tu archivo de ventas.",
+      "date": "Tus ventas no traen la fecha, así que no puedo separar por días. Sube un archivo que la tenga.",
+      "quantity": "Tus ventas no dicen cuántas unidades se vendieron. Sube un archivo que lo tenga.",
+      "invoice": "Tus ventas no traen el número de factura, así que no puedo contarlas.",
+      "product": "Tus ventas no dicen qué producto se vendió. Sube un archivo que lo tenga.",
+      "customer": "Tus ventas no dicen a quién le vendiste. Si lo anotas, sube un archivo que lo tenga.",
+      "seller": "Tus ventas no dicen quién vendió.",
+      "branch": "Tus ventas no dicen de qué sucursal son.",
+      "category": "Tus productos no tienen categoría. Sube tu inventario con una columna de categoría.",
+      "stock": "Para eso necesito tu inventario: un archivo con el código y cuánto hay de cada producto.",
+      "cost": "Para eso necesito cuánto te cuesta cada producto. Sube tu inventario con una columna de costo.",
+      "expenses": "Para eso necesito tu archivo de gastos: fecha, en qué gastaste y cuánto."
+    },
+    "help": {
+      "upload": "Ve a «1. Sube» y arrastra tu archivo de Excel o CSV tal como sale de tu sistema de caja. Sirven las ventas, el inventario, los gastos y los clientes.",
+      "review": "Ve a «2. Revisa». Ahí te hago una pregunta a la vez sobre lo que no entendí de tus archivos. Si no sabes una, toca «No sé, sigue». Al final apruebas todo junto.",
+      "undo": "En «3. Tus números» toca «Deshacer lo último que apliqué». Tu archivo original nunca se modifica, así que siempre puedes volver.",
+      "report": "En «3. Tus números» toca «Informe para el cliente». Se descarga una página que puedes mandar por WhatsApp o correo, o guardar en PDF.",
+      "privacy": "Tus archivos se guardan separados de los de otras empresas. La IA lee tu pregunta, pero nunca tus datos. En «Protección de datos» está el detalle."
+    },
+    "suggest": {
+      "advice": "¿Qué hago esta semana?",
+      "last_month": "¿Cuánto vendí el mes pasado?",
+      "top": "¿Qué es lo que más vendo?",
+      "change": "¿Por qué cambió mi venta?",
+      "order": "¿Qué tengo que pedir?",
+      "profit": "¿Qué me deja más ganancia?",
+      "weekday": "¿Qué día vendo más?",
+      "idle": "¿Qué no se está vendiendo?"
+    },
+    "also_units": "Son **{units} unidades**.",
+    "also_money": "Son **{amount}** en ventas."
+  },
+  "owner": {
+    "title": "Vista del cliente",
+    "month": "Cómo te fue en {month}",
+    "numbers": "Tus números",
+    "compared": "Comparado con {month}.",
+    "todo": "Qué hacer ahora",
+    "ask": "Pregunta lo que quieras",
+    "report": "Tu informe",
+    "report_help": "Una página para guardar, imprimir o mandar por WhatsApp.",
+    "empty": "Tus números todavía se están preparando.",
+    "back": "Volver a mis herramientas",
+    "preview": "Así lo ve el dueño del negocio. No aparecen otros clientes ni se puede cambiar nada.",
+    "orders": "Ver la lista de qué pedir"
   }
 }

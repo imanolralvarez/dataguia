@@ -176,7 +176,9 @@
     "no": "no",
     "target": "Destination",
     "schema": "Schema",
-    "files": "Files"
+    "files": "Files",
+    "topic": "topic",
+    "product": "product"
   },
   "audit_decisions": {
     "accept": "accepted",
@@ -214,7 +216,10 @@
     "backup_made": "A backup was downloaded",
     "backup_restored": "A backup was restored",
     "warehouse_published": "The model was sent to your database",
-    "company_deleted": "All of the company's data was deleted"
+    "company_deleted": "All of the company's data was deleted",
+    "chat_answered": "A question was answered",
+    "chat_read": "The AI read a written answer",
+    "chat_failed": "The AI could not read a question"
   },
   "severity": {
     "critical": "Very important",
@@ -718,10 +723,11 @@
     "upload": "Upload",
     "review": "Review",
     "numbers": "Your numbers",
-    "more": "More",
     "upload_help": "Bring your files just as they are. The app reads them and tells you what it found.",
     "review_help": "I ask you a few questions and fix the rest. Nothing changes until you approve.",
-    "numbers_help": "Every number is calculated in only one way, with your clean data."
+    "numbers_help": "Every number is calculated in only one way, with your clean data.",
+    "menu_client": "This client",
+    "menu_tools": "My tools"
   },
   "review": {
     "ready_help": "I work on a copy: your original file is not touched, and you can undo it.",
@@ -772,7 +778,14 @@
     "approve": "Approve and see my numbers",
     "ready_help_fixes": "None of this deletes a sale: it only tidies up, and removes exact copies and total rows. If you are not sure about one, leave it out.",
     "in_table": "In “{table}”",
-    "expected": "Quantity × price"
+    "expected": "Quantity × price",
+    "ask": "Write it in your own words",
+    "ask_placeholder": "E.g.: that was a mistake, the price is right",
+    "ask_send": "Send",
+    "ask_reading": "Reading what you wrote…",
+    "understood": "I understood: **{choice}**. Shall I leave it like that?",
+    "understood_yes": "Yes, like that",
+    "understood_unsure": "With that I'd rather not choose for you. Above I say how to find out. If in doubt, press “I don't know, next” and nothing changes."
   },
   "numbers": {
     "none": "There are no numbers yet. Approve them in “Review”.",
@@ -983,7 +996,7 @@
     "period": "From {first} to {last}",
     "made": "Prepared on {day}",
     "vs": "vs {month}",
-    "restock_now": "Restock now: {products} ran out and can't be sold.",
+    "restock_now": "Restock now, because it ran out: {products}. Without stock it can't be sold.",
     "restock_soon": "Restock this week: {products} run out in less than {days} days at the current pace.",
     "idle_money": "There is {amount} sitting in stock that didn't sell in 30 days (mostly {products}). Consider a promotion or not buying it again.",
     "sales_down": "Sales in {month} dropped {percent} % against {before}. Check whether a product was missing or there were fewer selling days.",
@@ -1251,5 +1264,155 @@
       "recompute_total": "No: use quantity × price",
       "keep": "Yes, the total is right"
     }
+  },
+  "weekdays": {
+    "0": "Sunday",
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday"
+  },
+  "chat": {
+    "title": "Ask",
+    "lead": "Ask me about your business the way you would ask a person. The numbers always come from your data.",
+    "placeholder": "E.g.: how much rice did I sell in October?",
+    "thinking": "Looking at your numbers…",
+    "try": "Try one of these",
+    "clear": "Start again",
+    "private": "The AI works on this computer and only reads your question, never your data.",
+    "private_remote": "Your question is sent to {provider} to understand it. Your data is not.",
+    "no_ai": "The AI is off, so I can't read written questions for now. These buttons do work:",
+    "how": "Where it comes from",
+    "label": "Name",
+    "other": "I can't answer that. I can talk about your sales, products, customers, stock, orders, expenses, profit and how to use the app.",
+    "no_numbers": "I don't have your numbers yet. Upload your files, answer the questions in “Review” and approve.",
+    "no_product": "I didn't find “{product}” among your products. Try a part of the name, as it is in your file.",
+    "nothing": "There is nothing like that in your data.",
+    "nothing_then": "There is nothing on those days. Your data goes from {start} to {end}.",
+    "searched": "I looked for “{product}”: {count} {count:product|products}.",
+    "one_day": "Only {start}.",
+    "days": "From {start} to {end}.",
+    "profit_note": "Profit is the sale minus the cost of the product. It doesn't subtract rent, power or wages, and only counts products with a cost.",
+    "weekday_note": "It is the average of each weekday.",
+    "least_first": "I show the {count} with the least.",
+    "stock_day": "Stock on {start}.",
+    "total": {
+      "money": "You sold **{value}**.",
+      "units": "You sold **{value}**.",
+      "invoices": "You made **{value}**.",
+      "profit": "You earned **{value}** on what you sold."
+    },
+    "total_product": {
+      "money": "You sold **{value}** of “{product}”.",
+      "units": "You sold **{value}** of “{product}”.",
+      "invoices": "“{product}” was in **{value}**.",
+      "profit": "You earned **{value}** with “{product}”."
+    },
+    "values": {
+      "units": "{value} units",
+      "invoices": "{value} sales"
+    },
+    "measures": {
+      "money": "Amount",
+      "units": "Units",
+      "invoices": "Sales",
+      "profit": "Profit"
+    },
+    "groups": {
+      "none": "Name",
+      "product": "Product",
+      "category": "Category",
+      "customer": "Customer",
+      "seller": "Seller",
+      "branch": "Branch",
+      "month": "Month",
+      "weekday": "Day",
+      "day": "Day"
+    },
+    "first": {
+      "product": "The product in first place is **{label}**, with {value}.",
+      "category": "The category in first place is **{label}**, with {value}.",
+      "customer": "Your best customer is **{label}**, with {value}.",
+      "seller": "Who sold the most is **{label}**, with {value}.",
+      "branch": "The branch in first place is **{label}**, with {value}.",
+      "month": "The best month was **{label}**, with {value}.",
+      "weekday": "The best day of the week is **{label}**, with {value}.",
+      "day": "The best day was **{label}**, with {value}."
+    },
+    "last": {
+      "product": "The product in last place is **{label}**, with {value}.",
+      "category": "The category in last place is **{label}**, with {value}.",
+      "customer": "The customer who bought the least is **{label}**, with {value}.",
+      "seller": "Who sold the least is **{label}**, with {value}.",
+      "branch": "The branch in last place is **{label}**, with {value}.",
+      "month": "The slowest month was **{label}**, with {value}.",
+      "weekday": "The slowest day of the week is **{label}**, with {value}.",
+      "day": "The slowest day was **{label}**, with {value}."
+    },
+    "change": {
+      "up": "You went up **{percent}%**: {amount} in {month}, against {amount_before} in {before}.",
+      "down": "You went down **{percent}%**: {amount} in {month}, against {amount_before} in {before}.",
+      "same": "About the same: {amount} in {month}, against {amount_before} in {before}.",
+      "movers": "These products changed the most:"
+    },
+    "one_month_only": "To compare I need at least two months of sales.",
+    "stock_product": "You have **{value}** of “{product}” left.",
+    "stock_total": "You have **{value}** in total.",
+    "no_stock": "I didn't find stock of “{product}” in your inventory.",
+    "order": "It is a good idea to order **{count} {count:product|products}**. This is what is missing and how much:",
+    "not_needed": "No need to order “{product}”: what you have is enough for the next 2 weeks.",
+    "idle": "You have **{amount}** in {count} {count:product that did not sell|products that did not sell} in 30 days. Try an offer or stop buying them.",
+    "no_idle": "Good news: everything in your stock sold in the last 30 days.",
+    "no_forecast": "To estimate next month I need at least 4 full months of sales.",
+    "spent": "You spent **{amount}**.",
+    "missing": {
+      "sales": "For that I need your sales file.",
+      "date": "Your sales have no date, so I can't split them by day. Upload a file that has it.",
+      "quantity": "Your sales don't say how many units were sold. Upload a file that does.",
+      "invoice": "Your sales have no invoice number, so I can't count them.",
+      "product": "Your sales don't say which product was sold. Upload a file that does.",
+      "customer": "Your sales don't say who you sold to. If you write it down, upload a file that has it.",
+      "seller": "Your sales don't say who sold.",
+      "branch": "Your sales don't say which branch they are from.",
+      "category": "Your products have no category. Upload your inventory with a category column.",
+      "stock": "For that I need your inventory: a file with the code and how many you have of each product.",
+      "cost": "For that I need what each product costs you. Upload your inventory with a cost column.",
+      "expenses": "For that I need your expenses file: date, what you spent on and how much."
+    },
+    "help": {
+      "upload": "Go to “1. Upload” and drag your Excel or CSV file just as your till exports it. Sales, inventory, expenses and customers all work.",
+      "review": "Go to “2. Review”. There I ask one question at a time about what I didn't understand in your files. If you don't know one, press “I don't know, next”. At the end you approve everything at once.",
+      "undo": "In “3. Your numbers” press “Undo the last thing I applied”. Your original file is never changed, so you can always go back.",
+      "report": "In “3. Your numbers” press “Report for the client”. It downloads a page you can send by WhatsApp or email, or save as PDF.",
+      "privacy": "Your files are kept apart from those of other companies. The AI reads your question, but never your data. “Data protection” has the details."
+    },
+    "suggest": {
+      "advice": "What should I do this week?",
+      "last_month": "How much did I sell last month?",
+      "top": "What do I sell the most?",
+      "change": "Why did my sales change?",
+      "order": "What do I have to order?",
+      "profit": "What gives me the most profit?",
+      "weekday": "Which day do I sell the most?",
+      "idle": "What is not selling?"
+    },
+    "also_units": "That is **{units} units**.",
+    "also_money": "That is **{amount}** in sales."
+  },
+  "owner": {
+    "title": "Client's view",
+    "month": "How {month} went",
+    "numbers": "Your numbers",
+    "compared": "Compared with {month}.",
+    "todo": "What to do now",
+    "ask": "Ask anything",
+    "report": "Your report",
+    "report_help": "One page to keep, print or send by WhatsApp.",
+    "empty": "Your numbers are still being prepared.",
+    "back": "Back to my tools",
+    "preview": "This is what the owner of the business sees. No other clients appear and nothing can be changed.",
+    "orders": "See the list of what to order"
   }
 }
