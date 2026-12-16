@@ -99,7 +99,7 @@ def _draw_formulas(build: GoldBuildInfo) -> None:
         st.code(chart.sql, language="sql")
 
 
-def _report(company: str, build: GoldBuildInfo) -> bytes:
+def excel_report(company: str, build: GoldBuildInfo) -> bytes:
     """The Excel report, made only when the person asks for it."""
     settings = get_settings()
     return build_report(
@@ -296,7 +296,7 @@ def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) 
             day = made_today(get_settings().validation.timezone).isoformat()
             st.download_button(
                 t("numbers.download"),
-                lambda: _report(company, build),
+                lambda: excel_report(company, build),
                 file_name=t("numbers.report_file", company=company, day=day),
                 mime=XLSX,
                 icon=":material/download:",

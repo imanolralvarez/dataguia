@@ -5,6 +5,7 @@
 
 # Company data: uploads and DuckDB databases never go to git
 data/
+deploy/servidor/respaldos/
 uploads/
 *.duckdb
 *.duckdb.wal

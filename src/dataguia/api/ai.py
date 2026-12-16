@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from dataguia.advisor.explain import Explanation
-from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.api.deps import CompanyDep, ContainerDep, UserDep
 from dataguia.llm import LLMErrorCode
 from dataguia.settings import Locale
 
@@ -53,12 +53,16 @@ def ai_status(container: ContainerDep) -> AIStatus:
 
 @router.post("/companies/{company_id}/tables/{table_id}/explanation")
 def explain_table(
-    company_id: CompanyDep, table_id: str, request: ExplainRequest, container: ContainerDep
+    company_id: CompanyDep,
+    table_id: str,
+    request: ExplainRequest,
+    container: ContainerDep,
+    user: UserDep,
 ) -> Explanation:
     """Explain a table with AI. Only the schema and up to 20 rows are sent."""
     return container.explainer.explain(
         company_id,
-        LOCAL_USER,
+        user,
         table_id,
         locale=request.language,
         mask_sensitive=request.mask_sensitive,

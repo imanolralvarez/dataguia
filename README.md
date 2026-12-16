@@ -37,7 +37,7 @@ Una abarrotería, una ferretería o una farmacia tienen sus ventas e inventario 
 
 ### 1. Sube tus archivos tal como los tienes
 
-Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no esté en la primera fila y se detecta de qué es cada tabla: ventas, inventario, clientes… Si no tienes un archivo a mano, un botón carga una abarrotería de ejemplo.
+Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no esté en la primera fila y se detecta de qué es cada tabla: ventas, inventario, clientes… También entiende lo que exporta la caja o la factura electrónica en Panamá (Loyverse, el facturador gratuito de la DGI y los PAC), con el ITBMS fuera de la venta ([formatos](docs/negocio/sistemas-de-caja.md)). Si no tienes un archivo a mano, un botón carga una abarrotería de ejemplo.
 
 **Mes a mes:** el archivo de febrero se junta con el de enero. Si trae días que ya estaban, se pregunta si los reemplaza o se suman, y si cambió una columna, se avisa.
 
@@ -77,6 +77,8 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 ## Pruébalo en 2 minutos
 
 **Sin instalar nada:** abre la **[demo pública](https://dataguia.streamlit.app)**. Cada visitante tiene su propio espacio, que se borra solo; no subas datos reales. Cómo se publica: [docs/DEMO.md](docs/DEMO.md).
+
+**En tu propio servidor, con HTTPS y login** (unos US$7 al mes): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
 **Windows, sin terminal:** instala [uv](https://docs.astral.sh/uv/) y haz doble clic en `iniciar.bat`. Abre la página sola.
 
@@ -183,7 +185,7 @@ docs/           plan, decisiones técnicas y guía para probar
 
 ## ¿Lo quieres ofrecer como servicio?
 
-DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, una pantalla «Clientes» con el estado de cada uno, respaldo y borrado al terminar.
+DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, una pantalla «Clientes» con el estado de cada uno, cierre de mes con un clic (aplica solo lo ya aprobado y mide cuánto tardó), todos los informes listos en un `.zip`, respaldo y borrado al terminar.
 
 ![Clientes: el estado de cada empresa, su venta del último mes y su último respaldo](docs/img/clients.png) La guía está en [docs/VENDER.md](docs/VENDER.md).
 

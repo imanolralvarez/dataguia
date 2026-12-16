@@ -5,7 +5,8 @@ import datetime as dt
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from dataguia.api.deps import LOCAL_USER, CompanyDep, ContainerDep
+from dataguia.api.deps import CompanyDep, ContainerDep, UserDep
+from dataguia.modeling.closing import MonthClose
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["review"])
@@ -34,9 +35,19 @@ def review(company_id: CompanyDep, container: ContainerDep) -> Review:
 
 
 @router.post("/apply")
-def apply(company_id: CompanyDep, request: ApplyRequest, container: ContainerDep) -> ApplyResult:
+def apply(
+    company_id: CompanyDep, request: ApplyRequest, container: ContainerDep, user: UserDep
+) -> ApplyResult:
     """Create the clean tables and the model with what the user approved."""
-    return container.review.apply(company_id, LOCAL_USER, request.stock_date, request.token)
+    result = container.review.apply(company_id, user, request.stock_date, request.token)
+    container.closing.finish(company_id, user, result.model)
+    return result
+
+
+@router.post("/close")
+def close_month(company_id: CompanyDep, container: ContainerDep, user: UserDep) -> MonthClose:
+    """Apply what the client already decided, if nothing new needs a person. Timed."""
+    return container.closing.close(company_id, user)
 
 
 @router.get("/review/changes")
@@ -52,6 +63,6 @@ def undo_status(company_id: CompanyDep, container: ContainerDep) -> UndoStatus:
 
 
 @router.delete("/apply", status_code=204)
-def undo_apply(company_id: CompanyDep, container: ContainerDep) -> None:
+def undo_apply(company_id: CompanyDep, container: ContainerDep, user: UserDep) -> None:
     """Go back to how things were before the last apply."""
-    container.review.undo(company_id, LOCAL_USER)
+    container.review.undo(company_id, user)

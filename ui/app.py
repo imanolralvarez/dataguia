@@ -35,6 +35,7 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.svg"
 ICON = ASSETS / "icon.svg"
 STYLE = ASSETS / "style.css"
+SESSION_KEY = "_session"
 
 settings = get_settings()
 if "locale" not in st.session_state:
@@ -89,6 +90,37 @@ def draw_audit(client: ApiClient, company: str) -> None:
     )
 
 
+def draw_login(client: ApiClient) -> None:
+    """The operator's login, before anything else is shown."""
+    st.title(t("login.title"))
+    with st.form("login"):
+        username = st.text_input(t("login.username"), autocomplete="username")
+        password = st.text_input(
+            t("login.password"), type="password", autocomplete="current-password"
+        )
+        if st.form_submit_button(t("login.submit"), type="primary"):
+            try:
+                st.session_state[SESSION_KEY] = client.login(username, password)
+            except ApiError as error:
+                st.error(error_text(error))
+            else:
+                st.rerun()
+
+
+def signed_out(error: ApiError) -> None:
+    """A session that ended (it expired, or the server restarted) shows the login again."""
+    if error.code == "unauthorized" and st.session_state.pop(SESSION_KEY, None) is not None:
+        st.rerun()
+
+
+def draw_logout(client: ApiClient) -> None:
+    """Close the session: the token stops working on the server, not only here."""
+    if SESSION_KEY in st.session_state and st.button(t("login.logout"), icon=":material/logout:"):
+        client.logout()
+        del st.session_state[SESSION_KEY]
+        st.rerun()
+
+
 def draw_footer() -> None:
     """Version, license and where the code is: who made the app and how to check it."""
     st.divider()
@@ -126,6 +158,7 @@ def _page(path: str, title: str, draw: Callable[[], None], default: bool = False
         try:
             draw()
         except ApiError as error:
+            signed_out(error)
             st.error(error_text(error))
         except ScriptControlException:
             # st.rerun, st.stop and st.switch_page work by raising these.
@@ -181,14 +214,19 @@ def main() -> None:
             format_func=lambda code: t(f"language.{code}"),
             key="locale",
         )
+    client = ApiClient(settings.api_base_url, token=st.session_state.get(SESSION_KEY))
+    if SESSION_KEY not in st.session_state and client.login_required():
+        draw_login(client)
+        return
+    with st.sidebar:
         company = choose_company()
-    client = ApiClient(settings.api_base_url)
     visited: set[str] = st.session_state.setdefault("visited", set())
     pages = build_pages(client, company, first_visit=company not in visited)
     steps.register(pages)
     current = st.navigation(list(pages.values()), position="hidden")
     with st.sidebar:
         steps.draw_menu()
+        draw_logout(client)
         draw_footer()
     steps.draw_steps()
     steps.start_at_top(current.url_path)
@@ -203,13 +241,20 @@ def main() -> None:
     # Whoever serves several clients starts at their list, once per visit.
     if not settings.demo.enabled and not st.session_state.get("_started"):
         st.session_state["_started"] = True
-        if current.url_path in ("", "upload") and len(client.clients() or []) > 1:
-            steps.go_to("clients")
+        if current.url_path in ("", "upload"):
+            try:
+                several = len(client.clients() or []) > 1
+            except ApiError as error:
+                signed_out(error)
+                raise
+            if several:
+                steps.go_to("clients")
     visited.add(company)
     if company:
         try:
             remember_tables(client.list_tables(company))
-        except ApiError:
+        except ApiError as error:
+            signed_out(error)
             remember_tables([])
     current.run()
 

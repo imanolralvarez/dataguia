@@ -34,8 +34,8 @@ COPY locales ./locales
 COPY ui ./ui
 COPY .streamlit ./.streamlit
 
-# The only folder the app can write to: company workspaces.
-RUN mkdir -p /app/data && chown dataguia:dataguia /app/data
+# The only folders the app can write to: company workspaces and their daily backups.
+RUN mkdir -p /app/data /app/backups && chown dataguia:dataguia /app/data /app/backups
 
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \

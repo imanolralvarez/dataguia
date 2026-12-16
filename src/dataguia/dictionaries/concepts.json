@@ -1,5 +1,5 @@
 {
-  "date": {"type": "date", "words": ["fecha", "date", "dia", "fecha_venta", "fecha_factura", "created_at", "fecha_hora", "order_date_time"]},
+  "date": {"type": "date", "words": ["fecha", "date", "dia", "fecha_venta", "fecha_factura", "created_at", "fecha_hora", "order_date_time", "fecha_emision", "fecha_de_emision", "dfechaem"]},
   "order_date": {"type": "date", "words": ["fecha_pedido", "fecha_orden", "order_date"]},
   "purchase_date": {"type": "date", "words": ["fecha_compra", "purchase_date"]},
   "delivery_date": {
@@ -11,7 +11,7 @@
     "words": [
       "sku", "cod_art", "codigo_art", "codigo_articulo", "cod_articulo", "codigo_producto",
       "cod_producto", "cod_prod", "id_producto", "product_code", "product_id", "item_code",
-      "codigo_barras", "barcode", "upc", "ean"
+      "codigo_barras", "barcode", "upc", "ean", "dcodprod"
     ]
   },
   "customer_id": {
@@ -28,13 +28,15 @@
     "type": "code",
     "words": [
       "factura", "num_factura", "no_factura", "recibo", "ticket", "invoice", "receipt", "pedido",
-      "num_pedido", "no_pedido", "orden", "num_orden", "no_orden", "order", "order_id", "order_number"
+      "num_pedido", "no_pedido", "orden", "num_orden", "no_orden", "order", "order_id", "order_number",
+      "cufe", "dnrodf"
     ]
   },
   "code": {"type": "code", "words": ["codigo", "cod", "code", "id", "referencia", "ref"]},
   "phone": {
     "type": "code",
-    "words": ["telefono", "tel", "celular", "movil", "whatsapp", "phone", "mobile"]
+    "words": ["telefono", "tel", "celular", "movil", "whatsapp", "phone", "mobile",
+      "contactos_del_cliente", "customer_contacts"]
   },
   "national_id": {"type": "code", "words": ["cedula", "ruc", "dni", "pasaporte", "passport"]},
   "postal_code": {
@@ -50,12 +52,12 @@
     "words": [
       "producto", "articulo", "descripcion", "nombre_producto", "nombre_articulo", "product",
       "item", "description", "product_name"
-    , "servicio", "plato", "platillo", "lineitem_name", "item_name", "service", "dish"]
+    , "servicio", "plato", "platillo", "lineitem_name", "item_name", "service", "dish", "ddescprod"]
   },
   "category": {"type": "text", "words": ["categoria", "familia", "linea", "category"]},
-  "customer": {"type": "text", "words": ["cliente", "nombre_cliente", "customer", "client", "customer_name"]},
+  "customer": {"type": "text", "words": ["cliente", "nombre_cliente", "customer", "client", "customer_name", "nombre_del_cliente"]},
   "supplier": {"type": "text", "words": ["proveedor", "nombre_proveedor", "supplier", "vendor"]},
-  "seller": {"type": "text", "words": ["vendedor", "vendedora", "cajero", "cajera", "seller", "salesperson", "cashier", "mesero", "mesera", "estilista", "barbero", "barbera", "atendido_por", "waiter", "waitress", "stylist", "barber"]},
+  "seller": {"type": "text", "words": ["vendedor", "vendedora", "cajero", "cajera", "seller", "salesperson", "cashier", "mesero", "mesera", "estilista", "barbero", "barbera", "atendido_por", "waiter", "waitress", "stylist", "barber", "nombre_del_cajero", "nombre_cajero", "cashier_name"]},
   "branch": {"type": "text", "words": ["sucursal", "tienda", "local", "store", "branch"]},
   "province": {"type": "text", "words": ["provincia", "province"]},
   "country": {"type": "text", "words": ["pais", "country"]},
@@ -63,27 +65,51 @@
   "expense": {"type": "text", "words": ["gasto", "concepto", "tipo_gasto", "expense"]},
   "quantity": {
     "type": "decimal",
-    "words": ["cantidad", "cant", "unidades", "quantity", "qty", "units"]
+    "words": ["cantidad", "cant", "unidades", "quantity", "qty", "units", "dcantcodint"]
   },
   "price": {
     "type": "decimal",
-    "words": ["precio", "precio_unitario", "precio_venta", "price", "unit_price"]
+    "words": ["precio", "precio_unitario", "precio_venta", "price", "unit_price", "dprunit"]
   },
   "cost": {"type": "decimal", "words": ["costo", "coste", "costo_unitario", "cost", "unit_cost"]},
   "total": {
     "type": "decimal",
-    "words": ["total", "monto", "importe", "venta_total", "total_venta", "amount", "subtotal"]
+    "words": ["total", "monto", "importe", "venta_total", "total_venta", "amount", "subtotal",
+      "venta_neta", "net_sales", "precio_del_item", "dpritem"]
   },
-  "discount": {"type": "decimal", "words": ["descuento", "discount"]},
-  "tax": {"type": "decimal", "words": ["itbms", "impuesto", "iva", "tax"]},
+  "total_with_tax": {
+    "type": "decimal",
+    "words": ["total_del_item", "total_con_itbms", "total_cobrado", "total_collected", "dvaltotitem"]
+  },
+  "gross_sales": {"type": "decimal", "words": ["venta_bruta", "gross_sales"]},
+  "line_cost": {"type": "decimal", "words": ["costo_de_los_bienes", "costo_de_venta", "cost_of_goods"]},
+  "gross_profit": {
+    "type": "decimal",
+    "words": ["beneficio_bruto", "ganancia_bruta", "utilidad_bruta", "gross_profit"]
+  },
+  "discount": {"type": "decimal", "words": ["descuento", "discount", "dprunitdesc"]},
+  "tax": {"type": "decimal", "words": ["itbms", "impuesto", "iva", "tax", "dvalitbms"]},
+  "tax_rate": {
+    "type": "code",
+    "words": ["tasa_itbms", "tasa_de_itbms", "tasa_impuesto", "tax_rate", "dtasaitbms"]
+  },
+  "document_type": {
+    "type": "text",
+    "words": ["tipo_de_recibo", "tipo_de_documento", "tipo_documento", "receipt_type", "document_type"]
+  },
   "tip": {"type": "decimal", "words": ["propina", "tip", "gratuity", "servicio_mesa"]},
   "stock": {
     "type": "decimal",
     "words": ["existencia", "existencias", "stock", "inventario", "saldo", "on_hand", "inventory"]
   },
+  "min_stock": {
+    "type": "decimal",
+    "words": ["stock_bajo", "stock_minimo", "existencia_minima", "low_stock", "reorder_point"]
+  },
   "percent": {"type": "percent", "words": ["porcentaje", "pct", "percent", "percentage"]},
   "flag": {
     "type": "boolean",
-    "words": ["pagado", "pagada", "activo", "activa", "entregado", "paid", "active", "delivered"]
+    "words": ["pagado", "pagada", "activo", "activa", "entregado", "paid", "active", "delivered",
+      "track_stock", "sold_by_weight", "tax_itbms"]
   }
 }

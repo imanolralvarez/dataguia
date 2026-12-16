@@ -284,6 +284,9 @@ class StarSql:
             columns.append(f"{_money(price)} AS unit_price")
         if total:
             amount = _money(total)
+        elif with_tax := table.column("total_with_tax"):
+            # The ITBMS is the DGI's money, not a sale: take it out of the charged total.
+            amount = f"({_money(with_tax)} - COALESCE({_money(table.column('tax'))}, 0))"
         elif quantity:
             amount = f"ROUND({_money(price or '')} * {quote(quantity)}, 2)"
         else:

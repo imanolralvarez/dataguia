@@ -9,7 +9,7 @@ from dataguia.storage.demo import is_demo
 from dataguia.storage.workspace import InvalidCompanyIdError, Workspace
 
 LOCAL_USER = "local"
-"""Until accounts exist (phase 6), every action is recorded under this name."""
+"""Without a login (the app on your own computer), every action is recorded under this name."""
 
 
 def get_container(request: Request) -> Container:
@@ -30,3 +30,11 @@ def get_company(company_id: str, container: ContainerDep) -> str:
 
 
 CompanyDep = Annotated[str, Depends(get_company)]
+
+
+def get_user(request: Request) -> str:
+    """Who is acting, for the audit log: the session's user, set by the login check."""
+    return str(getattr(request.state, "user", LOCAL_USER))
+
+
+UserDep = Annotated[str, Depends(get_user)]

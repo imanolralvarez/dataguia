@@ -9,9 +9,12 @@ from dataguia.advisor.explain import ExplainService
 from dataguia.advisor.service import AdvisorService
 from dataguia.agent.service import AgentService
 from dataguia.audit.log import AuditLog
+from dataguia.auth import AuthService
+from dataguia.bi.clients import list_clients
 from dataguia.llm import LLMProvider, create_provider
 from dataguia.llm.metering import CallLedger
 from dataguia.modeling.cleaning import CleaningService
+from dataguia.modeling.closing import MonthCloseService
 from dataguia.modeling.gold import GoldService
 from dataguia.modeling.review import ReviewService
 from dataguia.modeling.snapshots import SnapshotService
@@ -20,6 +23,7 @@ from dataguia.sql_guard import SqlGuard
 from dataguia.storage.backup import BackupService
 from dataguia.storage.demo import SWEEPER, DemoSweeper
 from dataguia.storage.metadata import create_metadata_engine
+from dataguia.storage.nightly import NightlyBackup
 from dataguia.storage.profile import ProfileService
 from dataguia.storage.uploads import UploadService
 from dataguia.storage.warehouse import WarehouseService
@@ -32,6 +36,11 @@ class Container:
     def __init__(self, settings: Settings, llm: LLMProvider | None = None) -> None:
         self.settings = settings
         self._llm = llm
+
+    @cached_property
+    def auth(self) -> AuthService:
+        """The operator's login and open sessions."""
+        return AuthService(self.settings.auth)
 
     @cached_property
     def sessions(self) -> sessionmaker[Session]:
@@ -137,6 +146,11 @@ class Container:
         return ReviewService(self.uploads, self.cleaning, self.gold, self.snapshots)
 
     @cached_property
+    def closing(self) -> MonthCloseService:
+        """Month close of each client, timed."""
+        return MonthCloseService(self.sessions, self.audit, self.review, self.gold)
+
+    @cached_property
     def warehouse(self) -> WarehouseService:
         """The business's own database, if there is one."""
         return WarehouseService(
@@ -157,6 +171,24 @@ class Container:
             self.settings.data_dir / "companies",
             lambda company: self.backup.delete(company, SWEEPER, confirm=company),
             dt.timedelta(hours=self.settings.demo.keep_hours),
+        )
+
+    @cached_property
+    def nightly_backup(self) -> NightlyBackup | None:
+        """Every company's backup once a day, if a folder is set."""
+        folder = self.settings.backup.dir
+        if folder is None:
+            return None
+        return NightlyBackup(
+            folder,
+            # Only the IDs are used, so the day given for the clients' state doesn't matter.
+            lambda: [
+                client.company_id
+                for client in list_clients(self.sessions, self.gold, dt.datetime.now(dt.UTC).date())
+            ],
+            self.backup.build,
+            self.settings.backup.keep_days,
+            self.settings.validation.timezone,
         )
 
     @cached_property

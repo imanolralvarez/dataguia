@@ -37,7 +37,7 @@ A grocery store, a hardware store or a pharmacy keeps its sales and stock in Exc
 
 ### 1. Upload your files as they are
 
-Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on the first row, and each table's kind is detected: sales, stock, customers… No file at hand? One button loads a sample grocery store.
+Excel, CSV or JSON. Every sheet is read, the header is found even if it isn't on the first row, and each table's kind is detected: sales, stock, customers… It also understands what Panamanian cash registers and e-invoicing systems export (Loyverse, the DGI free biller and the PACs), keeping ITBMS out of sales ([formats, in Spanish](docs/negocio/sistemas-de-caja.md)). No file at hand? One button loads a sample grocery store.
 
 **Month after month:** February's file joins January's. If it brings days that were already there, you are asked whether it replaces them or they add up, and a changed column is pointed out.
 
@@ -77,6 +77,8 @@ Net sales (and how it went against the month before), returns, average ticket, m
 ## Try it in 2 minutes
 
 **Nothing to install:** open the **[public demo](https://dataguia.streamlit.app/?lang=en)**. Each visitor gets a private space that deletes itself; don't upload real data. How it's published: [docs/DEMO.md](docs/DEMO.md) (in Spanish).
+
+**On your own server, with HTTPS and a login** (about US$7 a month): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) (in Spanish).
 
 **Windows, no terminal:** install [uv](https://docs.astral.sh/uv/) and double-click `iniciar.bat`. The page opens on its own.
 
@@ -183,7 +185,7 @@ docs/           plan, technical decisions and testing guide
 
 ## Want to offer it as a service?
 
-DataGuía is also built for people who provide data services to small businesses: one company per client, a monthly report with their name, a "Clients" screen with each one's state, backup and deletion at the end.
+DataGuía is also built for people who provide data services to small businesses: one company per client, a monthly report with their name, a "Clients" screen with each one's state, a one-click month close (it applies only what was already approved and times itself), every ready report in one `.zip`, backup and deletion at the end.
 
 ![Clients: each business's state, last month's sales and last backup (screen in Spanish)](docs/img/clients.png) The guide (in Spanish) is in [docs/VENDER.md](docs/VENDER.md).
 

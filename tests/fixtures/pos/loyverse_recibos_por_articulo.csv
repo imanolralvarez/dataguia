@@ -1,0 +1,20 @@
+﻿Fecha,Número de recibo,Tipo de recibo,Categoría,REF,Artículo,Variante,Modificadores aplicados,Cantidad,Ventas brutas,Descuentos,Ventas netas,Costo de los bienes,Beneficio bruto,Impuestos,TPV,Tienda,Nombre del cajero,Nombre del cliente,Contactos del cliente,Comentario,Estado
+02/11/2026 07:41,1-1001,Venta,Granos,10001,Arroz 5 lb,,,2,7.50,0.00,7.50,5.80,1.70,0.00,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+02/11/2026 07:41,1-1001,Venta,Lácteos,10003,Leche entera 1 L,,,3,4.95,0.00,4.95,3.60,1.35,0.00,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+03/11/2026 08:15,1-1002,Venta,Bebidas,10004,Soda 2 L,,,1,2.10,0.00,2.10,1.35,0.75,0.15,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado
+03/11/2026 08:15,1-1002,Venta,Snacks,10005,Galletas surtidas,,,4,5.00,0.50,4.50,3.20,1.30,0.32,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado
+05/11/2026 12:02,1-1003,Venta,Abarrotes,10002,Aceite 1 L,,,1,4.25,0.00,4.25,3.20,1.05,0.00,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+05/11/2026 12:02,1-1003,Venta,Frescos,10007,Huevos docena,,,1,2.95,0.00,2.95,2.20,0.75,0.00,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+05/11/2026 12:02,1-1003,Venta,Abarrotes,10008,Café molido 425 g,,,1,5.50,0.00,5.50,4.10,1.40,0.00,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+09/11/2026 17:30,1-1004,Venta,Limpieza,10006,Detergente 1 kg,,,2,6.80,0.00,6.80,4.60,2.20,0.48,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado
+09/11/2026 17:30,1-1004,Venta,Bebidas,10004,Soda 2 L,,,2,4.20,0.20,4.00,2.70,1.30,0.28,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado
+13/11/2026 09:05,1-1005,Venta,Granos,10001,Arroz 5 lb,,,1,3.75,0.00,3.75,2.90,0.85,0.00,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+13/11/2026 09:05,1-1005,Venta,Lácteos,10003,Leche entera 1 L,,,2,3.30,0.00,3.30,2.40,0.90,0.00,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+13/11/2026 09:05,1-1005,Venta,Snacks,10005,Galletas surtidas,,,2,2.50,0.00,2.50,1.60,0.90,0.18,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+16/11/2026 18:44,1-1006,Venta,Abarrotes,10008,Café molido 425 g,,,2,11.00,1.00,10.00,8.20,1.80,0.00,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado
+16/11/2026 18:44,1-1006,Venta,Abarrotes,10002,Aceite 1 L,,,1,4.25,0.00,4.25,3.20,1.05,0.00,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado
+21/11/2026 10:10,1-1007,Venta,Bebidas,10004,Soda 2 L,,,3,6.30,0.00,6.30,4.05,2.25,0.44,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+21/11/2026 10:10,1-1007,Venta,Frescos,10007,Huevos docena,,,2,5.90,0.00,5.90,4.40,1.50,0.00,TPV 1,Minisúper La Brisa,Cajero 2,,,,Cerrado
+27/11/2026 19:58,1-1008,Venta,Granos,10001,Arroz 5 lb,,,3,11.25,0.00,11.25,8.70,2.55,0.00,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado
+27/11/2026 19:58,1-1008,Venta,Limpieza,10006,Detergente 1 kg,,,1,3.40,0.00,3.40,2.30,1.10,0.24,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado
+27/11/2026 19:58,1-1008,Venta,Lácteos,10003,Leche entera 1 L,,,1,1.65,0.00,1.65,1.20,0.45,0.00,TPV 1,Minisúper La Brisa,Cajera 1,,,,Cerrado

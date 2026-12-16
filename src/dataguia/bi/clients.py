@@ -21,7 +21,10 @@ class ClientState(StrEnum):
     TO_REVIEW = "to_review"
     QUESTIONS = "questions"
     OUTDATED = "outdated"
+    WAITING = "waiting"
+    """Up to date, but the month that just ended is not in yet: its file is awaited."""
     READY = "ready"
+    """The month that just ended is closed."""
 
 
 class ClientSummary(BaseModel):
@@ -36,6 +39,13 @@ class ClientSummary(BaseModel):
     net_sales: float | None = None
     """Net sales of the last month of the published model."""
     last_backup: dt.datetime | None = None
+    last_close_minutes: float | None = None
+    """How long the last month close took, from start to finish."""
+
+
+def last_month(today: dt.date) -> str:
+    """The month that just ended, as ``YYYY-MM``: the one a close is about."""
+    return (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
 
 
 def _valid(company_id: str) -> bool:
@@ -46,8 +56,17 @@ def _valid(company_id: str) -> bool:
     return not is_demo(company_id)
 
 
+def _aware(moment: dt.datetime) -> dt.datetime:
+    # SQLite gives back UTC times without their zone.
+    return moment if moment.tzinfo else moment.replace(tzinfo=dt.UTC)
+
+
 def _state(
-    gold: GoldService, company_id: str, files: int
+    gold: GoldService,
+    company_id: str,
+    files: int,
+    expected: str,
+    last_upload: dt.datetime | None = None,
 ) -> tuple[ClientState, str | None, float | None]:
     if files == 0:
         return ClientState.EMPTY, None, None
@@ -58,15 +77,30 @@ def _state(
         state = ClientState.TO_REVIEW
     elif any(overlap.add is None for overlap in status.overlaps):
         state = ClientState.QUESTIONS
-    elif status.outdated:
+    elif status.outdated or (
+        # A new month that was uploaded but not applied yet: there is work, not a wait.
+        last_upload and _aware(last_upload) > _aware(status.current.built_at)
+    ):
         state = ClientState.OUTDATED
+    elif month is None or month < expected:
+        state = ClientState.WAITING
     else:
         state = ClientState.READY
     return state, month, sales
 
 
-def list_clients(sessions: sessionmaker[Session], gold: GoldService) -> list[ClientSummary]:
-    """Every company that uploaded a file or saved a profile, demo ones left out."""
+def list_clients(
+    sessions: sessionmaker[Session],
+    gold: GoldService,
+    today: dt.date,
+    close_minutes: dict[str, float] | None = None,
+) -> list[ClientSummary]:
+    """Every company that uploaded a file or saved a profile, demo ones left out.
+
+    ``today`` is the business's day: it says which month should be closed by now.
+    """
+    expected = last_month(today)
+    close_minutes = close_minutes or {}
     with sessions() as session:
         uploads = {
             company: (count, last)
@@ -89,7 +123,7 @@ def list_clients(sessions: sessionmaker[Session], gold: GoldService) -> list[Cli
         if not _valid(company_id):
             continue
         files, last_upload = uploads.get(company_id, (0, None))
-        state, month, sales = _state(gold, company_id, files)
+        state, month, sales = _state(gold, company_id, files, expected, last_upload)
         clients.append(
             ClientSummary(
                 company_id=company_id,
@@ -100,6 +134,7 @@ def list_clients(sessions: sessionmaker[Session], gold: GoldService) -> list[Cli
                 last_month=month,
                 net_sales=sales,
                 last_backup=backups.get(company_id),
+                last_close_minutes=close_minutes.get(company_id),
             )
         )
     return clients
