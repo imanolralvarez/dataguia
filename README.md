@@ -89,11 +89,17 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 
 **En tu propio servidor, con HTTPS y login** (unos US$7 al mes): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
-**Windows, sin terminal:** instala [uv](https://docs.astral.sh/uv/) y haz doble clic en `iniciar.bat`. Abre la página sola.
+**Windows, sin terminal:**
+
+1. Instala [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. [Descarga DataGuía](https://github.com/imanolralvarez/dataguia/archive/refs/heads/main.zip) y descomprime la carpeta.
+3. Haz doble clic en `iniciar.bat`. La primera vez descarga lo que necesita y tarda unos minutos; después abre la página sola.
 
 **Con uv** (Windows, macOS o Linux):
 
 ```bash
+git clone https://github.com/imanolralvarez/dataguia.git
+cd dataguia
 uv sync
 uv run uvicorn dataguia.api.main:app            # API en http://localhost:8000
 uv run streamlit run ui/app.py                  # en otra terminal: http://localhost:8501
@@ -105,7 +111,7 @@ uv run streamlit run ui/app.py                  # en otra terminal: http://local
 docker compose up --build                       # http://localhost:8501
 ```
 
-Luego aprieta **«Probar con datos de ejemplo»**. En cinco clics llegas a tus números: B/. 2,092.20 de venta neta. La guía con lo que deberías ver en cada pantalla está en [docs/COMO-PROBAR.md](docs/COMO-PROBAR.md). Para abrirla en inglés, agrega `?lang=en` a la dirección.
+Luego aprieta **«Probar con datos de ejemplo»**. Contesta las seis preguntas con el primer botón, aprueba y llegas a tus números: B/. 2,035.50 de venta neta en tres meses (si saltas las preguntas, B/. 2,092.20). La guía con lo que deberías ver en cada pantalla está en [docs/COMO-PROBAR.md](docs/COMO-PROBAR.md). Para abrirla en inglés, agrega `?lang=en` a la dirección.
 
 ## Cómo funciona
 

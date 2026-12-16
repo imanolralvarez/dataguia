@@ -10,7 +10,7 @@ Una guía para revisar la app con tus propios ojos, en unos 15 minutos. Usa el a
 
 Para escribirle a la app con tus palabras, abre Ollama antes. Sin Ollama todo lo demás funciona igual.
 
-## El recorrido (5 acciones)
+## El recorrido
 
 | Paso | Qué haces | Qué deberías ver |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Para escribirle a la app con tus palabras, abre Ollama antes. Sin Ollama todo lo
 | | «No sé, sigue» en las demás | Pasa a la siguiente sin cambiar nada |
 | | «Del día en que subí el archivo» | En el resumen, la fecha es la de **hoy en Panamá**, también si lo pruebas después de las 7 p. m. |
 | | «Aprobar y ver mis números» | Tarda unos segundos y muestra el avance |
-| 3. Tus números | Nada | La pantalla abre **arriba**, con la Venta neta a la vista: **B/. 2,092.20**. Debajo, cuatro gráficas y el detalle en pestañas |
+| 3. Tus números | Nada | La pantalla abre **arriba**, con la Venta neta a la vista: **B/. 2,092.20**, que suma los tres meses. Debajo, cuatro gráficas y el detalle en pestañas |
 
 Si en vez de dejar preguntas para después contestas «Calcular el total de nuevo» en la fila 193, la venta neta da **B/. 2,035.50**, porque ese total pasa de 63 a 6.30.
 
@@ -50,7 +50,8 @@ Si en vez de dejar preguntas para después contestas «Calcular el total de nuev
 - **Idioma:** cambia a English en la barra izquierda; todo debe quedar en inglés, también los plurales.
 - **Celular:** achica la ventana del navegador; los pasos y los números se leen en una columna.
 - **Deshacer:** en «Tus números», «Deshacer lo último que apliqué» deja la pantalla sin números, y «Revisar mis decisiones» te lleva de vuelta con todo lo que habías decidido.
-- **Panel de IA** (con Ollama abierto): en «Revisa», «Ayúdame a responder» → «Proponer un plan» → «Empezar». Recomienda, pero no guarda nada: tú aprietas cada botón.
+- **Pregunta** (con Ollama abierto): escribe «¿cuánto arroz vendí en marzo?» y luego «¿y en febrero?». Sin Ollama, los botones contestan igual.
+- **Vista del cliente:** lo mismo que vería el dueño: su último mes, qué hacer y su informe.
 
 ## Las pruebas automáticas
 
@@ -69,4 +70,3 @@ uv run python docker/smoke.py
 - El botón para subir dice «Upload» y «25MB per file» en inglés. Es un texto de Streamlit que no se puede traducir desde la app.
 - Las capturas del README se rehacen con `uv run python docs/img/capture.py http://localhost:8501` (con el ejemplo ya aplicado).
 - La IA a veces explica una recomendación correcta con palabras que no vienen al caso. Los números sí se revisan; las frases no.
-- Mientras la IA piensa, el botón «Proponer un plan» se puede volver a apretar.

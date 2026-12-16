@@ -46,8 +46,9 @@ def metric_text(metric_id: str, value: float | None) -> str:
     return money(value) if metric_id in MONEY else f"{value:,.0f}"
 
 
-def month_change(build: GoldBuildInfo) -> tuple[str, str] | None:
-    """Net sales of the last month against the one before: '+12 %' and 'vs feb 2026'.
+def month_change(build: GoldBuildInfo) -> tuple[str, str, str] | None:
+    """Net sales of the last month against the one before: '+12 %', 'mar 2026 vs feb 2026'
+    and the sentence that says the card itself adds up every month.
 
     An unfinished month is compared by its daily pace, and the text says so.
     """
@@ -55,12 +56,13 @@ def month_change(build: GoldBuildInfo) -> tuple[str, str] | None:
     change = compare_months(months, local_day(timezone=get_settings().validation.timezone))
     if change is None:
         return None
-    before = month_name(change.before)
+    last, before = month_name(change.month), month_name(change.before)
     if change.until_day:
-        label = t("numbers.vs_month_pace", month=before, day=change.until_day)
+        label = t("numbers.vs_month_pace", last=last, month=before, day=change.until_day)
     else:
-        label = t("numbers.vs_month", month=before)
-    return f"{change.ratio:+.0%}", label
+        label = t("numbers.vs_month", last=last, month=before)
+    note = t("numbers.all_months", last=last, month=before)
+    return f"{change.ratio:+.0%}", label, note
 
 
 def _draw_metrics(build: GoldBuildInfo) -> None:
@@ -72,7 +74,7 @@ def _draw_metrics(build: GoldBuildInfo) -> None:
             help_text = t(f"metrics.{metric.id}.help")
             if metric.coverage is not None:
                 help_text += " " + t("model.coverage", percent=f"{metric.coverage:.0%}")
-            delta, versus = change if metric.id == "net_sales" and change else (None, None)
+            delta, versus = change[:2] if metric.id == "net_sales" and change else (None, None)
             column.metric(
                 t(f"metrics.{metric.id}.name"),
                 metric_text(metric.id, metric.value),
@@ -85,6 +87,8 @@ def _draw_metrics(build: GoldBuildInfo) -> None:
             )
             if metric.coverage is not None:
                 column.caption(t("model.coverage", percent=f"{metric.coverage:.0%}"))
+        if change:
+            st.caption(change[2])
 
 
 def _draw_formulas(build: GoldBuildInfo) -> None:
@@ -354,6 +358,11 @@ def draw_numbers(client: ApiClient, company: str) -> None:
     _draw_missing(client, company, status)
     _draw_actions(client, company, current)
     if current:
+        # On a phone the menu is hidden: without these nobody finds the other two screens.
+        more = st.container(horizontal=True)
+        with more:
+            link_to("ask", t("numbers.ask"))
+            link_to("owner", t("numbers.owner"))
         draw_orders(current)
     if current and current.charts:
         st.subheader(f":material/bar_chart: {t('numbers.charts')}")

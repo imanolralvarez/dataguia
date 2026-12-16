@@ -169,7 +169,7 @@ def draw_chat(client: ApiClient, company: str) -> None:
             asked = text.strip(), None
         st.caption(t("chat.try"))
     else:
-        st.caption(t("chat.no_ai"))
+        st.caption(t("chat.no_ai_demo" if get_settings().demo.enabled else "chat.no_ai"))
     chips = st.container(horizontal=True)
     for name, request in SUGGESTIONS.items():
         label = t(f"chat.suggest.{name}")

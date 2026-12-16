@@ -807,14 +807,17 @@
     "tab_dictionary": "Dictionary",
     "tab_changes": "What changed",
     "report_file": "DataGuia-{company}-{day}.xlsx",
-    "vs_month": "vs {month}",
+    "vs_month": "{last} vs {month}",
     "brief": "Report for the client",
     "brief_help": "One page with the numbers and what to do, ready to send by email or WhatsApp. It opens on any phone and prints to PDF from the browser.",
     "brief_name": "Business name",
     "brief_download": "Download report",
     "brief_file": "Report-{company}-{day}.html",
-    "vs_month_pace": "per day vs {month} (data up to day {day})",
-    "brief_profile": "The usual name and color are saved in «Your data»."
+    "vs_month_pace": "{last} per day vs {month} (data up to day {day})",
+    "brief_profile": "The usual name and color are saved in «Your data».",
+    "all_months": "Each card adds up everything you uploaded. The arrow only compares {last} with {month}.",
+    "ask": "Ask about my business",
+    "owner": "See the owner's screen"
   },
   "groups": {
     "drop_totals": "Remove the total rows",
@@ -1015,7 +1018,8 @@
   },
   "demo": {
     "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url})).",
-    "short": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
+    "short": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data.",
+    "business": "Sample corner store"
   },
   "profile": {
     "title": "Your brand on the report",
@@ -1393,7 +1397,8 @@
       "idle": "What is not selling?"
     },
     "also_units": "That is **{units} units**.",
-    "also_money": "That is **{amount}** in sales."
+    "also_money": "That is **{amount}** in sales.",
+    "no_ai_demo": "Tap a question. AI is off in this demo; once you install the app you can also write your own:"
   },
   "owner": {
     "title": "Client's view",

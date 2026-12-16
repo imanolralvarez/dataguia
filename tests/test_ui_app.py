@@ -375,6 +375,12 @@ def test_from_upload_to_numbers_in_five_actions(api_url: str, fixtures_dir: Path
     expected = month_change(months, local_day(timezone=get_settings().validation.timezone))
     assert expected is not None
     assert net.delta == f"{expected.ratio:+.0%}"
+    # The card adds up three months and the arrow compares two: the page says so.
+    last, before = (
+        f"{_t(f'months.{month[5:]}')} {month[:4]}" for month in (expected.month, expected.before)
+    )
+    note = _t("numbers.all_months", last=last, month=before)
+    assert note in [c.value for c in app.caption]
     # The one-page report for the client too.
     assert any(_t("numbers.brief_download") in str(e.proto) for e in app.get("download_button"))
     # The Excel report is offered next to the numbers.
@@ -863,6 +869,12 @@ def test_the_public_demo_gives_each_visitor_a_private_company(
         assert is_demo(company)
         _click(app, "try_sample")
         assert len(ApiClient(url).list_tables(company)) == 2
+        # The private space has a random id, and nobody should read it as a shop's name.
+        _click(app, "skip")
+        _click(app, "approve")
+        _open_page("owner", app)
+        assert app.title[0].value == _t("demo.business")
+        assert _t("chat.no_ai_demo") in [c.value for c in app.caption]
         # Reloading the page keeps the space; a made-up name doesn't open anything.
         assert app.query_params["demo"] == company
         again = AppTest.from_file(str(APP_PATH))

@@ -807,14 +807,17 @@
     "tab_dictionary": "Diccionario",
     "tab_changes": "Qué cambió",
     "report_file": "DataGuia-{company}-{day}.xlsx",
-    "vs_month": "vs {month}",
+    "vs_month": "{last} vs {month}",
     "brief": "Informe para el cliente",
     "brief_help": "Una página con los números y lo que hay que hacer, lista para mandar por correo o WhatsApp. Se abre en cualquier teléfono y se imprime a PDF desde el navegador.",
     "brief_name": "Nombre del negocio",
     "brief_download": "Descargar informe",
     "brief_file": "Informe-{company}-{day}.html",
-    "vs_month_pace": "por día vs {month} (datos hasta el día {day})",
-    "brief_profile": "El nombre y el color de siempre se guardan en «Tus datos»."
+    "vs_month_pace": "{last} por día vs {month} (datos hasta el día {day})",
+    "brief_profile": "El nombre y el color de siempre se guardan en «Tus datos».",
+    "all_months": "Cada tarjeta suma todo lo que subiste. La flecha compara solo {last} con {month}.",
+    "ask": "Preguntar sobre mi negocio",
+    "owner": "Ver la pantalla del dueño"
   },
   "groups": {
     "drop_totals": "Quitar las filas de totales",
@@ -1015,7 +1018,8 @@
   },
   "demo": {
     "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url})).",
-    "short": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales."
+    "short": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales.",
+    "business": "Minisúper de prueba"
   },
   "profile": {
     "title": "Tu marca en el informe",
@@ -1393,7 +1397,8 @@
       "idle": "¿Qué no se está vendiendo?"
     },
     "also_units": "Son **{units} unidades**.",
-    "also_money": "Son **{amount}** en ventas."
+    "also_money": "Son **{amount}** en ventas.",
+    "no_ai_demo": "Toca una pregunta. En esta demo la IA está apagada; al instalar la app también puedes escribirlas con tus palabras:"
   },
   "owner": {
     "title": "Vista del cliente",

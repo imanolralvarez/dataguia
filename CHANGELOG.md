@@ -2,7 +2,7 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.7.0] · 2026-12-16
 
 ### Nuevo
 
@@ -34,6 +34,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 - **«Revisa» más simple:** una pregunta a la vez, con «No sé, sigue», y una sola aprobación al final. También se puede contestar escribiendo: la app dice qué entendió y se confirma con un botón.
 - **Corregido:** al aprobar, la app podía saltar a otro cliente.
+- **«Tus números» dice qué suma cada tarjeta:** el monto es de todo lo que subiste y la flecha compara solo los dos últimos meses. Antes parecía que el total entero había bajado.
+- **En el celular se encuentran «Pregunta» y la «Vista del cliente»:** hay un botón para cada una debajo de los números.
+- **La demo pública** ya no muestra un código al azar como nombre del negocio y explica por qué ahí no se puede escribir.
 - **Preguntas más claras** para las filas repetidas sin número de factura («¿Son copias o ventas distintas?») y para el total que parece del pedido entero, con un ejemplo de cada caso.
 
 ### Corregido

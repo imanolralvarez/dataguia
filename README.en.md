@@ -89,11 +89,17 @@ Net sales (and how it went against the month before), returns, average ticket, m
 
 **On your own server, with HTTPS and a login** (about US$7 a month): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) (in Spanish).
 
-**Windows, no terminal:** install [uv](https://docs.astral.sh/uv/) and double-click `iniciar.bat`. The page opens on its own.
+**Windows, no terminal:**
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. [Download DataGuía](https://github.com/imanolralvarez/dataguia/archive/refs/heads/main.zip) and unzip the folder.
+3. Double-click `iniciar.bat`. The first time it downloads what it needs and takes a few minutes; then the page opens on its own.
 
 **With uv** (Windows, macOS or Linux):
 
 ```bash
+git clone https://github.com/imanolralvarez/dataguia.git
+cd dataguia
 uv sync
 uv run uvicorn dataguia.api.main:app            # API at http://localhost:8000
 uv run streamlit run ui/app.py                  # in another terminal: http://localhost:8501
@@ -105,7 +111,7 @@ uv run streamlit run ui/app.py                  # in another terminal: http://lo
 docker compose up --build                       # http://localhost:8501
 ```
 
-Then press **"Try it with sample data"**. Five clicks take you to your numbers: B/. 2,092.20 in net sales. Add `?lang=en` to the address to open it in English.
+Then press **"Try it with sample data"**. Answer the six questions with the first button, approve, and you reach your numbers: B/. 2,035.50 in net sales over three months (B/. 2,092.20 if you skip the questions). Add `?lang=en` to the address to open it in English.
 
 ## How it works
 
