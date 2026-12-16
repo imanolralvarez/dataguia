@@ -39,14 +39,16 @@ def _draw_problems(status: ModelStatus) -> None:
         (st.error if problem.blocking else st.warning)(text)
 
 
-def _metric_text(metric_id: str, value: float | None) -> str:
+def metric_text(metric_id: str, value: float | None) -> str:
+    """A metric as people read it."""
     if value is None:
         return "—"
     return money(value) if metric_id in MONEY else f"{value:,.0f}"
 
 
-def month_change(build: GoldBuildInfo) -> tuple[str, str] | None:
-    """Net sales of the last month against the one before: '+12 %' and 'vs feb 2026'.
+def month_change(build: GoldBuildInfo) -> tuple[str, str, str] | None:
+    """Net sales of the last month against the one before: '+12 %', 'mar 2026 vs feb 2026'
+    and the sentence that says the card itself adds up every month.
 
     An unfinished month is compared by its daily pace, and the text says so.
     """
@@ -54,12 +56,13 @@ def month_change(build: GoldBuildInfo) -> tuple[str, str] | None:
     change = compare_months(months, local_day(timezone=get_settings().validation.timezone))
     if change is None:
         return None
-    before = month_name(change.before)
+    last, before = month_name(change.month), month_name(change.before)
     if change.until_day:
-        label = t("numbers.vs_month_pace", month=before, day=change.until_day)
+        label = t("numbers.vs_month_pace", last=last, month=before, day=change.until_day)
     else:
-        label = t("numbers.vs_month", month=before)
-    return f"{change.ratio:+.0%}", label
+        label = t("numbers.vs_month", last=last, month=before)
+    note = t("numbers.all_months", last=last, month=before)
+    return f"{change.ratio:+.0%}", label, note
 
 
 def _draw_metrics(build: GoldBuildInfo) -> None:
@@ -71,10 +74,10 @@ def _draw_metrics(build: GoldBuildInfo) -> None:
             help_text = t(f"metrics.{metric.id}.help")
             if metric.coverage is not None:
                 help_text += " " + t("model.coverage", percent=f"{metric.coverage:.0%}")
-            delta, versus = change if metric.id == "net_sales" and change else (None, None)
+            delta, versus = change[:2] if metric.id == "net_sales" and change else (None, None)
             column.metric(
                 t(f"metrics.{metric.id}.name"),
-                _metric_text(metric.id, metric.value),
+                metric_text(metric.id, metric.value),
                 delta=delta,
                 delta_description=versus,
                 help=help_text,
@@ -84,6 +87,8 @@ def _draw_metrics(build: GoldBuildInfo) -> None:
             )
             if metric.coverage is not None:
                 column.caption(t("model.coverage", percent=f"{metric.coverage:.0%}"))
+        if change:
+            st.caption(change[2])
 
 
 def _draw_formulas(build: GoldBuildInfo) -> None:
@@ -312,17 +317,22 @@ def _draw_brief(client: ApiClient, company: str, build: GoldBuildInfo) -> None:
     default = profile.name
     business = st.text_input(t("numbers.brief_name"), value=default, key=f"brief_{company}")
     st.caption(t("numbers.brief_profile"))
+    brief_button(company, build, business or default, profile.color)
+
+
+def brief_button(company: str, build: GoldBuildInfo, business: str, color: str) -> None:
+    """Download the one-page report."""
     settings = get_settings()
     day = brief_file_day(settings.validation.timezone).isoformat()
     st.download_button(
         t("numbers.brief_download"),
         lambda: build_brief(
             build,
-            business=business or default,
+            business=business,
             t=t,
             currency=settings.currency_symbol,
             timezone=settings.validation.timezone,
-            color=profile.color,
+            color=color,
         ).encode("utf-8"),
         file_name=t("numbers.brief_file", company=company, day=day),
         mime="text/html",
@@ -348,6 +358,11 @@ def draw_numbers(client: ApiClient, company: str) -> None:
     _draw_missing(client, company, status)
     _draw_actions(client, company, current)
     if current:
+        # On a phone the menu is hidden: without these nobody finds the other two screens.
+        more = st.container(horizontal=True)
+        with more:
+            link_to("ask", t("numbers.ask"))
+            link_to("owner", t("numbers.owner"))
         draw_orders(current)
     if current and current.charts:
         st.subheader(f":material/bar_chart: {t('numbers.charts')}")

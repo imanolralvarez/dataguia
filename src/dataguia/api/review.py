@@ -20,6 +20,8 @@ class ApplyRequest(BaseModel):
 
     token: str
     stock_date: dt.date | None = None
+    accept_safe: bool = False
+    """Also approve the fixes that lose nothing and the sure connections, as listed."""
 
 
 class UndoStatus(BaseModel):
@@ -39,7 +41,9 @@ def apply(
     company_id: CompanyDep, request: ApplyRequest, container: ContainerDep, user: UserDep
 ) -> ApplyResult:
     """Create the clean tables and the model with what the user approved."""
-    result = container.review.apply(company_id, user, request.stock_date, request.token)
+    result = container.review.apply(
+        company_id, user, request.stock_date, request.token, request.accept_safe
+    )
     container.closing.finish(company_id, user, result.model)
     return result
 
@@ -51,9 +55,11 @@ def close_month(company_id: CompanyDep, container: ContainerDep, user: UserDep) 
 
 
 @router.get("/review/changes")
-def changes(company_id: CompanyDep, container: ContainerDep) -> list[TableChange]:
+def changes(
+    company_id: CompanyDep, container: ContainerDep, accept_safe: bool = False
+) -> list[TableChange]:
     """Measure what applying would change. Changes nothing."""
-    return container.review.changes(company_id)
+    return container.review.changes(company_id, accept_safe)
 
 
 @router.get("/apply")

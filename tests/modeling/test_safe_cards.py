@@ -7,7 +7,7 @@ import pytest
 from dataguia.container import Container
 from dataguia.modeling.decisions import Action, Card, DecisionRequest, safe_cards
 from dataguia.settings import Settings
-from dataguia.validation import FindingCode, FixId
+from dataguia.validation import FindingCode
 
 COMPANY = "acme"
 LOST = ["TOTAL GENERAL"]
@@ -106,25 +106,32 @@ def test_a_value_that_is_also_outside_the_totals_still_counts(container: Contain
 # ---------------------------------------------------------------- settled by another answer
 
 
-def test_recomputing_a_total_settles_the_question_about_that_total(
-    container: Container, table: str
-) -> None:
-    """Row 193's total is wrong and also unusual: once it is recomputed, don't ask twice."""
-    outlier = _card(container, table, FindingCode.NUMBER_OUTLIER)
-    assert not outlier.settled
-    finding = _card(container, table, FindingCode.COHERENCE_TOTAL).finding.id
-    recompute = DecisionRequest(action=Action.EDIT, option_id=FixId.RECOMPUTE_TOTAL)
-    container.cleaning.decide(COMPANY, "ana", table, finding, recompute)
+def test_the_same_total_is_never_asked_about_twice(container: Container, table: str) -> None:
+    """Row 193's total is wrong and also unusual: "is it right?" is asked only once."""
+    assert not _card(container, table, FindingCode.COHERENCE_TOTAL).settled
+    assert _card(container, table, FindingCode.NUMBER_OUTLIER).settled
+    # Leaving that total as it is also answers whether it is unusual.
+    _decide(container, table, FindingCode.COHERENCE_TOTAL, Action.IGNORE)
     assert _card(container, table, FindingCode.NUMBER_OUTLIER).settled
     # The other questions still need an answer.
     assert not _card(container, table, FindingCode.TEXT_SIMILAR).settled
-    assert FindingCode.NUMBER_OUTLIER not in {
-        card.finding.code for card in safe_cards(container.cleaning.diagnose(COMPANY, table))
-    }
 
 
-def test_a_question_is_settled_only_if_every_row_is_rewritten(
-    container: Container, table: str
-) -> None:
-    _decide(container, table, FindingCode.COHERENCE_TOTAL, Action.IGNORE)
-    assert not _card(container, table, FindingCode.NUMBER_OUTLIER).settled
+def test_an_unusual_quantity_is_still_asked(container: Container) -> None:
+    """The question about the total doesn't cover a quantity typed with two zeros too many."""
+    rows = "".join(
+        f"{i % 28 + 1:02d}/03/2026,A1,{i % 3 + 1},2,{(i % 3 + 1) * 2}\n" for i in range(40)
+    )
+    content = f"Fecha,SKU,Cantidad,Precio,Total\n{rows}29/03/2026,A1,500,2,4\n"
+    info = container.uploads.load(COMPANY, "ana", "ventas.csv", content.encode()).tables[0]
+    cards = container.cleaning.diagnose(COMPANY, info.id).cards
+    asked = {(c.finding.code, *c.finding.columns) for c in cards if not c.settled}
+    assert (FindingCode.COHERENCE_TOTAL, "cantidad", "precio", "total") in asked
+    assert (FindingCode.NUMBER_OUTLIER, "cantidad") in asked
+
+
+def test_a_question_shows_its_whole_row(container: Container, table: str) -> None:
+    (example,) = _card(container, table, FindingCode.COHERENCE_TOTAL).finding.examples
+    names = {c.technical for c in container.uploads.get_table(COMPANY, table).columns}
+    assert set(example.cells) == names
+    assert str(example.cells["total"]).strip()

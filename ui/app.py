@@ -14,6 +14,7 @@ from streamlit.runtime.scriptrunner_utils.exceptions import ScriptControlExcepti
 
 import steps
 from advisor import draw_advisor
+from assistant import draw_ask
 from clients import COMPANY, draw_clients
 from data import draw_data
 from dataguia import __version__
@@ -22,6 +23,9 @@ from dataguia.regional import local_time
 from dataguia.settings import Locale, get_settings
 from dataguia.storage.demo import is_demo, new_company
 from model import draw_numbers
+from owner import PAGE as OWNER
+from owner import draw_owner
+from protection import draw_notice, draw_protection
 from review import draw_review
 from tables import draw_tables
 from texts import (
@@ -46,6 +50,7 @@ ICON = ASSETS / "icon.svg"
 STYLE = ASSETS / "style.css"
 
 settings = get_settings()
+steps.keep_fields("locale", COMPANY)
 if "locale" not in st.session_state:
     # A shared link can choose the language: ...?lang=en
     asked = st.query_params.get("lang")
@@ -113,6 +118,8 @@ def draw_login(client: ApiClient) -> None:
                 st.error(error_text(error))
             else:
                 st.rerun()
+    with st.expander(t("protection.notice_title"), icon=":material/shield_person:"):
+        draw_notice(signing_in=True)
 
 
 def signed_out(error: ApiError) -> None:
@@ -157,8 +164,20 @@ def choose_company() -> str:
             st.query_params[DEMO_PARAM] = company
         return company
     # A key, so the clients screen can open another company.
-    st.session_state.setdefault(COMPANY, DEFAULT_COMPANY)
-    return str(st.text_input(t("company.label"), key=COMPANY, help=t("company.help"))).strip()
+    return str(st.session_state.setdefault(COMPANY, DEFAULT_COMPANY)).strip()
+
+
+def draw_sidebar(client: ApiClient, page: str) -> None:
+    """The operator's menu. In the client's view there is only the way back."""
+    if page == OWNER:
+        st.caption(t("owner.preview"))
+        steps.link_to("numbers", t("owner.back"))
+    else:
+        if not settings.demo.enabled:
+            st.text_input(t("company.label"), key=COMPANY, help=t("company.help"))
+        steps.draw_menu()
+        draw_logout(client)
+    draw_footer()
 
 
 def _page(path: str, title: str, draw: Callable[[], None], default: bool = False) -> st.Page:
@@ -196,9 +215,14 @@ def build_pages(client: ApiClient, company: str, *, first_visit: bool) -> dict[s
         ),
         "review": _page("review", step("review"), lambda: draw_review(client, company)),
         "numbers": _page("numbers", step("numbers"), lambda: draw_numbers(client, company)),
+        "ask": _page("ask", t("chat.title"), lambda: draw_ask(client, company)),
+        OWNER: _page(OWNER, t("owner.title"), lambda: draw_owner(client, company)),
         "advisor": _page("advisor", t("advisor.title"), lambda: draw_advisor(client, company)),
         "tables": _page("tables", t("tables.title"), lambda: draw_tables(client, company)),
         "data": _page("data", t("data_page.title"), lambda: draw_data(client, company)),
+        "protection": _page(
+            "protection", t("protection.title"), lambda: draw_protection(client, company)
+        ),
         "rules": _page("rules", t("rules.title"), lambda: draw_rules(client, company)),
         "audit": _page("audit", t("audit_view.title"), lambda: draw_audit(client, company)),
     }
@@ -227,17 +251,15 @@ def main() -> None:
     if SESSION_KEY not in st.session_state and client.login_required():
         draw_login(client)
         return
-    with st.sidebar:
-        company = choose_company()
+    company = choose_company()
     visited: set[str] = st.session_state.setdefault("visited", set())
     pages = build_pages(client, company, first_visit=company not in visited)
     steps.register(pages)
     current = st.navigation(list(pages.values()), position="hidden")
     with st.sidebar:
-        steps.draw_menu()
-        draw_logout(client)
-        draw_footer()
-    steps.draw_steps()
+        draw_sidebar(client, current.url_path)
+    if current.url_path != OWNER:
+        steps.draw_steps()
     steps.start_at_top(current.url_path)
     if client.health() is None:
         st.error(t("health.api_down", url=settings.api_base_url))

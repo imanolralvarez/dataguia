@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from dataguia.modeling.decisions import Card, Diagnosis
-from dataguia.validation import FixId, FixOption
+from dataguia.validation import FixId
 from dataguia.validation.models import FindingCode
 from texts import plain, t, table_name
 
@@ -34,17 +34,13 @@ class Group:
         parts = []
         for card in self.cards:
             columns = ", ".join(names.get(c, c) for c in card.finding.columns)
-            option = _option(card, self.fix)
-            if self.fix is FixId.CONVERT and option and "type" in option.params:
-                detail = t(f"types.{option.params['type']}").lower()
-            else:
-                detail = t("review.rows", count=card.finding.affected_rows)
+            if self.fix is FixId.CONVERT:
+                # Reading it as a date or a number touches the whole column.
+                parts.append(plain(columns))
+                continue
+            detail = t("review.rows", count=card.finding.affected_rows)
             parts.append(f"{plain(columns)} ({detail})")
         return ", ".join(parts)
-
-
-def _option(card: Card, fix: FixId | None) -> FixOption | None:
-    return next((option for option in card.finding.options if option.id is fix), None)
 
 
 def group_cards(cards: Iterable[tuple[Diagnosis, Card, FixId | None]]) -> list[Group]:

@@ -131,10 +131,17 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
     assert (model["months"], model["overlaps"]) == ({}, [])
     client.put("/companies/acme/profile", json={"name": "Acme", "color": "#0B6E79"})
     assert client.get("/companies/otra/profile").json() is None
+    assert client.get("/companies/otra/personal-data").json() == []
     assert client.post("/companies/otra/model/build", json={}).status_code == 409
     review = client.get("/companies/otra/review").json()
     assert (review["tables"], review["relations"], review["stock_table"]) == ([], [], None)
     assert client.get("/companies/otra/review/changes").json() == []
+    for item in client.get("/companies/acme/review").json()["tables"]:
+        for card in item["cards"]:
+            params = {"key": f"{item['table_id']}_{card['finding']['id']}"}
+            assert client.get("/companies/otra/agent/hint", params=params).status_code == 404
+            body = {**params, "text": "sí", "language": "es"}
+            assert client.post("/companies/otra/agent/reply", json=body).status_code == 404
     token = client.get("/companies/acme/review").json()["token"]
     assert client.post("/companies/otra/apply", json={"token": token}).status_code == 409
     assert client.get("/companies/otra/apply").json() == {"can_undo": False}
@@ -151,6 +158,10 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
     ]
     script = client.get("/companies/otra/audit.sql").text.strip().splitlines()
     assert len(script) == 1 and "month_close_started" in script[0]
+    asked = {"topic": "sales"}
+    answer = client.post("/companies/otra/agent/chat/request", json=asked).json()
+    assert [item["key"] for item in answer["sentences"]] == ["chat.no_numbers"]
+    assert client.post("/companies/otra/agent/chat", json={"question": "¿?"}).status_code == 503
 
 
 def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient) -> None:
@@ -180,9 +191,14 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("PUT", f"{company}/model/relations"),
         ("PUT", f"{company}/model/months"),
         ("GET", f"{company}/profile"),
+        ("GET", f"{company}/personal-data"),
         ("PUT", f"{company}/profile"),
         ("POST", f"{company}/model/build"),
         ("PUT", f"{company}/decisions"),
+        ("GET", f"{company}/agent/hint"),
+        ("POST", f"{company}/agent/chat"),
+        ("POST", f"{company}/agent/chat/request"),
+        ("POST", f"{company}/agent/reply"),
         ("POST", f"{company}/agent/runs"),
         ("POST", f"{company}/agent/runs/{{run_id}}/question"),
         ("DELETE", f"{company}/agent/runs/{{run_id}}"),

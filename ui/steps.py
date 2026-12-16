@@ -5,8 +5,11 @@ import streamlit as st
 from texts import t
 
 STEPS = ("upload", "review", "numbers")
+FOR_CLIENT = ("ask", "owner")
+"""Screens that can be shown to the owner of the business."""
 _PAGES = "_pages"
 _LAST_PAGE = "_last_page"
+_FIELDS = "_sidebar_fields"
 _OPENED = "_screens_opened"
 # Streamlit keeps the scroll of the screen before. A fixed script: only a counter goes in.
 # It scrolls again for a moment, because the old screen is still drawn while the new loads.
@@ -17,6 +20,20 @@ SCROLL_UP = (
     "for (const wait of [0, 100, 300, 700, 1500]) {{ setTimeout(up, wait); }}"
     "}})();</script>"
 )
+
+
+def keep_fields(*keys: str) -> None:
+    """Bring back the sidebar's fields after a button opened another screen.
+
+    ``st.switch_page`` forgets every field, also those outside the page: the client being
+    worked on went back to the first one. Call it before drawing them.
+    """
+    kept: dict[str, object] = st.session_state.setdefault(_FIELDS, {})
+    for key in keys:
+        if key in st.session_state:
+            kept[key] = st.session_state[key]
+        elif key in kept:
+            st.session_state[key] = kept[key]
 
 
 def register(pages: dict[str, st.Page]) -> None:
@@ -65,10 +82,16 @@ def draw_empty(icon: str, key: str, page: str, button: str) -> None:
 
 
 def draw_menu() -> None:
-    """Everything that is not a step."""
-    st.caption(t("steps.more"))
-    for name, page in st.session_state[_PAGES].items():
-        if name not in STEPS:
+    """Everything that is not a step: first what is for the client, then the tools."""
+    pages: dict[str, st.Page] = st.session_state[_PAGES]
+    if "clients" in pages:
+        st.page_link(pages["clients"])
+    st.caption(t("steps.menu_client"))
+    for name in FOR_CLIENT:
+        st.page_link(pages[name])
+    st.caption(t("steps.menu_tools"))
+    for name, page in pages.items():
+        if name not in (*STEPS, *FOR_CLIENT, "clients"):
             st.page_link(page)
 
 

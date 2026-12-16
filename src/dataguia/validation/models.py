@@ -150,6 +150,8 @@ class Example(BaseModel):
     row: int
     value: str
     suggestion: str | None = None
+    cells: dict[str, str | None] = {}
+    """The whole row, for problems with something to decide: a number alone says little."""
 
 
 class FixOption(BaseModel):

@@ -133,12 +133,22 @@ def validate_table(
     today: dt.date,
 ) -> TableReport:
     """Diagnose a table of raw text. Pure function: same input, same report."""
+    names = [c.technical for c in columns]
     profiles = [
         profile_column(c.technical, c.original, data[c.technical], config.type_threshold)
         for c in columns
     ]
     ctx = TableContext(profiles, data, row_numbers, config, today)
     findings = [finding for rule in RULES for finding in rule(ctx)]
+    place = {number: i for i, number in enumerate(row_numbers)}
+    for finding in findings:
+        if finding.options:
+            finding.examples = [
+                example.model_copy(
+                    update={"cells": {name: data[name][place[example.row]] for name in names}}
+                )
+                for example in finding.examples
+            ]
     order = list(Severity)
     findings.sort(key=lambda f: (order.index(f.severity), -f.affected_rows, f.id))
     return TableReport(

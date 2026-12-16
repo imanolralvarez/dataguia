@@ -53,6 +53,11 @@ class RelationStatus(BaseModel):
     accepted: bool | None
 
 
+def is_sure(item: RelationStatus) -> bool:
+    """A connection nobody answered that matches so well it only needs the final approval."""
+    return item.accepted is None and not item.relation.needs_question
+
+
 class MonthRequest(BaseModel):
     """The user says whether a newer load replaces the days it shares, or adds to them."""
 

@@ -13,8 +13,8 @@
   <a href="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0B6E79">
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-0B6E79">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1340%2B-2F9E44">
-  <img alt="Cobertura" src="https://img.shields.io/badge/cobertura-97%25-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1710%2B-2F9E44">
+  <img alt="Cobertura" src="https://img.shields.io/badge/cobertura-95%25-2F9E44">
   <img alt="Español e inglés" src="https://img.shields.io/badge/idiomas-ES%20%7C%20EN-4263EB">
 </p>
 
@@ -45,20 +45,29 @@ Excel, CSV o JSON. Se leen todas las hojas, se encuentra el encabezado aunque no
 
 ### 2. Revisa lo que encontramos: nada cambia sin tu permiso
 
-Lo seguro se acepta con un botón. Lo dudoso se pregunta una cosa a la vez, con ejemplos de tus propias filas: *«Fila 193: 6 × 1.05 ≠ 63. ¿Calculo el total de nuevo?»*. Abajo ves exactamente qué va a cambiar, y cada cambio se puede deshacer.
+Una pregunta a la vez, con ejemplos de tus propias filas: *«Fila 193: 6 × 1.05 ≠ 63. ¿Calculo el total de nuevo?»*. Si no sabes, sigues con la próxima. Al final ves exactamente qué va a cambiar y lo apruebas todo con un botón. Se puede deshacer.
 
-![Revisa: arreglos seguros, una pregunta a la vez y el resumen de lo que va a cambiar](docs/img/review.png)
+![Revisa: una pregunta a la vez, con botones o escribiendo la respuesta](docs/img/review.png)
 
 ### 3. Mira tus números
 
 Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedio, margen y existencias, con gráficas de ventas por mes, productos, vendedores y existencias. Además, lo que más le importa a un negocio pequeño: **qué productos se acaban primero** al ritmo en que se venden, y **cuánto dinero está quieto** en inventario que no se movió en 30 días. Cada número muestra la consulta SQL exacta que lo calculó y de qué columna de tu Excel sale. Todo se descarga como un reporte de Excel, con sus gráficas ([ejemplo](ejemplos/reporte_de_ejemplo.xlsx)), y como un **informe de una página para el dueño**, con «Lo que hay que hacer»: qué reponer, dónde hay dinero quieto una tabla de este mes contra el anterior, y el nombre y el color del cliente; se guarda en PDF con Ctrl+P ([ejemplo](ejemplos/informe_de_ejemplo.html)).
 
+### 4. Pregunta con tus palabras
+
+*«¿Cuánto arroz vendí en octubre?»*, *«¿y en noviembre?»*, *«¿qué tengo que pedir?»*. La IA solo entiende la pregunta; los números los calcula el código con tus datos, y la respuesta dice qué buscó y en qué días. Sin IA, los botones de preguntas frecuentes también contestan.
+
+**Vista del cliente:** una pantalla sencilla para el dueño del negocio, con sus números, qué hacer, dónde preguntar y su informe. Sin tablas ni herramientas.
+
+![Vista del cliente: sus números, qué hacer, la caja para preguntar y su informe](docs/img/owner.png)
+
 ## Tus datos son tuyos
 
 - **Se guardan en tu computadora:** cada empresa tiene su propia base de datos (DuckDB) y su carpeta. Nada va a internet salvo que enciendas la IA externa.
-- **Respaldo completo en un clic** («Más» → «Tus datos»): un `.zip` con tus archivos originales, las tablas limpias, el modelo y la bitácora, con un `LEEME` y la huella (sha256) de cada original para comprobar que nada cambió. **Se puede restaurar** en una empresa vacía, en esta computadora o en otra: vuelven los archivos, las decisiones, las tablas y los números. Nunca pisa una empresa con datos, y en la demo pública está apagado.
+- **Respaldo completo en un clic** («Tus datos», en el menú): un `.zip` con tus archivos originales, las tablas limpias, el modelo y la bitácora, con un `LEEME` y la huella (sha256) de cada original para comprobar que nada cambió. **Se puede restaurar** en una empresa vacía, en esta computadora o en otra: vuelven los archivos, las decisiones, las tablas y los números. Nunca pisa una empresa con datos, y en la demo pública está apagado.
 - **Listo para Power BI y Excel:** el modelo viene en Parquet (conserva fechas y números) y en CSV, con las tablas conectadas por sus claves.
 - **En tu propia base de datos (Postgres):** con `DATAGUIA_WAREHOUSE_URL`, un botón envía el modelo limpio a la base de tu negocio, en su propio esquema, para que Power BI o tu sistema lo lean siempre al día. Las decisiones y la bitácora también pueden vivir en Postgres (`DATAGUIA_METADATA_URL`). Las contraseñas nunca se muestran.
+- **Aviso de privacidad en la app** y avisos cuando un archivo trae datos de personas. Cómo se trabaja con la Ley 81 de Panamá: [docs/PROTECCION-DE-DATOS.md](docs/PROTECCION-DE-DATOS.md).
 - **Sin quedar atado:** si dejas de usar DataGuía, te llevas todo en formatos abiertos.
 
 ## Por qué puedes confiar en los números
@@ -80,11 +89,17 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 
 **En tu propio servidor, con HTTPS y login** (unos US$7 al mes): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
-**Windows, sin terminal:** instala [uv](https://docs.astral.sh/uv/) y haz doble clic en `iniciar.bat`. Abre la página sola.
+**Windows, sin terminal:**
+
+1. Instala [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. [Descarga DataGuía](https://github.com/imanolralvarez/dataguia/archive/refs/heads/main.zip) y descomprime la carpeta.
+3. Haz doble clic en `iniciar.bat`. La primera vez descarga lo que necesita y tarda unos minutos; después abre la página sola.
 
 **Con uv** (Windows, macOS o Linux):
 
 ```bash
+git clone https://github.com/imanolralvarez/dataguia.git
+cd dataguia
 uv sync
 uv run uvicorn dataguia.api.main:app            # API en http://localhost:8000
 uv run streamlit run ui/app.py                  # en otra terminal: http://localhost:8501
@@ -96,7 +111,7 @@ uv run streamlit run ui/app.py                  # en otra terminal: http://local
 docker compose up --build                       # http://localhost:8501
 ```
 
-Luego aprieta **«Probar con datos de ejemplo»**. En cinco clics llegas a tus números: B/. 2,092.20 de venta neta. La guía con lo que deberías ver en cada pantalla está en [docs/COMO-PROBAR.md](docs/COMO-PROBAR.md). Para abrirla en inglés, agrega `?lang=en` a la dirección.
+Luego aprieta **«Probar con datos de ejemplo»**. Contesta las seis preguntas con el primer botón, aprueba y llegas a tus números: B/. 2,035.50 de venta neta en tres meses (si saltas las preguntas, B/. 2,092.20). La guía con lo que deberías ver en cada pantalla está en [docs/COMO-PROBAR.md](docs/COMO-PROBAR.md). Para abrirla en inglés, agrega `?lang=en` a la dirección.
 
 ## Cómo funciona
 
@@ -120,7 +135,7 @@ flowchart LR
 
 ## IA opcional
 
-Todo lo anterior funciona sin IA. Con ella, el asesor explica tus tablas y el panel **«Ayúdame a responder»** estudia las preguntas pendientes: arma un plan, prueba cada arreglo en una copia y recomienda una respuesta con su evidencia. **No decide nada:** tú aprietas el botón, y el código puede cambiar su recomendación a «decídelo tú» si borra datos o parece una devolución.
+Todo lo anterior funciona sin IA. Con ella, el asesor explica tus tablas, puedes **preguntar por tu negocio** escribiendo y contestar las preguntas de «Revisa» con tus palabras. **No decide nada:** te dice qué entendió y tú confirmas. No escribe consultas ni cifras: llena un formulario y el código hace el resto.
 
 | | Local (Ollama) | Externa (Claude) |
 | --- | --- | --- |
@@ -136,7 +151,7 @@ DATAGUIA_LLM__ALLOW_REMOTE=true
 DATAGUIA_LLM__API_KEY=tu-clave
 ```
 
-La clave se crea en https://platform.claude.com y nunca se sube al repositorio. Hay un tope de 50 consultas por empresa y día, y cada una queda en la bitácora con sus tokens. Para medir qué tan bien responde un modelo: `uv run python -m dataguia.llm.evals` y `uv run python -m dataguia.agent.evals tests/fixtures/agent`. Las decisiones y sus límites están en [docs/decisions/0006](docs/decisions/0006-agente-y-api-externa.md).
+La clave se crea en https://platform.claude.com y nunca se sube al repositorio. Hay un tope de 50 consultas por empresa y día, y cada una queda en la bitácora con sus tokens. Para medir qué tan bien responde un modelo: `uv run python -m dataguia.llm.evals` y `uv run python -m dataguia.agent.chat_evals`. Las decisiones y sus límites están en [0006](docs/decisions/0006-agente-y-api-externa.md) y [0013](docs/decisions/0013-conversar-y-dos-modulos.md).
 
 ## Calidad
 
@@ -144,7 +159,7 @@ Hay una evaluación completa con los criterios de [everything-claude-code](https
 
 | Herramienta | Para qué |
 | --- | --- |
-| **pytest** | Más de 1,340 tests, 97 % de cobertura, con archivos «sucios» de verdad en `tests/fixtures/` |
+| **pytest** | Más de 1,710 tests, 95 % de cobertura, con archivos «sucios» de verdad en `tests/fixtures/` |
 | **ruff** y **mypy** | Estilo y tipos en todo el código |
 | **bandit** y **pip-audit** | Análisis de seguridad y dependencias con fallas conocidas |
 | **Prueba en Docker** | `docker/smoke.py` levanta todo y hace el recorrido completo |
@@ -165,7 +180,7 @@ Python 3.12 · FastAPI · Pydantic v2 · DuckDB · Postgres · SQLAlchemy · sql
 | 1 | Carga y diagnóstico, en español e inglés | ✅ |
 | 2 | Asesor, capas bronce/plata/oro, modelo estrella, pruebas de calidad, IA local y externa, agente | ✅ (falta probar la API externa con una clave real) |
 | 3 | Cambios de formato entre cargas y juntar varios meses | ✅ Juntar meses y avisar de cambios (faltan plantillas de estandarización) |
-| 4 | Preguntas en español: texto a SQL, solo lectura y validado | Pendiente |
+| 4 | Preguntas en español e inglés, solo lectura y validadas | ✅ Con un formulario cerrado en vez de texto a SQL ([por qué](docs/decisions/0013-conversar-y-dos-modulos.md)) |
 | 5 | Tableros guardados, metas, alertas, pronósticos, ABC y RFM | Pendiente (ya llegaron las gráficas, «por agotarse» y «dinero quieto») |
 | 6 | Cuentas con contraseña y varios usuarios | Pendiente (ya llegaron Postgres para metadatos y el envío del modelo a tu base) |
 | 7 | Revisión de seguridad completa y lanzamiento | Pendiente |
@@ -195,4 +210,4 @@ Las ideas, los reportes y los pull requests son bienvenidos. Lee [CONTRIBUTING.m
 
 ## Licencia
 
-[MIT](LICENSE) © 2026 Imanol Rodríguez
+[MIT](LICENSE) © 2026 Imanol Rodríguez. Las bibliotecas que usa están en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

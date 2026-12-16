@@ -11,6 +11,8 @@ from texts import error_text, plain, private_text, t, translate_uploader
 
 def default_name(company: str) -> str:
     """The company's id as a name, until the person writes the real one."""
+    if get_settings().demo.enabled:
+        return t("demo.business")
     return company.replace("-", " ").replace("_", " ").strip().title()
 
 

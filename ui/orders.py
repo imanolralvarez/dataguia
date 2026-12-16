@@ -35,7 +35,8 @@ def _draw_outlook(build: GoldBuildInfo, expected: Forecast | None) -> None:
         right.caption(t("orders.abc_names", share=share, products=", ".join(build.abc.a_names)))
 
 
-def _draw_list(build: GoldBuildInfo) -> None:
+def draw_list(build: GoldBuildInfo) -> None:
+    """The table to send to the supplier."""
     if not build.orders:
         st.caption(t("orders.none"))
         return
@@ -69,4 +70,4 @@ def draw_orders(build: GoldBuildInfo) -> None:
     if expected or build.abc:
         _draw_outlook(build, expected)
     if has_stock:
-        _draw_list(build)
+        draw_list(build)

@@ -402,10 +402,15 @@ class CleaningService:
                 work.apply(previous.sql)
             return work.apply_and_measure(step.sql)
 
-    def measure(self, company_id: str, table: TableInfo) -> Impact:
-        """Try every approved fix on a throwaway copy and report what they would change."""
+    def measure(
+        self, company_id: str, table: TableInfo, accepting: frozenset[str] = frozenset()
+    ) -> Impact:
+        """Try every approved fix on a throwaway copy and report what they would change.
+
+        ``accepting`` adds findings whose recommended fix is about to be approved.
+        """
         with self._work(company_id, table) as work:
-            for step in self._steps(company_id, table):
+            for step in self._steps(company_id, table, accepting):
                 work.apply(step.sql)
             return work.measure_total()
 
@@ -481,9 +486,19 @@ class CleaningService:
         option = _choose_option(finding, choice)
         return _Step(finding, option.sql, FIX_STAGE[option.id]) if option else None
 
-    def _steps(self, company_id: str, table: TableInfo) -> list[_Step]:
+    def _steps(
+        self, company_id: str, table: TableInfo, accepting: frozenset[str] = frozenset()
+    ) -> list[_Step]:
         report = self.report(company_id, table)
         decisions = self._decisions(company_id, table, report)
+        for finding in report.findings:
+            if finding.id in accepting and finding.default_option:
+                decisions.setdefault(
+                    finding.id,
+                    DecisionInfo(
+                        action=Action.ACCEPT, option_id=finding.default_option.id, sql=None
+                    ),
+                )
         steps = [
             step
             for finding in report.findings

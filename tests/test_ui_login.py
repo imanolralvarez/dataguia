@@ -40,6 +40,8 @@ def test_login_comes_first_and_then_the_app(api_url: str) -> None:
     app = AppTest.from_file(str(APP_PATH)).run(timeout=TIMEOUT)
     assert not app.exception
     assert [title.value for title in app.title] == [_t("login.title", Locale.ES)]
+    # Anyone can read the notice before signing in, and it talks about the server.
+    assert _t("protection.where_server", Locale.ES) in [m.value for m in app.markdown]
     # Nothing of the app is drawn yet: not even the company box.
     assert len(app.text_input) == 2
 

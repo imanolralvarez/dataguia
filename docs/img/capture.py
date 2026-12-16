@@ -52,6 +52,7 @@ SHOTS = {
     # Right after loading the sample, before answering anything.
     "review": ("review", "es", 1700),
     "numbers": ("numbers", "es", 3200),
+    "owner": ("owner", "es", 1700),
     "numbers-en": ("numbers", "en", 3200),
     "advisor": ("advisor", "es", 1400),
     "audit": ("audit", "es", 1000),

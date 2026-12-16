@@ -24,8 +24,8 @@ API_URL = "http://127.0.0.1:18000"
 UI_URL = "http://127.0.0.1:18501"
 FIXTURE = ROOT / "tests" / "fixtures" / "abarroteria_realista.xlsx"
 COMPANY = "mi-empresa"
-NET_SALES = "B/. 2,092.20"
-MAX_ACTIONS = 6
+NET_SALES = "B/. 2,035.50"
+MAX_ACTIONS = 8
 DOWN = ("down", "-v", "--remove-orphans")
 WAIT_SECONDS = 180
 UI_TIMEOUT = 180
@@ -184,7 +184,12 @@ def check_flow(report: Report) -> None:
     app.file_uploader[0].set_value([(FIXTURE.name, FIXTURE.read_bytes(), "")])
     actions = 1
     run(app)
-    for key in ("accept_ready", "review_yes", "stock_upload_day", "apply"):
+    # The first answer to each question, then the approval, like a shop owner would.
+    while actions < MAX_ACTIONS:
+        keys = [button.key for button in app.button if button.key]
+        key = next((k for k in keys if k == "approve" or k.startswith("answer_")), None)
+        if key is None:
+            break
         start = time.perf_counter()
         app.button(key=key).click()
         run(app)

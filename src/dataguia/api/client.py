@@ -13,6 +13,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from dataguia.advisor import Advice
 from dataguia.advisor.explain import Explanation
+from dataguia.agent.chat_models import ChatAnswer, ChatRequest, ReadAnswer
 from dataguia.agent.models import AgentRun, Recommendation
 from dataguia.api.ai import AIStatus, ExplainRequest
 from dataguia.api.login import LoginResult, LoginStatus
@@ -31,6 +32,7 @@ from dataguia.modeling.decisions import (
 )
 from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationRequest
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
+from dataguia.privacy import PersonalColumns
 from dataguia.settings import Locale
 from dataguia.storage.backup import DeleteResult, RestoreResult
 from dataguia.storage.profile import Profile
@@ -228,13 +230,24 @@ class ApiClient:
         """Return everything there is to decide."""
         return self._get(Review, "GET", company, "review")
 
-    def changes(self, company: str) -> list[TableChange]:
+    def changes(self, company: str, accept_safe: bool = False) -> list[TableChange]:
         """Measure what applying would change."""
-        return self._get(list[TableChange], "GET", company, "review", "changes")
+        params = {"accept_safe": str(accept_safe).lower()}
+        return self._get(list[TableChange], "GET", company, "review", "changes", params=params)
 
-    def apply(self, company: str, token: str, stock_date: dt.date | None) -> ApplyResult:
+    def apply(
+        self,
+        company: str,
+        token: str,
+        stock_date: dt.date | None,
+        accept_safe: bool = False,
+    ) -> ApplyResult:
         """Create the clean tables and the model with what was approved."""
-        body = {"token": token, "stock_date": stock_date.isoformat() if stock_date else None}
+        body = {
+            "token": token,
+            "stock_date": stock_date.isoformat() if stock_date else None,
+            "accept_safe": accept_safe,
+        }
         return self._get(ApplyResult, "POST", company, "apply", json=body)
 
     def close_month(self, company: str) -> MonthClose:
@@ -293,6 +306,32 @@ class ApiClient:
             timeout=AI_TIMEOUT_SECONDS,
         )
 
+    def hint(self, company: str, key: str) -> Recommendation:
+        """What the file itself suggests about a question. Works without AI."""
+        return self._get(Recommendation, "GET", company, "agent", "hint", params={"key": key})
+
+    def chat(self, company: str, question: str, previous: ChatRequest | None) -> ChatAnswer:
+        """Ask about the numbers in plain words."""
+        body = {
+            "question": question,
+            "previous": previous.model_dump(mode="json") if previous else None,
+        }
+        return self._get(
+            ChatAnswer, "POST", company, "agent", "chat", json=body, timeout=AI_TIMEOUT_SECONDS
+        )
+
+    def chat_request(self, company: str, request: ChatRequest) -> ChatAnswer:
+        """Ask one of the suggestions. Works without AI."""
+        body = request.model_dump(mode="json")
+        return self._get(ChatAnswer, "POST", company, "agent", "chat", "request", json=body)
+
+    def reply(self, company: str, key: str, text: str, language: Locale) -> str:
+        """Which answer of a pending question the person means."""
+        body = {"key": key, "text": text, "language": language.value}
+        return self._get(
+            ReadAnswer, "POST", company, "agent", "reply", json=body, timeout=AI_TIMEOUT_SECONDS
+        ).choice
+
     def agent_plan(self, company: str, language: Locale) -> AgentRun:
         """Ask the agent what it would check."""
         body = {"language": language.value}
@@ -323,6 +362,10 @@ class ApiClient:
     def profile(self, company: str) -> Profile | None:
         """The name and color of the report, if they were saved."""
         return self._get(Profile | None, "GET", company, "profile")  # type: ignore[arg-type]
+
+    def personal_data(self, company: str) -> list[PersonalColumns]:
+        """The columns that look like data about people."""
+        return self._get(list[PersonalColumns], "GET", company, "personal-data")
 
     def save_profile(self, company: str, profile: Profile) -> None:
         """Save the name and color of the report."""

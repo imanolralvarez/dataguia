@@ -148,6 +148,21 @@ def test_code_has_a_text(key: str) -> None:
 
 
 @pytest.mark.parametrize(("code", "column", "data"), [(c, col, bad) for c, col, bad, _ in CASES])
+def test_every_question_has_its_words(
+    code: FindingCode, column: str, data: dict[str, list[str]]
+) -> None:
+    """What is asked, why, how to know, and a button for each answer."""
+    catalog = get_translator().catalogs[Locale.ES]
+    for finding in validate(data).findings:
+        if not any(option.loses or not option.is_default for option in finding.options):
+            continue  # Fixed on its own, with the final approval.
+        available = {"affected", *finding.params, "type"}
+        parts = ["question", "why", "how", "keep", *(option.id.value for option in finding.options)]
+        for part in parts:
+            assert placeholders(catalog[f"asks.{finding.code}.{part}"]) <= available
+
+
+@pytest.mark.parametrize(("code", "column", "data"), [(c, col, bad) for c, col, bad, _ in CASES])
 def test_finding_texts_only_use_available_parameters(
     code: FindingCode, column: str, data: dict[str, list[str | None]]
 ) -> None:

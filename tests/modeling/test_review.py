@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 from dataguia.container import Container
-from dataguia.modeling.decisions import Action, DecisionRequest
-from dataguia.modeling.gold_models import RelationRequest
-from dataguia.modeling.review_models import ApplyResult, Review
+from dataguia.modeling.decisions import Action, DecisionRequest, safe_cards
+from dataguia.modeling.gold_models import RelationRequest, is_sure
+from dataguia.modeling.review_models import ApplyResult, Review, ReviewChangedError
 from dataguia.settings import Settings
 
 SALES = b"Fecha,SKU,Cantidad,Total\n15/03/2026,A1,1,5.00\n16/03/2026,A2,2,6.50\n"
@@ -170,3 +170,51 @@ def test_two_months_of_sales_both_enter(container: Container, tmp_path: Path) ->
     book.save(path)
     container.uploads.load("acme", "ana", "ventas.xlsx", path.read_bytes())
     assert container.review.review("acme").unused_tables == []
+
+
+# ---------------------------------------------------------------- one approval for the safe part
+
+
+def test_approving_once_takes_only_what_was_listed(container: Container) -> None:
+    _load(container, "ventas.csv", SALES)
+    _load(container, "inventario.csv", STOCK)
+    review = container.review.review("acme")
+    assert is_sure(review.relations[0])
+    previewed = container.review.changes("acme", accept_safe=True)
+    result = container.review.apply("acme", "ana", None, review.token, accept_safe=True)
+    assert result.model.current is not None
+    assert [c.changed_rows for c in previewed] == [t.changed_rows for t in result.tables]
+    after = container.review.review("acme")
+    assert after.applied
+    assert after.relations[0].accepted is True
+    decided = [c for table in after.tables for c in table.cards if c.decision]
+    safe = {c.finding.id for table in review.tables for c in safe_cards(table)}
+    assert {c.finding.id for c in decided} == safe
+    # Every approval is in the log, like the ones made one by one.
+    actions = [entry.action for entry in container.audit.list("acme")]
+    assert actions.count("finding_decided") == len(safe)
+    assert "relation_decided" in actions
+
+
+def test_a_safe_fix_left_out_stays_out(container: Container) -> None:
+    table = _load(container, "ventas.csv", SALES)
+    card = safe_cards(container.cleaning.diagnose("acme", table))[0]
+    request = DecisionRequest(action=Action.IGNORE)
+    container.cleaning.decide("acme", "ana", table, card.finding.id, request)
+    token = container.review.review("acme").token
+    container.review.apply("acme", "ana", None, token, accept_safe=True)
+    cards = container.cleaning.diagnose("acme", table).cards
+    (left,) = [c for c in cards if c.finding.id == card.finding.id]
+    assert left.decision is not None
+    assert left.decision.action is Action.IGNORE
+
+
+def test_an_old_screen_approves_nothing(container: Container) -> None:
+    _load(container, "ventas.csv", SALES)
+    token = container.review.review("acme").token
+    _load(container, "inventario.csv", STOCK)
+    with pytest.raises(ReviewChangedError):
+        container.review.apply("acme", "ana", None, token, accept_safe=True)
+    assert not any(
+        c.decision for table in container.review.review("acme").tables for c in table.cards
+    )

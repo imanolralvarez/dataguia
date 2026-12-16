@@ -6,8 +6,14 @@ import threading
 from collections import defaultdict
 
 from dataguia.modeling.cleaning import CleaningService
+from dataguia.modeling.decisions import Action, DecisionRequest, TableDecision, safe_cards
 from dataguia.modeling.gold import MONTHLY_KINDS, GoldService
-from dataguia.modeling.gold_models import GoldBuildInfo, RelationStatus
+from dataguia.modeling.gold_models import (
+    GoldBuildInfo,
+    RelationRequest,
+    RelationStatus,
+    is_sure,
+)
 from dataguia.modeling.review_models import (
     ApplyResult,
     NothingToUndoError,
@@ -75,22 +81,31 @@ class ReviewService:
             applied=is_current and bool(tables) and not self._stale(company_id, tables),
         )
 
-    def changes(self, company_id: str) -> list[TableChange]:
+    def changes(self, company_id: str, accept_safe: bool = False) -> list[TableChange]:
         """Measure what applying would change, on copies that are thrown away."""
         changes: list[TableChange] = []
         for info in self._tables(company_id):
-            impact = self._cleaning.measure(company_id, info)
+            safe = safe_cards(self._cleaning.diagnose(company_id, info.id)) if accept_safe else []
+            impact = self._cleaning.measure(
+                company_id, info, frozenset(card.finding.id for card in safe)
+            )
             changes.append(
                 TableChange(table_name=info.name, rows_before=info.row_count, **impact.model_dump())
             )
         return changes
 
     def apply(
-        self, company_id: str, user: str, stock_date: dt.date | None, token: str
+        self,
+        company_id: str,
+        user: str,
+        stock_date: dt.date | None,
+        token: str,
+        accept_safe: bool = False,
     ) -> ApplyResult:
         """Create the clean tables that changed, and then the model. All or nothing.
 
         The token proves that the user approved exactly what would be applied now.
+        ``accept_safe`` also approves what the review listed as safe: see ``_accept_safe``.
         """
         with self._locks[company_id]:
             self._snapshots.recover(company_id, user)
@@ -98,6 +113,8 @@ class ReviewService:
             relations = self._gold.questions(company_id).relations
             if token != self._token(company_id, tables, relations):
                 raise ReviewChangedError
+            if accept_safe:
+                self._accept_safe(company_id, user, tables, relations)
             stale = self._stale(company_id, tables)
             self._snapshots.take(company_id, user)
             try:
@@ -112,6 +129,31 @@ class ReviewService:
                 raise
             self._snapshots.finish(company_id, user)
             return ApplyResult(tables=summaries, model=model)
+
+    def _accept_safe(
+        self,
+        company_id: str,
+        user: str,
+        tables: list[TableInfo],
+        relations: list[RelationStatus],
+    ) -> None:
+        """Save as the user's decisions the fixes that lose nothing and the sure connections.
+
+        Each one goes to the audit log like any other decision, and can be undone.
+        """
+        accept = DecisionRequest(action=Action.ACCEPT)
+        decisions = [
+            TableDecision(table_id=info.id, finding_id=card.finding.id, request=accept)
+            for info in tables
+            for card in safe_cards(self._cleaning.diagnose(company_id, info.id))
+        ]
+        self._cleaning.decide_many(company_id, user, decisions)
+        for item in relations:
+            if is_sure(item):
+                ends = item.relation.model_dump(
+                    include={"left_table", "left_column", "right_table", "right_column"}
+                )
+                self._gold.decide_relation(company_id, user, RelationRequest(**ends, accepted=True))
 
     def can_undo(self, company_id: str) -> bool:
         """Whether the last apply can still be undone."""

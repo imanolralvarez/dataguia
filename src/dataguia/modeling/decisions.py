@@ -76,7 +76,7 @@ class Card(BaseModel):
     finding: Finding
     decision: DecisionInfo | None
     settled: bool = False
-    """Another answer already replaces every value this card asks about."""
+    """Another answer or question already covers every value this card asks about."""
 
 
 class ColumnSummary(BaseModel):
@@ -163,23 +163,35 @@ def _replaced(card: Card) -> tuple[str, frozenset[int]] | None:
     return None
 
 
-def mark_settled(cards: list[Card]) -> list[Card]:
-    """Don't ask about values that another answer already replaces.
+# Both ask whether a total is right; the total is the last of their columns.
+_ASKS_ABOUT_TOTAL = frozenset({FindingCode.COHERENCE_TOTAL, FindingCode.TOTAL_LARGER})
 
-    For example, a total that is recomputed doesn't need a question about being unusual.
+
+def mark_settled(cards: list[Card]) -> list[Card]:
+    """Don't ask about values that another answer already replaces, nor twice about one.
+
+    For example, a total that is recomputed doesn't need a question about being unusual,
+    and while its own question is open, "is it unusual?" would ask about the same cell.
     """
     replaced: defaultdict[str, set[int]] = defaultdict(set)
+    asked: defaultdict[str, set[int]] = defaultdict(set)
     for card in cards:
         if found := _replaced(card):
             replaced[found[0]] |= found[1]
+        if card.finding.code in _ASKS_ABOUT_TOTAL:
+            asked[card.finding.columns[-1]] |= card.finding.rows
+
+    def is_settled(card: Card) -> bool:
+        finding = card.finding
+        if card.decision is not None or len(finding.columns) != 1 or not finding.rows:
+            return False
+        column = finding.columns[0]
+        return finding.rows <= replaced[column] or (
+            finding.code is FindingCode.NUMBER_OUTLIER and finding.rows <= asked[column]
+        )
+
     return [
-        card.model_copy(update={"settled": True})
-        if card.decision is None
-        and len(card.finding.columns) == 1
-        and card.finding.rows
-        and card.finding.rows <= replaced[card.finding.columns[0]]
-        else card
-        for card in cards
+        card.model_copy(update={"settled": True}) if is_settled(card) else card for card in cards
     ]
 
 

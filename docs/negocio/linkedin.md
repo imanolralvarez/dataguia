@@ -5,9 +5,9 @@ Borradores para que los edites y decidas si y cuándo publicarlos. Nada de esto 
 Reglas que seguí, para que las mantengas al editar:
 
 - Que suene a persona: primera persona, frases cortas, sin «revolucionario» ni «potencia tu negocio».
-- Solo lo que la app hace hoy. No dice que pronostica, que se conecta sola al POS, que lleva el fiado ni que el cliente entra con su propia cuenta.
+- Solo lo que la app hace hoy. No dice que se conecta sola al POS, que lleva el fiado ni que el cliente entra con su propia cuenta.
 - Los números de ejemplo son de la **abarrotería de ejemplo**, que es inventada. Se dice cada vez.
-- Antes de publicar, cambia `[enlace a la demo]` y `[enlace al repositorio]` por los enlaces reales y revisa que funcionen.
+- Antes de publicar, abre la demo: si lleva días sin visitas está dormida y tarda en despertar.
 
 Imágenes que ya tienes: `docs/img/numbers.png` (tus números), `docs/img/review.png` (revisión), `docs/img/welcome.png` (inicio) y el informe `ejemplos/informe_de_ejemplo.html` (sácale una captura).
 
@@ -15,26 +15,34 @@ Imágenes que ya tienes: `docs/img/numbers.png` (tus números), `docs/img/review
 
 ## Post de lanzamiento
 
-> Durante meses estuve construyendo algo para un problema que vi muchas veces: negocios pequeños que tienen sus ventas en Excel y aun así no saben cuánto vendieron el mes pasado.
+> ¿Cuánto vendió tu negocio el mes pasado?
 >
-> No es falta de datos. Es que el Excel trae fechas escritas de tres formas, filas de «TOTAL» en medio, el mismo cliente escrito de cuatro maneras y códigos que perdieron sus ceros. Sacar un número confiable de ahí es trabajo de un analista, y una abarrotería no tiene uno.
+> Muchas tiendas tienen la respuesta en un Excel y aun así no pueden contestar. El archivo trae fechas escritas de tres formas, filas de TOTAL en medio y un «63» donde iba «6.30».
 >
-> Así que hice DataGuía. Subes tus archivos tal como están, la app te dice qué encontró y te pregunta una cosa a la vez: «Fila 193: 6 × 1.05 no da 63. ¿Calculo el total de nuevo?». Nada cambia sin que digas que sí, y todo se puede deshacer.
+> Por eso construí DataGuía.
 >
-> Al final ves tu venta del mes contra la anterior, tu margen, qué productos se te van a acabar primero y cuánto dinero tienes quieto en mercancía que no se mueve. Y un informe de una página para el dueño, con lo que conviene hacer.
+> Subes el archivo tal como está. La app te pregunta lo que no puede adivinar, una cosa a la vez: «6 × 1.05 no da 63. ¿Lo calculo de nuevo?». Nada cambia sin tu permiso.
 >
-> Dos cosas que me importaban:
-> • Los datos se quedan en la computadora. La IA que uso corre ahí mismo, no en la nube.
-> • Cada número muestra cómo se calculó. Si no cuadra, se puede ver por qué.
+> Al final ves:
+> • cuánto vendiste y si vas mejor o peor
+> • qué producto se te va a acabar primero
+> • qué pedir esta semana
+> • un informe de una página para el dueño
 >
-> Es de código abierto. Por ahora la estoy usando yo con los archivos de cada negocio y les entrego su informe cada mes, porque así aprendo qué les sirve de verdad.
+> La IA ayuda a entender tus preguntas, pero los números los calcula código probado. Y si la instalas, tus archivos se quedan en tu computadora.
 >
-> Si tienes una tienda, un minisúper o una abarrotería en Panamá (o conoces a alguien), estoy buscando 3 negocios para probarlo gratis con sus propios datos. Escríbeme.
+> Es de código abierto y la hice apoyándome en IA para programar.
 >
-> Demo con una abarrotería de ejemplo: [enlace a la demo]
-> Código: [enlace al repositorio]
+> Puedes probarla ahora, sin cuenta y sin instalar nada. Trae un minisúper inventado con un Excel desordenado:
+> 👉 https://dataguia.streamlit.app
+>
+> Código: https://github.com/imanolralvarez/dataguia
+>
+> Busco 3 negocios en Panamá que ya tengan sus ventas en Excel o en su caja. El primer informe es gratis, con tus propios datos. Si conoces a alguien con una tienda, etiquétalo o escríbeme.
+>
+> #Panamá #Pymes #AnálisisDeDatos #Python
 
-**Imagen:** `docs/img/numbers.png` o la captura del informe de una página.
+**Imagen:** `docs/img/review.png` primero y `docs/img/owner.png` después.
 
 ---
 
@@ -48,7 +56,7 @@ Imágenes que ya tienes: `docs/img/numbers.png` (tus números), `docs/img/review
 >
 > Hoy la ofrezco como servicio a tiendas, abarroterías y minisúper en Panamá: trabajo sus archivos y les entrego su informe mensual.
 >
-> Python · FastAPI · DuckDB · Streamlit · Ollama · más de 1,340 pruebas automáticas.
+> Python · FastAPI · DuckDB · Streamlit · Ollama · más de 1,710 pruebas automáticas.
 
 **Párrafo para agregar a tu «Acerca de»:**
 
@@ -64,16 +72,16 @@ Imágenes que ya tienes: `docs/img/numbers.png` (tus números), `docs/img/review
 >
 > Con los datos ordenados, esto fue lo que dijo el informe de marzo:
 >
-> • Venta neta: B/. 2,092.20, un 26 % menos que en febrero.
-> • El azúcar de 2 lb y el jabón de lavar estaban agotados. Si no hay, no se vende.
-> • El arroz de 5 lb es el 24 % de toda la venta. Ese no puede faltar nunca.
+> • Venta de marzo: B/. 490.55, un 34 % menos que en febrero.
+> • El jabón de lavar estaba agotado. Si no hay, no se vende.
+> • El arroz de 5 lb es el 25 % de toda la venta. Ese no puede faltar nunca.
 > • El aceite alcanza para unos 12 días al ritmo de venta del último mes.
 >
 > Nada de esto es ciencia espacial. Es lo que un dueño sabría si tuviera tiempo de sentarse con su Excel una tarde entera. La idea es que no tenga que hacerlo.
 >
-> Un detalle que me gusta: si en la pregunta de la fila 193 contestas «sí, calcula el total de nuevo», la venta del mes baja a B/. 2,035.50. Una sola fila mal escrita movía el número en B/. 56.70. Por eso la app pregunta en vez de adivinar.
+> Un detalle que me gusta: si en la pregunta de la fila 193 contestas «sí, calcula el total de nuevo», la venta de los tres meses baja de B/. 2,092.20 a B/. 2,035.50. Una sola fila mal escrita movía el número en B/. 56.70. Por eso la app pregunta en vez de adivinar.
 >
-> Puedes ver este mismo ejemplo en la demo, en cinco clics: [enlace a la demo]
+> Puedes ver este mismo ejemplo en la demo: https://dataguia.streamlit.app
 
 **Imagen:** captura del informe de ejemplo (`ejemplos/informe_de_ejemplo.html`).
 
@@ -96,7 +104,7 @@ Imágenes que ya tienes: `docs/img/numbers.png` (tus números), `docs/img/review
 >
 > No es magia ni es perfecto: la IA local es más lenta y menos lista que las grandes de la nube, y por eso no le dejo decidir nada. Para una pyme, prefiero eso a tener que explicarle dónde quedaron sus ventas.
 >
-> Si quieres ver cómo está hecho, el código es abierto: [enlace al repositorio]
+> Si quieres ver cómo está hecho, el código es abierto: https://github.com/imanolralvarez/dataguia
 
 **Imagen:** `docs/img/review.png` (muestra que nada cambia sin aprobación).
 
@@ -112,7 +120,7 @@ Imágenes que ya tienes: `docs/img/numbers.png` (tus números), `docs/img/review
 >
 > En medio no pasa nada misterioso: la app propone cada arreglo, enseña las filas que cambia y espera a que digas que sí. Lo que es seguro se acepta con un botón; lo dudoso se pregunta. El archivo original queda igual.
 >
-> Lo que todavía no hace, para que nadie se lleve una sorpresa: no se conecta sola a tu caja (hay que exportar a Excel), no hace pronósticos y no lleva cuentas de fiado.
+> Lo que todavía no hace, para que nadie se lleve una sorpresa: no se conecta sola a tu caja (hay que exportar a Excel), no cobra ni factura, y no lleva cuentas de fiado.
 >
 > Si tienes un Excel así en tu negocio, me sirve para seguir mejorando la app. Tú recibes tu informe gratis.
 

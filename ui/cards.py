@@ -7,7 +7,7 @@ import streamlit as st
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, Impact, safe_cards
 from dataguia.validation import Finding, FixOption, Severity
-from texts import error_text, finding_text, fix_label, plain, t, table_name
+from texts import error_text, finding_text, fix_label, plain, t
 
 SEVERITY_ICONS = {
     Severity.CRITICAL: "🔴",
@@ -120,34 +120,6 @@ class CardView:
             lambda: self._client.undo(self._company, self._table, self._finding.id)
         ):
             st.rerun()
-
-    def draw_question(self, table: str) -> None:
-        """Ask about the finding: one button per answer, and the detail on demand."""
-        finding = self._finding
-        st.write(f"**{table_name(table)}: {finding_text(finding, 'title')}**")
-        st.write(finding_text(finding, "message"))
-        st.caption(f"{t('cards.why')}: {finding_text(finding, 'why')}")
-        for example in finding.examples:
-            line = t("review.example", row=example.row, value=plain(example.value))
-            if example.suggestion:
-                line += " " + t("review.suggestion", value=plain(example.suggestion))
-            st.write(f"- {line}")
-        for option in finding.options:
-            if option.loses:
-                values = plain(", ".join(option.loses[:10]))
-                st.warning(t("review.option_loses", option=fix_label(option), values=values))
-        buttons = st.container(horizontal=True)
-        for option in finding.options:
-            kind = "primary" if option.is_default else "secondary"
-            key = f"answer_{self._key}_{option.id}"
-            if buttons.button(fix_label(option), key=key, type=kind):
-                self._decide(DecisionRequest(action=Action.EDIT, option_id=option.id))
-        if buttons.button(t("review.leave"), key=f"leave_{self._key}"):
-            self._decide(DecisionRequest(action=Action.IGNORE))
-        with st.expander(t("review.detail")):
-            self._editor()
-            if any(option.reusable for option in finding.options):
-                st.caption(t("review.remember_where"))
 
     def _decide(self, request: DecisionRequest) -> None:
         if _safely(
