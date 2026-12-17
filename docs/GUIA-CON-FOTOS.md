@@ -32,23 +32,29 @@ Tu archivo original nunca se modifica, y todo se puede deshacer.
 
 Cuánto vendiste, cuánto ganaste y qué tienes que pedir. Las tarjetas suman los tres meses del ejemplo; la flecha compara solo marzo con febrero.
 
-Más abajo hay gráficas y la fórmula exacta de cada número.
+Más abajo hay gráficas por mes, por producto y por vendedor.
 
 <img src="img/guia/4-numeros.png" alt="Tus números: venta neta, margen, existencias y la lista de qué pedir" width="620">
 
-## 5. La pantalla del dueño
+## 5. Mira de dónde sale cada número
+
+No tienes que creerle a la app. En **«Cómo se obtuvieron» → «Fórmulas»** está la consulta exacta que calculó cada número, siempre la misma. La puedes copiar y repetir, o dársela a tu contador para que la revise.
+
+<img src="img/guia/4-consultas.png" alt="Pestaña Fórmulas: cada número con su explicación y la consulta SQL que lo calcula" width="620">
+
+## 6. La pantalla del dueño
 
 Toca **«Ver la pantalla del dueño»**. Es lo que ve quien no quiere entrar en detalles: cómo le fue en el último mes y qué hacer ahora.
 
 <img src="img/guia/5-dueno.png" alt="Pantalla del dueño: cómo le fue en marzo y qué hacer ahora" width="620">
 
-## 6. Pregúntale
+## 7. Pregúntale
 
 Toca una pregunta y contesta con los datos del negocio. En la demo la IA está apagada, así que se usan los botones. Si instalas la app con una IA en tu computadora, también puedes escribir con tus palabras: «¿cuánto arroz vendí en marzo?».
 
 <img src="img/guia/6-preguntale.png" alt="Respuesta a la pregunta qué es lo que más vendo, con la tabla de productos" width="620">
 
-## 7. Llévate el informe
+## 8. Llévate el informe
 
 Una página para guardar, imprimir o mandar por WhatsApp. Empieza por lo que hay que hacer.
 
