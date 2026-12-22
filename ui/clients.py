@@ -178,6 +178,7 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
                 on_click="ignore",
                 key=f"backup_{item.company_id}",
                 icon=":material/download:",
+                help=t("clients.backup_help"),
             )
         result = st.session_state.get(_CLOSED, {}).get(item.company_id)
         if item.state == ClientState.CUT and item.last_day:

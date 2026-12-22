@@ -834,6 +834,8 @@ def test_your_data_offers_the_full_backup(api_url: str, fixtures_dir: Path) -> N
     app = _open_page("data")
     assert app.title[0].value == _t("data_page.title")
     assert any(_t("data_page.download") in str(e.proto) for e in app.get("download_button"))
+    # The zip has no password: the screen says how to encrypt it before it leaves.
+    assert _t("data_page.backup_lock") in [warning.value for warning in app.warning]
     labels = {m.label for m in app.metric}
     assert {_t("data_page.files"), _t("data_page.tables"), _t("data_page.rows")} <= labels
     # Without a business database, it explains how to connect one.
