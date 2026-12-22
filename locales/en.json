@@ -1087,6 +1087,10 @@
     "closing": "Closing the month…",
     "closed": "Month closed in {time}. The report is ready.",
     "cut": "The last sale is from {date}. If the file was taken before the month ended, upload the whole one with «Close month». If the shop was closed those days, open the client and download its report from there.",
+    "retention": {
+      "stale": "Its last file is from {days} days ago. If the service ended, give the business its backup and delete its data before {date}, the deadline in the signed agreement.",
+      "overdue": "Its last file is from {days} days ago: longer than the signed agreement allows to keep it if the service ended. Give the business its backup and delete its data in “Your data”, or upload its new file if it goes on."
+    },
     "close_pending": "This needs your decision (open the client to answer):",
     "from_rules": "{count} remembered {count:answer was|answers were} applied on {count:its|their} own.",
     "last_close": "Last close: {time}",

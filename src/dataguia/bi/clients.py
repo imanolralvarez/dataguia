@@ -49,6 +49,24 @@ class ClientSummary(BaseModel):
     """How long the last month close took, from start to finish."""
 
 
+class Retention(StrEnum):
+    """What the age of a client's last file says about keeping its data."""
+
+    STALE = "stale"
+    """No new file for a while: if the service ended, the time to delete it is running."""
+    OVERDUE = "overdue"
+    """Kept longer than the agreement allows once the service ended."""
+
+
+def retention(idle_days: int, stale_days: int, delete_days: int) -> Retention | None:
+    """``idle_days`` since the last file. Nothing to say while files keep coming."""
+    if idle_days > stale_days + delete_days:
+        return Retention.OVERDUE
+    if idle_days > stale_days:
+        return Retention.STALE
+    return None
+
+
 def last_month(today: dt.date) -> str:
     """The month that just ended, as ``YYYY-MM``: the one a close is about."""
     return (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")

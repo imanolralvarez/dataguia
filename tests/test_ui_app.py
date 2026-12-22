@@ -1034,3 +1034,24 @@ def test_a_month_cut_short_says_so_instead_of_closed(api_url: str) -> None:
     piles = {m.label: m.value for m in app.metric}
     assert piles[_t("clients.pile.closed")] == "0"
     assert piles[_t("clients.pile.waiting")] == "1"
+
+
+def test_a_client_without_new_files_is_flagged_to_delete(
+    api_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sys
+
+    sys.path.insert(0, str(APP_PATH.parent))
+    import clients
+
+    ApiClient(api_url).upload("bodega", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _open_page("clients")
+    assert not app.warning
+    uploaded = local_day()
+    for days, notice in ((40, "stale"), (50, "overdue")):
+        later = uploaded + dt.timedelta(days=days)
+        monkeypatch.setattr(clients, "local_day", lambda later=later, **_: later)
+        app = _open_page("clients")
+        deadline = (uploaded + dt.timedelta(days=46)).strftime("%d/%m/%Y")
+        expected = _t(f"clients.retention.{notice}", days=days, date=deadline)
+        assert expected in [warning.value for warning in app.warning]

@@ -14,9 +14,9 @@ from charts import money
 from data import default_name, report_profile
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.bi.brief import brief_file_day, build_brief
-from dataguia.bi.clients import ClientState, ClientSummary
+from dataguia.bi.clients import ClientState, ClientSummary, retention
 from dataguia.modeling.closing import MonthClose
-from dataguia.regional import local_time
+from dataguia.regional import local_day, local_time
 from dataguia.settings import get_settings
 from dataguia.storage.profile import BRAND_COLORS, Profile
 from model import excel_report
@@ -90,6 +90,19 @@ def _date(value: dt.datetime) -> str:
 def _time(minutes: float) -> str:
     """An automatic close takes seconds: say so instead of "0.0 min"."""
     return t("clients.minutes", minutes=minutes) if minutes >= 1 else t("clients.under_minute")
+
+
+def _draw_retention(last_upload: dt.datetime) -> None:
+    """A client that stopped sending files: its data must be returned and deleted in time."""
+    settings = get_settings()
+    zone, privacy = settings.validation.timezone, settings.privacy
+    uploaded = local_time(last_upload, zone).date()
+    idle = (local_day(timezone=zone) - uploaded).days
+    notice = retention(idle, privacy.stale_days, privacy.delete_days)
+    if notice:
+        deadline = uploaded + dt.timedelta(days=privacy.stale_days + privacy.delete_days)
+        text = t(f"clients.retention.{notice.value}", days=idle, date=deadline.strftime("%d/%m/%Y"))
+        st.warning(text, icon=":material/auto_delete:")
 
 
 def _close(
@@ -185,6 +198,8 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
             st.warning(t("clients.cut", date=item.last_day.strftime("%d/%m/%Y")))
         elif result:
             _draw_result(result)
+        if item.last_upload:
+            _draw_retention(item.last_upload)
 
 
 def _reports(client: ApiClient, ready: list[ClientSummary]) -> bytes:

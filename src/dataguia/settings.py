@@ -79,10 +79,16 @@ class BackupConfig(BaseModel):
 
 
 class PrivacyConfig(BaseModel):
-    """Who answers for the data. Shown in the privacy notice, so both are public."""
+    """Who answers for the data, shown in the privacy notice, and how long it is kept."""
 
     responsible: str | None = Field(default=None, max_length=120)
     contact: str | None = Field(default=None, max_length=120, description="Email or phone.")
+    stale_days: int = Field(
+        default=31, gt=0, description="Days without a new file before a client is flagged."
+    )
+    delete_days: int = Field(
+        default=15, gt=0, description="Days the signed agreement gives to delete it all at the end."
+    )
 
 
 class Settings(BaseSettings):
