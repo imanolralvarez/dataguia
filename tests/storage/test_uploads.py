@@ -3,9 +3,10 @@
 from pathlib import Path
 
 import pytest
+from openpyxl import load_workbook
 
 from dataguia.container import Container
-from dataguia.ingestion import IngestionError, IngestionErrorCode
+from dataguia.ingestion import IngestionError, IngestionErrorCode, IngestionLimits, read_file
 from dataguia.settings import Settings
 
 
@@ -108,3 +109,47 @@ def test_a_failure_after_storing_the_file_leaves_nothing_behind(
     assert container.uploads.list_tables("acme") == []
     with container.workspace("acme").connect() as con:
         assert con.execute("SELECT count(*) FROM duckdb_tables()").fetchone() == (0,)
+
+
+def test_columns_about_people_are_never_stored(container: Container, fixtures_dir: Path) -> None:
+    content = (fixtures_dir / "pos" / "loyverse_recibos_por_articulo.csv").read_bytes()
+    result = container.uploads.load("acme", "ana", "recibos.csv", content, without_people=True)
+    assert result.dropped == ["Nombre del cajero", "Nombre del cliente", "Contactos del cliente"]
+    (table,) = result.tables
+    # Same table name as always: next month's file still matches it.
+    assert table.name == "recibos"
+    kept = [c.original for c in table.columns]
+    assert "Nombre del cajero" not in kept and "Artículo" in kept
+    # The file that is kept has no trace of them either, and still opens as the same table.
+    (stored,) = (container.workspace("acme").root / "files").iterdir()
+    assert stored.suffix == ".xlsx"
+    (again,) = read_file(stored.name, stored.read_bytes(), IngestionLimits())
+    assert [c.original for c in again.columns] == kept
+    assert not any("Cajero" in (value or "") for row in again.rows for value in row)
+    audit = [e for e in container.audit.list("acme") if e.action == "people_left_out"]
+    assert audit[0].detail["columns"] == result.dropped
+
+
+def test_a_product_called_name_is_not_a_person(container: Container, fixtures_dir: Path) -> None:
+    # Loyverse calls the product "Name" and its barcode looks like a card number.
+    content = (fixtures_dir / "pos" / "loyverse_articulos.csv").read_bytes()
+    result = container.uploads.load("acme", "ana", "items.csv", content, without_people=True)
+    assert result.dropped == []
+    (stored,) = (container.workspace("acme").root / "files").iterdir()
+    assert stored.read_bytes() == content
+
+
+def test_a_text_like_a_formula_stays_a_text(container: Container) -> None:
+    content = b"Producto,Cliente,Nota\nArroz,Ana Ruiz,=1+1\n"
+    container.uploads.load("acme", "ana", "v.csv", content, without_people=True)
+    (stored,) = (container.workspace("acme").root / "files").iterdir()
+    cell = load_workbook(stored).active["B2"]
+    assert (cell.value, cell.data_type) == ("=1+1", "s")
+
+
+def test_a_file_only_about_people_keeps_nothing(container: Container) -> None:
+    content = "Cliente,Teléfono\nAna Ruiz,6123-4567\n".encode()
+    with pytest.raises(IngestionError) as error:
+        container.uploads.load("acme", "ana", "v.csv", content, without_people=True)
+    assert error.value.code is IngestionErrorCode.ONLY_PEOPLE
+    assert list((container.workspace("acme").root / "files").iterdir()) == []

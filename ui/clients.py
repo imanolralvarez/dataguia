@@ -20,6 +20,7 @@ from dataguia.regional import local_time
 from dataguia.settings import get_settings
 from dataguia.storage.profile import BRAND_COLORS, Profile
 from model import excel_report
+from protection import people_checkbox
 from texts import error_text, month_name, plain, t
 
 COMPANY = "company"
@@ -91,12 +92,14 @@ def _time(minutes: float) -> str:
     return t("clients.minutes", minutes=minutes) if minutes >= 1 else t("clients.under_minute")
 
 
-def _close(client: ApiClient, company: str, file: UploadedFile | None) -> None:
+def _close(
+    client: ApiClient, company: str, file: UploadedFile | None, *, without_people: bool
+) -> None:
     """Upload the new month, if there is one, and close it. The result shows on the card."""
     try:
         with st.spinner(t("clients.closing")):
             if file is not None:
-                client.upload(company, file.name, file.getvalue())
+                client.upload(company, file.name, file.getvalue(), without_people=without_people)
             st.session_state.setdefault(_CLOSED, {})[company] = client.close_month(company)
     except ApiError as error:
         st.error(error_text(error))
@@ -112,8 +115,9 @@ def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -
             type=["csv", "xlsx", "xls", "json"],
             key=f"close_file_{item.company_id}",
         )
+        without_people = people_checkbox(f"close_without_people_{item.company_id}")
         if st.button(t("clients.close_go"), key=f"close_{item.company_id}", type="primary"):
-            _close(client, item.company_id, file)
+            _close(client, item.company_id, file, without_people=without_people)
 
 
 def _draw_result(result: MonthClose) -> None:

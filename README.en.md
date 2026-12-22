@@ -74,7 +74,7 @@ Net sales (and how it went against the month before), returns, average ticket, m
 
 | | |
 | --- | --- |
-| **Your file is never touched** | Work happens on copies (bronze → silver → gold layers). The original stays as you uploaded it. |
+| **Your file is never touched** | Work happens on copies (bronze → silver → gold layers). The original stays as you uploaded it, except for the columns about people you choose not to keep. |
 | **Nothing changes without your approval** | Every fix is approved and can be undone, including everything applied at once. |
 | **AI never touches the data** | The AI, if you use it, only proposes or recommends. Code validates and runs. A *SQL Guard* checks every query as a tree (`sqlglot`), not as text. |
 | **Everything goes in the audit log** | Every upload, decision and calculation, with date and SQL. It downloads as a `.sql` script that replays everything. |

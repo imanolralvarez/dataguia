@@ -156,10 +156,15 @@ class ApiClient:
 
     # ------------------------------------------------------------ files
 
-    def upload(self, company: str, filename: str, content: bytes) -> UploadResult:
-        """Upload a file."""
+    def upload(
+        self, company: str, filename: str, content: bytes, *, without_people: bool = False
+    ) -> UploadResult:
+        """Upload a file. ``without_people`` leaves out the columns about people."""
         headers = {"X-Filename": quote(filename, safe="")}
-        return self._get(UploadResult, "POST", company, "files", content=content, headers=headers)
+        params = {"without_people": "true"} if without_people else None
+        return self._get(
+            UploadResult, "POST", company, "files", content=content, headers=headers, params=params
+        )
 
     def list_tables(self, company: str) -> list[TableInfo]:
         """List the bronze tables."""

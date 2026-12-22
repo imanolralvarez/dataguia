@@ -938,6 +938,8 @@ def test_empty_screens_say_what_comes_and_lead_to_the_upload(api_url: str) -> No
     app = _run()
     _choose_language(app, Locale.ES)
     assert _t("upload.hero") in [s.value for s in _run(app).subheader]
+    # Data about people is left out unless someone unticks it.
+    assert app.checkbox(key="upload_without_people").value is True
     for page in ("review", "numbers"):
         app = _open_page(page)
         assert not app.error

@@ -52,6 +52,13 @@ def personal_names(client: ApiClient, company: str) -> dict[str, list[str]]:
     return found
 
 
+def people_checkbox(key: str) -> bool:
+    """Whether to leave out the columns about people before anything is stored. On at first."""
+    return st.checkbox(
+        t("upload.without_people"), value=True, key=key, help=t("upload.without_people_help")
+    )
+
+
 def draw_personal_hint(client: ApiClient, company: str) -> None:
     """One line where the files are reviewed, only if they bring data about people."""
     found = personal_names(client, company)

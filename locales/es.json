@@ -35,8 +35,11 @@
     "how_review": "Fechas mezcladas, totales que no cuadran, nombres mal escritos. Nada cambia sin que lo apruebes.",
     "how_numbers_title": "3. Mira tus números",
     "how_numbers": "Ventas, devoluciones, margen y existencias, con gráficas y la fórmula de cada cifra.",
-    "private": "Tus archivos no salen de esta computadora, y el original queda guardado sin cambios.",
-    "private_server": "Tus archivos se guardan en el servidor donde está instalada DataGuía, y el original queda sin cambios.",
+    "private": "Tus archivos no salen de esta computadora, y el original queda guardado sin cambios, salvo las columnas de personas que elijas no guardar.",
+    "private_server": "Tus archivos se guardan en el servidor donde está instalada DataGuía, y el original queda sin cambios, salvo las columnas de personas que elijas no guardar.",
+    "without_people": "No guardar columnas de personas (cliente, cajero, teléfono, cédula, correo, dirección)",
+    "without_people_help": "Se quitan antes de guardar nada, también del archivo que se conserva, que queda como Excel con el resto de las columnas. Desmárcalo solo si un informe las necesita (por ejemplo, ventas por vendedor) y el negocio lo autorizó por escrito.",
+    "people_left_out": "No se guardaron estas columnas de personas: {columns}.",
     "button": "Buscar archivo",
     "limit": "Hasta {size} MB por archivo",
     "sample": "Probar con datos de ejemplo",
@@ -219,7 +222,8 @@
     "company_deleted": "Se borraron todos los datos de la empresa",
     "chat_answered": "Se respondió una pregunta",
     "chat_read": "La IA leyó una respuesta escrita",
-    "chat_failed": "La IA no pudo leer una pregunta"
+    "chat_failed": "La IA no pudo leer una pregunta",
+    "people_left_out": "Se quitaron columnas de personas al subir un archivo"
   },
   "severity": {
     "critical": "Muy importante",
@@ -464,6 +468,7 @@
     "warehouse_rejected": "Tu base de datos no aceptó el modelo. Revisa que el usuario pueda crear esquemas y tablas. No se cambió nada.",
     "delete_not_confirmed": "Para borrar, escribe el nombre de la empresa exactamente como aparece.",
     "demo_full": "La demo está llena en este momento. Intenta de nuevo en un rato, o instala DataGuía en tu computadora.",
+    "only_people": "El archivo solo trae datos de personas, así que no quedó nada para guardar.",
     "restore_not_empty": "Esta empresa ya tiene datos. Un respaldo solo se restaura en una empresa vacía, para no pisar nada: crea una nueva en la barra izquierda.",
     "restore_ids_taken": "La empresa de este respaldo todavía está en esta computadora. Restaurarlo aquí la duplicaría: ábrela, o bórrala primero si quieres reemplazarla.",
     "restore_too_large": "El respaldo es más grande de lo que una empresa puede guardar aquí. No se cambió nada.",
@@ -946,7 +951,7 @@
     "demo": "Demo pública: tu espacio se borra después de {hours} horas sin uso. No subas datos reales."
   },
   "backup": {
-    "readme": "DataGuía · respaldo de tu empresa\n\noriginales/      tus archivos tal como los subiste, sin ningún cambio\ntablas_limpias/  cada tabla con tus decisiones aplicadas (CSV, abre en Excel)\nmodelo/          el modelo estrella del que salen tus números: hechos de ventas e inventario\n                 y dimensiones de producto, cliente, vendedor y fecha. En CSV para Excel y en\n                 Parquet para Power BI (Obtener datos > Parquet), que conserva los tipos.\nbitacora.sql     todo lo que pasó con tus datos; al correrlo se repiten los arreglos\nrestaurar/       lo que la app necesita para traer de vuelta la empresa (Tus datos > Restaurar)\nmanifest.json    qué hay adentro, cuántas filas y la huella (sha256) de cada original\n\nEn los CSV, un texto que empieza con = + - o @ lleva un apóstrofo delante, para que\nExcel no lo ejecute como fórmula. Los archivos Parquet guardan el dato exacto."
+    "readme": "DataGuía · respaldo de tu empresa\n\noriginales/      tus archivos tal como los subiste, sin ningún cambio (sin las columnas\n                 de personas, si elegiste no guardarlas: entonces van como Excel)\ntablas_limpias/  cada tabla con tus decisiones aplicadas (CSV, abre en Excel)\nmodelo/          el modelo estrella del que salen tus números: hechos de ventas e inventario\n                 y dimensiones de producto, cliente, vendedor y fecha. En CSV para Excel y en\n                 Parquet para Power BI (Obtener datos > Parquet), que conserva los tipos.\nbitacora.sql     todo lo que pasó con tus datos; al correrlo se repiten los arreglos\nrestaurar/       lo que la app necesita para traer de vuelta la empresa (Tus datos > Restaurar)\nmanifest.json    qué hay adentro, cuántas filas y la huella (sha256) de cada original\n\nEn los CSV, un texto que empieza con = + - o @ lleva un apóstrofo delante, para que\nExcel no lo ejecute como fórmula. Los archivos Parquet guardan el dato exacto."
   },
   "data_page": {
     "title": "Tus datos",

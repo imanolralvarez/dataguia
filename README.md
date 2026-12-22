@@ -78,7 +78,7 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 
 | | |
 | --- | --- |
-| **Tu archivo nunca se toca** | Se trabaja sobre copias (capas bronce → plata → oro). El original queda como lo subiste. |
+| **Tu archivo nunca se toca** | Se trabaja sobre copias (capas bronce → plata → oro). El original queda como lo subiste, salvo las columnas de personas que elijas no guardar. |
 | **Nada cambia sin tu aprobación** | Cada arreglo se aprueba y se puede deshacer, también todo lo aplicado de una vez. |
 | **La IA nunca toca los datos** | La IA, si la usas, solo propone o recomienda. El código valida y ejecuta. Un *Guardián SQL* revisa cada consulta como árbol (`sqlglot`), no como texto. |
 | **Todo queda en la bitácora** | Cada carga, decisión y cálculo, con fecha y SQL. Se descarga como script `.sql` que repite todo. |

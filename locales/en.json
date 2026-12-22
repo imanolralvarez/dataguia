@@ -35,8 +35,11 @@
     "how_review": "Mixed dates, totals that don't add up, misspelled names. Nothing changes until you approve it.",
     "how_numbers_title": "3. See your numbers",
     "how_numbers": "Sales, returns, margin and stock, with charts and the formula behind each figure.",
-    "private": "Your files never leave this computer, and the original is kept unchanged.",
-    "private_server": "Your files are kept on the server where DataGuía is installed, and the original stays unchanged.",
+    "private": "Your files never leave this computer, and the original is kept unchanged, except for the columns about people you choose not to keep.",
+    "private_server": "Your files are kept on the server where DataGuía is installed, and the original stays unchanged, except for the columns about people you choose not to keep.",
+    "without_people": "Don't keep columns about people (customer, cashier, phone, ID number, email, address)",
+    "without_people_help": "They are taken out before anything is stored, also from the file that is kept, which becomes an Excel with the other columns. Untick it only if a report needs them (for example, sales by seller) and the business agreed in writing.",
+    "people_left_out": "These columns about people were not kept: {columns}.",
     "button": "Browse files",
     "limit": "Up to {size} MB per file",
     "sample": "Try it with sample data",
@@ -219,7 +222,8 @@
     "company_deleted": "All of the company's data was deleted",
     "chat_answered": "A question was answered",
     "chat_read": "The AI read a written answer",
-    "chat_failed": "The AI could not read a question"
+    "chat_failed": "The AI could not read a question",
+    "people_left_out": "Columns about people were left out of an uploaded file"
   },
   "severity": {
     "critical": "Very important",
@@ -464,6 +468,7 @@
     "warehouse_rejected": "Your database didn't accept the model. Check that the user can create schemas and tables. Nothing was changed.",
     "delete_not_confirmed": "To delete, type the company's name exactly as it appears.",
     "demo_full": "The demo is full right now. Try again in a while, or install DataGuía on your computer.",
+    "only_people": "The file only has data about people, so nothing was left to keep.",
     "restore_not_empty": "This company already has data. A backup is only restored into an empty company, so nothing is overwritten: create a new one in the left bar.",
     "restore_ids_taken": "The company in this backup is still on this computer. Restoring it here would duplicate it: open it, or delete it first if you want to replace it.",
     "restore_too_large": "The backup is bigger than a company can hold here. Nothing was changed.",
@@ -946,7 +951,7 @@
     "demo": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
   },
   "backup": {
-    "readme": "DataGuía · your company's backup\n\noriginales/      your files as you uploaded them, unchanged\ntablas_limpias/  each table with your decisions applied (CSV, opens in Excel)\nmodelo/          the star model your numbers come from: sales and stock facts, and\n                 product, customer, seller and date dimensions. CSV for Excel and Parquet\n                 for Power BI (Get data > Parquet), which keeps the types.\nbitacora.sql     everything that happened to your data; running it repeats the fixes\nrestaurar/       what the app needs to bring the company back (Your data > Restore a backup)\nmanifest.json    what is inside, how many rows and the fingerprint (sha256) of each original\n\nIn the CSV files, text starting with = + - or @ gets a leading apostrophe so Excel\ndoesn't run it as a formula. The Parquet files keep the exact value."
+    "readme": "DataGuía · your company's backup\n\noriginales/      your files as you uploaded them, unchanged (without the columns about\n                 people, if you chose not to keep them: then they go as Excel)\ntablas_limpias/  each table with your decisions applied (CSV, opens in Excel)\nmodelo/          the star model your numbers come from: sales and stock facts, and\n                 product, customer, seller and date dimensions. CSV for Excel and Parquet\n                 for Power BI (Get data > Parquet), which keeps the types.\nbitacora.sql     everything that happened to your data; running it repeats the fixes\nrestaurar/       what the app needs to bring the company back (Your data > Restore a backup)\nmanifest.json    what is inside, how many rows and the fingerprint (sha256) of each original\n\nIn the CSV files, text starting with = + - or @ gets a leading apostrophe so Excel\ndoesn't run it as a formula. The Parquet files keep the exact value."
   },
   "data_page": {
     "title": "Your data",

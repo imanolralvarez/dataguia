@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | Permiso o base legal que se pueda demostrar (art. 6) | Hoja de autorización firmada con cada tienda | Borrador listo; **falta el abogado** |
 | Aviso de privacidad accesible y en lenguaje sencillo (art. 27) | Pantalla «Protección de datos», también antes de iniciar sesión y en la vista del cliente | Hecho; **falta poner tu nombre y contacto** en `.env` |
-| Usar solo lo necesario y para lo acordado | La app avisa si un archivo trae columnas con datos de personas | Hecho |
+| Usar solo lo necesario y para lo acordado | La app avisa si un archivo trae columnas con datos de personas. Al subirlo, «No guardar columnas de personas» (marcada al empezar) las quita antes de guardar nada ([ADR 0014](decisions/0014-no-guardar-datos-de-personas.md)) | Hecho |
 | Mostrar los datos en 10 días hábiles y corregirlos en 5, gratis (arts. 16 y 17) | Procedimiento de abajo | Manual |
 | No decidir solo con máquinas (art. 19) | Ningún cambio se aplica sin que una persona lo apruebe | Hecho |
 | Confidencialidad, también al terminar (art. 9) | Cláusulas 3 y 9 de la hoja | Borrador |

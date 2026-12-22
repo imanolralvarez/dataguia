@@ -1,14 +1,23 @@
-"""Bronze layer: store files untouched and load them as text tables."""
+"""Bronze layer: store files untouched and load them as text tables.
+
+The one exception: if the person asks for it, columns about people are taken out before
+anything is stored, and the file kept is an Excel with the other columns (ADR 0014).
+"""
 
 import datetime as dt
 import hashlib
+import io
+import re
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 
 import duckdb
 import polars as pl
+from openpyxl import Workbook
+from openpyxl.cell import WriteOnlyCell
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -24,12 +33,17 @@ from dataguia.ingestion import (
     read_file,
 )
 from dataguia.ingestion.names import to_technical_name, unique_name
+from dataguia.llm.masking import SENSITIVE_CONCEPTS, is_sensitive_column
+from dataguia.profiling.column import profile_column
 from dataguia.storage.metadata import BronzeTable, NotFoundError, SourceFile
 from dataguia.storage.workspace import BRONZE, ROW_COLUMN, Workspace
 
 BYTES_PER_MB = 1024 * 1024
 MAX_FILENAME_LENGTH = 200
 _INCOMING = "incoming"
+# "Nombre" or "Name" alone is often the product's name: taking it out would lose the catalog.
+PERSONAL_CONCEPTS = SENSITIVE_CONCEPTS - {"person_name"}
+_BAD_SHEET_TITLE = re.compile(r"[\[\]:*?/\\]")
 
 
 class TableInfo(BaseModel):
@@ -53,6 +67,8 @@ class UploadResult(BaseModel):
     file_id: str
     original_name: str
     tables: list[TableInfo]
+    dropped: list[str] = []
+    """Columns about people that were not stored, by the name they had in the file."""
 
 
 @dataclass(frozen=True)
@@ -83,6 +99,60 @@ def _to_frame(table: RawTable) -> pl.DataFrame:
     return pl.DataFrame(data)
 
 
+def _is_personal(column: ColumnName, values: list[str | None], threshold: float) -> bool:
+    profile = profile_column(column.technical, column.original, values, threshold)
+    if profile.concept is not None:
+        # A known name decides: a barcode looks like a card number, but it is a product.
+        return profile.concept.name in PERSONAL_CONCEPTS
+    return is_sensitive_column(profile, values)
+
+
+def without_personal(tables: list[RawTable], threshold: float) -> tuple[list[RawTable], list[str]]:
+    """Take out the columns about people. Tables left with no column are dropped too."""
+    kept_tables: list[RawTable] = []
+    dropped: dict[str, None] = {}
+    for table in tables:
+        keep = []
+        for i, column in enumerate(table.columns):
+            if _is_personal(column, [row[i] for row in table.rows], threshold):
+                dropped[column.original or column.technical] = None
+            else:
+                keep.append(i)
+        if keep:
+            kept_tables.append(
+                replace(
+                    table,
+                    columns=[table.columns[i] for i in keep],
+                    rows=[[row[i] for i in keep] for row in table.rows],
+                )
+            )
+    return kept_tables, list(dropped)
+
+
+def _text_cell(sheet: object, value: str | None) -> object:
+    if value is None:
+        return None
+    value = ILLEGAL_CHARACTERS_RE.sub("", value)
+    if not value.startswith("="):
+        return value
+    cell = WriteOnlyCell(sheet, value)
+    cell.data_type = "s"  # a text, never a formula
+    return cell
+
+
+def to_workbook(tables: list[RawTable], stem: str) -> bytes:
+    """The tables as an Excel file, one sheet each: what is kept instead of the original."""
+    book = Workbook(write_only=True)
+    for table in tables:
+        sheet = book.create_sheet(_BAD_SHEET_TITLE.sub(" ", table.sheet or stem)[:31] or "1")
+        sheet.append([column.original or column.technical for column in table.columns])
+        for row in table.rows:
+            sheet.append([_text_cell(sheet, value) for value in row])
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
+
+
 class UploadService:
     """Loads files into a company's bronze layer and reads them back."""
 
@@ -94,6 +164,7 @@ class UploadService:
         limits: IngestionLimits,
         max_upload_mb: int,
         max_company_mb: int,
+        type_threshold: float,
     ) -> None:
         self._sessions = sessions
         self._audit = audit
@@ -101,15 +172,36 @@ class UploadService:
         self._limits = limits
         self._max_upload_mb = max_upload_mb
         self._max_company_mb = max_company_mb
+        self._type_threshold = type_threshold
 
-    def load(self, company_id: str, user: str, filename: str, content: bytes) -> UploadResult:
-        """Store a file and create one bronze table per sheet. All or nothing."""
+    def load(
+        self,
+        company_id: str,
+        user: str,
+        filename: str,
+        content: bytes,
+        *,
+        without_people: bool = False,
+    ) -> UploadResult:
+        """Store a file and create one bronze table per sheet. All or nothing.
+
+        With ``without_people`` the columns about people are never stored, not even in
+        the kept file.
+        """
         workspace = self._workspace(company_id)
         files_dir = workspace.files_dir
         filename = clean_filename(filename)
         if len(content) > self._max_upload_mb * BYTES_PER_MB:
             raise IngestionError(IngestionErrorCode.TOO_LARGE, limit_mb=self._max_upload_mb)
         raw_tables = read_file(filename, content, self._limits)
+        dropped: list[str] = []
+        if without_people:
+            raw_tables, dropped = without_personal(raw_tables, self._type_threshold)
+            if not raw_tables:
+                raise IngestionError(IngestionErrorCode.ONLY_PEOPLE)
+            if dropped:
+                stem = PurePosixPath(filename).stem
+                content, filename = to_workbook(raw_tables, stem), f"{stem}.xlsx"
 
         file_id = uuid.uuid4().hex
         # The stored name never uses text typed by the user.
@@ -130,11 +222,17 @@ class UploadService:
                 )
                 session.add(file)
                 session.flush()
+                if dropped:
+                    # Only the names of the columns: their values were never stored.
+                    self._audit.record(
+                        session, company_id, user, "people_left_out", file=filename, columns=dropped
+                    )
                 tables = self._create_tables(con, session, file, raw_tables, user)
                 result = UploadResult(
                     file_id=file_id,
                     original_name=filename,
                     tables=[TableInfo.model_validate(table) for table in tables],
+                    dropped=dropped,
                 )
                 con.commit()
                 session.commit()

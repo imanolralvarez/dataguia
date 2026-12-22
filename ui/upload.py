@@ -6,6 +6,7 @@ import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.settings import get_settings
+from protection import people_checkbox
 from steps import draw_header, go_to, link_to
 from texts import error_text, plain, private_text, t, table_name
 
@@ -20,7 +21,13 @@ _STEPS = (
 )
 
 
-def _read_files(client: ApiClient, company: str, files: list[tuple[str, bytes]]) -> list[str]:
+def _read_files(
+    client: ApiClient,
+    company: str,
+    files: list[tuple[str, bytes]],
+    *,
+    without_people: bool = False,
+) -> list[str]:
     """Upload every file and diagnose them. Return the errors, already translated."""
     errors: list[str] = []
     loaded = 0
@@ -28,12 +35,15 @@ def _read_files(client: ApiClient, company: str, files: list[tuple[str, bytes]])
         for file_name, content in files:
             name = plain(file_name)
             try:
-                result = client.upload(company, file_name, content)
+                result = client.upload(company, file_name, content, without_people=without_people)
             except ApiError as error:
                 errors.append(f"{name}: {error_text(error)}")
             else:
                 loaded += 1
                 st.write(t("upload.success", name=name, count=len(result.tables)))
+                if result.dropped:
+                    columns = ", ".join(plain(column) for column in result.dropped)
+                    st.write(t("upload.people_left_out", columns=columns))
         if loaded:
             st.write(t("upload.diagnosing"))
             # The diagnosis stays in the API's memory, so the next screen opens fast.
@@ -97,6 +107,7 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
             _finish(_read_files(client, company, [(SAMPLE.name, content)]), round_number)
     with st.container(border=True):
         st.write(t("upload.instructions"))
+        without_people = people_checkbox("upload_without_people")
         files = st.file_uploader(
             t("upload.label"),
             # An old .xls can't be read, but then the app says how to fix it, in plain words.
@@ -106,7 +117,8 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
         )
         st.caption(f":material/lock: {private_text('upload.private')}")
     if files:
-        _finish(_read_files(client, company, [(f.name, f.getvalue()) for f in files]), round_number)
+        read = [(f.name, f.getvalue()) for f in files]
+        _finish(_read_files(client, company, read, without_people=without_people), round_number)
     if not tables:
         return
     names = ", ".join(table_name(table.name) for table in tables)
