@@ -1,6 +1,6 @@
 # 0014 — No guardar las columnas de personas al subir un archivo
 
-- **Estado:** propuesta. Cambia lo que dice la regla 5 de `CLAUDE.md`, así que espera la aprobación de Imanol
+- **Estado:** aceptada. Imanol aprobó el cambio a la regla 5 de `CLAUDE.md` el 2026-12-22
 - **Fecha:** 2026-12-22
 - **Decidió:** la revisión de seguridad de la empresa de datos pidió poder quitar los datos de personas antes de recibir archivos de clientes reales. El cómo lo decidió Claude
 
@@ -27,7 +27,7 @@ El aviso de «Revisa» y la pantalla «Protección de datos» siguen usando la r
 
 La regla dice «El archivo original (capa bronce) nunca se modifica». Con la casilla marcada, lo guardado ya no es el archivo tal como llegó, sino el archivo sin esas columnas. Lo que sigue igual: lo guardado nunca cambia después, y quitar columnas es una decisión que la persona ve y puede desmarcar antes de subir.
 
-Si se aprueba, la regla 5 de `CLAUDE.md` quedaría así: «El archivo original (capa bronce) nunca se modifica después de guardarlo. La única excepción es no guardar las columnas de personas, si el usuario lo elige al subir el archivo».
+La regla 5 de `CLAUDE.md` queda así: «El archivo original (capa bronce) nunca se modifica después de guardarlo. La única excepción es no guardar las columnas de personas, si el usuario lo elige al subir el archivo».
 
 ## Lo que se descartó
 
