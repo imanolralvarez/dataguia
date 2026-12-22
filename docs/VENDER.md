@@ -24,12 +24,12 @@ Empieza por negocios que ya tienen **ventas e inventario en Excel o en un sistem
 
 ## Cómo es el mes, paso a paso
 
-1. **Recibes los archivos** del mes (correo, WhatsApp o una carpeta compartida).
+1. **Recibes los archivos** del mes sin WhatsApp ni adjuntos de correo sin cifrar. El cliente los sube a una carpeta de **su** nube (Google Drive u OneDrive) compartida solo contigo, o te manda un `.7z` cifrado con 7-Zip (AES-256) cuya contraseña le das por teléfono. Bájalos a la carpeta de ese cliente, fuera de OneDrive (por ejemplo `C:\DataGuia\clientes\<cliente>\entrada\`), y no los dejes en Descargas.
 2. **Creas una empresa por cliente** en la barra izquierda (por ejemplo `ferreteria-el-tornillo`). Cada una queda separada.
-3. **Subes, revisas y aplicas.** Las reglas que marcaste con «Recordar para archivos parecidos» se aplican solas el mes siguiente.
+3. **Subes, revisas y aplicas.** Deja marcada «No guardar columnas de personas»: los nombres de clientes y cajeros, teléfonos, cédulas, correos y direcciones no se guardan. Las reglas que marcaste con «Recordar para archivos parecidos» se aplican solas el mes siguiente.
 4. **Descargas el informe** con el nombre del negocio y el reporte de Excel.
 5. **Los mandas** con un mensaje corto de 3 líneas: lo más importante de «Lo que hay que hacer».
-6. **Guardas el respaldo** de la empresa en un lugar seguro. Si se pierde la computadora, en una nueva se restaura en «Tus datos» → «Restaurar un respaldo», con la misma versión de DataGuía.
+6. **Guardas el respaldo cifrado.** El `.zip` de «Tus datos» no tiene contraseña: cífralo con 7-Zip (formato 7z, AES-256 y «Cifrar nombres de archivo»), guarda el `.7z` en una memoria USB o un disco, nunca en una carpeta que se sincronice con la nube, y borra el `.zip` de Descargas. Si se pierde la computadora, en una nueva se restaura en «Tus datos» → «Restaurar un respaldo», con la misma versión de DataGuía.
 
 La primera vez toma más tiempo (conocer los archivos del cliente). Desde el segundo mes, la mayor parte es subir y revisar.
 
@@ -65,7 +65,7 @@ Cosas sensatas desde el primer día (confírmalas con un abogado):
 - **Un acuerdo por escrito** con cada cliente: para qué usas sus datos, que no los compartes, cuánto tiempo los guardas y que los borras al terminar.
 - **Trabaja en tu computadora**, con disco cifrado y contraseña. DataGuía guarda todo localmente y no manda nada a internet si la IA externa está apagada.
 - **Si usas la IA externa**, los datos personales van ocultos, pero igual menciónalo en el acuerdo. Lo más simple es dejarla apagada o usar la IA local (Ollama).
-- **Borra la empresa** cuando termine el servicio: primero entrega el respaldo completo y después usa «Tus datos» → «Borrar todos los datos de esta empresa». Pide escribir el nombre para confirmar, y en la bitácora solo queda una línea que dice que se borró.
+- **Borra la empresa** cuando termine el servicio: primero entrega el respaldo completo y después usa «Tus datos» → «Borrar todos los datos de esta empresa». Pide escribir el nombre para confirmar, y en la bitácora solo queda una línea que dice que se borró. La tarjeta del cliente en «Clientes» avisa cuando su último archivo tiene más de 31 días y cuando se vence el plazo para borrar (15 días más); los dos plazos se cambian en `.env` (`DATAGUIA_PRIVACY__STALE_DAYS` y `DATAGUIA_PRIVACY__DELETE_DAYS`).
 - **La bitácora** deja constancia de cada carga, decisión, respaldo y envío: úsala si alguien pregunta qué se hizo con los datos.
 
 ## Lo que la app todavía no hace
