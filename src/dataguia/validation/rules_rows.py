@@ -273,6 +273,10 @@ def _has_tax_inside(
     left = [amount - tax for amount in amounts]
     if price is not None and any(abs(amount - price) <= cent for amount in left):
         return True
+    # Too big to be the tax of this row: maybe it's the whole invoice's. Twice the rate leaves
+    # room for cheap things, whose tax is rounded per unit.
+    if all(abs(tax) > 2 * rate * abs(amount) for amount in left for rate in config.tax_rates):
+        return False
 
     def is_tax_of(options: list[float]) -> bool:
         # A tax is rounded to the cent: it can be off by half of one.

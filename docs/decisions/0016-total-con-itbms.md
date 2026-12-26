@@ -17,7 +17,7 @@ La [0010](0010-sistemas-de-caja.md) dejó el «Total» como está, porque el nom
    - con precio, si el total menos el impuesto es cantidad × precio, al centavo;
    - si no, cuando el impuesto es el 7, el 10 o el 15 % de lo que queda y no del total entero. Son las [tasas del ITBMS](https://dgi.mef.gob.pa/itbms/Generalidades.php) según la DGI.
 
-   En un restaurante se prueba también sin la propina.
+   En un restaurante se prueba también sin la propina. Un impuesto de más del doble de la tasa más alta no puede ser de esa venta, y cuenta en contra: quizás es el de toda la factura, repetido en cada línea.
 3. **Cuántas filas hacen falta:** el 20 % de las ventas con impuesto, y como mucho una que diga lo contrario por cada cinco que lo demuestran. Una factura que mezcla productos con y sin impuesto no demuestra nada, por eso no se piden todas. Si la columna solo trae valores como 7 o 0.07, puede ser la tasa y no lo cobrado: entonces hace falta el 90 %. Las tasas y los porcentajes se cambian en `ValidationConfig`.
 4. **Una respuesta para todos los meses.** Lo que significa una columna no cambia de un mes a otro. La pregunta sale una vez, en el mes más reciente que lo demuestra, y la respuesta se guarda como regla de la empresa («Reglas guardadas»). Vale también para un mes con tan pocas ventas que solo no lo demuestra. Si las filas de un mes dicen lo contrario, porque cambió la caja o el reporte, ese mes se queda como vino. Con «Cambiar» se borra la regla y la pregunta vuelve.
 5. **Restar es una corrección como las demás:** va en la capa plata, con aprobación, antes y después, bitácora y deshacer. Corre al final, cuando los dos montos ya se leen como números. Un monto que no se puede leer se queda como vino.
@@ -29,6 +29,7 @@ Son 30 archivos por caso, de 8, 30 y 150 ventas.
 | Caso | ¿Pregunta? | ¿Resta, si la tienda ya dijo que sí? |
 | --- | --- | --- |
 | El impuesto no está dentro (10 casos) | Nunca | Nunca con 30 ventas o más; con 8, en 2 de 300 archivos |
+| La columna trae la tasa, o el impuesto de toda la factura en cada línea (6 casos) | Nunca | Nunca |
 | Está dentro, una venta por fila | Siempre | Siempre |
 | Está dentro, facturas que mezclan productos con y sin impuesto | Del 83 al 100 % de los archivos; con 150 ventas, siempre | Del 97 al 100 % |
 | Está dentro, productos de centavos, sin precio y con el impuesto redondeado por unidad | En la mitad | El 80 % con 8 ventas; con 30 o más, siempre |

@@ -150,6 +150,15 @@ def test_rows_that_say_opposite_things_are_not_asked() -> None:
     assert _found(data) is None
 
 
+def test_a_tax_too_big_for_its_row_is_not_inside_it() -> None:
+    # The tax of the whole invoice, repeated on each line. Not even an answer about another
+    # month may take it out of these totals.
+    data = _sales(
+        factura=["F1", "F1", "F1"], itbms=["4.20", "4.20", "4.20"], total=["10.00", "45.00", "9.50"]
+    )
+    assert _found(data) is None
+
+
 def test_without_tax_there_is_nothing_to_ask() -> None:
     assert _found(_sales(itbms=["0.00", None], total=["10.00", "20.00"])) is None
 
