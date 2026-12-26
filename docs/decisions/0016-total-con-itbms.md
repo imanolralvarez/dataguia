@@ -12,7 +12,7 @@ La [0010](0010-sistemas-de-caja.md) dejó el «Total» como está, porque el nom
 
 ## Decisión
 
-1. **La app pregunta, no resta sola.** Si las filas lo demuestran, «Revisa» pregunta «¿«Total» ya incluye «ITBMS»?», con algunas de esas ventas y cuánto quedaría sin el impuesto. Sin respuesta, o con «No», los números quedan como estaban. Quien ya usaba la app no ve cambiar nada al actualizar.
+1. **La app pregunta, no resta sola.** Si las filas lo demuestran, «Revisa» pregunta «¿«Total» ya incluye «ITBMS»?», con algunas de esas ventas y cuánto quedaría sin el impuesto. Sin respuesta, o con «No», los números quedan como estaban, también para quien ya usaba la app.
 2. **Cuándo lo demuestra una fila** (`validation/rules_rows.py`):
    - con precio, si el total menos el impuesto es cantidad × precio, al centavo;
    - si no, cuando el impuesto es el 7, el 10 o el 15 % de lo que queda y no del total entero. Son las [tasas del ITBMS](https://dgi.mef.gob.pa/itbms/Generalidades.php) según la DGI.
@@ -37,7 +37,7 @@ Son 30 archivos por caso, de 8, 30 y 150 ventas.
 ## Lo que se arregló de paso
 
 - **Una propina vacía dejaba al restaurante sin números.** Ahora cuenta como venta sin propina.
-- **La propina dentro de «Total cobrado» contaba como venta.** Ahora se muestra aparte, igual que con un «Total» a secas.
+- **La propina dentro de «Total cobrado» contaba como venta.** Ahora se muestra aparte, igual que con un «Total» a secas. Un restaurante que exporta esa columna verá bajar su venta por lo que sumaban las propinas.
 - **«Cambiar» no cambiaba una respuesta recordada:** la regla volvía a contestar lo mismo. Ahora la regla se borra con ella.
 - **«Ver qué cambiaría» decía que nada** si antes había que leer los números («B/. 10.70»). Ahora cuenta con las correcciones que la app recomienda, que se aprueban juntas.
 
