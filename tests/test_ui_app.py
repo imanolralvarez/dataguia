@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -1195,4 +1196,25 @@ def test_a_chart_never_meets_pandas_half_loaded() -> None:
     drawn while another visit was loading it failed."""
     code = "import sys, charts; sys.exit('pandas' not in sys.modules)"
     run = subprocess.run([sys.executable, "-c", code], cwd=APP_PATH.parent, timeout=60)
+    assert run.returncode == 0
+
+
+def test_the_first_visit_sees_that_it_is_loading() -> None:
+    """A server that just started still has every module to load: not on a blank page."""
+    code = """
+import contextlib, os, runpy, sys
+import streamlit as st
+
+@contextlib.contextmanager
+def spinner(text):
+    first = "dataguia.settings" not in sys.modules
+    yield
+    os._exit(0 if first and "upload" in sys.modules else 1)
+
+st.spinner = spinner
+runpy.run_path("app.py", run_name="__main__")
+sys.exit("nothing said that it was loading")
+"""
+    env = os.environ | {"DATAGUIA_API_BASE_URL": "http://127.0.0.1:9"}
+    run = subprocess.run([sys.executable, "-c", code], cwd=APP_PATH.parent, env=env, timeout=60)
     assert run.returncode == 0
