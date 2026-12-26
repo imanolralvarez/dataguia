@@ -114,6 +114,12 @@ def recompute_total(quantity: str, price: str, total: str, tolerance: float) -> 
     return _update(total, product, f"ABS({t} - {q} * {p}) > {tolerance}")
 
 
+def take_out_tax(total: str, tax: str) -> str:
+    """Leave the total without its tax, in the rows where both can be read."""
+    t, x = (f"TRY_CAST({column_sql(name)} AS DECIMAL(18, 4))" for name in (total, tax))
+    return _update(total, f"{t} - {x}", f"{x} <> 0 AND {t} IS NOT NULL")
+
+
 def _number_expression(text: str, style: NumberStyle) -> str:
     pattern = POINT_PATTERN if style is NumberStyle.POINT else COMMA_PATTERN
     is_negative = f"REGEXP_FULL_MATCH({text}, {literal(PARENTHESES_PATTERN)})"

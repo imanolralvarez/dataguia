@@ -6,10 +6,11 @@ from pathlib import Path
 import pytest
 
 from dataguia.container import Container
-from dataguia.modeling.decisions import Action, DecisionRequest, safe_cards
+from dataguia.modeling.decisions import Action, Card, DecisionRequest, safe_cards
 from dataguia.modeling.gold_models import RelationRequest, is_sure
 from dataguia.modeling.review_models import ApplyResult, Review, ReviewChangedError
 from dataguia.settings import Settings
+from dataguia.validation import FindingCode, FixId
 
 SALES = b"Fecha,SKU,Cantidad,Total\n15/03/2026,A1,1,5.00\n16/03/2026,A2,2,6.50\n"
 STOCK = b"SKU,Producto,Existencias\nA1,Arroz,10\nA2,Aceite,20\n"
@@ -75,6 +76,50 @@ def test_every_month_of_sales_but_only_the_newest_stock_is_reviewed(
     _load(container, "inventario.csv", STOCK)
     _load(container, "febrero.csv", SALES)
     assert _names(container.review.review("acme")) == {"inventario", "enero", "febrero"}
+
+
+def _tax_cards(container: Container) -> list[tuple[str, Card]]:
+    """Three months whose totals carry the ITBMS, from the oldest to the newest."""
+    if not container.uploads.list_tables("acme"):
+        for month in (1, 2, 3):
+            sales = f"Fecha,Factura,ITBMS,Total\n15/0{month}/2026,F{month},0.70,10.70\n"
+            _load(container, f"mes_{month}.csv", sales.encode())
+    return [
+        (table.table_id, card)
+        for table in container.review.review("acme").tables
+        for card in table.cards
+        if card.finding.code is FindingCode.TAX_IN_TOTAL
+    ]
+
+
+TAKE_OUT = DecisionRequest(action=Action.EDIT, option_id=FixId.TAKE_OUT_TAX)
+
+
+def test_what_a_column_means_is_asked_once_for_every_month(container: Container) -> None:
+    cards = _tax_cards(container)
+    # Only the newest month asks: the others wait for its answer.
+    assert [card.settled for _, card in cards] == [True, True, False]
+    table, card = cards[-1]
+    container.cleaning.decide("acme", "ana", table, card.finding.id, TAKE_OUT)
+    cards = _tax_cards(container)
+    assert all(card.decision for _, card in cards)
+    # The answer shows once too.
+    assert [card.settled for _, card in cards] == [True, True, False]
+
+
+def test_changing_that_answer_in_one_month_changes_it_in_all(container: Container) -> None:
+    (january, card), _, (march, _) = _tax_cards(container)
+    container.cleaning.decide("acme", "ana", january, card.finding.id, TAKE_OUT)
+    container.cleaning.undo("acme", "ana", march, card.finding.id)
+    assert not any(card.decision for _, card in _tax_cards(container))
+    assert container.cleaning.list_rules("acme") == []
+
+
+def test_own_sql_about_the_tax_stays_in_its_file(container: Container) -> None:
+    (january, card), *_ = _tax_cards(container)
+    own = DecisionRequest(action=Action.EDIT, sql="UPDATE target SET total = 10")
+    container.cleaning.decide("acme", "ana", january, card.finding.id, own)
+    assert [bool(card.decision) for _, card in _tax_cards(container)] == [True, False, False]
 
 
 def test_tables_of_the_last_file_are_reviewed_even_without_a_kind(container: Container) -> None:

@@ -195,6 +195,31 @@ def mark_settled(cards: list[Card]) -> list[Card]:
     ]
 
 
+# About what a column means: the answer belongs to the company, not to one of its files.
+ASKED_ONCE = frozenset({FindingCode.TAX_IN_TOTAL})
+
+
+def ask_once(tables: list[Diagnosis]) -> list[Diagnosis]:
+    """Show what a column means, asked or answered, only in the newest table that says it."""
+    seen: set[tuple[object, ...]] = set()
+
+    def settle(card: Card) -> Card:
+        if card.finding.code not in ASKED_ONCE:
+            return card
+        decision = card.decision
+        key = (card.finding.id, *((decision.action, decision.option_id) if decision else ()))
+        if key in seen:
+            return card.model_copy(update={"settled": True})
+        seen.add(key)
+        return card
+
+    newest_first = [
+        table.model_copy(update={"cards": [settle(card) for card in table.cards]})
+        for table in reversed(tables)
+    ]
+    return newest_first[::-1]
+
+
 class CellChange(BaseModel):
     """A cell before and after a fix."""
 

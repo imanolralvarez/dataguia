@@ -6,7 +6,13 @@ import threading
 from collections import defaultdict
 
 from dataguia.modeling.cleaning import CleaningService
-from dataguia.modeling.decisions import Action, DecisionRequest, TableDecision, safe_cards
+from dataguia.modeling.decisions import (
+    Action,
+    DecisionRequest,
+    TableDecision,
+    ask_once,
+    safe_cards,
+)
 from dataguia.modeling.gold import MONTHLY_KINDS, GoldService
 from dataguia.modeling.gold_models import (
     GoldBuildInfo,
@@ -65,7 +71,7 @@ class ReviewService:
         is_current = model.current is not None and not model.outdated
         not_joined = {p.table for p in model.problems if p.code == "month_not_joined"}
         return Review(
-            tables=[self._cleaning.diagnose(company_id, info.id) for info in tables],
+            tables=ask_once([self._cleaning.diagnose(company_id, info.id) for info in tables]),
             relations=questions.relations,
             stock_table=questions.stock_table,
             stock_date=_known_date(model.current, questions.stock_table),

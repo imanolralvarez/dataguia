@@ -134,7 +134,7 @@
   },
   "rules": {
     "title": "Reglas guardadas",
-    "none": "No hay reglas guardadas. Se crean al marcar «Recordar para archivos parecidos».",
+    "none": "No hay reglas guardadas. Se crean al marcar «Recordar para archivos parecidos», o al responder una pregunta que vale para todos los meses.",
     "delete": "Olvidar"
   },
   "audit_view": {
@@ -270,6 +270,7 @@
     "comma": "La coma separa los decimales (1.234,56)",
     "make_positive": "Quitar el signo negativo",
     "recompute_total": "Calcular el total de nuevo (cantidad por precio)",
+    "take_out_tax": "Restar el impuesto del total",
     "drop_totals": "Quitar las filas de totales"
   },
   "findings": {
@@ -382,6 +383,11 @@
       "title": "¿{total} es de cada producto o del pedido entero?",
       "message": "En {affected} {affected:fila|filas}, «{total}» es mayor que «{quantity}» × «{price}». Por ejemplo, un pedido de dos productos con total 30 que repite el 30 en cada línea: al sumar salen 60.",
       "why": "Si es el total del pedido entero, calcula el total de nuevo (cantidad × precio). Si la diferencia es impuesto o envío, déjalo como está."
+    },
+    "tax_in_total": {
+      "title": "¿{total} ya incluye {tax}?",
+      "message": "En {proved} de {affected} {affected:fila|filas} con impuesto, «{total}» es la venta más «{tax}». Por ejemplo, 10.70 son 10.00 de venta y 0.70 de impuesto.",
+      "why": "El impuesto se le paga a la DGI. Si está dentro del total y no se resta, la venta sale más alta de lo que es. La respuesta vale para todos los meses."
     },
     "duplicate_key": {
       "title": "{column} se repite",
@@ -506,6 +512,7 @@
     "duplicate_rows": "filas repetidas",
     "repeated_rows": "filas iguales sin factura",
     "total_larger": "totales mayores que cantidad × precio",
+    "tax_in_total": "totales que ya incluyen el impuesto",
     "duplicate_key": "códigos repetidos",
     "empty_key": "códigos vacíos",
     "coherence_total": "totales que no cuadran",
@@ -757,6 +764,7 @@
     "measuring": "Probando en una copia…",
     "relation_question": "¿«{left_column}» de {left} y «{right_column}» de {right} son lo mismo?",
     "lead": "Leí {tables} {tables:tabla|tablas} con {rows} filas y arreglo {fixes} {fixes:cosa|cosas} por ti. Solo necesito que me respondas esto:",
+    "lead_ask": "Leí {tables} {tables:tabla|tablas} con {rows} filas. Solo necesito que me respondas esto:",
     "progress": "Pregunta {number} de {total}",
     "unsure": "No sé, sigue",
     "skip": "Saltar las preguntas que faltan",
@@ -787,6 +795,8 @@
     "ready_help_fixes": "Nada de esto borra una venta: solo ordena, quita copias exactas y filas de totales. Si algo no te convence, apártalo.",
     "in_table": "En «{table}»",
     "expected": "Cantidad × precio",
+    "without_tax": "Total sin impuesto",
+    "every_month": "Vale para todos los meses.",
     "ask": "O escríbelo con tus palabras",
     "ask_placeholder": "Cuéntame qué pasó ahí",
     "ask_send": "Enviar",
@@ -840,7 +850,8 @@
     "point": "Leer el punto como decimal",
     "comma": "Leer la coma como decimal",
     "make_positive": "Quitar el signo negativo",
-    "recompute_total": "Calcular el total de nuevo"
+    "recompute_total": "Calcular el total de nuevo",
+    "take_out_tax": "Restar el impuesto del total"
   },
   "agent": {
     "title": "Ayúdame a responder (IA)",
@@ -1282,6 +1293,13 @@
       "recompute_total": "Del pedido entero: calcúlalo por línea",
       "keep": "De cada producto: está bien"
     },
+    "tax_in_total": {
+      "question": "¿«{total}» ya incluye «{tax}»?",
+      "why": "En {proved} de {affected} {affected:venta|ventas} con impuesto parece que sí. El impuesto se le paga a la DGI: si está dentro y no se resta, la venta sale más alta de lo que es. Tu respuesta vale para todos los meses.",
+      "how": "Busca el recibo de una de estas ventas. Si «{total}» es todo lo que pagó el cliente, con el impuesto, responde que sí.",
+      "take_out_tax": "Sí: resta el impuesto",
+      "keep": "No: déjalo como está"
+    },
     "coherence_total": {
       "question": "{affected:¿El total de esta venta está bien?|¿Los totales de estas ventas están bien?}",
       "why": "No es lo mismo que cantidad por precio. Alguno de los tres números está mal.",
@@ -1488,7 +1506,7 @@
     "reason": {
       "returns": "La diferencia es justo lo que se devolvió ese mes: parece que la caja no resta las devoluciones.",
       "tax": "La caja dice justo un 7 % más: parece que su número incluye el ITBMS.",
-      "tax_in_file": "El informe dice justo un 7 % más: parece que los totales del archivo incluyen el ITBMS.",
+      "tax_in_file": "El informe dice justo un 7 % más: parece que los totales del archivo incluyen el ITBMS. Si el archivo lo trae en su propia columna, «Revisa» pregunta si hay que restarlo.",
       "days": "El archivo no tiene ventas {count:el día|los días} {days}. Si el negocio abrió, pídele el archivo completo.",
       "missing": "Al informe le falta venta. Mira si el archivo trae todo el mes y todas las cajas, y las filas repetidas que se quitaron.",
       "extra": "El informe tiene de más. Mira si hay facturas anuladas, ventas repetidas o días de otro mes."

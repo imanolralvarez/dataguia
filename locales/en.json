@@ -134,7 +134,7 @@
   },
   "rules": {
     "title": "Saved rules",
-    "none": "There are no saved rules. They are created by checking “Remember for similar files”.",
+    "none": "There are no saved rules. They are created by checking “Remember for similar files”, or by answering a question that holds for every month.",
     "delete": "Forget"
   },
   "audit_view": {
@@ -270,6 +270,7 @@
     "comma": "The comma separates the decimals (1.234,56)",
     "make_positive": "Remove the minus sign",
     "recompute_total": "Calculate the total again (quantity times price)",
+    "take_out_tax": "Subtract the tax from the total",
     "drop_totals": "Remove the total rows"
   },
   "findings": {
@@ -382,6 +383,11 @@
       "title": "Is {total} for each product or for the whole order?",
       "message": "In {affected} {affected:row|rows}, “{total}” is bigger than “{quantity}” × “{price}”. For example, a two-product order with a total of 30 that repeats the 30 on each line: adding them gives 60.",
       "why": "If it is the whole order total, calculate the total again (quantity × price). If the difference is tax or shipping, leave it as it is."
+    },
+    "tax_in_total": {
+      "title": "Does {total} already include {tax}?",
+      "message": "In {proved} of {affected} {affected:row|rows} with tax, “{total}” is the sale plus “{tax}”. For example, 10.70 is a sale of 10.00 and 0.70 of tax.",
+      "why": "The tax is paid to the tax office. If it is inside the total and it is not subtracted, sales look higher than they are. The answer holds for every month."
     },
     "duplicate_key": {
       "title": "{column} is repeated",
@@ -506,6 +512,7 @@
     "duplicate_rows": "repeated rows",
     "repeated_rows": "identical rows without an invoice",
     "total_larger": "totals bigger than quantity × price",
+    "tax_in_total": "totals that already include the tax",
     "duplicate_key": "repeated codes",
     "empty_key": "empty codes",
     "coherence_total": "totals that don't match",
@@ -757,6 +764,7 @@
     "measuring": "Trying it on a copy…",
     "relation_question": "Are “{left_column}” in {left} and “{right_column}” in {right} the same thing?",
     "lead": "I read {tables} {tables:table|tables} with {rows} rows and I fix {fixes} {fixes:thing|things} for you. I only need your answer to this:",
+    "lead_ask": "I read {tables} {tables:table|tables} with {rows} rows. I only need your answer to this:",
     "progress": "Question {number} of {total}",
     "unsure": "I don't know, go on",
     "skip": "Skip the questions left",
@@ -787,6 +795,8 @@
     "ready_help_fixes": "None of this deletes a sale: it only tidies up, and removes exact copies and total rows. If you are not sure about one, leave it out.",
     "in_table": "In “{table}”",
     "expected": "Quantity × price",
+    "without_tax": "Total without tax",
+    "every_month": "It holds for every month.",
     "ask": "Or write it in your own words",
     "ask_placeholder": "Tell me what happened there",
     "ask_send": "Send",
@@ -840,7 +850,8 @@
     "point": "Read the point as decimal",
     "comma": "Read the comma as decimal",
     "make_positive": "Remove the minus sign",
-    "recompute_total": "Calculate the total again"
+    "recompute_total": "Calculate the total again",
+    "take_out_tax": "Subtract the tax from the total"
   },
   "agent": {
     "title": "Help me answer (AI)",
@@ -1282,6 +1293,13 @@
       "recompute_total": "The whole order: calculate it per line",
       "keep": "Each product: it is right"
     },
+    "tax_in_total": {
+      "question": "Does “{total}” already include “{tax}”?",
+      "why": "In {proved} of {affected} {affected:sale|sales} with tax it seems so. The tax is paid to the tax office: if it is inside and it is not subtracted, sales look higher than they are. Your answer holds for every month.",
+      "how": "Find the receipt of one of these sales. If “{total}” is everything the customer paid, tax included, answer yes.",
+      "take_out_tax": "Yes: subtract the tax",
+      "keep": "No: leave it as it is"
+    },
     "coherence_total": {
       "question": "{affected:Is the total of this sale right?|Are the totals of these sales right?}",
       "why": "It is not the same as quantity times price. One of the three numbers is wrong.",
@@ -1488,7 +1506,7 @@
     "reason": {
       "returns": "The difference is exactly what was returned that month: the register seems not to subtract returns.",
       "tax": "The register says exactly 7% more: its number seems to include sales tax (ITBMS).",
-      "tax_in_file": "The report says exactly 7% more: the totals in the file seem to include sales tax (ITBMS).",
+      "tax_in_file": "The report says exactly 7% more: the totals in the file seem to include sales tax (ITBMS). If the file has it in its own column, “Review” asks whether to subtract it.",
       "days": "The file has no sales on {count:day|days} {days}. If the business was open, ask for the complete file.",
       "missing": "The report is short. Check that the file has the whole month and every register, and the repeated rows that were removed.",
       "extra": "The report has too much. Look for cancelled invoices, repeated sales or days from another month."

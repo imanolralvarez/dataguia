@@ -3,6 +3,7 @@
 from collections import Counter
 
 from dataguia.profiling.column import ColumnProfile
+from dataguia.profiling.table_kind import TableKind, guess_table_kind
 from dataguia.profiling.types import ValueType
 from dataguia.validation import fixes
 from dataguia.validation.context import TableContext, display_name
@@ -13,6 +14,7 @@ from dataguia.validation.models import (
     FixId,
     FixOption,
     Severity,
+    ValidationConfig,
 )
 
 # Codes that identify a row. A phone or a postal code can repeat without being a mistake.
@@ -252,6 +254,100 @@ def _total_larger(
     )
 
 
+def _first_numbers(ctx: TableContext, concept: str) -> dict[int, float]:
+    """Row -> number of the first column with that meaning, the one the model uses."""
+    columns = ctx.by_concept(concept)
+    return {row: number for row, _, number in ctx.numbers(columns[0])} if columns else {}
+
+
+def _has_tax_inside(
+    amounts: list[float], tax: float, price: float | None, config: ValidationConfig
+) -> bool | None:
+    """Whether what a row charged already carries its tax. ``None`` if the row can't tell.
+
+    It does if without the tax it is quantity times price, or if the tax is 7 % of what is
+    left and not of the whole. Something cheap fits both: 0.02 is 7 % of 0.35 and of 0.37.
+    """
+    # The tiny extra avoids misses from binary rounding.
+    cent = config.coherence_tolerance + 1e-9
+    left = [amount - tax for amount in amounts]
+    if price is not None and any(abs(amount - price) <= cent for amount in left):
+        return True
+
+    def is_tax_of(options: list[float]) -> bool:
+        # A tax is rounded to the cent: it can be off by half of one.
+        return any(abs(tax - rate * o) <= cent / 2 for o in options for rate in config.tax_rates)
+
+    inside, outside = is_tax_of(left), is_tax_of(amounts)
+    return inside if inside != outside else None
+
+
+def _check_tax(ctx: TableContext) -> list[Finding]:
+    """A "Total" that already carries the tax of another column, as its own rows show."""
+    kind = guess_table_kind(profile.name for profile in ctx.profiles).kind
+    totals, taxes = _first_numbers(ctx, "total"), _first_numbers(ctx, "tax")
+    taxed = {row: tax for row, tax in taxes.items() if tax and row in totals}
+    if kind is not TableKind.SALES or not taxed:
+        return []
+    price, quantity, tip = (_first_numbers(ctx, c) for c in ("price", "quantity", "tip"))
+    shows = {
+        row: _has_tax_inside(
+            # A restaurant's total may carry the tip too.
+            [totals[row], totals[row] - tip.get(row, 0)],
+            tax,
+            price[row] * quantity.get(row, 1) if row in price else None,
+            ctx.config,
+        )
+        for row, tax in taxed.items()
+    }
+    proved = [row for row, inside in shows.items() if inside]
+    against = sum(inside is False for inside in shows.values())
+    ratio = ctx.config.tax_min_ratio
+    rates = {number for rate in ctx.config.tax_rates for number in (rate, round(rate * 100, 6))}
+    # A column that only says 7 or 0.07 may be the rate, not what was paid: then almost
+    # every row has to show it.
+    is_rate = {abs(tax) for tax in taxed.values()} <= rates
+    needed = ctx.config.type_threshold if is_rate else ratio
+    asks = len(proved) >= len(taxed) * needed and against <= len(proved) * ratio
+    # Few sales may not show it. If the owner already answered about another month, it's
+    # enough that these don't say the opposite.
+    if not asks and (is_rate or against >= max(len(proved), 1)):
+        return []
+    total_column, tax_column = (ctx.by_concept(concept)[0] for concept in ("total", "tax"))
+    sql, loses = [fixes.take_out_tax(total_column.name, tax_column.name)], []
+    style = total_column.vote.number_style
+    if total_column.final_type is ValueType.INTEGER and not style.mixed:
+        # A column of whole numbers can't hold the cents that are left.
+        sql.insert(0, fixes.convert(total_column.name, ValueType.CURRENCY, style=style.style))
+        loses = [text.strip() for row, text in ctx.cells(total_column.name) if row not in totals]
+    return [
+        Finding(
+            code=FindingCode.TAX_IN_TOTAL,
+            severity=Severity.HIGH,
+            columns=[total_column.name, tax_column.name],
+            affected_rows=len(taxed),
+            examples=[
+                Example(
+                    row=row,
+                    value=f"{totals[row]:.2f} - {taxed[row]:.2f}",
+                    suggestion=f"{totals[row] - taxed[row]:.2f}",
+                )
+                for row in proved[: ctx.config.max_examples]
+            ],
+            params={
+                "total": display_name(total_column),
+                "tax": display_name(tax_column),
+                "proved": len(proved),
+            },
+            options=[FixOption(id=FixId.TAKE_OUT_TAX, sql=sql, loses=sorted(set(loses)))],
+            confidence=len(proved) / len(taxed),
+            needs_question=True,
+            only_by_rule=not asks,
+            rows=frozenset(taxed),
+        )
+    ]
+
+
 def _check_date_order(ctx: TableContext) -> list[Finding]:
     """Delivered before it was ordered."""
     start = ctx.by_concept("order_date", "purchase_date")
@@ -283,4 +379,4 @@ def _check_date_order(ctx: TableContext) -> list[Finding]:
 
 def check_coherence(ctx: TableContext) -> list[Finding]:
     """Columns of the same row that contradict each other."""
-    return [*_check_total(ctx), *_check_date_order(ctx)]
+    return [*_check_total(ctx), *_check_tax(ctx), *_check_date_order(ctx)]

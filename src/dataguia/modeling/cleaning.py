@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from dataguia.audit.log import AuditLog
 from dataguia.modeling.decisions import (
+    ASKED_ONCE,
     Action,
     Card,
     ColumnSummary,
@@ -111,7 +112,11 @@ class CleaningService:
         table = self._uploads.get_table(company_id, table_id)
         report = self.report(company_id, table)
         decisions = self._decisions(company_id, table, report)
-        cards = [Card(finding=f, decision=decisions.get(f.id)) for f in report.findings]
+        cards = [
+            Card(finding=finding, decision=decisions.get(finding.id))
+            for finding in report.findings
+            if finding.id in decisions or not finding.only_by_rule
+        ]
         if any(removes_totals(card) for card in cards):
             cards = [
                 Card(finding=after_totals(card.finding), decision=card.decision) for card in cards
@@ -233,18 +238,22 @@ class CleaningService:
     ) -> None:
         request = decision.request
         sql = request.sql if request.action is Action.EDIT else None
+        # A rule holds for every month at once. If the table kept its own copy, changing the
+        # answer later would leave that month different from the rest.
+        for_all = finding.code in ASKED_ONCE and sql is None
         self._delete_decision(session, company_id, decision.table_id, decision.finding_id)
-        session.add(
-            Decision(
-                company_id=company_id,
-                table_id=decision.table_id,
-                finding_id=decision.finding_id,
-                action=request.action.value,
-                option_id=option.id.value if option else None,
-                sql=sql,
-                decided_by=user,
+        if not for_all:
+            session.add(
+                Decision(
+                    company_id=company_id,
+                    table_id=decision.table_id,
+                    finding_id=decision.finding_id,
+                    action=request.action.value,
+                    option_id=option.id.value if option else None,
+                    sql=sql,
+                    decided_by=user,
+                )
             )
-        )
         self._audit.record(
             session,
             company_id,
@@ -257,7 +266,7 @@ class CleaningService:
             option=option.id.value if option else None,
             proposed_sql=option.sql if option else ([sql] if sql else []),
         )
-        if request.remember:
+        if request.remember or for_all:
             self._save_rule(session, company_id, user, table, finding, request, option)
 
     def undo(self, company_id: str, user: str, table_id: str, finding_id: str) -> None:

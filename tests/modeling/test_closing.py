@@ -23,9 +23,17 @@ def _sales(month: int, city: str = "David") -> bytes:
     return f"Fecha,SKU,Ciudad,Total\n{rows}01/{month:02d}/2026,A1,{city},10\n".encode()
 
 
-def _first_month(container: Container) -> None:
+def _with_tax(month: int) -> bytes:
+    """A register without a subtotal: each total already carries its ITBMS."""
+    rows = "".join(
+        f"{day:02d}/{month:02d}/2026,F{month}-{day},10.00,0.70,10.70\n" for day in range(1, 29)
+    )
+    return f"Fecha,Factura,Precio,ITBMS,Total\n{rows}".encode()
+
+
+def _first_month(container: Container, content: bytes | None = None) -> None:
     """The first month by hand, remembering every answer that can be remembered."""
-    for table in container.uploads.load("acme", "ana", "enero.csv", _sales(1)).tables:
+    for table in container.uploads.load("acme", "ana", "enero.csv", content or _sales(1)).tables:
         for card in container.cleaning.diagnose("acme", table.id).cards:
             option = card.finding.default_option or next(iter(card.finding.options), None)
             if option:
@@ -60,6 +68,49 @@ def test_a_month_like_the_last_one_closes_by_itself(container: Container) -> Non
     assert actions.index("month_close_started") < len(actions) - 1 - actions[::-1].index("applied")
     assert result.minutes is not None and result.minutes >= 0
     assert result.finished_at is not None and result.finished_at >= result.started_at
+
+
+def test_the_answer_about_the_tax_holds_for_the_next_month(container: Container) -> None:
+    _first_month(container, _with_tax(1))
+    container.uploads.load("acme", "ana", "febrero.csv", _with_tax(2))
+
+    result = container.closing.close("acme", "ana")
+
+    assert (result.closed, result.pending) == (True, [])
+    current = container.gold.status("acme").current
+    assert current is not None
+    # 28 sales at 10.00 each month: the 0.70 of each one is not a sale.
+    assert {month: values["net_sales"] for month, values in current.by_month.items()} == {
+        "2026-01": 280,
+        "2026-02": 280,
+    }
+
+
+@pytest.mark.parametrize(
+    ("invoices", "net_sales"),
+    [
+        # Two invoices of rice and soap show nothing on their own: the answer decides.
+        (["0.21,18.21", "0.35,29.35"], 47),
+        # The register was changed and its total comes before the tax: that month is left alone.
+        (["0.70,10.00", "1.40,20.00"], 30),
+    ],
+    ids=["shows nothing", "says the opposite"],
+)
+def test_that_answer_holds_unless_the_rows_say_the_opposite(
+    container: Container, invoices: list[str], net_sales: float
+) -> None:
+    def month(number: int, rows: list[str]) -> bytes:
+        lines = "".join(
+            f"{28 - n}/{number:02d}/2026,F{number}-{n},{row}\n" for n, row in enumerate(rows)
+        )
+        return f"Fecha,Factura,ITBMS,Total\n{lines}".encode()
+
+    _first_month(container, month(1, ["0.70,10.70"] * 16))
+    container.uploads.load("acme", "ana", "febrero.csv", month(2, invoices))
+    assert container.closing.close("acme", "ana").closed
+    current = container.gold.status("acme").current
+    assert current is not None
+    assert current.by_month["2026-02"]["net_sales"] == net_sales
 
 
 def test_something_new_waits_for_a_person_and_nothing_changes(container: Container) -> None:

@@ -8,6 +8,7 @@ from cards import chosen_option, draw_samples
 from dataguia.agent.models import relation_key
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.modeling.decisions import (
+    ASKED_ONCE,
     Action,
     Card,
     DecisionRequest,
@@ -89,12 +90,13 @@ class ReviewScreen:
         return questions
 
     def _draw_lead(self) -> None:
+        fixes = len(self._fixes) + len(self._joins)
         st.write(
             t(
-                "review.lead",
+                "review.lead" if fixes else "review.lead_ask",
                 tables=len(self._review.tables),
                 rows=f"{sum(table.row_count for table in self._review.tables):,}",
-                fixes=len(self._fixes) + len(self._joins),
+                fixes=fixes,
             )
         )
 
@@ -233,7 +235,7 @@ class ReviewScreen:
         changes = [
             (table, card, option.id if (option := chosen_option(card)) else None)
             for table, card in self._cards()
-            if card.decision and card.decision.action is not Action.IGNORE
+            if card.decision and card.decision.action is not Action.IGNORE and not card.settled
         ]
         groups = group_cards(changes)
         answered = [item for item in self._review.relations if item.accepted is not None]
@@ -274,7 +276,7 @@ class ReviewScreen:
         same = [
             Group(table, None, card.finding.code, [card])
             for table, card in self._cards()
-            if card.decision and card.decision.action is Action.IGNORE
+            if card.decision and card.decision.action is Action.IGNORE and not card.settled
         ]
         if not same:
             return
@@ -285,7 +287,15 @@ class ReviewScreen:
 
     def _draw_group(self, group: Group, text: str) -> None:
         """One line for an answer, what it erases and how to change it."""
-        own = [card for card in group.cards if card.decision and not card.decision.from_rule]
+        # Own SQL is for one file, even about something that is asked once.
+        for_all = group.code in ASKED_ONCE and any(
+            card.decision and card.decision.from_rule for card in group.cards
+        )
+        own = [
+            card
+            for card in group.cards
+            if card.decision and (for_all or not card.decision.from_rule)
+        ]
         key = f"undo_{group.table.table_id}_{group.cards[0].finding.id}"
         if not own:
             st.markdown(f":material/check_small: {text}")
@@ -294,7 +304,9 @@ class ReviewScreen:
             option = chosen_option(card)
             if option and option.loses:
                 st.caption(t("cards.loses", values=plain(", ".join(option.loses[:10]))))
-        if len(own) < len(group.cards):
+        if for_all:
+            st.caption(t("review.every_month"))
+        elif len(own) < len(group.cards):
             st.caption(t("cards.from_rule"))
         if undo:
             try:

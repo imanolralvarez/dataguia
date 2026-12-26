@@ -103,6 +103,22 @@ def test_recompute_total_works_before_and_after_converting() -> None:
     assert run_sql(data, [*convert, fix])[1][2] == 6.0
 
 
+def test_take_out_tax_works_before_and_after_converting() -> None:
+    data = {
+        "fila": ["1", "2", "3", "4", "5"],
+        "total": ["21.40", "9.75", "-10.70", "pendiente", None],
+        "itbms": ["1.40", None, "-0.70", "0.35", "0.35"],
+    }
+    fix = fixes.take_out_tax("total", "itbms")
+    # A total that can't be read stays as it is: the answer was only about the tax.
+    raw = [row[1] for row in run_sql(data, [fix])]
+    assert raw == ["20.0000", "9.75", "-10.0000", "pendiente", None]
+    convert = [
+        fixes.convert(c, ValueType.DECIMAL, style=NumberStyle.POINT) for c in ("total", "itbms")
+    ]
+    assert [row[1] for row in run_sql(data, [*convert, fix])] == [20, 9.75, -10, None, None]
+
+
 def test_absolute() -> None:
     assert column_after({"c": ["-2", "5", "x"]}, [fixes.absolute("c")]) == ["2.0", "5", "x"]
 

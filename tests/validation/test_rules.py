@@ -209,6 +209,24 @@ CASES: list[tuple[Code, str, Data, Data]] = [
         {"cantidad": ["1", "2", "1"], "precio": ["2", "2", "2"], "total": ["2", "4", "2"]},
     ),
     (
+        Code.TAX_IN_TOTAL,
+        "total",
+        {
+            "fecha": ["15/03/2026", "16/03/2026"],
+            "cantidad": ["1", "2"],
+            "precio": ["2", "3"],
+            "itbms": ["0.14", "0.42"],
+            "total": ["2.14", "6.42"],
+        },
+        {
+            "fecha": ["15/03/2026", "16/03/2026"],
+            "cantidad": ["1", "2"],
+            "precio": ["2", "3"],
+            "itbms": ["0.14", "0.42"],
+            "total": ["2", "6"],
+        },
+    ),
+    (
         Code.COHERENCE_TOTAL,
         "total",
         {

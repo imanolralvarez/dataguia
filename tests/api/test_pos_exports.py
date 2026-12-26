@@ -28,7 +28,11 @@ def _upload_and_apply(client: TestClient, *files: str) -> dict[str, float | None
     return _apply(client, {name: (POS / name).read_bytes() for name in files})
 
 
-def _apply(client: TestClient, files: dict[str, bytes]) -> dict[str, float | None]:
+def _apply(
+    client: TestClient, files: dict[str, bytes], answers: dict[str, str | None] | None = None
+) -> dict[str, float | None]:
+    """``answers``: what the test expects to be asked, and the fix to choose (None: leave it)."""
+    answers = answers or {}
     for name, content in files.items():
         headers = {"X-Filename": name}
         response = client.post("/companies/acme/files", content=content, headers=headers)
@@ -38,10 +42,14 @@ def _apply(client: TestClient, files: dict[str, bytes]) -> dict[str, float | Non
         base = f"/companies/acme/tables/{table['table_id']}/findings"
         for card in table["cards"]:
             finding = card["finding"]
-            # Nothing to ask: every card has a fix the app recommends, or is only a note.
-            assert not finding["needs_question"], finding
-            if any(option["is_default"] for option in finding["options"]):
-                url = f"{base}/{finding['id']}/decision"
+            url = f"{base}/{finding['id']}/decision"
+            if finding["needs_question"]:
+                # Nothing else to ask: the rest has a fix the app recommends, or is only a note.
+                assert finding["code"] in answers, finding
+                if choice := answers[finding["code"]]:
+                    body = {"action": "edit", "option_id": choice}
+                    assert client.put(url, json=body).status_code == 204
+            elif any(option["is_default"] for option in finding["options"]):
                 assert client.put(url, json={"action": "accept"}).status_code == 204
     for item in review["relations"]:
         relation = item["relation"]
@@ -101,11 +109,30 @@ def test_only_the_charged_total_leaves_the_itbms_out(client: TestClient) -> None
     assert _apply(client, {"ventas.csv": content})["net_sales"] == 9.6
 
 
-def test_a_plain_total_is_kept_as_it_is(client: TestClient) -> None:
-    """Without the system's name for it, a "Total" may or may not carry the ITBMS: no guess."""
+@pytest.mark.parametrize(("choice", "net_sales"), [(None, 9.75), ("take_out_tax", 9.6)])
+def test_a_plain_total_is_kept_until_someone_answers(
+    client: TestClient, choice: str | None, net_sales: float
+) -> None:
+    """The rows say that this "Total" carries the ITBMS, but only the owner can confirm it."""
     content = (
         b"Fecha,Factura,Producto,Cantidad,Total,ITBMS\n"
         b"14/11/2026,F-1,Soda 2 L,1,2.25,0.15\n"
         b"15/11/2026,F-2,Arroz 5 lb,2,7.50,0.00\n"
     )
-    assert _apply(client, {"ventas.csv": content})["net_sales"] == 9.75
+    metrics = _apply(client, {"ventas.csv": content}, {"tax_in_total": choice})
+    assert metrics["net_sales"] == net_sales
+
+
+@pytest.mark.parametrize(("choice", "net_sales"), [(None, 26.48), ("take_out_tax", 24.75)])
+def test_a_restaurant_total_with_itbms_and_tip(
+    client: TestClient, choice: str | None, net_sales: float
+) -> None:
+    """The tip leaves the sales whether or not the ITBMS was taken out before."""
+    content = (
+        b"Fecha,Plato,Cant,Precio,ITBMS,Propina,Total\n"
+        b"15/11/2026,Sancocho,2,5.00,0.70,1.00,11.70\n"
+        b"16/11/2026,Corvina,1,9.75,0.68,0.98,11.41\n"
+        b"17/11/2026,Sopa,1,5.00,0.35,0.50,5.85\n"
+    )
+    metrics = _apply(client, {"ventas.csv": content}, {"tax_in_total": choice})
+    assert (metrics["net_sales"], metrics["tips"]) == (net_sales, 2.48)

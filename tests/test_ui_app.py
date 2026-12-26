@@ -559,6 +559,71 @@ def test_answering_and_changing_the_answer(api_url: str, fixtures_dir: Path) -> 
     assert not any(c.decision for c in client.review("mi-empresa").tables[0].cards)
 
 
+def _with_tax(month: int) -> bytes:
+    """A register without a subtotal: the total of each sale already carries the ITBMS."""
+    rows = "".join(
+        f"{day:02d}/{month:02d}/2026,F{month}-{day},{day % 3 + 1},5.00,"
+        f"{(day % 3 + 1) * 0.35:.2f},{(day % 3 + 1) * 5.35:.2f}\n"
+        for day in range(1, 29)
+    )
+    return f"Fecha,Factura,Cantidad,Precio,ITBMS,Total\n{rows}".encode()
+
+
+def test_a_total_with_the_tax_inside_is_asked_once_for_every_month(api_url: str) -> None:
+    client = ApiClient(api_url)
+    for month in (1, 2):
+        client.upload("mi-empresa", f"mes_{month}.csv", _with_tax(month))
+    # The rest was approved already, as in a company that used an older version.
+    client.apply("mi-empresa", client.review("mi-empresa").token, None, accept_safe=True)
+    app = _open_page("review")
+    texts = [m.value for m in app.markdown]
+    title = _t("asks.tax_in_total.question", total="Total", tax="ITBMS")
+    assert f"#### {title}" in texts
+    assert _t("review.lead_ask", tables=2, rows="56") in texts
+    # The row as it came, and what would be left without the tax.
+    rows = app.dataframe[0].value
+    assert {"Cantidad", "Precio", "ITBMS", "Total"} <= set(rows.columns)
+    assert rows[_t("review.without_tax")][0] == f"{float(rows['Total'][0]) / 1.07:.2f}"
+    _answer(app, "take_out_tax")
+
+    assert _asked(app) is None
+    # One line for both months, and changing it there asks again.
+    assert _t("review.every_month") in [c.value for c in app.caption]
+    line = _t("groups.take_out_tax")
+    assert len([m for m in app.markdown if line in m.value]) == 1
+    newest = client.review("mi-empresa").tables[-1]
+    (card,) = [c for c in newest.cards if c.finding.code == "tax_in_total"]
+    _click(app, f"undo_{newest.table_id}_{card.finding.id}")
+    assert _asked(app) is not None
+
+
+def test_the_detail_screen_does_not_offer_to_remember_the_tax_answer(api_url: str) -> None:
+    client = ApiClient(api_url)
+    client.upload("mi-empresa", "ventas.csv", _with_tax(1))
+    (table,) = client.review("mi-empresa").tables
+    (card,) = [c for c in table.cards if c.finding.code == "tax_in_total"]
+    app = _open_page("tables")
+    # It always holds for every month: a box to choose it would mean nothing.
+    boxes = [box.key or "" for box in app.checkbox]
+    assert not any(card.finding.id in key for key in boxes)
+    assert _t("review.every_month") in [c.value for c in app.caption]
+    ignore = [b.key for b in app.button if b.key and b.key.startswith("ignore_")]
+    _click(app, next(key for key in ignore if card.finding.id in key))
+    assert [rule.code for rule in client.list_rules("mi-empresa")] == ["tax_in_total"]
+
+
+def test_own_sql_about_the_tax_is_not_shown_as_an_answer_for_every_month(api_url: str) -> None:
+    client = ApiClient(api_url)
+    client.upload("mi-empresa", "ventas.csv", _with_tax(1))
+    (table,) = client.review("mi-empresa").tables
+    (card,) = [c for c in table.cards if c.finding.code == "tax_in_total"]
+    own = DecisionRequest(action=Action.EDIT, sql="UPDATE target SET total = 10")
+    client.decide("mi-empresa", table.table_id, card.finding.id, own)
+    app = _open_page("review")
+    assert f"undo_{table.table_id}_{card.finding.id}" in [b.key for b in app.button]
+    assert _t("review.every_month") not in [c.value for c in app.caption]
+
+
 def test_a_fix_can_be_left_out_before_approving(api_url: str, fixtures_dir: Path) -> None:
     client = ApiClient(api_url)
     content = (fixtures_dir / "ventas_sucias.csv").read_bytes()
