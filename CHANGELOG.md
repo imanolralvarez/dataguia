@@ -2,23 +2,39 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.8.0] · 2026-12-26
 
-- **Guía con fotos** para quien llega por primera vez: `docs/GUIA-CON-FOTOS.md`.
-- **El informe del cliente dice qué compara el porcentaje:** la tarjeta suma todo el período, y el porcentaje es solo del último mes contra el anterior.
-- **No guardar columnas de personas:** al subir un archivo y en «Cerrar mes», una casilla marcada al empezar quita las columnas de cliente, cajero o vendedor, teléfono, cédula, correo y dirección antes de guardar nada. Si quita alguna, el archivo que se conserva queda como Excel con el resto de las columnas, y la pantalla siguiente y la bitácora dicen cuáles se quitaron. No revisa lo escrito dentro de una nota. Cambia la regla 5; decisión en `docs/decisions/0014-no-guardar-datos-de-personas.md`.
-- **El respaldo avisa que el .zip no tiene contraseña** y explica cómo cifrarlo con 7-Zip antes de sacarlo de la computadora.
-- **«Clientes» avisa cuando toca borrar datos:** si el último archivo de un cliente tiene más de 31 días, recuerda borrarlos si el servicio terminó y da la fecha límite; pasados otros 15 días, avisa que el plazo venció. Los plazos se cambian con `DATAGUIA_PRIVACY__STALE_DAYS` y `DATAGUIA_PRIVACY__DELETE_DAYS`.
-- **«Cerrar mes» se queda en su cliente:** al elegir el archivo, la ventana abierta pasaba a ser la del cliente siguiente, y el archivo se podía cargar en la empresa equivocada. Ahora no se mueve y dice de quién es. Al terminar, el campo del archivo queda vacío, para no leerlo dos veces.
+Dice si el mes cuadra con la caja, guarda menos datos de personas y abre más rápido.
+
+### Nuevo
+
 - **¿Cuadra con la caja?** Escribe cuánto vendió el negocio en el mes según su caja, al «Cerrar mes» o en «Tus números», y la app dice si coincide con el informe. Si no, dice cuánto falta o sobra y dónde buscar primero: devoluciones sin restar, ITBMS incluido, días sin ventas o venta repetida. Un mes que no cuadra sale en «Clientes» y no entra en la descarga de todos los informes. El informe del cliente y el Excel lo dicen. Decisión en `docs/decisions/0015-cuadra-con-la-caja.md`.
 - **Avisa de los días sin ventas en medio del mes** cuando la tienda suele vender ese día de la semana: puede que al archivo le falte una parte.
-- **El informe del cliente se imprime en una hoja:** una cara si el negocio solo manda ventas; con inventario y hasta 30 productos por pedir, por los dos lados. Antes salían 3 hojas o más. Sirve para papel carta y A4. Las barras y los colores salen en el papel aunque el navegador tenga apagado «Gráficos de fondo»: antes las gráficas se imprimían sin barras.
-- **Corregido:** si en el inventario faltaba la existencia de un producto que sí se vende (una celda vacía, o la respuesta «Déjalo vacío hasta contarlo»), la app no podía sacar los números. Ahora ese producto queda fuera de «Qué pedir» y de «Por agotarse», porque vacío significa que nadie lo contó y no que se agotó. El chat tampoco dice que alcanza.
-- **La ventana «Cerrar mes» se cierra sola** al terminar: en el teléfono tapaba el resultado. En una laptop pequeña el botón queda a la vista.
-- **Corregido:** si dos personas abrían «Tus números» a la vez en un servidor recién encendido, una veía «Algo salió mal en esta pantalla».
+- **No guardar columnas de personas:** al subir un archivo y en «Cerrar mes», una casilla marcada al empezar quita las columnas de cliente, cajero o vendedor, teléfono, cédula, correo y dirección antes de guardar nada. Si quita alguna, el archivo que se conserva queda como Excel con el resto de las columnas, y la pantalla siguiente y la bitácora dicen cuáles se quitaron. No revisa lo escrito dentro de una nota. Cambia la regla 5; decisión en `docs/decisions/0014-no-guardar-datos-de-personas.md`.
+- **«Clientes» avisa cuando toca borrar datos:** si el último archivo de un cliente tiene más de 31 días, recuerda borrarlos si el servicio terminó y da la fecha límite; pasados otros 15 días, avisa que el plazo venció. Los plazos se cambian con `DATAGUIA_PRIVACY__STALE_DAYS` y `DATAGUIA_PRIVACY__DELETE_DAYS`.
+- **Guía con fotos** para quien llega por primera vez: `docs/GUIA-CON-FOTOS.md`.
+
+### Mejor
+
 - **Abre más rápido y avisa que está cargando:** en la misma computadora, la primera pantalla después de encender pasó de unos 34 segundos a unos 7, y la de la demo de unos 33 a unos 12. Antes la página quedaba en blanco todo ese tiempo. El paquete de la IA externa ya no se carga si no la usas.
-- **Corregido:** la API se caía al recibir un número que no existe (`NaN` o infinito) donde esperaba uno; ahora lo rechaza como cualquier dato inválido.
+- **El informe del cliente se imprime en una hoja:** una cara si el negocio solo manda ventas; con inventario y hasta 30 productos por pedir, por los dos lados. Antes salían 3 hojas o más. Sirve para papel carta y A4. Las barras y los colores salen en el papel aunque el navegador tenga apagado «Gráficos de fondo»: antes las gráficas se imprimían sin barras.
+- **El informe del cliente dice qué compara el porcentaje:** la tarjeta suma todo el período, y el porcentaje es solo del último mes contra el anterior.
+- **La ventana «Cerrar mes» se cierra sola** al terminar: en el teléfono tapaba el resultado. En una laptop pequeña el botón queda a la vista.
+- **El respaldo avisa que el .zip no tiene contraseña** y explica cómo cifrarlo con 7-Zip antes de sacarlo de la computadora.
 - **Recibir archivos y guardar respaldos:** `docs/VENDER.md` ya no propone correo ni WhatsApp, sino una carpeta compartida del cliente o un 7z cifrado. `docs/DESPLIEGUE.md` guarda los respaldos en `C:\DataGuia\respaldos`, fuera de OneDrive.
+
+### Corregido
+
+- **Al venir de la 0.6.0 o antes, la app pide aplicar otra vez en «Revisa»:** esas versiones no guardaban los números de cada mes. Sin este aviso no aparecían ni «Qué pedir» ni la comparación con la caja, y «Clientes» decía que faltaba el archivo del mes.
+- **«Cerrar mes» se queda en su cliente:** al elegir el archivo, la ventana abierta pasaba a ser la del cliente siguiente, y el archivo se podía cargar en la empresa equivocada. Ahora no se mueve y dice de quién es. Al terminar, el campo del archivo queda vacío, para no leerlo dos veces.
+- **Una existencia vacía ya no deja a la app sin números:** pasaba si en el inventario faltaba la de un producto que sí se vende (una celda vacía, o la respuesta «Déjalo vacío hasta contarlo»). Ahora ese producto queda fuera de «Qué pedir» y de «Por agotarse», porque vacío significa que nadie lo contó y no que se agotó. El chat tampoco dice que alcanza.
+- **Dos personas pueden abrir «Tus números» a la vez** en un servidor recién encendido: antes, una veía «Algo salió mal en esta pantalla».
+- **La API ya no se cae al recibir un número que no existe** (`NaN` o infinito): lo rechaza como cualquier dato inválido.
+
+### Mantenimiento
+
+- anthropic 2.21.0, fastapi 0.168.1 y uvicorn 0.57.0.
+- **Un aviso conocido, sin arreglo todavía:** CVE-2026-137940, de Pillow 13.0.0, el paquete de imágenes que trae Streamlit. DataGuía no usa la función que falla (`ImageMath`). La revisión de dependencias deja pasar solo ese aviso, hasta que salga la versión corregida.
 
 ## [0.7.0] · 2026-12-16
 
