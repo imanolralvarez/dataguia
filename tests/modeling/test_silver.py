@@ -246,6 +246,17 @@ def test_preview_counts_deleted_rows(container: Container) -> None:
     assert (preview.deleted_rows, preview.changed_rows) == (1, 0)
 
 
+def test_preview_counts_on_the_recommended_fixes(container: Container) -> None:
+    """Nothing is approved yet, and "B/. 10.70" is still a text: it is read before."""
+    csv = "Fecha,Factura,ITBMS,Total\n15/03/2026,F1,B/. 0.70,B/. 10.70\n"
+    (table,) = container.uploads.load("acme", "ana", "ventas.csv", csv.encode()).tables
+    finding = _finding(container, table.id, FindingCode.TAX_IN_TOTAL)
+    request = DecisionRequest(action=Action.EDIT, option_id=FixId.TAKE_OUT_TAX)
+    preview = container.cleaning.preview("acme", table.id, finding.id, request)
+    assert (preview.changed_rows, preview.emptied_cells) == (1, 0)
+    assert [(c.before, c.after) for c in preview.samples] == [("10.7000", "10.0000")]
+
+
 # ---------------------------------------------------------------- remembered rules
 
 

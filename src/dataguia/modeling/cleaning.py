@@ -29,6 +29,7 @@ from dataguia.modeling.decisions import (
     after_totals,
     mark_settled,
     removes_totals,
+    safe_cards,
 )
 from dataguia.modeling.silver import SilverWork, copy_sql
 from dataguia.regional import local_day
@@ -430,9 +431,13 @@ class CleaningService:
         step = self._step(finding, request)
         if step is None:
             return Impact(changed_rows=0, deleted_rows=0, emptied_cells=0)
+        # What the app recommends is approved along with it, so it counts too. For example,
+        # "B/. 10.70" is only a text until it is read as a number.
+        safe = safe_cards(self.diagnose(company_id, table_id))
+        accepting = frozenset(card.finding.id for card in safe)
         earlier = [
             s
-            for s in self._steps(company_id, table)
+            for s in self._steps(company_id, table, accepting)
             if s.stage < step.stage and s.finding.id != finding_id
         ]
         with self._work(company_id, table) as work:
