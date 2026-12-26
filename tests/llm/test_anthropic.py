@@ -1,6 +1,8 @@
 """The external provider: private by default, fixed address and clear errors. No internet."""
 
 import json
+import subprocess
+import sys
 import traceback
 from pathlib import Path
 from typing import Any
@@ -12,7 +14,6 @@ from pydantic import ValidationError
 
 from dataguia.advisor.explain import Explanation
 from dataguia.llm import (
-    AnthropicProvider,
     LLMConfig,
     LLMError,
     LLMErrorCode,
@@ -20,6 +21,7 @@ from dataguia.llm import (
     ProviderKind,
     create_provider,
 )
+from dataguia.llm.anthropic import AnthropicProvider
 from dataguia.settings import Settings
 
 KEY = "sk-ant-secret-for-tests"
@@ -86,6 +88,13 @@ def test_it_is_off_unless_sending_data_out_is_accepted() -> None:
         _config(allow_remote=False)
     assert not _config().is_local
     assert isinstance(create_provider(_config()), AnthropicProvider)
+
+
+def test_its_package_is_loaded_only_when_it_is_chosen() -> None:
+    """It is a big part of what the first screen waits for, and the AI is off by default."""
+    code = "import sys, dataguia.api.client; sys.exit('anthropic' in sys.modules)"
+    run = subprocess.run([sys.executable, "-c", code], timeout=60)
+    assert run.returncode == 0
 
 
 def test_default_models() -> None:
