@@ -80,12 +80,13 @@ Net sales (and how it went against the month before), returns, average ticket, m
 | **Everything goes in the audit log** | Every upload, decision and calculation, with date and SQL. It downloads as a `.sql` script that replays everything. |
 | **One number, one definition** | Each indicator and chart is defined once in code, with its test. |
 | **Quality tests** | The model isn't published if an important test fails, such as lost rows or totals that don't add up. |
+| **Compared with your register** | Type how much the business sold in the month according to its register: the app says whether it matches and, if not, where to look. It also points out days without sales in the middle of the month. |
 | **Private by design** | Everything runs on your computer. If you turn on the external AI, personal data is always hidden and there is a daily call limit. |
 | **Isolated per company** | Each company has its own database and folder. Tests check that no route returns another company's data. |
 
 ## Try it in 2 minutes
 
-**Nothing to install:** open the **[public demo](https://dataguia.streamlit.app/?lang=en)**. Each visitor gets a private space that deletes itself; don't upload real data. How it's published: [docs/DEMO.md](docs/DEMO.md) (in Spanish).
+**Nothing to install:** open the **[public demo](https://dataguia.streamlit.app/?lang=en)**. If nobody has used it for days it is asleep ("Zzzz"): press **"Yes, get this app back up!"**, wait a minute or two and reload the page. Each visitor gets a private space that deletes itself; don't upload real data. How it's published: [docs/DEMO.md](docs/DEMO.md) (in Spanish).
 
 **On your own server, with HTTPS and a login** (about US$7 a month): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) (in Spanish).
 

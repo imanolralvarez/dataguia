@@ -2,7 +2,7 @@
 
 Del Excel desordenado a saber qué pedir, en unos tres minutos. Puedes seguir esta guía en tu celular o computadora, sin cuenta y sin instalar nada:
 
-**👉 [Abrir la demo](https://dataguia.streamlit.app)** (si nadie la ha usado en días, tarda un poco en despertar)
+**👉 [Abrir la demo](https://dataguia.streamlit.app)** (si nadie la ha usado en días, sale dormida, «Zzzz»: toca «Yes, get this app back up!», espera uno o dos minutos y recarga la página)
 
 Las fotos son de un minisúper inventado. En la demo no subas datos reales de un negocio.
 

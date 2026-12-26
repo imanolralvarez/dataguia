@@ -84,12 +84,13 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 | **Todo queda en la bitácora** | Cada carga, decisión y cálculo, con fecha y SQL. Se descarga como script `.sql` que repite todo. |
 | **Un número, una definición** | Cada indicador y cada gráfica se definen una sola vez en código, con su prueba. |
 | **Pruebas de calidad** | El modelo no se publica si falla una prueba importante, como filas que se pierden o totales que no cuadran. |
+| **Se compara con tu caja** | Escribe cuánto vendió el negocio en el mes según su caja: la app dice si coincide y, si no, dónde buscar. También avisa de los días sin ventas en medio del mes. |
 | **Privado por diseño** | Todo corre en tu computadora. Si enciendes la IA externa, los datos personales siempre van ocultos y hay un tope diario de consultas. |
 | **Aislado por empresa** | Cada empresa tiene su propia base y su carpeta. Los tests comprueban que ninguna ruta devuelve datos de otra. |
 
 ## Pruébalo en 2 minutos
 
-**Sin instalar nada:** abre la **[demo pública](https://dataguia.streamlit.app)**. Cada visitante tiene su propio espacio, que se borra solo; no subas datos reales. Cómo se publica: [docs/DEMO.md](docs/DEMO.md).
+**Sin instalar nada:** abre la **[demo pública](https://dataguia.streamlit.app)**. Si nadie la ha usado en días, sale dormida («Zzzz»): toca **«Yes, get this app back up!»**, espera uno o dos minutos y recarga la página. Cada visitante tiene su propio espacio, que se borra solo; no subas datos reales. Cómo se publica: [docs/DEMO.md](docs/DEMO.md).
 
 **En tu propio servidor, con HTTPS y login** (unos US$7 al mes): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 

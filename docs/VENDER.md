@@ -24,12 +24,14 @@ Empieza por negocios que ya tienen **ventas e inventario en Excel o en un sistem
 
 ## Cómo es el mes, paso a paso
 
-1. **Recibes los archivos** del mes sin WhatsApp ni adjuntos de correo sin cifrar. El cliente los sube a una carpeta de **su** nube (Google Drive u OneDrive) compartida solo contigo, o te manda un `.7z` cifrado con 7-Zip (AES-256) cuya contraseña le das por teléfono. Bájalos a la carpeta de ese cliente, fuera de OneDrive (por ejemplo `C:\DataGuia\clientes\<cliente>\entrada\`), y no los dejes en Descargas.
-2. **Creas una empresa por cliente** en la barra izquierda (por ejemplo `ferreteria-el-tornillo`). Cada una queda separada.
-3. **Subes, revisas y aplicas.** Deja marcada «No guardar columnas de personas»: los nombres de clientes y cajeros, teléfonos, cédulas, correos y direcciones no se guardan. La app no revisa lo escrito dentro de una nota: si el archivo trae una columna de observaciones con nombres o teléfonos, bórrala antes de subirlo. Las reglas que marcaste con «Recordar para archivos parecidos» se aplican solas el mes siguiente.
-4. **Descargas el informe** con el nombre del negocio y el reporte de Excel.
-5. **Los mandas** con un mensaje corto de 3 líneas: lo más importante de «Lo que hay que hacer».
-6. **Guardas el respaldo cifrado.** El `.zip` de «Tus datos» no tiene contraseña: cífralo con 7-Zip (formato 7z, AES-256 y «Cifrar nombres de archivo»), guarda el `.7z` en una memoria USB o un disco, nunca en una carpeta que se sincronice con la nube, y borra el `.zip` de Descargas. Si se pierde la computadora, en una nueva se restaura en «Tus datos» → «Restaurar un respaldo», con la misma versión de DataGuía.
+1. **Pides dos cosas:** el archivo del mes y **un número**, la venta neta del mes según su caja o su sistema (sin ITBMS y con las devoluciones restadas). Con ese número compruebas el informe antes de mandarlo.
+2. **Recibes los archivos** del mes sin WhatsApp ni adjuntos de correo sin cifrar. El cliente los sube a una carpeta de **su** nube (Google Drive u OneDrive) compartida solo contigo, o te manda un `.7z` cifrado con 7-Zip (AES-256) cuya contraseña le das por teléfono. Bájalos a la carpeta de ese cliente, fuera de OneDrive (por ejemplo `C:\DataGuia\clientes\<cliente>\entrada\`), y no los dejes en Descargas.
+3. **Creas una empresa por cliente** en la barra izquierda (por ejemplo `ferreteria-el-tornillo`). Cada una queda separada.
+4. **Subes, revisas y aplicas.** Deja marcada «No guardar columnas de personas»: los nombres de clientes y cajeros, teléfonos, cédulas, correos y direcciones no se guardan. La app no revisa lo escrito dentro de una nota: si el archivo trae una columna de observaciones con nombres o teléfonos, bórrala antes de subirlo. Las reglas que marcaste con «Recordar para archivos parecidos» se aplican solas el mes siguiente.
+5. **Compruebas que cuadre:** en «Tus números» → «¿Cuadra con la caja?», escribe el número que te dieron. Si no coincide, la app dice cuánto falta o sobra y dónde buscar primero. No mandes el informe hasta saber por qué.
+6. **Descargas el informe** con el nombre del negocio y el reporte de Excel. Los dos dicen si el mes cuadra con la caja.
+7. **Los mandas** con un mensaje corto de 3 líneas: lo más importante de «Lo que hay que hacer».
+8. **Guardas el respaldo cifrado.** El `.zip` de «Tus datos» no tiene contraseña: cífralo con 7-Zip (formato 7z, AES-256 y «Cifrar nombres de archivo»), guarda el `.7z` en una memoria USB o un disco, nunca en una carpeta que se sincronice con la nube, y borra el `.zip` de Descargas. Si se pierde la computadora, en una nueva se restaura en «Tus datos» → «Restaurar un respaldo», con la misma versión de DataGuía.
 
 La primera vez toma más tiempo (conocer los archivos del cliente). Desde el segundo mes, la mayor parte es subir y revisar.
 
@@ -37,10 +39,11 @@ La primera vez toma más tiempo (conocer los archivos del cliente). Desde el seg
 
 Desde el segundo mes no hace falta entrar a cada cliente:
 
-1. En la tarjeta del cliente, **«Cerrar mes»** → subes su archivo nuevo → **«Cerrar el mes»**.
+1. En la tarjeta del cliente, **«Cerrar mes»** → subes su archivo nuevo → escribes la venta que dice su caja (opcional) → **«Cerrar el mes»**.
 2. Se aplican solas las respuestas que ese cliente dejó recordadas. Si no hay nada nuevo, el mes queda cerrado y el informe listo. Si hay algo nuevo (una pregunta, una conexión, días repetidos entre meses), no se cambia nada y la tarjeta dice exactamente qué falta; «Abrir» te lleva a responderlo.
-3. Arriba ves cuántos clientes tienen el mes cerrado, cuántos esperan su archivo y cuántos tienen preguntas.
-4. **«Descargar los informes»** baja un solo `.zip` con el informe de una página y el Excel de todos los que están listos.
+3. Si el mes no coincide con la caja, la tarjeta dice **«No cuadra con la caja»**, con la diferencia y dónde buscar. Si no escribiste el número, dice que falta comparar. También avisa si hay días sin ventas en los que la tienda suele vender.
+4. Arriba ves cuántos clientes tienen el mes cerrado, cuántos esperan su archivo y cuántos tienen preguntas.
+5. **«Descargar los informes»** baja un solo `.zip` con el informe de una página y el Excel de todos los que están listos. Los que no cuadran quedan fuera; si ya sabes por qué, bájalos al abrir el cliente.
 
 ![Cierre de mes con una decisión pendiente](img/clients-pending.png)
 
@@ -73,6 +76,7 @@ Cosas sensatas desde el primer día (confírmalas con un abogado):
 Para no prometer de más:
 
 - **Los clientes no tienen cuenta propia:** en tu servidor solo entras tú, con usuario y contraseña ([DESPLIEGUE.md](DESPLIEGUE.md)), y les mandas los informes. Para que el cliente entre por su cuenta falta la fase 6. En tu computadora, sin servidor, no hay login.
+- **Que cuadre no prueba que todo esté bien:** se compara un solo número, la venta neta del mes. Si falta una venta y sobra otra igual, el mes cuadra. El inventario y los gastos no se comparan.
 - **No se conecta sola** a sistemas contables ni de punto de venta: el cliente exporta a Excel o CSV.
 - **Los pronósticos son simples:** la venta esperada del próximo mes, con su margen de error, desde 4 meses de historia. No predice por producto ni por día.
 - **El PDF se guarda desde el navegador** («Imprimir» → «Guardar como PDF», en la computadora o el teléfono); no hay un botón que lo descargue de una vez.

@@ -10,6 +10,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - **El respaldo avisa que el .zip no tiene contraseña** y explica cómo cifrarlo con 7-Zip antes de sacarlo de la computadora.
 - **«Clientes» avisa cuando toca borrar datos:** si el último archivo de un cliente tiene más de 31 días, recuerda borrarlos si el servicio terminó y da la fecha límite; pasados otros 15 días, avisa que el plazo venció. Los plazos se cambian con `DATAGUIA_PRIVACY__STALE_DAYS` y `DATAGUIA_PRIVACY__DELETE_DAYS`.
 - **«Cerrar mes» se queda en su cliente:** al elegir el archivo, la ventana abierta pasaba a ser la del cliente siguiente, y el archivo se podía cargar en la empresa equivocada. Ahora no se mueve y dice de quién es. Al terminar, el campo del archivo queda vacío, para no leerlo dos veces.
+- **¿Cuadra con la caja?** Escribe cuánto vendió el negocio en el mes según su caja, al «Cerrar mes» o en «Tus números», y la app dice si coincide con el informe. Si no, dice cuánto falta o sobra y dónde buscar primero: devoluciones sin restar, ITBMS incluido, días sin ventas o venta repetida. Un mes que no cuadra sale en «Clientes» y no entra en la descarga de todos los informes. El informe del cliente y el Excel lo dicen. Decisión en `docs/decisions/0015-cuadra-con-la-caja.md`.
+- **Avisa de los días sin ventas en medio del mes** cuando la tienda suele vender ese día de la semana: puede que al archivo le falte una parte.
+- **Corregido:** la API se caía al recibir un número que no existe (`NaN` o infinito) donde esperaba uno; ahora lo rechaza como cualquier dato inválido.
 - **Recibir archivos y guardar respaldos:** `docs/VENDER.md` ya no propone correo ni WhatsApp, sino una carpeta compartida del cliente o un 7z cifrado. `docs/DESPLIEGUE.md` guarda los respaldos en `C:\DataGuia\respaldos`, fuera de OneDrive.
 
 ## [0.7.0] · 2026-12-16
