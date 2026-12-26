@@ -14,7 +14,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - **Avisa de los días sin ventas en medio del mes** cuando la tienda suele vender ese día de la semana: puede que al archivo le falte una parte.
 - **El informe del cliente se imprime en una hoja:** una cara si el negocio solo manda ventas; con inventario y hasta 30 productos por pedir, por los dos lados. Antes salían 3 hojas o más. Sirve para papel carta y A4. Las barras y los colores salen en el papel aunque el navegador tenga apagado «Gráficos de fondo»: antes las gráficas se imprimían sin barras.
 - **Corregido:** si en el inventario faltaba la existencia de un producto que sí se vende (una celda vacía, o la respuesta «Déjalo vacío hasta contarlo»), la app no podía sacar los números. Ahora ese producto queda fuera de «Qué pedir» y de «Por agotarse», porque vacío significa que nadie lo contó y no que se agotó. El chat tampoco dice que alcanza.
-- **La ventana «Cerrar mes» se cierra sola** al terminar: en el teléfono tapaba el resultado.
+- **La ventana «Cerrar mes» se cierra sola** al terminar: en el teléfono tapaba el resultado. En una laptop pequeña el botón queda a la vista.
+- **Corregido:** si dos personas abrían «Tus números» a la vez en un servidor recién encendido, una veía «Algo salió mal en esta pantalla».
+- **Abre más rápido y avisa que está cargando:** en la misma computadora, la primera pantalla después de encender pasó de unos 34 segundos a unos 7, y la de la demo de unos 33 a unos 12. Antes la página quedaba en blanco todo ese tiempo. El paquete de la IA externa ya no se carga si no la usas.
 - **Corregido:** la API se caía al recibir un número que no existe (`NaN` o infinito) donde esperaba uno; ahora lo rechaza como cualquier dato inválido.
 - **Recibir archivos y guardar respaldos:** `docs/VENDER.md` ya no propone correo ni WhatsApp, sino una carpeta compartida del cliente o un 7z cifrado. `docs/DESPLIEGUE.md` guarda los respaldos en `C:\DataGuia\respaldos`, fuera de OneDrive.
 

@@ -45,7 +45,11 @@ Desde el segundo mes no hace falta entrar a cada cliente:
 4. Arriba ves cuántos clientes tienen el mes cerrado, cuántos esperan su archivo y cuántos tienen preguntas.
 5. **«Descargar los informes»** baja un solo `.zip` con el informe de una página y el Excel de todos los que están listos. Los que no cuadran quedan fuera; si ya sabes por qué, bájalos al abrir el cliente.
 
-![Cierre de mes con una decisión pendiente](img/clients-pending.png)
+![Ventana «Cerrar mes»: el archivo, la casilla para no guardar columnas de personas y la venta según su caja](img/clients-close.png)
+
+Un mes que no coincide se ve así:
+
+![Tarjeta de un cliente que no cuadra con la caja: la diferencia, los días sin ventas y qué hacer](img/clients-pending.png)
 
 Cada cierre queda en la bitácora con su inicio y su fin (`month_close_started` y `month_close_finished`, con los minutos). La tarjeta muestra «Último cierre: N min». Con eso compruebas con los pilotos si el mes de cada cliente baja de 2 horas a 1.25 o menos.
 

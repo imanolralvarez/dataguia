@@ -32,6 +32,8 @@ Tu archivo original nunca se modifica, y todo se puede deshacer.
 
 Cuánto vendiste, cuánto ganaste y qué tienes que pedir. Las tarjetas suman los tres meses del ejemplo; la flecha compara solo marzo con febrero.
 
+Si sabes cuánto dice tu caja que vendiste en un mes, escríbelo en **«¿Cuadra con la caja?»**: te dice si coincide y, si no, dónde buscar primero.
+
 Más abajo hay gráficas por mes, por producto y por vendedor.
 
 <img src="img/guia/4-numeros.png" alt="Tus números: venta neta, margen, existencias y la lista de qué pedir" width="620">

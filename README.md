@@ -13,7 +13,7 @@
   <a href="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0B6E79">
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-0B6E79">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1710%2B-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1780%2B-2F9E44">
   <img alt="Cobertura" src="https://img.shields.io/badge/cobertura-95%25-2F9E44">
   <img alt="Español e inglés" src="https://img.shields.io/badge/idiomas-ES%20%7C%20EN-4263EB">
 </p>
@@ -164,7 +164,7 @@ Hay una evaluación completa con los criterios de [everything-claude-code](https
 
 | Herramienta | Para qué |
 | --- | --- |
-| **pytest** | Más de 1,710 tests, 95 % de cobertura, con archivos «sucios» de verdad en `tests/fixtures/` |
+| **pytest** | Más de 1,780 tests, 95 % de cobertura, con archivos «sucios» de verdad en `tests/fixtures/` |
 | **ruff** y **mypy** | Estilo y tipos en todo el código |
 | **bandit** y **pip-audit** | Análisis de seguridad y dependencias con fallas conocidas |
 | **Prueba en Docker** | `docker/smoke.py` levanta todo y hace el recorrido completo |
@@ -207,7 +207,7 @@ docs/           plan, decisiones técnicas y guía para probar
 
 DataGuía está pensada también para quien da servicios de datos a pymes: una empresa por cliente, informe mensual con su nombre, una pantalla «Clientes» con el estado de cada uno, cierre de mes con un clic (aplica solo lo ya aprobado y mide cuánto tardó), todos los informes listos en un `.zip`, respaldo y borrado al terminar.
 
-![Clientes: el estado de cada empresa, su venta del último mes y su último respaldo](docs/img/clients.png) La guía está en [docs/VENDER.md](docs/VENDER.md).
+![Clientes: el estado de cada empresa, su venta del último mes y si cuadra con la caja](docs/img/clients.png) La guía está en [docs/VENDER.md](docs/VENDER.md).
 
 ## Contribuir
 

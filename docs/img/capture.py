@@ -59,7 +59,7 @@ SHOTS = {
     "tables": ("tables", "es", 1800),
     "data": ("data", "es", 1100),
     # Needs two or more companies.
-    "clients": ("clients", "es", 1100),
+    "clients": ("clients", "es", 1500),
 }
 
 
@@ -136,7 +136,8 @@ def _trim(path: Path) -> None:
         main = image.convert("L").crop((SIDEBAR, 0, image.width, image.height))
         # Pure black is the browser past the end of the page, not content.
         box = main.point(lambda v: 255 if 0 < v < CONTENT else 0).getbbox()
-        bottom = min(image.height, box[3] + 40) if box else image.height
+        # Nothing drawn yet: too short to count, so it is taken again.
+        bottom = min(image.height, box[3] + 40) if box else 1
         image.crop((0, 0, image.width, bottom)).save(path, optimize=True)
 
 

@@ -13,7 +13,7 @@
   <a href="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/imanolralvarez/dataguia/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0B6E79">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0B6E79">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-1710%2B-2F9E44">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-1780%2B-2F9E44">
   <img alt="Coverage" src="https://img.shields.io/badge/coverage-95%25-2F9E44">
   <img alt="Spanish and English" src="https://img.shields.io/badge/languages-ES%20%7C%20EN-4263EB">
 </p>
@@ -160,7 +160,7 @@ A full review against the [everything-claude-code](https://github.com/affaan-m/e
 
 | Tool | What for |
 | --- | --- |
-| **pytest** | More than 1,710 tests, 95 % coverage, with truly messy files in `tests/fixtures/` |
+| **pytest** | More than 1,780 tests, 95 % coverage, with truly messy files in `tests/fixtures/` |
 | **ruff** and **mypy** | Style and types across the code |
 | **bandit** and **pip-audit** | Security analysis and dependencies with known flaws |
 | **Docker smoke test** | `docker/smoke.py` starts everything and walks the whole flow |
@@ -203,7 +203,7 @@ docs/           plan, technical decisions and testing guide
 
 DataGuía is also built for people who provide data services to small businesses: one company per client, a monthly report with their name, a "Clients" screen with each one's state, a one-click month close (it applies only what was already approved and times itself), every ready report in one `.zip`, backup and deletion at the end.
 
-![Clients: each business's state, last month's sales and last backup (screen in Spanish)](docs/img/clients.png) The guide (in Spanish) is in [docs/VENDER.md](docs/VENDER.md).
+![Clients: each business's state, last month's sales and whether it matches the register (screen in Spanish)](docs/img/clients.png) The guide (in Spanish) is in [docs/VENDER.md](docs/VENDER.md).
 
 ## Contributing
 
