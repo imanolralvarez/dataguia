@@ -164,7 +164,9 @@ def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -
         )
         without_people = people_checkbox(f"close_without_people_{item.company_id}_{count}")
         month = last_month(local_day(timezone=get_settings().validation.timezone))
-        total = st.number_input(
+        # Side by side, so the button is in sight on a small laptop.
+        register, go = st.columns([3, 1], vertical_alignment="bottom")
+        total = register.number_input(
             t("clients.close_total", month=month_name(month)),
             value=None,
             step=0.01,
@@ -172,7 +174,7 @@ def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -
             help=t("clients.close_total_help"),
             key=f"close_total_{item.company_id}_{count}",
         )
-        if st.button(t("clients.close_go"), key=f"close_{item.company_id}", type="primary"):
+        if go.button(t("clients.close_go"), key=f"close_{item.company_id}", type="primary"):
             _close(client, item.company_id, file, month, total, without_people=without_people)
 
 

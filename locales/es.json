@@ -1093,7 +1093,7 @@
     "reports_file": "Informes-DataGuia-{day}.zip",
     "reports_help": "Un solo .zip con una carpeta por cliente: su informe de una página y su reporte en Excel.",
     "close": "Cerrar mes",
-    "close_help": "Sube el archivo del mes nuevo. Se aplican solas las respuestas que este cliente ya dejó recordadas; lo nuevo espera tu aprobación.",
+    "close_help": "Las respuestas que ya dejaste recordadas se aplican solas; lo nuevo espera tu aprobación.",
     "close_file": "Archivo del mes (opcional si ya lo subiste)",
     "close_go": "Cerrar el mes",
     "closing": "Cerrando el mes…",

@@ -1093,7 +1093,7 @@
     "reports_file": "DataGuia-Reports-{day}.zip",
     "reports_help": "One .zip with a folder per client: their one-page report and their Excel report.",
     "close": "Close month",
-    "close_help": "Upload the new month's file. The answers this client already asked to remember apply on their own; anything new waits for your approval.",
+    "close_help": "The answers you asked to remember apply on their own; anything new waits for your approval.",
     "close_file": "The month's file (optional if you already uploaded it)",
     "close_go": "Close the month",
     "closing": "Closing the month…",
