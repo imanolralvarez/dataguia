@@ -30,7 +30,12 @@ from dataguia.modeling.decisions import (
     SilverSummary,
     TableDecision,
 )
-from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationRequest
+from dataguia.modeling.gold_models import (
+    ControlRequest,
+    ModelStatus,
+    MonthRequest,
+    RelationRequest,
+)
 from dataguia.modeling.review_models import ApplyResult, Review, TableChange
 from dataguia.privacy import PersonalColumns
 from dataguia.settings import Locale
@@ -223,6 +228,11 @@ class ApiClient:
     def decide_months(self, company: str, request: MonthRequest) -> None:
         """Say whether a newer load replaces the days it shares with an older one."""
         self._send("PUT", company, "model", "months", json=request.model_dump(mode="json"))
+
+    def note_control(self, company: str, month: str, total: float | None) -> None:
+        """Write down what the client's register says a month sold, to compare it."""
+        request = ControlRequest(month=month, total=total)
+        self._send("PUT", company, "model", "control", json=request.model_dump(mode="json"))
 
     def build_model(self, company: str, stock_date: dt.date | None) -> ModelStatus:
         """Build the gold layer."""

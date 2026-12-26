@@ -7,7 +7,7 @@ one. If a blocking test fails, the previous model stays exactly as it was.
 import datetime as dt
 import hashlib
 import logging
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field
 
 import duckdb
@@ -22,8 +22,10 @@ from dataguia.audit.log import AuditLog
 from dataguia.modeling import star
 from dataguia.modeling.charts import CHARTS, ChartData
 from dataguia.modeling.cleaning import CleaningService
+from dataguia.modeling.control import NOTED, check_month, quiet_days, typed_totals
 from dataguia.modeling.gold_models import (
     AbcSummary,
+    ControlRequest,
     DictionaryEntry,
     GoldBuildInfo,
     GoldConfig,
@@ -183,16 +185,25 @@ class GoldService:
             )
             last = session.scalar(query)
             good = session.scalar(query.where(GoldBuild.published))
+            totals = typed_totals(session, company_id)
+        current = GoldBuildInfo.model_validate(good.result) if good else None
         return ModelStatus(
             problems=plan.problems,
             relations=plan.relations,
             has_stock=plan.stock is not None,
             build=GoldBuildInfo.model_validate(last.result) if last else None,
-            current=GoldBuildInfo.model_validate(good.result) if good else None,
+            current=current,
             outdated=last is not None and last.signature != plan.signature,
             months=plan.months,
             overlaps=plan.overlaps,
+            control=check_month(current, totals, self._cleaning.today()) if current else None,
         )
+
+    def note_control(self, company_id: str, user: str, request: ControlRequest) -> None:
+        """Write down what the client's register says a month sold, to compare it."""
+        with self._sessions.begin() as session:
+            if typed_totals(session, company_id).get(request.month) != request.total:
+                self._audit.record(session, company_id, user, NOTED, None, **request.model_dump())
 
     def decide_relation(self, company_id: str, user: str, request: RelationRequest) -> None:
         """Confirm or reject a connection the app proposed."""
@@ -771,6 +782,8 @@ class GoldService:
         metrics: list[MetricValue] = []
         charts: list[ChartData] = []
         by_month: dict[str, dict[str, float | None]] = {}
+        returns: dict[str, float] = {}
+        quiet: list[dt.date] = []
         orders: list[OrderLine] = []
         abc: AbcSummary | None = None
         if published:
@@ -779,6 +792,9 @@ class GoldService:
             metrics = self._metrics(con, existing, plan)
             charts = self._charts(con, existing)
             by_month = self._by_month(con, existing, charts)
+            if by_month:
+                returns = self._returns(con, by_month)
+                quiet = quiet_days(self._sale_days(con, by_month))
             orders, abc = self._orders(con, existing)
         return GoldBuildInfo(
             built_at=dt.datetime.now(dt.UTC),
@@ -790,6 +806,8 @@ class GoldService:
             dictionary=dictionary,
             charts=charts,
             by_month=by_month,
+            returns=returns,
+            quiet_days=quiet,
             orders=orders,
             abc=abc,
         )
@@ -824,6 +842,19 @@ class GoldService:
                 values[metric.id] = None if value is None else float(str(value))
             result[label] = values
         return result
+
+    def _returns(self, con: duckdb.DuckDBPyConnection, months: Collection[str]) -> dict[str, float]:
+        """What was returned each month, below zero."""
+        metric = next(metric for metric in METRICS if metric.id == "returns")
+        return {m: float(str(self._rows(con, metric.sql(month=m))[0][0])) for m in months}
+
+    def _sale_days(self, con: duckdb.DuckDBPyConnection, months: Collection[str]) -> list[dt.date]:
+        """Every day of those months in the file. One in the future is a typing mistake."""
+        label = exp.func("strftime", exp.column("date"), exp.Literal.string("%Y-%m"))
+        query = exp.select("date").distinct().from_(star.gold("fact_sales"))
+        query = query.where(label.isin(*months), "date <= current_date", dialect=DIALECT)
+        rows = self._rows(con, query.sql(DIALECT))
+        return [day for (day,) in rows if isinstance(day, dt.date)]
 
     def _register_calendar(self, con: duckdb.DuckDBPyConnection, dates: dict[str, str]) -> None:
         limits: list[dt.date] = []

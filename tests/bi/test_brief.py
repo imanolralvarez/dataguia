@@ -10,6 +10,7 @@ from dataguia.i18n import get_translator
 from dataguia.modeling.charts import ChartData
 from dataguia.modeling.gold_models import (
     AbcSummary,
+    ControlCheck,
     GoldBuildInfo,
     MetricValue,
     OrderLine,
@@ -268,3 +269,27 @@ def test_the_report_says_what_to_order_and_what_to_expect() -> None:
 
 def test_no_orders_no_order_section() -> None:
     assert _t("brief.orders") not in _brief(_build())
+
+
+@pytest.mark.parametrize("locale", list(Locale))
+@pytest.mark.parametrize(
+    ("control", "key"), [(552.2, "brief.control_ok"), (600.0, "brief.control_differs")]
+)
+def test_the_report_says_whether_it_matches_the_register(
+    locale: Locale, control: float, key: str
+) -> None:
+    def t(key: str, **params: object) -> str:
+        return get_translator().t(key, locale, **params)
+
+    check = ControlCheck(month="2026-03", report=552.2, control=control)
+    options = {"business": "Tienda", "t": t, "currency": "B/.", "timezone": "America/Panama"}
+    html = build_brief(_build(), control=check, **options)  # type: ignore[arg-type]
+    month = t("months.03") + " 2026"
+    amounts = {"control": f"B/. {control:,.2f}", "report": "B/. 552.20"}
+    difference = "B/. 47.80"
+    assert t(key, month=month, difference=difference, **amounts) in html
+    # Nothing to say until someone compares it.
+    empty = check.model_copy(update={"control": None})
+    for nothing in (None, empty):
+        page = build_brief(_build(), control=nothing, **options)  # type: ignore[arg-type]
+        assert 'class="match' not in page

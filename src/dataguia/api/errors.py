@@ -1,6 +1,8 @@
 """Turn known errors into ``{"error": {"code", "params"}}``. The UI translates the code."""
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from dataguia.agent.models import AgentLimitError
@@ -32,6 +34,12 @@ def error_response(status: int, code: str, **params: str | int) -> JSONResponse:
 
 def install_error_handlers(app: FastAPI) -> None:
     """Register the handlers in the app."""
+
+    @app.exception_handler(RequestValidationError)
+    def invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
+        # FastAPI's own answer repeats the input, and a NaN can't be written as JSON.
+        errors = [{k: v for k, v in error.items() if k != "input"} for error in exc.errors()]
+        return JSONResponse({"detail": jsonable_encoder(errors)}, status_code=422)
 
     @app.exception_handler(IngestionError)
     def ingestion_error(_: Request, exc: IngestionError) -> JSONResponse:

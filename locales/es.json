@@ -181,7 +181,9 @@
     "schema": "Esquema",
     "files": "Archivos",
     "topic": "tema",
-    "product": "producto"
+    "product": "producto",
+    "month": "Mes",
+    "total": "Total"
   },
   "audit_decisions": {
     "accept": "aceptada",
@@ -223,7 +225,8 @@
     "chat_answered": "Se respondió una pregunta",
     "chat_read": "La IA leyó una respuesta escrita",
     "chat_failed": "La IA no pudo leer una pregunta",
-    "people_left_out": "Se quitaron columnas de personas al subir un archivo"
+    "people_left_out": "Se quitaron columnas de personas al subir un archivo",
+    "control_total_noted": "Se anotó la venta que dice la caja"
   },
   "severity": {
     "critical": "Muy importante",
@@ -927,7 +930,11 @@
     "result": "Resultado",
     "passed": "Pasó",
     "failed": "Falló",
-    "warning": "Revisar"
+    "warning": "Revisar",
+    "control": "Venta de {month} según la caja",
+    "control_help": "Venta neta de ese mes que el negocio dio de su caja o su sistema.",
+    "difference": "Diferencia de {month}",
+    "difference_help": "La venta neta de ese mes en este reporte menos la de la caja. Hasta 1.00 en el mes es redondeo."
   },
   "months": {
     "01": "ene",
@@ -1021,7 +1028,9 @@
     "forecast": "En {month} lo más probable es vender entre {low} y {high}. Este cálculo se equivocó {error} % en promedio en los meses pasados.",
     "abc": "{count} de tus {total} productos hacen el {share} % de la venta: {products}. Que nunca falten.",
     "orders": "Qué pedir",
-    "all_months": "Cada número suma todo el período del informe. El porcentaje compara solo {last} con {month}."
+    "all_months": "Cada número suma todo el período del informe. El porcentaje compara solo {last} con {month}.",
+    "control_ok": "✓ Cuadra con tu caja: en {month} tu sistema dice {control} y este informe {report}.",
+    "control_differs": "En {month} tu caja dice {control} y este informe {report}. Hay {difference} de diferencia por revisar."
   },
   "demo": {
     "banner": "Esta es una **demo pública**. Prueba con los datos de ejemplo o con un archivo sin información real: tu espacio es privado y se borra solo después de {hours} horas sin uso. Para usarlo con datos de verdad, instálalo en tu computadora ([ver el código en GitHub]({url})).",
@@ -1069,7 +1078,8 @@
       "outdated": "Hay cambios sin aplicar",
       "waiting": "Espera el archivo del mes",
       "cut": "Puede faltar parte del mes",
-      "ready": "Mes cerrado"
+      "ready": "Mes cerrado",
+      "mismatch": "No cuadra con la caja"
     },
     "month_title": "El mes de tus clientes",
     "pile": {
@@ -1095,7 +1105,9 @@
     "from_rules": "{count} {count:respuesta recordada se aplicó sola|respuestas recordadas se aplicaron solas}.",
     "last_close": "Último cierre: {time}",
     "minutes": "{minutes} min",
-    "under_minute": "menos de 1 min"
+    "under_minute": "menos de 1 min",
+    "close_total": "Venta neta de {month} según su caja (opcional)",
+    "close_total_help": "Sin ITBMS y con las devoluciones restadas. Si no coincide con el informe, la tarjeta lo dice antes de que lo mandes."
   },
   "closing": {
     "pending": {
@@ -1459,5 +1471,24 @@
     "duties_title": "Lo que te toca a ti",
     "duties": "1. **Antes de recibir archivos:** firma con el negocio la hoja de autorización.\n2. **Si alguien pide ver sus datos:** responde en 10 días hábiles como máximo. Si pide corregirlos, en 5. Es gratis. Guarda la prueba de que respondiste.\n3. **Si hubo un acceso no autorizado o se perdieron datos:** avisa al negocio de inmediato y anota qué pasó, cuándo y qué hiciste.\n4. **Si el negocio se va:** dale su respaldo y borra todo en «Tus datos». Borra también tus copias.\n5. **Lleva un registro** de los negocios que atiendes y qué datos personales guardas de cada uno.",
     "lawyer": "Esto es una guía, no asesoría legal. Pide a un abogado que la revise antes de cobrar por el servicio."
+  },
+  "control": {
+    "title": "¿Cuadra con la caja?",
+    "help": "Pregúntale al negocio cuánto vendió en {month} según su caja o su sistema: la venta neta, sin ITBMS y con las devoluciones restadas. Escríbela aquí y la app dice si coincide con estos números.",
+    "field": "Venta neta de {month} según la caja",
+    "compare": "Comparar",
+    "ok": "{month} cuadra: la caja dice {control} y el informe {report}.",
+    "differs": "{month} no cuadra: la caja dice {control} y el informe {report}. Hay {difference} de diferencia.",
+    "matched": "{month} cuadra con la caja",
+    "pending": "Falta comparar {month} con la caja",
+    "quiet": "Sin ventas {count:el día|los días} {days} de {month}. Si el negocio abrió, al archivo le falta una parte.",
+    "reason": {
+      "returns": "La diferencia es justo lo que se devolvió ese mes: parece que la caja no resta las devoluciones.",
+      "tax": "La caja dice justo un 7 % más: parece que su número incluye el ITBMS.",
+      "tax_in_file": "El informe dice justo un 7 % más: parece que los totales del archivo incluyen el ITBMS.",
+      "days": "El archivo no tiene ventas {count:el día|los días} {days}. Si el negocio abrió, pídele el archivo completo.",
+      "missing": "Al informe le falta venta. Mira si el archivo trae todo el mes y todas las cajas, y las filas repetidas que se quitaron.",
+      "extra": "El informe tiene de más. Mira si hay facturas anuladas, ventas repetidas o días de otro mes."
+    }
   }
 }

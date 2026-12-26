@@ -82,3 +82,30 @@ def test_every_column_of_the_model_has_a_meaning(client: TestClient) -> None:
         for entry in built["current"]["dictionary"]:
             assert f"dictionary.{entry['column']}" in catalog
     assert Locale.EN in get_translator().catalogs
+
+
+def test_the_month_is_compared_with_the_register(client: TestClient) -> None:
+    _clean(client, "ventas.csv", SALES)
+    client.post("/companies/acme/model/build", json={})
+    url = "/companies/acme/model/control"
+    assert client.put(url, json={"month": "2026-03", "total": 11.5}).status_code == 204
+    control = client.get("/companies/acme/model").json()["control"]
+    assert (control["month"], control["report"], control["control"]) == ("2026-03", 11.5, 11.5)
+
+
+@pytest.mark.parametrize("month", ["2026-13", "2026-3", "marzo", "2026-03-01", ""])
+def test_a_month_that_is_not_one_is_refused(client: TestClient, month: str) -> None:
+    url = "/companies/acme/model/control"
+    assert client.put(url, json={"month": month, "total": 1}).status_code == 422
+    assert client.get("/companies/acme/audit").json() == []
+
+
+@pytest.mark.parametrize("total", ["NaN", "Infinity", "-Infinity", '"mil"'])
+def test_a_total_that_is_not_a_number_is_refused(client: TestClient, total: str) -> None:
+    response = client.put(
+        "/companies/acme/model/control",
+        content=f'{{"month": "2026-03", "total": {total}}}',
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 422
+    assert client.get("/companies/acme/audit").json() == []

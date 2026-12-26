@@ -11,6 +11,7 @@ from dataguia.bi.report import build_report
 from dataguia.i18n import get_translator
 from dataguia.modeling.charts import ChartData
 from dataguia.modeling.gold_models import (
+    ControlCheck,
     DictionaryEntry,
     GoldBuildInfo,
     MetricValue,
@@ -83,12 +84,17 @@ def _build() -> GoldBuildInfo:
     )
 
 
-def _open(locale: Locale = Locale.ES) -> Workbook:
+def _open(locale: Locale = Locale.ES, control: ControlCheck | None = None) -> Workbook:
     def t(key: str, **params: object) -> str:
         return get_translator().t(key, locale, **params)
 
     content = build_report(
-        _build(), company="mi-empresa", t=t, currency="B/.", timezone="America/Panama"
+        _build(),
+        company="mi-empresa",
+        t=t,
+        currency="B/.",
+        timezone="America/Panama",
+        control=control,
     )
     return load_workbook(io.BytesIO(content))
 
@@ -168,3 +174,15 @@ def test_the_order_comes_second_ready_for_the_supplier() -> None:
     assert sheet.cell(row=2, column=1).data_type == "s"  # a name never runs as a formula
     assert sheet.cell(row=2, column=3).number_format.startswith('"B/. "')
     assert sheet.cell(row=3, column=3).value == "—"
+
+
+def test_the_accountant_sees_the_register_and_the_difference() -> None:
+    check = ControlCheck(month="2026-02", report=740.5, control=745)
+    rows = {r[0].value: r[1] for r in _open(control=check).worksheets[0].iter_rows()}
+    register = rows[_t("report.control", month="2026-02")]
+    assert (register.value, "B/." in register.number_format) == (745, True)
+    assert rows[_t("report.difference", month="2026-02")].value == -4.5
+    # Nobody compared it: there is nothing to say.
+    check = check.model_copy(update={"control": None})
+    names = {r[0].value for r in _open(control=check).worksheets[0].iter_rows()}
+    assert _t("report.control", month="2026-02") not in names

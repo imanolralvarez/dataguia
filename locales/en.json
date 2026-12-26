@@ -181,7 +181,9 @@
     "schema": "Schema",
     "files": "Files",
     "topic": "topic",
-    "product": "product"
+    "product": "product",
+    "month": "Month",
+    "total": "Total"
   },
   "audit_decisions": {
     "accept": "accepted",
@@ -223,7 +225,8 @@
     "chat_answered": "A question was answered",
     "chat_read": "The AI read a written answer",
     "chat_failed": "The AI could not read a question",
-    "people_left_out": "Columns about people were left out of an uploaded file"
+    "people_left_out": "Columns about people were left out of an uploaded file",
+    "control_total_noted": "What the register says was written down"
   },
   "severity": {
     "critical": "Very important",
@@ -927,7 +930,11 @@
     "result": "Result",
     "passed": "Passed",
     "failed": "Failed",
-    "warning": "Check"
+    "warning": "Check",
+    "control": "Sales for {month} according to the register",
+    "control_help": "Net sales for that month, as given by the business from its register or system.",
+    "difference": "Difference for {month}",
+    "difference_help": "That month's net sales in this report minus the register's. Up to 1.00 in the month is rounding."
   },
   "months": {
     "01": "Jan",
@@ -1021,7 +1028,9 @@
     "forecast": "In {month} you will most likely sell between {low} and {high}. This estimate missed by {error}% on average in past months.",
     "abc": "{count} of your {total} products make {share}% of the sales: {products}. Never let them run out.",
     "orders": "What to order",
-    "all_months": "Each number adds up the whole period of the report. The percentage only compares {last} with {month}."
+    "all_months": "Each number adds up the whole period of the report. The percentage only compares {last} with {month}.",
+    "control_ok": "✓ It matches your register: for {month} your system says {control} and this report {report}.",
+    "control_differs": "For {month} your register says {control} and this report {report}. There is a difference of {difference} to review."
   },
   "demo": {
     "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url})).",
@@ -1069,7 +1078,8 @@
       "outdated": "Changes not applied yet",
       "waiting": "Waiting for the month's file",
       "cut": "Part of the month may be missing",
-      "ready": "Month closed"
+      "ready": "Month closed",
+      "mismatch": "Does not match the register"
     },
     "month_title": "Your clients' month",
     "pile": {
@@ -1095,7 +1105,9 @@
     "from_rules": "{count} remembered {count:answer was|answers were} applied on {count:its|their} own.",
     "last_close": "Last close: {time}",
     "minutes": "{minutes} min",
-    "under_minute": "under 1 min"
+    "under_minute": "under 1 min",
+    "close_total": "Net sales for {month} according to their register (optional)",
+    "close_total_help": "Without sales tax and with returns subtracted. If it does not match the report, the card says so before you send it."
   },
   "closing": {
     "pending": {
@@ -1459,5 +1471,24 @@
     "duties_title": "What you have to do",
     "duties": "1. **Before receiving files:** sign the authorization sheet with the business.\n2. **If someone asks to see their data:** answer within 10 working days. If they ask to correct it, within 5. It is free. Keep proof that you answered.\n3. **If there was unauthorized access or data was lost:** tell the business right away and write down what happened, when and what you did.\n4. **If the business leaves:** give them their backup and delete everything in “Your data”. Delete your own copies too.\n5. **Keep a record** of the businesses you serve and what personal data you hold for each.",
     "lawyer": "This is a guide, not legal advice. Ask a lawyer to review it before charging for the service."
+  },
+  "control": {
+    "title": "Does it match the register?",
+    "help": "Ask the business how much it sold in {month} according to its register or system: net sales, without sales tax and with returns subtracted. Type it here and the app says whether it matches these numbers.",
+    "field": "Net sales for {month} according to the register",
+    "compare": "Compare",
+    "ok": "{month} matches: the register says {control} and the report {report}.",
+    "differs": "{month} does not match: the register says {control} and the report {report}. The difference is {difference}.",
+    "matched": "{month} matches the register",
+    "pending": "{month} still has to be compared with the register",
+    "quiet": "No sales on {count:day|days} {days} of {month}. If the business was open, part of the file is missing.",
+    "reason": {
+      "returns": "The difference is exactly what was returned that month: the register seems not to subtract returns.",
+      "tax": "The register says exactly 7% more: its number seems to include sales tax (ITBMS).",
+      "tax_in_file": "The report says exactly 7% more: the totals in the file seem to include sales tax (ITBMS).",
+      "days": "The file has no sales on {count:day|days} {days}. If the business was open, ask for the complete file.",
+      "missing": "The report is short. Check that the file has the whole month and every register, and the repeated rows that were removed.",
+      "extra": "The report has too much. Look for cancelled invoices, repeated sales or days from another month."
+    }
   }
 }

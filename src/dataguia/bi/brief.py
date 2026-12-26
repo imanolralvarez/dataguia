@@ -15,7 +15,7 @@ from pydantic import BaseModel
 from dataguia.analytics.forecast import forecast
 from dataguia.bi.compare import month_change, month_rows
 from dataguia.modeling.charts import ChartData
-from dataguia.modeling.gold_models import GoldBuildInfo
+from dataguia.modeling.gold_models import ControlCheck, GoldBuildInfo
 from dataguia.regional import local_time
 from dataguia.storage.profile import BRAND_COLORS, brand_color
 
@@ -138,6 +138,9 @@ table.months { width: 100%; border-collapse: collapse; font-variant-numeric: tab
 .months td:first-child { white-space: normal; }
 .months th:first-child, .months td:first-child { text-align: left; }
 .months th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.match { border-left: 4px solid #2F9E44; background: #F1F8F3; border-radius: 6px;
+  padding: 10px 12px; margin: 12px 0 0; }
+.match.no { border-color: var(--accent); background: #FFF8F0; }
 .hint { background: var(--soft); border-radius: 8px; padding: 8px 12px; margin: 0 0 20px; }
 h1 { margin: 0; font-size: 28px; } h2 { font-size: 18px; margin: 28px 0 10px; color: var(--brand); }
 .muted { color: var(--muted); font-size: 13px; }
@@ -229,6 +232,19 @@ class _Brief:
             text = self.text("brief.all_months", last=change.month, month=change.before)
             total = f'<p class="muted">{text}</p>'
         return f'<div class="cards">{"".join(cells)}</div>{total}'
+
+    def control(self, check: ControlCheck | None) -> str:
+        """Whether the month says the same as the client's own register."""
+        if check is None or check.control is None or check.difference is None:
+            return ""
+        text = self.text(
+            "brief.control_ok" if check.matches else "brief.control_differs",
+            month=check.month,
+            control=self.money(check.control),
+            report=self.money(check.report),
+            difference=self.money(abs(check.difference)),
+        )
+        return f'<p class="match{"" if check.matches else " no"}">{text}</p>'
 
     def month_table(self) -> str:
         """This month against the one before, every number side by side."""
@@ -363,6 +379,7 @@ def build_brief(
     currency: str,
     timezone: str,
     color: str = BRAND_COLORS[0],
+    control: ControlCheck | None = None,
 ) -> str:
     """The whole report as one HTML page, in the client's color."""
     style = _STYLE.replace("BRAND", brand_color(color))
@@ -387,7 +404,7 @@ def build_brief(
 <div class="muted">{period}<br>{made_text}</div></header>
 <p class="hint muted no-print">{escape(t("brief.print_hint"))}</p>
 <section><h2>{escape(t("brief.todo"))}</h2>{brief.todo()}</section>
-<section><h2>{escape(t("brief.numbers"))}</h2>{brief.cards()}</section>
+<section><h2>{escape(t("brief.numbers"))}</h2>{brief.cards()}{brief.control(control)}</section>
 {brief.outlook()}
 {brief.orders()}
 {brief.month_table()}

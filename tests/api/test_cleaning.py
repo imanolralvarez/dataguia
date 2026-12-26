@@ -158,6 +158,13 @@ def test_no_endpoint_gives_access_to_another_company(client: TestClient, table: 
     ]
     script = client.get("/companies/otra/audit.sql").text.strip().splitlines()
     assert len(script) == 1 and "month_close_started" in script[0]
+    # What the register of one says is never seen or compared in the other.
+    control = {"month": "2026-03", "total": 1}
+    assert client.put("/companies/otra/model/control", json=control).status_code == 204
+    assert client.get("/companies/otra/model").json()["control"] is None
+    assert "control_total_noted" not in {
+        e["action"] for e in client.get("/companies/acme/audit").json()
+    }
     asked = {"topic": "sales"}
     answer = client.post("/companies/otra/agent/chat/request", json=asked).json()
     assert [item["key"] for item in answer["sentences"]] == ["chat.no_numbers"]
@@ -190,6 +197,7 @@ def test_every_company_route_is_covered_by_the_isolation_test(client: TestClient
         ("GET", f"{company}/model"),
         ("PUT", f"{company}/model/relations"),
         ("PUT", f"{company}/model/months"),
+        ("PUT", f"{company}/model/control"),
         ("GET", f"{company}/profile"),
         ("GET", f"{company}/personal-data"),
         ("PUT", f"{company}/profile"),

@@ -1,6 +1,7 @@
 """Data structures of the gold layer."""
 
 import datetime as dt
+from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -21,6 +22,12 @@ class GoldConfig(BaseModel):
     order_days: int = Field(
         default=14, ge=1, description="An order should cover this many days of sales."
     )
+
+
+ITBMS = 0.07
+"""Panama's sales tax: most of what a shop sells pays this rate or none."""
+MAX_ROUNDING = 1.0
+"""A register rounds line by line: up to this much in a whole month is not a missing sale."""
 
 
 class ModelNotReadyError(Exception):
@@ -77,6 +84,68 @@ class MonthOverlap(BaseModel):
     first: dt.date
     last: dt.date
     add: bool | None
+
+
+class ControlRequest(BaseModel):
+    """What the client's own register says a month sold. Without a total, it is cleared."""
+
+    month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    total: float | None = Field(allow_inf_nan=False)
+
+
+class ControlReason(StrEnum):
+    """Where to look when a month doesn't match. Its text is ``control.reason.<value>``."""
+
+    RETURNS = "returns"
+    """The register didn't subtract them."""
+    TAX = "tax"
+    """The register's number includes the ITBMS."""
+    TAX_IN_FILE = "tax_in_file"
+    """The totals of the file include it."""
+    DAYS = "days"
+    """The file has no sales on days when the shop usually sells."""
+    MISSING = "missing"
+    EXTRA = "extra"
+
+
+class ControlCheck(BaseModel):
+    """The net sales of a month in the report, against what the client's register says."""
+
+    month: str
+    report: float
+    control: float | None
+    """``None`` until someone types it."""
+    returns: float = 0
+    """What was returned that month, below zero."""
+    quiet_days: list[dt.date] = []
+
+    @property
+    def difference(self) -> float | None:
+        """Below zero, the report is short of what the register says."""
+        return None if self.control is None else round(self.report - self.control, 2)
+
+    @property
+    def matches(self) -> bool | None:
+        """Whether both say the same. ``None`` if there is nothing to compare."""
+        return None if self.control is None else self._near(self.report)
+
+    @property
+    def reason(self) -> ControlReason | None:
+        """The likeliest cause of a difference, from fixed rules."""
+        if self.control is None or self.matches:
+            return None
+        if self.returns and self._near(self.report - self.returns):
+            return ControlReason.RETURNS
+        if self._near(self.report * (1 + ITBMS)):
+            return ControlReason.TAX
+        if self._near(self.report / (1 + ITBMS)):
+            return ControlReason.TAX_IN_FILE
+        if self.report > self.control:
+            return ControlReason.EXTRA
+        return ControlReason.DAYS if self.quiet_days else ControlReason.MISSING
+
+    def _near(self, value: float) -> bool:
+        return self.control is not None and round(abs(value - self.control), 2) <= MAX_ROUNDING
 
 
 class QualityResult(BaseModel):
@@ -163,6 +232,10 @@ class GoldBuildInfo(BaseModel):
     """Older models were saved without charts."""
     by_month: dict[str, dict[str, float | None]] = {}
     """The last two months (or the only one) -> metric -> value: report and operator panel."""
+    returns: dict[str, float] = {}
+    """Those months -> what was returned, below zero."""
+    quiet_days: list[dt.date] = []
+    """Days of those months without a sale, when the shop usually sells."""
     orders: list[OrderLine] = []
     """What to order, most urgent first. Needs stock and sales by product."""
     abc: AbcSummary | None = None
@@ -182,3 +255,5 @@ class ModelStatus(BaseModel):
     months: dict[str, list[str]] = {}
     """Kind of fact -> the loads joined in it, oldest first. Only when there are two or more."""
     overlaps: list[MonthOverlap] = []
+    control: ControlCheck | None = None
+    """The last finished month against the client's register. ``None`` without months."""
