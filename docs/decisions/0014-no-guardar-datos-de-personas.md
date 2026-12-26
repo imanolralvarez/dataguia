@@ -10,9 +10,9 @@ La app avisaba qué columnas parecían de personas, pero las guardaba igual: en 
 
 ## Qué se hizo
 
-- Al subir un archivo, y en «Cerrar mes», hay una casilla **«No guardar columnas de personas»**. Viene marcada.
+- Al subir un archivo, y en «Cerrar mes», hay una casilla **«No guardar columnas de personas»**. Viene marcada para cada archivo y cada cliente.
 - Con la casilla marcada, esas columnas se quitan **antes de guardar nada**. Si se quitó alguna, el archivo que se conserva es un Excel con las demás columnas (una hoja por tabla), no el que llegó. La tabla se llama igual que siempre, así el archivo del mes siguiente se reconoce.
-- La bitácora anota qué columnas se quitaron, solo sus nombres (`people_left_out`).
+- La pantalla siguiente dice qué columnas se quitaron, y la bitácora lo anota, solo con sus nombres (`people_left_out`).
 - Si no queda ninguna columna, el archivo no se guarda y la app lo dice.
 
 ## Qué cuenta como columna de personas

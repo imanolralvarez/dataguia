@@ -941,7 +941,7 @@ def test_empty_screens_say_what_comes_and_lead_to_the_upload(api_url: str) -> No
     _choose_language(app, Locale.ES)
     assert _t("upload.hero") in [s.value for s in _run(app).subheader]
     # Data about people is left out unless someone unticks it.
-    assert app.checkbox(key="upload_without_people").value is True
+    assert app.checkbox(key="upload_without_people_mi-empresa").value is True
     for page in ("review", "numbers"):
         app = _open_page(page)
         assert not app.error
@@ -1055,6 +1055,20 @@ def test_a_client_without_new_files_is_flagged_to_delete(
         deadline = (uploaded + dt.timedelta(days=46)).strftime("%d/%m/%Y")
         expected = _t(f"clients.retention.{notice}", days=days, date=deadline)
         assert expected in [warning.value for warning in app.warning]
+
+
+def test_each_client_starts_without_people_and_the_next_screen_says_so(api_url: str) -> None:
+    app = _run()
+    app.checkbox(key="upload_without_people_mi-empresa").uncheck()
+    app.sidebar.text_input(key="company").input("farmacia")
+    _choose_language(app, Locale.ES)
+    _run(app)
+    # Unticked for one client is not unticked for the next one.
+    assert app.checkbox(key="upload_without_people_farmacia").value is True
+    _drop_files(app, ("v.csv", b"Fecha,Cliente,Total\n15/03/2026,Ana Ruiz,5\n"))
+    assert _title(app, "review", 2)
+    said = _t("upload.people_left_out", columns="Cliente")
+    assert any(said in caption.value for caption in app.caption)
 
 
 def _place(app: AppTest, key: str) -> int:

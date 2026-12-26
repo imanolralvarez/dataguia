@@ -20,7 +20,7 @@ from dataguia.regional import local_day, local_time
 from dataguia.settings import get_settings
 from dataguia.storage.profile import BRAND_COLORS, Profile
 from model import excel_report
-from protection import people_checkbox
+from protection import draw_left_out, people_checkbox, remember_left_out
 from texts import error_text, month_name, plain, t
 
 COMPANY = "company"
@@ -117,7 +117,9 @@ def _close(
     try:
         with st.spinner(t("clients.closing")):
             if file is not None:
-                client.upload(company, file.name, file.getvalue(), without_people=without_people)
+                content = file.getvalue()
+                read = client.upload(company, file.name, content, without_people=without_people)
+                remember_left_out(company, read.dropped)
             st.session_state.setdefault(_CLOSED, {})[company] = client.close_month(company)
     except ApiError as error:
         st.error(error_text(error))
@@ -199,6 +201,8 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
             st.warning(t("clients.cut", date=item.last_day.strftime("%d/%m/%Y")))
         elif result:
             _draw_result(result)
+        if result:
+            draw_left_out(item.company_id)
         if item.last_upload:
             _draw_retention(item.last_upload)
 

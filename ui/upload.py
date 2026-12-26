@@ -6,7 +6,7 @@ import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.settings import get_settings
-from protection import people_checkbox
+from protection import people_checkbox, remember_left_out
 from steps import draw_header, go_to, link_to
 from texts import error_text, plain, private_text, t, table_name
 
@@ -30,6 +30,7 @@ def _read_files(
 ) -> list[str]:
     """Upload every file and diagnose them. Return the errors, already translated."""
     errors: list[str] = []
+    dropped: dict[str, None] = {}
     loaded = 0
     with st.status(t("upload.working"), expanded=True) as status:
         for file_name, content in files:
@@ -40,11 +41,10 @@ def _read_files(
                 errors.append(f"{name}: {error_text(error)}")
             else:
                 loaded += 1
+                dropped |= dict.fromkeys(result.dropped)
                 st.write(t("upload.success", name=name, count=len(result.tables)))
-                if result.dropped:
-                    columns = ", ".join(plain(column) for column in result.dropped)
-                    st.write(t("upload.people_left_out", columns=columns))
         if loaded:
+            remember_left_out(company, list(dropped))
             st.write(t("upload.diagnosing"))
             # The diagnosis stays in the API's memory, so the next screen opens fast.
             client.review(company)
@@ -107,7 +107,8 @@ def draw_upload(client: ApiClient, company: str, *, first_visit: bool) -> None:
             _finish(_read_files(client, company, [(SAMPLE.name, content)]), round_number)
     with st.container(border=True):
         st.write(t("upload.instructions"))
-        without_people = people_checkbox("upload_without_people")
+        # A key of its own: unticked for one client is not unticked for the next one.
+        without_people = people_checkbox(f"upload_without_people_{company}")
         files = st.file_uploader(
             t("upload.label"),
             # An old .xls can't be read, but then the app says how to fix it, in plain words.

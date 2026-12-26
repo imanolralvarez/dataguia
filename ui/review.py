@@ -18,7 +18,7 @@ from dataguia.modeling.decisions import (
 from dataguia.modeling.gold_models import RelationStatus, is_sure
 from dataguia.modeling.review_models import Review
 from groups import Group, group_cards
-from protection import draw_personal_hint
+from protection import draw_left_out, draw_personal_hint
 from questions import (
     UPLOAD_DAY,
     Question,
@@ -364,5 +364,6 @@ def draw_review(client: ApiClient, company: str) -> None:
     if not review.tables:
         draw_empty(":material/upload_file:", "review", "upload", "empty.review_go")
         return
+    draw_left_out(company)
     draw_personal_hint(client, company)
     ReviewScreen(client, company, review).draw()
