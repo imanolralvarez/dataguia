@@ -30,6 +30,8 @@ _NEW = "_new_client"
 _BAD = "_new_client_bad"
 _CLOSED = "_month_close"
 """Company -> what its last close said, to show it on its card."""
+_READ = "_month_files_read"
+"""Company -> how many files were read from its card."""
 # Same rule as the workspace folder; the API checks it again.
 _NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,62}")
 # Not only a color: each state also has its own icon and words.
@@ -70,6 +72,8 @@ def _open(company: str, page: str) -> None:
     # A callback runs before the sidebar field is drawn again, so it may change it.
     st.session_state[COMPANY] = company
     st.session_state[_PENDING] = page
+    # Its notice asked to open it. Left on the card, it would list questions already answered.
+    st.session_state.get(_CLOSED, {}).pop(company, None)
 
 
 def _create(client: ApiClient) -> None:
@@ -120,6 +124,9 @@ def _close(
                 content = file.getvalue()
                 read = client.upload(company, file.name, content, without_people=without_people)
                 remember_left_out(company, read.dropped)
+                # A new key empties the field, so a second click doesn't read it again.
+                count = st.session_state.setdefault(_READ, {})
+                count[company] = count.get(company, 0) + 1
             st.session_state.setdefault(_CLOSED, {})[company] = client.close_month(company)
     except ApiError as error:
         st.error(error_text(error))
@@ -128,15 +135,16 @@ def _close(
 
 
 def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -> None:
+    count = st.session_state.get(_READ, {}).get(item.company_id, 0)
     with where.popover(t("clients.close"), icon=":material/event_available:"):
         st.markdown(_title(item))
         st.caption(t("clients.close_help"))
         file = st.file_uploader(
             t("clients.close_file"),
             type=["csv", "xlsx", "xls", "json"],
-            key=f"close_file_{item.company_id}",
+            key=f"close_file_{item.company_id}_{count}",
         )
-        without_people = people_checkbox(f"close_without_people_{item.company_id}")
+        without_people = people_checkbox(f"close_without_people_{item.company_id}_{count}")
         if st.button(t("clients.close_go"), key=f"close_{item.company_id}", type="primary"):
             _close(client, item.company_id, file, without_people=without_people)
 

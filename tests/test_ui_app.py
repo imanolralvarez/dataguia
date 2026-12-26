@@ -1098,3 +1098,21 @@ def test_an_open_window_stays_on_its_client(api_url: str) -> None:
     # Each name is on its card and again in its window, which says whose month it closes.
     names = [text.value for text in app.markdown]
     assert (names.count("**bodega**"), names.count("**farmacia**")) == (2, 2)
+
+
+def test_the_file_of_a_close_is_read_once(api_url: str) -> None:
+    client = ApiClient(api_url)
+    client.upload("bodega", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _open_page("clients")
+    april = b"Fecha,Cliente,Total\n15/04/2026,Ana Ruiz,7\n"
+    app.file_uploader[0].set_value(("abril.csv", april, ""))
+    _click(app, "close_bodega")
+    said = _t("upload.people_left_out", columns="Cliente")
+    assert any(said in caption.value for caption in app.caption)
+    # The field is empty again: a second click closes the month without another copy.
+    _click(app, "close_bodega")
+    assert len(client.list_tables("bodega")) == 2
+    # Whoever opened the client to answer doesn't find the old notice on the way back.
+    assert app.warning
+    _click(app, "open_bodega")
+    assert not _open_page("clients", app).warning

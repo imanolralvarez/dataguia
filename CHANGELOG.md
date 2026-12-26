@@ -9,7 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - **No guardar columnas de personas:** al subir un archivo y en «Cerrar mes», una casilla marcada al empezar quita las columnas de cliente, cajero o vendedor, teléfono, cédula, correo y dirección antes de guardar nada. Si quita alguna, el archivo que se conserva queda como Excel con el resto de las columnas, y la pantalla siguiente y la bitácora dicen cuáles se quitaron. Cambia la regla 5; decisión en `docs/decisions/0014-no-guardar-datos-de-personas.md`.
 - **El respaldo avisa que el .zip no tiene contraseña** y explica cómo cifrarlo con 7-Zip antes de sacarlo de la computadora.
 - **«Clientes» avisa cuando toca borrar datos:** si el último archivo de un cliente tiene más de 31 días, recuerda borrarlos si el servicio terminó y da la fecha límite; pasados otros 15 días, avisa que el plazo venció. Los plazos se cambian con `DATAGUIA_PRIVACY__STALE_DAYS` y `DATAGUIA_PRIVACY__DELETE_DAYS`.
-- **«Cerrar mes» se queda en su cliente:** al elegir el archivo, la ventana abierta pasaba a ser la del cliente siguiente, y el archivo se podía cargar en la empresa equivocada. Ahora no se mueve y dice de quién es.
+- **«Cerrar mes» se queda en su cliente:** al elegir el archivo, la ventana abierta pasaba a ser la del cliente siguiente, y el archivo se podía cargar en la empresa equivocada. Ahora no se mueve y dice de quién es. Al terminar, el campo del archivo queda vacío, para no leerlo dos veces.
 - **Recibir archivos y guardar respaldos:** `docs/VENDER.md` ya no propone correo ni WhatsApp, sino una carpeta compartida del cliente o un 7z cifrado. `docs/DESPLIEGUE.md` guarda los respaldos en `C:\DataGuia\respaldos`, fuera de OneDrive.
 
 ## [0.7.0] · 2026-12-16
