@@ -1055,3 +1055,32 @@ def test_a_client_without_new_files_is_flagged_to_delete(
         deadline = (uploaded + dt.timedelta(days=46)).strftime("%d/%m/%Y")
         expected = _t(f"clients.retention.{notice}", days=days, date=deadline)
         assert expected in [warning.value for warning in app.warning]
+
+
+def _place(app: AppTest, key: str) -> int:
+    """Which child of the screen holds a button."""
+    return next(
+        place
+        for place, child in app.main.children.items()
+        if any(getattr(node, "key", None) == key for node in child)
+    )
+
+
+def test_an_open_window_stays_on_its_client(api_url: str) -> None:
+    """Streamlit remembers an open window by its place on the screen.
+
+    If the cards moved one place, the open "Close month" of a client would turn into the one
+    of the next client, and the file could be uploaded there.
+    """
+    for company in ("bodega", "farmacia"):
+        ApiClient(api_url).upload(company, "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _open_page("clients")
+    place = _place(app, "close_farmacia")
+    assert _place(_open_page("clients", app), "close_farmacia") == place
+    app.text_input(key="_new_client").input("../otra")
+    _click(app, "FormSubmitter:new_client-" + _t("clients.create"))
+    assert _t("clients.new_bad") in [error.value for error in app.error]
+    assert _place(app, "close_farmacia") == place
+    # Each name is on its card and again in its window, which says whose month it closes.
+    names = [text.value for text in app.markdown]
+    assert (names.count("**bodega**"), names.count("**farmacia**")) == (2, 2)

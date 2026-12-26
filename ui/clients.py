@@ -83,6 +83,11 @@ def _create(client: ApiClient) -> None:
         st.session_state[_BAD] = True
 
 
+def _title(item: ClientSummary) -> str:
+    company = item.company_id
+    return f"**{plain(item.name)}** · `{company}`" if item.name else f"**{company}**"
+
+
 def _date(value: dt.datetime) -> str:
     return local_time(value, get_settings().validation.timezone).strftime("%d/%m/%Y")
 
@@ -122,6 +127,7 @@ def _close(
 
 def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -> None:
     with where.popover(t("clients.close"), icon=":material/event_available:"):
+        st.markdown(_title(item))
         st.caption(t("clients.close_help"))
         file = st.file_uploader(
             t("clients.close_file"),
@@ -148,12 +154,7 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
     color, icon = _LOOK[item.state]
     with st.container(border=True):
         name, actions = st.columns([3, 2], vertical_alignment="center")
-        title = (
-            f"**{plain(item.name)}** · `{item.company_id}`"
-            if item.name
-            else f"**{item.company_id}**"
-        )
-        name.markdown(title)
+        name.markdown(_title(item))
         name.badge(t(f"clients.state.{item.state.value}"), icon=icon, color=color)
         lines = [
             t("clients.files", count=item.files, date=_date(item.last_upload))
@@ -273,7 +274,9 @@ def draw_clients(client: ApiClient, current: str) -> None:
         button.form_submit_button(
             t("clients.create"), icon=":material/add:", on_click=_create, args=(client,)
         )
+    # Always there, so the cards below keep their place when the error goes away.
+    bad = st.empty()
     if st.session_state.pop(_BAD, False):
-        st.error(t("clients.new_bad"))
+        bad.error(t("clients.new_bad"))
     for item in clients:
         _draw_client(client, item, current)
