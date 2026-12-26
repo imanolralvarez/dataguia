@@ -193,7 +193,8 @@ class GoldService:
             has_stock=plan.stock is not None,
             build=GoldBuildInfo.model_validate(last.result) if last else None,
             current=current,
-            outdated=last is not None and last.signature != plan.signature,
+            outdated=(last is not None and last.signature != plan.signature)
+            or (current is not None and current.lacks_months),
             months=plan.months,
             overlaps=plan.overlaps,
             control=check_month(current, totals, self._cleaning.today()) if current else None,

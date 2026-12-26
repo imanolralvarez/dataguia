@@ -240,6 +240,11 @@ class GoldBuildInfo(BaseModel):
     """What to order, most urgent first. Needs stock and sales by product."""
     abc: AbcSummary | None = None
 
+    @property
+    def lacks_months(self) -> bool:
+        """Saved by 0.6.0 or before: it has the sales chart, but not the numbers of each month."""
+        return not self.by_month and any(chart.id == "sales_by_month" for chart in self.charts)
+
 
 class ModelStatus(BaseModel):
     """Everything the user sees about the model."""
@@ -252,6 +257,7 @@ class ModelStatus(BaseModel):
     current: GoldBuildInfo | None
     """The model that is published now."""
     outdated: bool
+    """The data, the decisions or the app changed since the last apply."""
     months: dict[str, list[str]] = {}
     """Kind of fact -> the loads joined in it, oldest first. Only when there are two or more."""
     overlaps: list[MonthOverlap] = []

@@ -7,12 +7,14 @@ from typing import Any
 import duckdb
 import polars as pl
 import pytest
+from sqlalchemy import select
 
 from dataguia.audit.export import export_sql
 from dataguia.container import Container
 from dataguia.modeling.decisions import Action, DecisionRequest
 from dataguia.modeling.gold_models import ModelNotReadyError, ModelStatus, RelationRequest
 from dataguia.settings import Settings
+from dataguia.storage.metadata import GoldBuild
 from dataguia.validation import FindingCode
 
 SALES = (
@@ -489,6 +491,25 @@ def test_status_says_when_gold_is_outdated(container: Container) -> None:
     (table, _) = [t.id for t in container.uploads.list_tables("acme")]
     container.cleaning.build_silver("acme", "ana", table)
     assert container.gold.status("acme").outdated
+
+
+def test_a_model_saved_without_its_months_asks_to_apply_again(container: Container) -> None:
+    """As 0.6.0 did: without this, the review says there is nothing left to apply."""
+    _ready(container)
+    container.gold.build("acme", "ana")
+    with container.sessions.begin() as session:
+        saved = session.scalars(select(GoldBuild)).one()
+        saved.result = {key: value for key, value in saved.result.items() if key != "by_month"}
+    assert container.gold.status("acme").outdated
+    assert not container.review.review("acme").applied
+    assert not container.gold.build("acme", "ana").outdated
+
+
+def test_a_model_with_only_stock_has_no_months_to_ask_for(container: Container) -> None:
+    _clean(container, "inventario.csv", STOCK.encode())
+    status = container.gold.build("acme", "ana")
+    assert status.current is not None and not status.current.by_month
+    assert not status.outdated
 
 
 def test_everything_is_in_the_audit_log(container: Container) -> None:
