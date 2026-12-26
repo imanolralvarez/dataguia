@@ -39,8 +39,10 @@ jobs:
       - name: Security static analysis (bandit)
         run: uv run bandit -c pyproject.toml -r src ui
 
+      # One exception: a crash in Pillow's ImageMath, which nothing here uses and has no fixed version yet.
+      # Remove it, here and in CONTRIBUTING.md, with Pillow 13.1.0.
       - name: Known vulnerabilities in dependencies (pip-audit)
-        run: uv run pip-audit --skip-editable
+        run: uv run pip-audit --skip-editable --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   postgres:
     name: Postgres (metadata and business database)
