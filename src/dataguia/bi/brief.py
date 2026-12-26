@@ -123,7 +123,8 @@ _STYLE = """
   --line: #E2E8EE; --soft: #F3F6F8; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--soft); color: var(--text);
-  font: 15px/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  font: 15px/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 main { max-width: 860px; margin: 24px auto; background: #fff; padding: 40px 44px;
   border-radius: 14px; border: 1px solid var(--line); }
 header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
@@ -131,7 +132,7 @@ header { display: flex; justify-content: space-between; align-items: flex-end; g
 .who { display: flex; align-items: center; gap: 14px; }
 .badge { width: 52px; height: 52px; border-radius: 50%; background: var(--brand); color: #fff;
   display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px;
-  flex: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  flex: none; }
 table.months { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .months th, .months td { padding: 8px 10px; border-bottom: 1px solid var(--line);
   text-align: right; white-space: nowrap; }
@@ -157,10 +158,23 @@ h1 { margin: 0; font-size: 28px; } h2 { font-size: 18px; margin: 28px 0 10px; co
 .bars span.fill { display: block; background: var(--brand); height: 14px; border-radius: 4px; }
 .bars .value { text-align: right; font-variant-numeric: tabular-nums; }
 footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); }
-@page { size: A4; margin: 14mm; }
-@media print { body { background: #fff; } main { border: 0; margin: 0; padding: 0; }
-  h2 { break-after: avoid; } section, .card, tr { break-inside: avoid; }
-  .no-print { display: none; } }
+@page { margin: 10mm; }
+@media print { body { background: #fff; font-size: 12px; line-height: 1.35; }
+  main { border: 0; margin: 0; padding: 0; max-width: none; }
+  header { padding-bottom: 7px; margin-bottom: 8px; }
+  .badge { width: 40px; height: 40px; font-size: 16px; } h1 { font-size: 22px; }
+  h2 { font-size: 14px; margin: 0 0 5px; break-after: avoid; } p { margin: 0 0 6px; }
+  ul { margin: 0; padding-left: 16px; } .muted, .months, .months th, .bars div { font-size: 11px; }
+  section { margin-bottom: 9px; } section, .card, tr { break-inside: avoid; }
+  .long { break-inside: auto; }
+  .cards { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+  .card { padding: 5px 9px; } .card b { font-size: 16px; margin: 0; }
+  .todo li { margin: 0 0 3px; padding: 3px 9px; } .match { margin: 0; padding: 5px 9px; }
+  .more { columns: 2; column-gap: 8mm; } .orders th { white-space: normal; }
+  .months th, .months td { padding: 2px 4px; } .orders td:first-child { width: 45%; }
+  .bars div { grid-template-columns: 120px 1fr 72px; gap: 6px; margin: 1px 0; }
+  .bars span.track, .bars span.fill { height: 10px; }
+  footer { margin: 6px 0 0; padding-top: 5px; } .no-print { display: none; } }
 @media (max-width: 600px) { main { padding: 22px; margin: 0; border-radius: 0; }
   .bars div { grid-template-columns: 110px 1fr 80px; } header { display: block; }
   .cards { grid-template-columns: 1fr 1fr; } .months th, .months td { padding: 8px 4px; }
@@ -342,7 +356,7 @@ class _Brief:
             text = self.text("orders.total", amount=round(sum(costs), 2), count=len(costs))
             total = f"<p><b>{text}</b></p>"
         return (
-            f"<section><h2>{escape(self.t('brief.orders'))}</h2>"
+            f"<section class='long'><h2>{escape(self.t('brief.orders'))}</h2>"
             f"<p class='muted'>{escape(self.t('orders.how'))}</p>"
             f'<table class="months orders"><thead><tr>{head}</tr></thead>'
             f"<tbody>{rows}</tbody></table>{total}"
@@ -406,9 +420,11 @@ def build_brief(
 <section><h2>{escape(t("brief.todo"))}</h2>{brief.todo()}</section>
 <section><h2>{escape(t("brief.numbers"))}</h2>{brief.cards()}{brief.control(control)}</section>
 {brief.outlook()}
+<div class="more">
 {brief.orders()}
 {brief.month_table()}
 {charts}
+</div>
 <footer class="muted">{escape(t("brief.footer"))}</footer>
 </main></body></html>
 """
