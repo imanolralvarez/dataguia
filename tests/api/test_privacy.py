@@ -24,3 +24,17 @@ def test_only_the_names_of_the_personal_columns(tmp_path: Path) -> None:
     assert [item["columns"] for item in response.json()] == [["Cliente", "Contacto"]]
     assert "Ana" not in response.text and "6123" not in response.text
     assert client.get("/companies/otra/personal-data").json() == []
+
+
+def test_the_columns_about_people_can_be_left_out(tmp_path: Path) -> None:
+    client = TestClient(create_app(Settings(data_dir=tmp_path)))
+    response = client.post(
+        "/companies/acme/files?without_people=true",
+        content=WITH_PEOPLE,
+        headers={"X-Filename": "v.csv"},
+    )
+    assert response.status_code == 201
+    assert response.json()["dropped"] == ["Cliente", "Contacto"]
+    assert client.get("/companies/acme/personal-data").json() == []
+    preview = client.get(f"/companies/acme/tables/{response.json()['tables'][0]['id']}/preview")
+    assert "Ana" not in preview.text and "6123" not in preview.text

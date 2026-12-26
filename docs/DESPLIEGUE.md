@@ -157,11 +157,14 @@ Cada vez que entres al servidor, primero ve a la carpeta: `cd /opt/dataguia/depl
 
 Cada día la app guarda el respaldo completo de cada empresa en `respaldos/AAAA-MM-DD/empresa.zip`. Es el mismo zip de **«Tus datos → Respaldo»**. Se guardan 14 días y los más viejos se borran solos.
 
-**Copia los respaldos a tu computadora cada semana.** Si el servidor se pierde, los respaldos que están ahí se pierden con él. En PowerShell, en tu computadora (no en el servidor):
+**Copia los respaldos a tu computadora cada semana.** Si el servidor se pierde, los respaldos que están ahí se pierden con él. En PowerShell, en tu computadora (no en el servidor), a una carpeta local fuera de OneDrive:
 
 ```powershell
-scp -r root@203.0.113.7:/opt/dataguia/deploy/servidor/respaldos "$HOME\Documents\Respaldos DataGuia"
+New-Item -ItemType Directory -Force "C:\DataGuia\respaldos" | Out-Null
+scp -r "root@203.0.113.7:/opt/dataguia/deploy/servidor/respaldos/*" "C:\DataGuia\respaldos\"
 ```
+
+No los bajes a Documentos ni al Escritorio: en muchas computadoras esas carpetas se sincronizan con OneDrive, y los zips no tienen contraseña. Cífralos con 7-Zip (formato 7z, AES-256 y «Cifrar nombres de archivo») antes de pasarlos a una memoria USB, y borra de `C:\DataGuia\respaldos` los que ya cifraste.
 
 **Restaurar una empresa:** abre la empresa (vacía) en la app, ve a **«Tus datos → Restaurar»** y sube su zip.
 

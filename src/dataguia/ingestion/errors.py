@@ -19,6 +19,7 @@ class IngestionErrorCode(StrEnum):
     TOO_LARGE_UNCOMPRESSED = "too_large_uncompressed"
     COMPANY_QUOTA = "company_quota"
     DEMO_FULL = "demo_full"
+    ONLY_PEOPLE = "only_people"
 
 
 class IngestionError(Exception):

@@ -7,7 +7,8 @@
   --line: #E2E8EE; --soft: #F3F6F8; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--soft); color: var(--text);
-  font: 15px/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  font: 15px/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 main { max-width: 860px; margin: 24px auto; background: #fff; padding: 40px 44px;
   border-radius: 14px; border: 1px solid var(--line); }
 header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
@@ -15,13 +16,16 @@ header { display: flex; justify-content: space-between; align-items: flex-end; g
 .who { display: flex; align-items: center; gap: 14px; }
 .badge { width: 52px; height: 52px; border-radius: 50%; background: var(--brand); color: #fff;
   display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px;
-  flex: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  flex: none; }
 table.months { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .months th, .months td { padding: 8px 10px; border-bottom: 1px solid var(--line);
   text-align: right; white-space: nowrap; }
 .months td:first-child { white-space: normal; }
 .months th:first-child, .months td:first-child { text-align: left; }
 .months th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.match { border-left: 4px solid #2F9E44; background: #F1F8F3; border-radius: 6px;
+  padding: 10px 12px; margin: 12px 0 0; }
+.match.no { border-color: var(--accent); background: #FFF8F0; }
 .hint { background: var(--soft); border-radius: 8px; padding: 8px 12px; margin: 0 0 20px; }
 h1 { margin: 0; font-size: 28px; } h2 { font-size: 18px; margin: 28px 0 10px; color: var(--brand); }
 .muted { color: var(--muted); font-size: 13px; }
@@ -38,10 +42,23 @@ h1 { margin: 0; font-size: 28px; } h2 { font-size: 18px; margin: 28px 0 10px; co
 .bars span.fill { display: block; background: var(--brand); height: 14px; border-radius: 4px; }
 .bars .value { text-align: right; font-variant-numeric: tabular-nums; }
 footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); }
-@page { size: A4; margin: 14mm; }
-@media print { body { background: #fff; } main { border: 0; margin: 0; padding: 0; }
-  h2 { break-after: avoid; } section, .card, tr { break-inside: avoid; }
-  .no-print { display: none; } }
+@page { margin: 10mm; }
+@media print { body { background: #fff; font-size: 12px; line-height: 1.35; }
+  main { border: 0; margin: 0; padding: 0; max-width: none; }
+  header { padding-bottom: 7px; margin-bottom: 8px; }
+  .badge { width: 40px; height: 40px; font-size: 16px; } h1 { font-size: 22px; }
+  h2 { font-size: 14px; margin: 0 0 5px; break-after: avoid; } p { margin: 0 0 6px; }
+  ul { margin: 0; padding-left: 16px; } .muted, .months, .months th, .bars div { font-size: 11px; }
+  section { margin-bottom: 9px; } section, .card, tr { break-inside: avoid; }
+  .long { break-inside: auto; }
+  .cards { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+  .card { padding: 5px 9px; } .card b { font-size: 16px; margin: 0; }
+  .todo li { margin: 0 0 3px; padding: 3px 9px; } .match { margin: 0; padding: 5px 9px; }
+  .more { columns: 2; column-gap: 8mm; } .orders th { white-space: normal; }
+  .months th, .months td { padding: 2px 4px; } .orders td:first-child { width: 45%; }
+  .bars div { grid-template-columns: 120px 1fr 72px; gap: 6px; margin: 1px 0; }
+  .bars span.track, .bars span.fill { height: 10px; }
+  footer { margin: 6px 0 0; padding-top: 5px; } .no-print { display: none; } }
 @media (max-width: 600px) { main { padding: 22px; margin: 0; border-radius: 0; }
   .bars div { grid-template-columns: 110px 1fr 80px; } header { display: block; }
   .cards { grid-template-columns: 1fr 1fr; } .months th, .months td { padding: 8px 4px; }
@@ -50,13 +67,15 @@ footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line);
 <body><main>
 <header><div class="who"><div class="badge" aria-hidden="true">AE</div>
 <div><div class="muted">Informe del negocio</div><h1>Abarrotería de ejemplo</h1></div></div>
-<div class="muted">De ene 2026 a mar 2026<br>Preparado el 16/12/2026</div></header>
+<div class="muted">De ene 2026 a mar 2026<br>Preparado el 26/12/2026</div></header>
 <p class="hint muted no-print">Para guardarlo en PDF o imprimirlo: Ctrl+P en la computadora, o Compartir → Imprimir en el teléfono.</p>
 <section><h2>Lo que hay que hacer</h2><ul class="todo"><li>Reponer ya, porque se agotó: Jabón de lavar. Sin existencias no se puede vender.</li><li>Hacer el pedido de 2 productos de la lista «Qué pedir» (unos B/. 18.94), para que no falte nada en las próximas 2 semanas.</li><li>Las ventas de mar 2026 bajaron 34 % frente a feb 2026. Revisa si faltó algún producto o si hubo menos días de venta.</li><li>Arroz Primor 5 lb es tu producto que más vende: 25 % de la venta. Que nunca falte.</li><li>Hay 2 datos por revisar en tus archivos; no cambian estos números, pero conviene corregirlos.</li></ul></section>
-<section><h2>Tus números</h2><div class="cards"><div class="card"><span class="muted">Venta neta</span><b>B/. 2,035.50</b><div class="down">-34% mar 2026 vs feb 2026</div></div><div class="card"><span class="muted">Devoluciones</span><b>B/. -6.50</b></div><div class="card"><span class="muted">Unidades</span><b>786</b></div><div class="card"><span class="muted">Facturas</span><b>184</b></div><div class="card"><span class="muted">Ticket promedio</span><b>B/. 11.06</b></div><div class="card"><span class="muted">Margen bruto</span><b>B/. 613.65</b></div><div class="card"><span class="muted">Existencias</span><b>191</b></div></div><p class="muted">Cada número suma todo el período del informe. El porcentaje compara solo mar 2026 con feb 2026.</p></section>
+<section><h2>Tus números</h2><div class="cards"><div class="card"><span class="muted">Venta neta</span><b>B/. 2,035.50</b><div class="down">-34% mar 2026 vs feb 2026</div></div><div class="card"><span class="muted">Devoluciones</span><b>B/. -6.50</b></div><div class="card"><span class="muted">Unidades</span><b>786</b></div><div class="card"><span class="muted">Facturas</span><b>184</b></div><div class="card"><span class="muted">Ticket promedio</span><b>B/. 11.06</b></div><div class="card"><span class="muted">Margen bruto</span><b>B/. 613.65</b></div><div class="card"><span class="muted">Existencias</span><b>191</b></div></div><p class="muted">Cada número suma todo el período del informe. El porcentaje compara solo mar 2026 con feb 2026.</p><p class="match">✓ Cuadra con tu caja: en mar 2026 tu sistema dice B/. 490.55 y este informe B/. 490.55.</p></section>
 <section><h2>Lo que viene</h2><ul><li>5 de tus 8 productos hacen el 87 % de la venta: Arroz Primor 5 lb, Aceite vegetal 1 L, Café molido 1 lb. Que nunca falten.</li></ul></section>
-<section><h2>Qué pedir</h2><p class='muted'>Para que alcance 2 semanas al ritmo de venta de los últimos 30 días. Primero lo que ya se agotó, luego los productos A (los que más dinero hacen) y los que se acaban antes.</p><table class="months orders"><thead><tr><th>Producto</th><th>Pedir</th><th>Costo</th><th>Hay</th><th>Días que alcanza</th><th>Tipo</th></tr></thead><tbody><tr><td>Jabón de lavar</td><td>20</td><td>B/. 13.20</td><td>0</td><td>0.0</td><td>B</td></tr><tr><td>Aceite vegetal 1 L</td><td>2</td><td>B/. 5.74</td><td>12</td><td>12.0</td><td>A</td></tr></tbody></table><p><b>El pedido cuesta unos B/. 18.94 (2 productos con costo).</b></p></section>
+<div class="more">
+<section class='long'><h2>Qué pedir</h2><p class='muted'>Para que alcance 2 semanas al ritmo de venta de los últimos 30 días. Primero lo que ya se agotó, luego los productos A (los que más dinero hacen) y los que se acaban antes.</p><table class="months orders"><thead><tr><th>Producto</th><th>Pedir</th><th>Costo</th><th>Hay</th><th>Días que alcanza</th><th>Tipo</th></tr></thead><tbody><tr><td>Jabón de lavar</td><td>20</td><td>B/. 13.20</td><td>0</td><td>0.0</td><td>B</td></tr><tr><td>Aceite vegetal 1 L</td><td>2</td><td>B/. 5.74</td><td>12</td><td>12.0</td><td>A</td></tr></tbody></table><p><b>El pedido cuesta unos B/. 18.94 (2 productos con costo).</b></p></section>
 <section><h2>Este mes contra el anterior</h2><table class="months"><thead><tr><th>Número</th><th>feb 2026</th><th>mar 2026</th><th>Cambio</th></tr></thead><tbody><tr><td>Venta neta</td><td>B/. 740.15</td><td>B/. 490.55</td><td><span class="down">-34%</span></td></tr><tr><td>Unidades</td><td>278</td><td>214</td><td><span class="down">-23%</span></td></tr><tr><td>Facturas</td><td>60</td><td>63</td><td><span class="up">+5%</span></td></tr><tr><td>Ticket promedio</td><td>B/. 12.34</td><td>B/. 7.79</td><td><span class="down">-37%</span></td></tr></tbody></table></section>
 <section><h2>Productos que más venden</h2><p class='muted'>Los 10 productos con más venta neta.</p><div class="bars"><div><span>Arroz Primor 5 lb</span><span class="track"><span class="fill" style="width:100.0%"></span></span><span class="value">B/. 507.00</span></div><div><span>Aceite vegetal 1 L</span><span class="track"><span class="fill" style="width:90.6%"></span></span><span class="value">B/. 459.20</span></div><div><span>Café molido 1 lb</span><span class="track"><span class="fill" style="width:86.2%"></span></span><span class="value">B/. 437.00</span></div><div><span>Papel higiénico x4</span><span class="track"><span class="fill" style="width:37.9%"></span></span><span class="value">B/. 192.40</span></div><div><span>Atún en agua</span><span class="track"><span class="fill" style="width:36.3%"></span></span><span class="value">B/. 184.15</span></div><div><span>Leche evaporada</span><span class="track"><span class="fill" style="width:25.7%"></span></span><span class="value">B/. 130.20</span></div><div><span>Jabón de lavar</span><span class="track"><span class="fill" style="width:15.2%"></span></span><span class="value">B/. 76.95</span></div><div><span>Azúcar blanca 2 lb</span><span class="track"><span class="fill" style="width:9.6%"></span></span><span class="value">B/. 48.60</span></div></div></section><section><h2>Ventas por vendedor</h2><p class='muted'>Venta neta que registró cada vendedor.</p><div class="bars"><div><span>Rosa</span><span class="track"><span class="fill" style="width:100.0%"></span></span><span class="value">B/. 1,455.55</span></div><div><span>Luis</span><span class="track"><span class="fill" style="width:39.8%"></span></span><span class="value">B/. 579.95</span></div></div></section><section><h2>Por agotarse (días de inventario)</h2><p class='muted'>Cuántos días alcanzan las existencias de cada producto, al ritmo que se vendió en los últimos 30 días. Arriba, lo que se acaba primero.</p><div class="bars"><div><span>Jabón de lavar</span><span class="track"><span class="fill" style="width:0.0%"></span></span><span class="value">agotado</span></div><div><span>Aceite vegetal 1 L</span><span class="track"><span class="fill" style="width:26.0%"></span></span><span class="value">12</span></div><div><span>Azúcar blanca 2 lb</span><span class="track"><span class="fill" style="width:39.0%"></span></span><span class="value">18</span></div><div><span>Atún en agua</span><span class="track"><span class="fill" style="width:64.9%"></span></span><span class="value">30</span></div><div><span>Papel higiénico x4</span><span class="track"><span class="fill" style="width:68.8%"></span></span><span class="value">32</span></div><div><span>Leche evaporada</span><span class="track"><span class="fill" style="width:84.6%"></span></span><span class="value">39</span></div><div><span>Café molido 1 lb</span><span class="track"><span class="fill" style="width:90.3%"></span></span><span class="value">42</span></div><div><span>Arroz Primor 5 lb</span><span class="track"><span class="fill" style="width:100.0%"></span></span><span class="value">46</span></div></div></section>
+</div>
 <footer class="muted">Cada número sale de una sola consulta, siempre la misma, sobre tus datos limpios. Tu archivo original no se modificó. Preparado con DataGuía.</footer>
 </main></body></html>

@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 
+import pandas  # noqa: F401  # Whole before the first chart: plotly doesn't wait for it.
 import plotly.graph_objects as go
 import streamlit as st
 

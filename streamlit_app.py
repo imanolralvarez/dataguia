@@ -50,7 +50,7 @@ def _listening(port: int) -> bool:
         return probe.connect_ex(("127.0.0.1", port)) == 0
 
 
-@st.cache_resource(show_spinner=False)
+@st.cache_resource(show_spinner="DataGuía")
 def start_api() -> None:
     """Start the API once per process and wait until it answers."""
     if _listening(API_PORT):

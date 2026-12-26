@@ -77,6 +77,7 @@ class Container:
             limits=self.settings.ingestion,
             max_upload_mb=self.settings.max_upload_mb,
             max_company_mb=self.settings.max_company_mb,
+            type_threshold=self.settings.validation.type_threshold,
         )
 
     @cached_property

@@ -7,6 +7,7 @@ from dataguia.agent.models import ASK_USER, LEAVE, NO, YES, Tool
 from dataguia.i18n import get_translator, placeholders
 from dataguia.ingestion import IngestionErrorCode
 from dataguia.llm import LLMErrorCode, ProviderKind
+from dataguia.modeling.gold_models import ControlReason
 from dataguia.modeling.metrics import METRICS
 from dataguia.profiling.table_kind import TableKind
 from dataguia.profiling.types import ValueType
@@ -88,6 +89,7 @@ KEYS = [
     *(f"model_problems.{code}" for code in MODEL_PROBLEMS),
     *(f"{part}.{code}" for code in QUALITY for part in ("quality_names", "quality_tests")),
     *(f"gold_tables.{table}" for table in GOLD_TABLES),
+    *(f"control.reason.{reason.value}" for reason in ControlReason),
     *(f"errors.ai_{e.value}" for e in LLMErrorCode),
     *(f"ai_providers.{p.value}" for p in ProviderKind if p is not ProviderKind.NONE),
     *(f"errors.sql_{e.value}" for e in GuardErrorCode),
@@ -128,6 +130,7 @@ KEYS = [
             "gold_built",
             "gold_rejected",
             "gold_failed",
+            "control_total_noted",
             "apply_started",
             "applied",
             "apply_failed",

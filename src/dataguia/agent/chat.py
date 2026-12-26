@@ -377,7 +377,13 @@ class ChatService:
         if request.product:
             wanted = find_products(request.product, {o.product: o.product for o in orders})
             if not wanted:
-                key = "not_needed" if data.products(request.product) else "no_product"
+                products = data.products(request.product)
+                if not products:
+                    key = "no_product"
+                elif data.lines(sql.stock_sql(products, data.columns)):
+                    key = "not_needed"
+                else:
+                    key = "no_stock"
                 return _only(request, _say(key, product=request.product))
             orders = [line for line in orders if line.product in wanted]
         if not orders:

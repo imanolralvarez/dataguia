@@ -35,8 +35,11 @@
     "how_review": "Mixed dates, totals that don't add up, misspelled names. Nothing changes until you approve it.",
     "how_numbers_title": "3. See your numbers",
     "how_numbers": "Sales, returns, margin and stock, with charts and the formula behind each figure.",
-    "private": "Your files never leave this computer, and the original is kept unchanged.",
-    "private_server": "Your files are kept on the server where DataGuía is installed, and the original stays unchanged.",
+    "private": "Your files never leave this computer, and the original is kept unchanged, except for the columns about people you choose not to keep.",
+    "private_server": "Your files are kept on the server where DataGuía is installed, and the original stays unchanged, except for the columns about people you choose not to keep.",
+    "without_people": "Don't keep columns about people (customer, cashier, phone, ID number, email, address)",
+    "without_people_help": "They are taken out before anything is stored, also from the file that is kept, which becomes an Excel with the other columns. What is written inside a note is not checked: if a comments column has names or phone numbers, delete it from the file before you upload it. Untick it only if a report needs them (for example, sales by seller) and the business agreed in writing.",
+    "people_left_out": "These columns about people were not kept: {columns}.",
     "button": "Browse files",
     "limit": "Up to {size} MB per file",
     "sample": "Try it with sample data",
@@ -178,7 +181,9 @@
     "schema": "Schema",
     "files": "Files",
     "topic": "topic",
-    "product": "product"
+    "product": "product",
+    "month": "Month",
+    "total": "Total"
   },
   "audit_decisions": {
     "accept": "accepted",
@@ -219,7 +224,9 @@
     "company_deleted": "All of the company's data was deleted",
     "chat_answered": "A question was answered",
     "chat_read": "The AI read a written answer",
-    "chat_failed": "The AI could not read a question"
+    "chat_failed": "The AI could not read a question",
+    "people_left_out": "Columns about people were left out of an uploaded file",
+    "control_total_noted": "What the register says was written down"
   },
   "severity": {
     "critical": "Very important",
@@ -464,6 +471,7 @@
     "warehouse_rejected": "Your database didn't accept the model. Check that the user can create schemas and tables. Nothing was changed.",
     "delete_not_confirmed": "To delete, type the company's name exactly as it appears.",
     "demo_full": "The demo is full right now. Try again in a while, or install DataGuía on your computer.",
+    "only_people": "The file only has data about people, so nothing was left to keep.",
     "restore_not_empty": "This company already has data. A backup is only restored into an empty company, so nothing is overwritten: create a new one in the left bar.",
     "restore_ids_taken": "The company in this backup is still on this computer. Restoring it here would duplicate it: open it, or delete it first if you want to replace it.",
     "restore_too_large": "The backup is bigger than a company can hold here. Nothing was changed.",
@@ -922,7 +930,13 @@
     "result": "Result",
     "passed": "Passed",
     "failed": "Failed",
-    "warning": "Check"
+    "warning": "Check",
+    "reported": "Net sales for {month}",
+    "reported_help": "The part of the net sales that belongs to that month.",
+    "control": "Net sales for {month} according to the register",
+    "control_help": "Given by the business from its register or system, to check this report.",
+    "difference": "Difference for {month}",
+    "difference_help": "This report's minus the register's. Up to 1.00 in the month is rounding."
   },
   "months": {
     "01": "Jan",
@@ -946,7 +960,7 @@
     "demo": "Public demo: your space is deleted after {hours} hours without use. Don't upload real data."
   },
   "backup": {
-    "readme": "DataGuía · your company's backup\n\noriginales/      your files as you uploaded them, unchanged\ntablas_limpias/  each table with your decisions applied (CSV, opens in Excel)\nmodelo/          the star model your numbers come from: sales and stock facts, and\n                 product, customer, seller and date dimensions. CSV for Excel and Parquet\n                 for Power BI (Get data > Parquet), which keeps the types.\nbitacora.sql     everything that happened to your data; running it repeats the fixes\nrestaurar/       what the app needs to bring the company back (Your data > Restore a backup)\nmanifest.json    what is inside, how many rows and the fingerprint (sha256) of each original\n\nIn the CSV files, text starting with = + - or @ gets a leading apostrophe so Excel\ndoesn't run it as a formula. The Parquet files keep the exact value."
+    "readme": "DataGuía · your company's backup\n\noriginales/      your files as you uploaded them, unchanged (without the columns about\n                 people, if you chose not to keep them: then they go as Excel)\ntablas_limpias/  each table with your decisions applied (CSV, opens in Excel)\nmodelo/          the star model your numbers come from: sales and stock facts, and\n                 product, customer, seller and date dimensions. CSV for Excel and Parquet\n                 for Power BI (Get data > Parquet), which keeps the types.\nbitacora.sql     everything that happened to your data; running it repeats the fixes\nrestaurar/       what the app needs to bring the company back (Your data > Restore a backup)\nmanifest.json    what is inside, how many rows and the fingerprint (sha256) of each original\n\nIn the CSV files, text starting with = + - or @ gets a leading apostrophe so Excel\ndoesn't run it as a formula. The Parquet files keep the exact value."
   },
   "data_page": {
     "title": "Your data",
@@ -955,11 +969,12 @@
     "tables": "Tables",
     "rows": "Rows",
     "backup_title": "Full backup",
-    "backup_help": "One .zip file with your original files, the clean tables, the model behind your numbers and the audit log. Keep it somewhere else (a drive, your cloud) so nothing is lost if something happens to this computer.",
+    "backup_help": "One .zip file with your original files, the clean tables, the model behind your numbers and the audit log. Keep it encrypted outside this computer (a USB stick or a drive) so nothing is lost if something happens to it.",
+    "backup_lock": "**The .zip has no password** and your browser leaves it in Downloads. Before it leaves this computer:\n1. Right-click the .zip → 7-Zip → “Add to archive…”.\n2. Format **7z**, encryption **AES-256**, a long password kept in your password manager, and tick “Encrypt file names”.\n3. Save the .7z on your USB stick or drive and **delete the .zip from Downloads**. Empty the recycle bin too.",
     "download": "Download backup (.zip)",
     "backup_contents": "It includes a README that explains each folder. Downloading it is recorded in the audit log.",
     "restore_title": "Restore a backup",
-    "restore_help": "If you have a backup (.zip) downloaded from DataGuía, the company comes back as it was: files, decisions, clean tables and numbers. It only works in an empty company, like this one.",
+    "restore_help": "If you have a backup (.zip) downloaded from DataGuía, the company comes back as it was: files, decisions, clean tables and numbers. It only works in an empty company, like this one. If you encrypted it with 7-Zip, take it out of the .7z first.",
     "restore_file": "Choose the backup (.zip)",
     "restore_button": "Restore into «{company}»",
     "restoring": "Restoring…",
@@ -967,7 +982,7 @@
     "powerbi_title": "Use your data in Power BI or Excel",
     "powerbi_steps": "1. Download the backup and unzip it.\n2. **Power BI:** *Get data* → *Parquet* (or *Folder*) and pick the files in the `modelo` folder. Parquet keeps the types: dates, numbers and text.\n3. **Excel:** open the `.csv` files in `modelo` or `tablas_limpias`.\n4. Tables already connect through their keys: `fact_sales.product_key` with `dim_product.product_key`, and likewise for customer, seller and date.",
     "where_title": "Where it is kept",
-    "where": "- **On this computer.** Each company has its own database (DuckDB) and folder, kept apart from the others. No password is set: whoever uses this computer can open any company.\n- **Nothing goes to the internet**, unless you turn on the external AI, and then personal data is hidden.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside your computer too, download the backup and store it wherever you prefer.",
+    "where": "- **On this computer.** Each company has its own database (DuckDB) and folder, kept apart from the others. No password is set: whoever uses this computer can open any company.\n- **Nothing goes to the internet**, unless you turn on the external AI, and then personal data is hidden.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside your computer too, download the backup and encrypt it with 7-Zip before moving it.",
     "warehouse_title": "Your database",
     "warehouse_none": "You can send the model to your business's database (Postgres), so Power BI, Excel or your system always read it up to date. It isn't set up yet.",
     "warehouse_how_title": "How to connect it",
@@ -981,7 +996,7 @@
     "delete_confirm": "Type “{company}” to confirm",
     "delete_button": "Delete everything, for good",
     "deleted": "All of “{company}”'s data was deleted.",
-    "where_server": "- **On the server where DataGuía is installed.** Each company has its own database (DuckDB) and folder, kept apart from the others. Getting in takes the username and password.\n- **Nothing is sent to another service**, unless you turn on the external AI, and then personal data is hidden, or you send the model to your database.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside the server too, download the backup and store it wherever you prefer.",
+    "where_server": "- **On the server where DataGuía is installed.** Each company has its own database (DuckDB) and folder, kept apart from the others. Getting in takes the username and password.\n- **Nothing is sent to another service**, unless you turn on the external AI, and then personal data is hidden, or you send the model to your database.\n- **Your original file is never changed.** Fixes happen on copies.\n- To keep it outside the server too, download the backup and encrypt it with 7-Zip before moving it.",
     "where_demo": "- **On a test server.** Your space has a random name and nobody else sees it.\n- **It deletes itself** after a few hours without use, or when the server restarts.\n- **Nothing goes to another service:** AI and sending to databases are off in the demo.\n- **For your real data,** install DataGuía on your computer: there, nothing leaves it."
   },
   "brief": {
@@ -1015,7 +1030,9 @@
     "forecast": "In {month} you will most likely sell between {low} and {high}. This estimate missed by {error}% on average in past months.",
     "abc": "{count} of your {total} products make {share}% of the sales: {products}. Never let them run out.",
     "orders": "What to order",
-    "all_months": "Each number adds up the whole period of the report. The percentage only compares {last} with {month}."
+    "all_months": "Each number adds up the whole period of the report. The percentage only compares {last} with {month}.",
+    "control_ok": "✓ It matches your register: for {month} your system says {control} and this report {report}.",
+    "control_differs": "For {month} your register says {control} and this report {report}. There is a difference of {difference} to review."
   },
   "demo": {
     "banner": "This is a **public demo**. Try it with the sample data or a file without real information: your space is private and deletes itself after {hours} hours without use. To use it with real data, install it on your computer ([see the code on GitHub]({url})).",
@@ -1053,6 +1070,7 @@
     "no_files": "No files yet",
     "sales": "Net sales of {month}: {amount}",
     "last_backup": "Last backup: {date}",
+    "backup_help": "The .zip has no password: encrypt it with 7-Zip (AES-256) and delete it from Downloads.",
     "never_backed_up": "Never backed up",
     "current": "Open now",
     "state": {
@@ -1062,7 +1080,8 @@
       "outdated": "Changes not applied yet",
       "waiting": "Waiting for the month's file",
       "cut": "Part of the month may be missing",
-      "ready": "Month closed"
+      "ready": "Month closed",
+      "mismatch": "Does not match the register"
     },
     "month_title": "Your clients' month",
     "pile": {
@@ -1074,17 +1093,24 @@
     "reports_file": "DataGuia-Reports-{day}.zip",
     "reports_help": "One .zip with a folder per client: their one-page report and their Excel report.",
     "close": "Close month",
-    "close_help": "Upload the new month's file. The answers this client already asked to remember apply on their own; anything new waits for your approval.",
+    "close_help": "The answers you asked to remember apply on their own; anything new waits for your approval.",
     "close_file": "The month's file (optional if you already uploaded it)",
     "close_go": "Close the month",
     "closing": "Closing the month…",
     "closed": "Month closed in {time}. The report is ready.",
     "cut": "The last sale is from {date}. If the file was taken before the month ended, upload the whole one with «Close month». If the shop was closed those days, open the client and download its report from there.",
+    "retention": {
+      "stale": "Its last file is from {days} days ago. If the service ended, give the business its backup and delete its data before {date}, the deadline in the signed agreement.",
+      "overdue": "Its last file is from {days} days ago: longer than the signed agreement allows to keep it if the service ended. Give the business its backup and delete its data in “Your data”, or upload its new file if it goes on."
+    },
     "close_pending": "This needs your decision (open the client to answer):",
     "from_rules": "{count} remembered {count:answer was|answers were} applied on {count:its|their} own.",
     "last_close": "Last close: {time}",
     "minutes": "{minutes} min",
-    "under_minute": "under 1 min"
+    "under_minute": "under 1 min",
+    "close_total": "Net sales for {month} according to their register (optional)",
+    "close_total_help": "Without sales tax and with returns subtracted. If it does not match the report, the card says so before you send it.",
+    "mismatch": "Until it matches, its report stays out of the download of all of them. If you already know why, open the client and download it from there."
   },
   "closing": {
     "pending": {
@@ -1448,5 +1474,24 @@
     "duties_title": "What you have to do",
     "duties": "1. **Before receiving files:** sign the authorization sheet with the business.\n2. **If someone asks to see their data:** answer within 10 working days. If they ask to correct it, within 5. It is free. Keep proof that you answered.\n3. **If there was unauthorized access or data was lost:** tell the business right away and write down what happened, when and what you did.\n4. **If the business leaves:** give them their backup and delete everything in “Your data”. Delete your own copies too.\n5. **Keep a record** of the businesses you serve and what personal data you hold for each.",
     "lawyer": "This is a guide, not legal advice. Ask a lawyer to review it before charging for the service."
+  },
+  "control": {
+    "title": "Does it match the register?",
+    "help": "Ask the business how much it sold in {month} according to its register or system: net sales, without sales tax and with returns subtracted. Type it here and the app says whether it matches these numbers.",
+    "field": "Net sales for {month} according to the register",
+    "compare": "Compare",
+    "ok": "It matches: for {month} the register says {control} and the report {report}.",
+    "differs": "It does not match: for {month} the register says {control} and the report {report}. The difference is {difference}.",
+    "matched": "It matches the register in {month}",
+    "pending": "{month} still has to be compared with the register",
+    "quiet": "No sales on {count:day|days} {days} of {month}. If the business was open, part of the file is missing.",
+    "reason": {
+      "returns": "The difference is exactly what was returned that month: the register seems not to subtract returns.",
+      "tax": "The register says exactly 7% more: its number seems to include sales tax (ITBMS).",
+      "tax_in_file": "The report says exactly 7% more: the totals in the file seem to include sales tax (ITBMS).",
+      "days": "The file has no sales on {count:day|days} {days}. If the business was open, ask for the complete file.",
+      "missing": "The report is short. Check that the file has the whole month and every register, and the repeated rows that were removed.",
+      "extra": "The report has too much. Look for cancelled invoices, repeated sales or days from another month."
+    }
   }
 }

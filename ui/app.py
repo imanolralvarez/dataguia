@@ -12,42 +12,46 @@ from pathlib import Path
 import streamlit as st
 from streamlit.runtime.scriptrunner_utils.exceptions import ScriptControlException
 
-import steps
-from advisor import draw_advisor
-from assistant import draw_ask
-from clients import COMPANY, draw_clients
-from data import draw_data
-from dataguia import __version__
-from dataguia.api.client import ApiClient, ApiError
-from dataguia.regional import local_time
-from dataguia.settings import Locale, get_settings
-from dataguia.storage.demo import is_demo, new_company
-from model import draw_numbers
-from owner import PAGE as OWNER
-from owner import draw_owner
-from protection import draw_notice, draw_protection
-from review import draw_review
-from tables import draw_tables
-from texts import (
-    SESSION_KEY,
-    audit_detail,
-    error_text,
-    plain,
-    private_text,
-    remember_tables,
-    t,
-    translate_uploader,
-)
-from upload import draw_upload
+ASSETS = Path(__file__).resolve().parent / "assets"
+# Before our own modules: with the first element, Streamlit walks through every module loaded
+# so far, and with ours in it takes 2 seconds more.
+st.html(f"<style>{(ASSETS / 'style.css').read_text(encoding='utf-8')}</style>")
+# A server that just started loads them all here, while the first visit waits.
+with st.spinner("DataGuía"):
+    import steps
+    from advisor import draw_advisor
+    from assistant import draw_ask
+    from clients import COMPANY, draw_clients
+    from data import draw_data
+    from dataguia import __version__
+    from dataguia.api.client import ApiClient, ApiError
+    from dataguia.regional import local_time
+    from dataguia.settings import Locale, get_settings
+    from dataguia.storage.demo import is_demo, new_company
+    from model import draw_numbers
+    from owner import PAGE as OWNER
+    from owner import draw_owner
+    from protection import draw_notice, draw_protection
+    from review import draw_review
+    from tables import draw_tables
+    from texts import (
+        SESSION_KEY,
+        audit_detail,
+        error_text,
+        plain,
+        private_text,
+        remember_tables,
+        t,
+        translate_uploader,
+    )
+    from upload import draw_upload
 
 logger = logging.getLogger("dataguia.ui")
 DEFAULT_COMPANY = "mi-empresa"
 DEMO_PARAM = "demo"
 REPOSITORY = "https://github.com/imanolralvarez/dataguia"
-ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.svg"
 ICON = ASSETS / "icon.svg"
-STYLE = ASSETS / "style.css"
 
 settings = get_settings()
 steps.keep_fields("locale", COMPANY)
@@ -237,7 +241,6 @@ def main() -> None:
     """Draw the page."""
     st.set_page_config(page_title=t("app.title"), page_icon=str(ICON), layout="wide")
     st.logo(str(LOGO), icon_image=str(ICON), size="large")
-    st.html(f"<style>{STYLE.read_text(encoding='utf-8')}</style>")
     with st.sidebar:
         st.caption(t("app.tagline"))
         st.selectbox(

@@ -98,6 +98,42 @@ def test_a_file_cut_mid_month_is_not_a_closed_month(
     assert item["last_day"] == "2026-03-16"
 
 
+def test_a_month_that_does_not_match_the_register_is_not_closed(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import datetime as dt
+
+    from dataguia.api import operator
+
+    monkeypatch.setattr(operator, "local_day", lambda **_: dt.date(2026, 4, 3))
+    _clean(client, "ferreteria", SALES.replace(b"16/03", b"31/03"))
+    client.post("/companies/ferreteria/close")
+    url = "/companies/ferreteria/model/control"
+    states = {}
+    for total in (None, 11.5, 20):
+        client.put(url, json={"month": "2026-03", "total": total})
+        (item,) = client.get("/operator/companies").json()
+        states[total] = item["state"], item["control"]["control"]
+    # Not comparing is allowed: only a difference keeps the month open.
+    assert states == {None: ("ready", None), 11.5: ("ready", 11.5), 20: ("mismatch", 20)}
+
+
+def test_a_file_cut_mid_month_says_so_even_if_it_does_not_match(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import datetime as dt
+
+    from dataguia.api import operator
+
+    monkeypatch.setattr(operator, "local_day", lambda **_: dt.date(2026, 4, 3))
+    _clean(client, "ferreteria")
+    client.post("/companies/ferreteria/close")
+    client.put("/companies/ferreteria/model/control", json={"month": "2026-03", "total": 20})
+    (item,) = client.get("/operator/companies").json()
+    # The missing days explain the difference: that is what to fix first.
+    assert item["state"] == "cut"
+
+
 def test_a_close_with_questions_says_what_is_left(client: TestClient) -> None:
     _upload(client, "abarroteria")
     body = client.post("/companies/abarroteria/close").json()

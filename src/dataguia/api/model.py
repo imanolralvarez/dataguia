@@ -6,7 +6,12 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from dataguia.api.deps import CompanyDep, ContainerDep, UserDep
-from dataguia.modeling.gold_models import ModelStatus, MonthRequest, RelationRequest
+from dataguia.modeling.gold_models import (
+    ControlRequest,
+    ModelStatus,
+    MonthRequest,
+    RelationRequest,
+)
 
 router = APIRouter(prefix="/companies/{company_id}/model", tags=["model"])
 
@@ -37,6 +42,14 @@ def decide_months(
 ) -> None:
     """Say whether a newer load replaces the days it shares with an older one, or adds."""
     container.gold.decide_months(company_id, user, request)
+
+
+@router.put("/control", status_code=204)
+def note_control(
+    company_id: CompanyDep, request: ControlRequest, container: ContainerDep, user: UserDep
+) -> None:
+    """Write down what the client's own register says a month sold, to compare it."""
+    container.gold.note_control(company_id, user, request)
 
 
 @router.post("/build")

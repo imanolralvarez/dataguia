@@ -1,6 +1,10 @@
 """The monthly report for the client: numbers, and what to do about them."""
 
 import datetime as dt
+import re
+import shutil
+import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -10,13 +14,18 @@ from dataguia.i18n import get_translator
 from dataguia.modeling.charts import ChartData
 from dataguia.modeling.gold_models import (
     AbcSummary,
+    ControlCheck,
     GoldBuildInfo,
     MetricValue,
     OrderLine,
     QualityResult,
 )
+from dataguia.modeling.metrics import METRICS
 from dataguia.settings import Locale
 from dataguia.storage.profile import BRAND_COLORS
+
+EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+BROWSER = next(filter(None, map(shutil.which, ("google-chrome", "chromium", EDGE))), "")
 
 
 def _chart(id_: str, labels: list[str], values: list[float], money: bool = True) -> ChartData:
@@ -209,6 +218,50 @@ def test_the_print_hint_is_not_printed() -> None:
     assert ".no-print" in html and "@page" in html
 
 
+def _full_month(*, stock: bool) -> str:
+    """The fullest month a shop can have, with its inventory file or without it."""
+    names = [f"Aceite de girasol {n} L" for n in range(1, 31)]
+    falling = [900.0 - 80 * n for n in range(10)]
+    metrics = [m.id for m in METRICS if stock or m.id not in ("gross_margin", "stock_units")]
+    charts = [
+        _chart("sales_by_month", ["2026-08", "2026-09", "2026-10", "2026-11"], [41, 45, 46, 40]),
+        _chart("top_products", names[:10], falling),
+        _chart("sales_by_seller", names[:10], falling),
+        _chart("days_of_stock", names[:10], list(range(10)), money=False),
+        _chart("idle_stock", names[:10], falling),
+    ]
+    line = OrderLine(product="", abc="A", stock=2, sold=60, days_left=1, units=26, cost=1260.5)
+    return _brief(
+        _build(
+            charts=charts if stock else charts[:3],
+            metrics=[MetricValue(id=m, value=21350.75, sql="", columns=[]) for m in metrics],
+            by_month={month: dict.fromkeys(metrics, 4100.5) for month in ("2026-10", "2026-11")},
+            orders=[line.model_copy(update={"product": name}) for name in names if stock],
+            abc=AbcSummary(products=40, a_products=10, a_share=0.8, a_names=names[:10]),
+        ),
+        control=ControlCheck(month="2026-11", report=4100.0, control=4100.0),
+    )
+
+
+@pytest.mark.skipif(not BROWSER, reason="needs Edge or Chrome to print")
+@pytest.mark.parametrize(("stock", "sides"), [(False, 1), (True, 2)])
+def test_the_fullest_month_prints_on_one_sheet(tmp_path: Path, stock: bool, sides: int) -> None:
+    """It's sold as one sheet: with inventory and thirty products to order, on both sides."""
+    page, pdf = tmp_path / "informe.html", tmp_path / "informe.pdf"
+    page.write_text(_full_month(stock=stock), encoding="utf-8")
+    options = ("--headless=new", "--disable-gpu", f"--user-data-dir={tmp_path / 'browser'}")
+    command = [BROWSER, *options, f"--print-to-pdf={pdf}", page.as_uri()]
+    subprocess.run(command, check=True, capture_output=True, timeout=60)
+    printed = len(re.findall(rb"/Type\s*/Page\b", pdf.read_bytes()))
+    assert printed == sides
+
+
+def test_the_bars_are_printed_without_asking_for_background_graphics() -> None:
+    """Browsers leave backgrounds out of the paper, and each bar is one."""
+    body = re.search(r"\nbody \{(.*?)\}", _brief(_build()), re.DOTALL)
+    assert body and "print-color-adjust: exact" in body[1]
+
+
 def test_an_unfinished_month_compares_totals_by_pace() -> None:
     """March up to day 10: 300 in 10 days against 784 in 28 days is a rise in pace."""
     months = ChartData(
@@ -268,3 +321,27 @@ def test_the_report_says_what_to_order_and_what_to_expect() -> None:
 
 def test_no_orders_no_order_section() -> None:
     assert _t("brief.orders") not in _brief(_build())
+
+
+@pytest.mark.parametrize("locale", list(Locale))
+@pytest.mark.parametrize(
+    ("control", "key"), [(552.2, "brief.control_ok"), (600.0, "brief.control_differs")]
+)
+def test_the_report_says_whether_it_matches_the_register(
+    locale: Locale, control: float, key: str
+) -> None:
+    def t(key: str, **params: object) -> str:
+        return get_translator().t(key, locale, **params)
+
+    check = ControlCheck(month="2026-03", report=552.2, control=control)
+    options = {"business": "Tienda", "t": t, "currency": "B/.", "timezone": "America/Panama"}
+    html = build_brief(_build(), control=check, **options)  # type: ignore[arg-type]
+    month = t("months.03") + " 2026"
+    amounts = {"control": f"B/. {control:,.2f}", "report": "B/. 552.20"}
+    difference = "B/. 47.80"
+    assert t(key, month=month, difference=difference, **amounts) in html
+    # Nothing to say until someone compares it.
+    empty = check.model_copy(update={"control": None})
+    for nothing in (None, empty):
+        page = build_brief(_build(), control=nothing, **options)  # type: ignore[arg-type]
+        assert 'class="match' not in page

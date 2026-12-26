@@ -3,6 +3,7 @@
 import streamlit as st
 
 from charts import draw_charts, money
+from control import draw_control
 from data import report_profile
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.bi.brief import brief_file_day, build_brief
@@ -10,6 +11,7 @@ from dataguia.bi.compare import month_change as compare_months
 from dataguia.bi.report import build_report, made_today
 from dataguia.modeling.decisions import SilverSummary
 from dataguia.modeling.gold_models import (
+    ControlCheck,
     GoldBuildInfo,
     ModelStatus,
     MonthOverlap,
@@ -101,7 +103,7 @@ def _draw_formulas(build: GoldBuildInfo) -> None:
         st.code(chart.sql, language="sql")
 
 
-def excel_report(company: str, build: GoldBuildInfo) -> bytes:
+def excel_report(company: str, build: GoldBuildInfo, control: ControlCheck | None) -> bytes:
     """The Excel report, made only when the person asks for it."""
     settings = get_settings()
     return build_report(
@@ -110,6 +112,7 @@ def excel_report(company: str, build: GoldBuildInfo) -> bytes:
         t=t,
         currency=settings.currency_symbol,
         timezone=settings.validation.timezone,
+        control=control,
     )
 
 
@@ -290,7 +293,8 @@ def _draw_missing(client: ApiClient, company: str, status: ModelStatus) -> None:
         st.error(t("model.not_published"))
 
 
-def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) -> None:
+def _draw_actions(client: ApiClient, company: str, status: ModelStatus) -> None:
+    build = status.current
     row = st.container(horizontal=True, vertical_alignment="center")
     with row:
         link_to("review", t("numbers.review"))
@@ -298,7 +302,7 @@ def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) 
             day = made_today(get_settings().validation.timezone).isoformat()
             st.download_button(
                 t("numbers.download"),
-                lambda: excel_report(company, build),
+                lambda: excel_report(company, build, status.control),
                 file_name=t("numbers.report_file", company=company, day=day),
                 mime=XLSX,
                 icon=":material/download:",
@@ -306,21 +310,25 @@ def _draw_actions(client: ApiClient, company: str, build: GoldBuildInfo | None) 
                 type="primary",
             )
             with st.popover(t("numbers.brief"), icon=":material/description:"):
-                _draw_brief(client, company, build)
+                _draw_brief(client, company, build, status.control)
         _draw_undo(client, company)
 
 
-def _draw_brief(client: ApiClient, company: str, build: GoldBuildInfo) -> None:
+def _draw_brief(
+    client: ApiClient, company: str, build: GoldBuildInfo, control: ControlCheck | None
+) -> None:
     """The one-page report for the client, with the name and color of their business."""
     st.caption(t("numbers.brief_help"))
     profile = report_profile(client, company)
     default = profile.name
     business = st.text_input(t("numbers.brief_name"), value=default, key=f"brief_{company}")
     st.caption(t("numbers.brief_profile"))
-    brief_button(company, build, business or default, profile.color)
+    brief_button(company, build, business or default, profile.color, control)
 
 
-def brief_button(company: str, build: GoldBuildInfo, business: str, color: str) -> None:
+def brief_button(
+    company: str, build: GoldBuildInfo, business: str, color: str, control: ControlCheck | None
+) -> None:
     """Download the one-page report."""
     settings = get_settings()
     day = brief_file_day(settings.validation.timezone).isoformat()
@@ -333,6 +341,7 @@ def brief_button(company: str, build: GoldBuildInfo, business: str, color: str) 
             currency=settings.currency_symbol,
             timezone=settings.validation.timezone,
             color=color,
+            control=control,
         ).encode("utf-8"),
         file_name=t("numbers.brief_file", company=company, day=day),
         mime="text/html",
@@ -353,10 +362,12 @@ def draw_numbers(client: ApiClient, company: str) -> None:
     if current:
         _draw_context(current)
         _draw_metrics(current)
+        if status.control:
+            draw_control(client, company, status.control)
     else:
         st.info(t("numbers.none"))
     _draw_missing(client, company, status)
-    _draw_actions(client, company, current)
+    _draw_actions(client, company, status)
     if current:
         # On a phone the menu is hidden: without these nobody finds the other two screens.
         more = st.container(horizontal=True)

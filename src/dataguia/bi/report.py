@@ -14,7 +14,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
-from dataguia.modeling.gold_models import GoldBuildInfo
+from dataguia.modeling.gold_models import ControlCheck, GoldBuildInfo
 from dataguia.regional import local_time
 
 Translate = Callable[..., str]
@@ -89,7 +89,7 @@ class _Report:
         self.timezone = timezone
         self.book = Workbook()
 
-    def summary(self) -> None:
+    def summary(self, control: ControlCheck | None) -> None:
         sheet = self.book.active
         if sheet is None:  # a new workbook always has one sheet
             sheet = self.book.create_sheet()
@@ -113,6 +113,20 @@ class _Report:
                 value.number_format = self.money if metric.id in MONEY_METRICS else "#,##0"
             _write(sheet, row, 3, self.t(f"metrics.{metric.id}.help"))
             row += 1
+        if control and control.control is not None:
+            # The numbers instead of a sentence: the accountant can check the subtraction.
+            year, month = control.month.split("-")
+            when = f"{self.t(f'months.{month}')} {year}"
+            for name, amount in (
+                ("reported", control.report),
+                ("control", control.control),
+                ("difference", control.difference),
+            ):
+                label = self.t(f"report.{name}", month=when)
+                _write(sheet, row, 1, label).font = Font(bold=True)
+                _write(sheet, row, 2, amount).number_format = self.money
+                _write(sheet, row, 3, self.t(f"report.{name}_help"))
+                row += 1
         passed = sum(result.passed for result in self.build.tests)
         note = self.t("model.tests_summary", passed=passed, total=len(self.build.tests))
         _write(sheet, row + 1, 1, note).font = Font(italic=True, color=MUTED)
@@ -220,11 +234,17 @@ class _Report:
 
 
 def build_report(
-    build: GoldBuildInfo, *, company: str, t: Translate, currency: str, timezone: str
+    build: GoldBuildInfo,
+    *,
+    company: str,
+    t: Translate,
+    currency: str,
+    timezone: str,
+    control: ControlCheck | None = None,
 ) -> bytes:
     """The workbook: summary, one sheet per chart, quality, dictionary and formulas."""
     report = _Report(build, company, t, currency, timezone)
-    report.summary()
+    report.summary(control)
     report.charts()
     report.orders()
     report.quality()

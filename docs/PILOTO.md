@@ -71,7 +71,7 @@ Copia esta tabla por cada negocio. Guárdala fuera del repo, porque trae datos d
 | Tus números | | | | |
 | Informe | | | | |
 
-**¿Los números cuadran?** Venta del mes según el dueño: ____ · según DataGuía: ____ · diferencia y por qué: ____
+**¿Los números cuadran?** (escríbelo en «Tus números» → «¿Cuadra con la caja?») Venta neta del mes según el dueño: ____ · según DataGuía: ____ · diferencia y por qué: ____
 
 **¿Lo pagaría?** Sí / No / Tal vez, y cuánto: ____
 

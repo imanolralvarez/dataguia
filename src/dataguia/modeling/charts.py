@@ -159,7 +159,8 @@ CHARTS: tuple[Chart, ...] = (
         # Products that run out first, at the pace they sold in the last 30 days.
         query=(
             "WITH {recent}, "
-            "stock AS (SELECT product_key, SUM(stock) AS units FROM {fact_stock} GROUP BY 1) "
+            "stock AS (SELECT product_key, SUM(stock) AS units FROM {fact_stock} "
+            "WHERE stock IS NOT NULL GROUP BY 1) "
             "SELECT COALESCE(d.name, s.product_key) AS label, "
             "ROUND(GREATEST(s.units, 0) / (r.units / 30.0), 1) AS value "
             "FROM stock AS s JOIN recent AS r ON s.product_key = r.product_key "

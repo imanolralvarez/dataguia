@@ -12,7 +12,7 @@ import pytest
 
 from dataguia.container import Container
 from dataguia.modeling.decisions import Action, DecisionRequest, TableDecision, safe_cards
-from dataguia.modeling.gold_models import RelationRequest
+from dataguia.modeling.gold_models import ControlRequest, RelationRequest
 from dataguia.settings import Settings
 from dataguia.storage.backup import safe_for_excel
 
@@ -168,6 +168,20 @@ def test_a_backup_comes_back_whole(container: Container, fixtures_dir: Path) -> 
     # Undo still knows what the last apply was, and nothing of acme came back.
     assert container.snapshots.can_restore("acme-2")
     assert container.uploads.list_tables("acme") == []
+
+
+def test_the_total_of_the_register_comes_back_too(container: Container, fixtures_dir: Path) -> None:
+    _applied(container, fixtures_dir)
+    before = container.gold.status("acme").control
+    assert before is not None
+    request = ControlRequest(month=before.month, total=before.report)
+    container.gold.note_control("acme", "ana", request)
+    content = container.backup.build("acme", "ana")
+    container.backup.delete("acme", "ana", confirm="acme")
+    assert container.gold.status("acme").control is None
+    container.backup.restore("nueva", "ana", content)
+    after = container.gold.status("nueva").control
+    assert after is not None and after.matches is True
 
 
 def test_restoring_on_another_computer(tmp_path: Path, fixtures_dir: Path) -> None:

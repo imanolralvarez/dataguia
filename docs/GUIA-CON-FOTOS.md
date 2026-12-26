@@ -2,7 +2,7 @@
 
 Del Excel desordenado a saber qué pedir, en unos tres minutos. Puedes seguir esta guía en tu celular o computadora, sin cuenta y sin instalar nada:
 
-**👉 [Abrir la demo](https://dataguia.streamlit.app)** (si nadie la ha usado en días, tarda un poco en despertar)
+**👉 [Abrir la demo](https://dataguia.streamlit.app)** (si nadie la ha usado en días, sale dormida, «Zzzz»: toca «Yes, get this app back up!», espera uno o dos minutos y recarga la página)
 
 Las fotos son de un minisúper inventado. En la demo no subas datos reales de un negocio.
 
@@ -31,6 +31,8 @@ Tu archivo original nunca se modifica, y todo se puede deshacer.
 ## 4. Mira tus números
 
 Cuánto vendiste, cuánto ganaste y qué tienes que pedir. Las tarjetas suman los tres meses del ejemplo; la flecha compara solo marzo con febrero.
+
+Si sabes cuánto dice tu caja que vendiste en un mes, escríbelo en **«¿Cuadra con la caja?»**: te dice si coincide y, si no, dónde buscar primero.
 
 Más abajo hay gráficas por mes, por producto y por vendedor.
 

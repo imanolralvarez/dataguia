@@ -2,7 +2,10 @@
 
 import datetime as dt
 import json
+import os
 import socket
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -834,6 +837,8 @@ def test_your_data_offers_the_full_backup(api_url: str, fixtures_dir: Path) -> N
     app = _open_page("data")
     assert app.title[0].value == _t("data_page.title")
     assert any(_t("data_page.download") in str(e.proto) for e in app.get("download_button"))
+    # The zip has no password: the screen says how to encrypt it before it leaves.
+    assert _t("data_page.backup_lock") in [warning.value for warning in app.warning]
     labels = {m.label for m in app.metric}
     assert {_t("data_page.files"), _t("data_page.tables"), _t("data_page.rows")} <= labels
     # Without a business database, it explains how to connect one.
@@ -938,6 +943,8 @@ def test_empty_screens_say_what_comes_and_lead_to_the_upload(api_url: str) -> No
     app = _run()
     _choose_language(app, Locale.ES)
     assert _t("upload.hero") in [s.value for s in _run(app).subheader]
+    # Data about people is left out unless someone unticks it.
+    assert app.checkbox(key="upload_without_people_mi-empresa").value is True
     for page in ("review", "numbers"):
         app = _open_page(page)
         assert not app.error
@@ -995,14 +1002,18 @@ def test_the_reports_of_every_closed_client_come_in_one_zip(
         ],
     )
     assert client.close_month("bodega").closed
+    client.note_control("bodega", f"{ended:%Y-%m}", 12)
     (item,) = client.clients() or []
     assert item.state == "ready"
     assert item.last_close_minutes is not None
 
     with zipfile.ZipFile(io.BytesIO(clients._reports(client, [item]))) as archive:
         names = archive.namelist()
+        page = archive.read(next(name for name in names if name.endswith(".html"))).decode()
     assert len(names) == 2
     assert all(name.startswith("bodega/") for name in names)
+    # The register said 12: the report says it matches.
+    assert 'class="match"' in page
     assert {name.rsplit(".", 1)[1] for name in names} == {"html", "xlsx"}
 
 
@@ -1030,3 +1041,180 @@ def test_a_month_cut_short_says_so_instead_of_closed(api_url: str) -> None:
     piles = {m.label: m.value for m in app.metric}
     assert piles[_t("clients.pile.closed")] == "0"
     assert piles[_t("clients.pile.waiting")] == "1"
+
+
+def _last_day_of_last_month() -> dt.date:
+    return local_day().replace(day=1) - dt.timedelta(days=1)
+
+
+def _said(elements: Any) -> str:
+    """Every text of a kind, without the marks that keep it from being markdown."""
+    return " ".join(element.value for element in elements).replace("\\", "")
+
+
+def _month(day: dt.date) -> str:
+    return f"{_t(f'months.{day:%m}')} {day.year}"
+
+
+def test_the_numbers_are_compared_with_the_register(api_url: str) -> None:
+    day = _last_day_of_last_month()
+    client = _publish(api_url, "mi-empresa", f"Fecha,Total\n{day:%d/%m/%Y},100\n".encode())
+    app = _open_page("numbers")
+    # Nobody typed it yet: no judgment, only the question.
+    assert not app.success
+    amounts = {"month": _month(day), "report": "B/. 100.00"}
+    app.number_input(key="control_mi-empresa").set_value(107.0)
+    _click(app, "control_save_mi-empresa")
+    said = _said(app.warning)
+    assert _t("control.differs", control="B/. 107.00", difference="B/. 7.00", **amounts) in said
+    assert _t("control.reason.tax") in said
+    app.number_input(key="control_mi-empresa").set_value(100.0)
+    _click(app, "control_save_mi-empresa")
+    assert _said(app.success) == _t("control.ok", control="B/. 100.00", **amounts)
+    # The owner sees it too, in their own words.
+    owner = _open_page("owner", app)
+    ok = _t("brief.control_ok", control="B/. 100.00", **amounts)
+    assert ok in _said(owner.caption)
+    # Emptying the field takes the number back.
+    app = _open_page("numbers", app)
+    app.number_input(key="control_mi-empresa").set_value(None)
+    _click(app, "control_save_mi-empresa")
+    control = client.model_status("mi-empresa").control
+    assert control is not None and control.control is None
+
+
+def test_a_close_that_does_not_match_waits_and_its_report_too(api_url: str) -> None:
+    day = _last_day_of_last_month()
+    client = _publish(api_url, "bodega", f"Fecha,Total\n{day:%d/%m/%Y},100\n".encode())
+    app = _open_page("clients")
+    assert _t("control.pending", month=_month(day)) in _said(app.caption)
+    app.number_input(key="close_total_bodega_0").set_value(150.0)
+    _click(app, "close_bodega")
+    assert any(_t("clients.state.mismatch") in m.value for m in app.markdown)
+    # The window starts over, so on a phone it doesn't cover the answer.
+    assert app.number_input(key="close_total_bodega_1").value is None
+    (warning,) = app.warning
+    assert _t("control.reason.missing") in warning.value
+    # What to do if the difference is already explained.
+    assert _t("clients.mismatch") in warning.value
+    # It doesn't say "closed", and its report is not in the zip of the ones that are ready.
+    assert not app.success
+    piles = {m.label: m.value for m in app.metric}
+    assert piles[_t("clients.pile.closed")] == "0"
+    assert piles[_t("clients.pile.questions")] == "1"
+    # The client brings the right number: the month is closed.
+    client.note_control("bodega", f"{day:%Y-%m}", 100)
+    app = _open_page("clients", app)
+    assert _t("control.matched", month=_month(day)) in _said(app.caption)
+    assert not app.warning
+
+
+def test_a_client_without_new_files_is_flagged_to_delete(
+    api_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sys
+
+    sys.path.insert(0, str(APP_PATH.parent))
+    import clients
+
+    ApiClient(api_url).upload("bodega", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _open_page("clients")
+    assert not app.warning
+    uploaded = local_day()
+    for days, notice in ((40, "stale"), (50, "overdue")):
+        later = uploaded + dt.timedelta(days=days)
+        monkeypatch.setattr(clients, "local_day", lambda later=later, **_: later)
+        app = _open_page("clients")
+        deadline = (uploaded + dt.timedelta(days=46)).strftime("%d/%m/%Y")
+        expected = _t(f"clients.retention.{notice}", days=days, date=deadline)
+        assert expected in [warning.value for warning in app.warning]
+
+
+def test_each_client_starts_without_people_and_the_next_screen_says_so(api_url: str) -> None:
+    app = _run()
+    app.checkbox(key="upload_without_people_mi-empresa").uncheck()
+    app.sidebar.text_input(key="company").input("farmacia")
+    _choose_language(app, Locale.ES)
+    _run(app)
+    # Unticked for one client is not unticked for the next one.
+    assert app.checkbox(key="upload_without_people_farmacia").value is True
+    _drop_files(app, ("v.csv", b"Fecha,Cliente,Total\n15/03/2026,Ana Ruiz,5\n"))
+    assert _title(app, "review", 2)
+    said = _t("upload.people_left_out", columns="Cliente")
+    assert any(said in caption.value for caption in app.caption)
+
+
+def _place(app: AppTest, key: str) -> int:
+    """Which child of the screen holds a button."""
+    return next(
+        place
+        for place, child in app.main.children.items()
+        if any(getattr(node, "key", None) == key for node in child)
+    )
+
+
+def test_an_open_window_stays_on_its_client(api_url: str) -> None:
+    """Streamlit remembers an open window by its place on the screen.
+
+    If the cards moved one place, the open "Close month" of a client would turn into the one
+    of the next client, and the file could be uploaded there.
+    """
+    for company in ("bodega", "farmacia"):
+        ApiClient(api_url).upload(company, "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _open_page("clients")
+    place = _place(app, "close_farmacia")
+    assert _place(_open_page("clients", app), "close_farmacia") == place
+    app.text_input(key="_new_client").input("../otra")
+    _click(app, "FormSubmitter:new_client-" + _t("clients.create"))
+    assert _t("clients.new_bad") in [error.value for error in app.error]
+    assert _place(app, "close_farmacia") == place
+    # Each name is on its card and again in its window, which says whose month it closes.
+    names = [text.value for text in app.markdown]
+    assert (names.count("**bodega**"), names.count("**farmacia**")) == (2, 2)
+
+
+def test_the_file_of_a_close_is_read_once(api_url: str) -> None:
+    client = ApiClient(api_url)
+    client.upload("bodega", "v.csv", b"Fecha,Total\n15/03/2026,5\n")
+    app = _open_page("clients")
+    april = b"Fecha,Cliente,Total\n15/04/2026,Ana Ruiz,7\n"
+    app.file_uploader[0].set_value(("abril.csv", april, ""))
+    _click(app, "close_bodega")
+    said = _t("upload.people_left_out", columns="Cliente")
+    assert any(said in caption.value for caption in app.caption)
+    # The field is empty again: a second click closes the month without another copy.
+    _click(app, "close_bodega")
+    assert len(client.list_tables("bodega")) == 2
+    # Whoever opened the client to answer doesn't find the old notice on the way back.
+    assert app.warning
+    _click(app, "open_bodega")
+    assert not _open_page("clients", app).warning
+
+
+def test_a_chart_never_meets_pandas_half_loaded() -> None:
+    """Plotly looks at pandas without waiting for it. On a server that just started, a chart
+    drawn while another visit was loading it failed."""
+    code = "import sys, charts; sys.exit('pandas' not in sys.modules)"
+    run = subprocess.run([sys.executable, "-c", code], cwd=APP_PATH.parent, timeout=60)
+    assert run.returncode == 0
+
+
+def test_the_first_visit_sees_that_it_is_loading() -> None:
+    """A server that just started still has every module to load: not on a blank page."""
+    code = """
+import contextlib, os, runpy, sys
+import streamlit as st
+
+@contextlib.contextmanager
+def spinner(text):
+    first = "dataguia.settings" not in sys.modules
+    yield
+    os._exit(0 if first and "upload" in sys.modules else 1)
+
+st.spinner = spinner
+runpy.run_path("app.py", run_name="__main__")
+sys.exit("nothing said that it was loading")
+"""
+    env = os.environ | {"DATAGUIA_API_BASE_URL": "http://127.0.0.1:9"}
+    run = subprocess.run([sys.executable, "-c", code], cwd=APP_PATH.parent, env=env, timeout=60)
+    assert run.returncode == 0

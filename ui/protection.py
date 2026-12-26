@@ -7,6 +7,8 @@ from dataguia.settings import ProviderKind, get_settings
 from texts import plain, private_text, provider_name, t, table_name
 
 _SECTIONS = ("what", "why", "where", "who", "ai", "time", "rights")
+_LEFT_OUT = "_people_left_out"
+"""Company -> the columns about people that its last upload did not store."""
 
 
 def _ai_text() -> str:
@@ -50,6 +52,25 @@ def personal_names(client: ApiClient, company: str) -> dict[str, list[str]]:
     found = {item.table: item.columns for item in client.personal_data(company)}
     st.session_state["_personal"] = ((company, tables), found)
     return found
+
+
+def people_checkbox(key: str) -> bool:
+    """Whether to leave out the columns about people before anything is stored. On at first."""
+    return st.checkbox(
+        t("upload.without_people"), value=True, key=key, help=t("upload.without_people_help")
+    )
+
+
+def remember_left_out(company: str, columns: list[str]) -> None:
+    """Uploading opens another screen at once, so that one says what was not stored."""
+    st.session_state.setdefault(_LEFT_OUT, {})[company] = columns
+
+
+def draw_left_out(company: str) -> None:
+    """The columns the last upload did not store, if there were any."""
+    if columns := st.session_state.get(_LEFT_OUT, {}).get(company):
+        names = ", ".join(plain(column) for column in columns)
+        st.caption(f":material/shield_person: {t('upload.people_left_out', columns=names)}")
 
 
 def draw_personal_hint(client: ApiClient, company: str) -> None:

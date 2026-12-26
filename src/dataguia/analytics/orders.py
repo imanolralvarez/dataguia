@@ -45,7 +45,8 @@ _ABC_QUERY = (
 )
 _ORDER_QUERY = (
     "WITH {recent}, "
-    "stock AS (SELECT product_key, SUM(stock) AS units FROM {fact_stock} GROUP BY 1) "
+    "stock AS (SELECT product_key, SUM(stock) AS units FROM {fact_stock} "
+    "WHERE stock IS NOT NULL GROUP BY 1) "
     "SELECT s.product_key, COALESCE(d.name, s.product_key), s.units, r.units, {cost} "
     "FROM stock AS s JOIN recent AS r ON s.product_key = r.product_key "
     "LEFT JOIN {dim_product} AS d ON d.product_key = s.product_key"

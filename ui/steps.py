@@ -60,13 +60,16 @@ def draw_steps() -> None:
 
 def start_at_top(page: str) -> bool:
     """A screen just opened starts at its top, where its title is. Says if it scrolled."""
+    # Its place stays taken after the scroll. If it went away, everything below would move one
+    # place up, and the window open on one client would jump to the next one.
+    place = st.empty()
     if st.session_state.get(_LAST_PAGE) == page:
         return False
     st.session_state[_LAST_PAGE] = page
     # Streamlit doesn't redraw an element equal to the one before, so each one is different.
     opened = st.session_state.get(_OPENED, 0) + 1
     st.session_state[_OPENED] = opened
-    st.html(SCROLL_UP.format(opened=int(opened)), unsafe_allow_javascript=True)
+    place.html(SCROLL_UP.format(opened=int(opened)), unsafe_allow_javascript=True)
     return True
 
 

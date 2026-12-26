@@ -77,6 +77,7 @@ def draw_data(client: ApiClient, company: str) -> None:
             type="primary",
             on_click="ignore",
         )
+        st.warning(t("data_page.backup_lock"), icon=":material/lock:")
         st.caption(t("data_page.backup_contents"))
 
     _draw_warehouse(client, company)

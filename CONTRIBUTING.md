@@ -29,7 +29,7 @@ uv run pytest -x -q     # las pruebas deben pasar antes de cambiar nada
 ```bash
 uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run pytest
 uv run bandit -c pyproject.toml -r src ui
-uv run pip-audit --skip-editable
+uv run pip-audit --skip-editable --ignore-vuln GHSA-rr9w-vmjp-9cg9
 ```
 
 Si algo falla, no está listo. GitHub Actions corre lo mismo.

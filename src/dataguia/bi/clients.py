@@ -9,7 +9,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from dataguia.analytics.forecast import month_finished
+from dataguia.modeling.control import last_month
 from dataguia.modeling.gold import GoldService
+from dataguia.modeling.gold_models import ControlCheck
 from dataguia.storage.demo import is_demo
 from dataguia.storage.metadata import AuditEntry, CompanyProfile, SourceFile
 from dataguia.storage.workspace import InvalidCompanyIdError, Workspace
@@ -27,6 +29,8 @@ class ClientState(StrEnum):
     CUT = "cut"
     """The month that just ended is in, but its last days are missing: the file may have
     been taken before the month was over."""
+    MISMATCH = "mismatch"
+    """The month is in, but it doesn't match what the client's register says it sold."""
     READY = "ready"
     """The month that just ended is closed."""
 
@@ -45,13 +49,28 @@ class ClientSummary(BaseModel):
     last_day: dt.date | None = None
     """The last day with a sale."""
     last_backup: dt.datetime | None = None
+    control: ControlCheck | None = None
+    """The month against the client's register."""
     last_close_minutes: float | None = None
     """How long the last month close took, from start to finish."""
 
 
-def last_month(today: dt.date) -> str:
-    """The month that just ended, as ``YYYY-MM``: the one a close is about."""
-    return (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+class Retention(StrEnum):
+    """What the age of a client's last file says about keeping its data."""
+
+    STALE = "stale"
+    """No new file for a while: if the service ended, the time to delete it is running."""
+    OVERDUE = "overdue"
+    """Kept longer than the agreement allows once the service ended."""
+
+
+def retention(idle_days: int, stale_days: int, delete_days: int) -> Retention | None:
+    """``idle_days`` since the last file. Nothing to say while files keep coming."""
+    if idle_days > stale_days + delete_days:
+        return Retention.OVERDUE
+    if idle_days > stale_days:
+        return Retention.STALE
+    return None
 
 
 def _valid(company_id: str) -> bool:
@@ -73,9 +92,9 @@ def _state(
     files: int,
     today: dt.date,
     last_upload: dt.datetime | None = None,
-) -> tuple[ClientState, str | None, float | None, dt.date | None]:
+) -> tuple[ClientState, str | None, float | None, dt.date | None, ControlCheck | None]:
     if files == 0:
-        return ClientState.EMPTY, None, None, None
+        return ClientState.EMPTY, None, None, None, None
     expected = last_month(today)
     status = gold.status(company_id)
     month = max(status.current.by_month, default=None) if status.current else None
@@ -95,9 +114,11 @@ def _state(
         state = ClientState.WAITING
     elif month == expected and last_day and not month_finished(last_day, today):
         state = ClientState.CUT
+    elif status.control and status.control.matches is False:
+        state = ClientState.MISMATCH
     else:
         state = ClientState.READY
-    return state, month, sales, last_day
+    return state, month, sales, last_day, status.control
 
 
 def list_clients(
@@ -133,7 +154,7 @@ def list_clients(
         if not _valid(company_id):
             continue
         files, last_upload = uploads.get(company_id, (0, None))
-        state, month, sales, last_day = _state(gold, company_id, files, today, last_upload)
+        state, month, sales, last_day, control = _state(gold, company_id, files, today, last_upload)
         clients.append(
             ClientSummary(
                 company_id=company_id,
@@ -145,6 +166,7 @@ def list_clients(
                 net_sales=sales,
                 last_day=last_day,
                 last_backup=backups.get(company_id),
+                control=control,
                 last_close_minutes=close_minutes.get(company_id),
             )
         )

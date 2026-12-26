@@ -1,5 +1,6 @@
 """Routes to upload files and look at the bronze tables."""
 
+from functools import partial
 from typing import Annotated
 from urllib.parse import unquote
 
@@ -32,15 +33,23 @@ async def upload_file(
     container: ContainerDep,
     user: UserDep,
     x_filename: Annotated[str, Header(min_length=1, max_length=2000)],
+    without_people: bool = False,
 ) -> UploadResult:
-    """Upload a file as the raw request body. ``X-Filename`` is percent-encoded."""
+    """Upload a file as the raw request body. ``X-Filename`` is percent-encoded.
+
+    With ``without_people`` the columns about people are left out before storing anything.
+    """
     demo = container.settings.demo
     if demo.enabled:
         # A script could open endless demo spaces: all of them share one limit.
         await run_in_threadpool(container.demo_sweeper.make_room, demo.max_total_mb)
     content = await read_limited(request, container.settings.max_upload_mb)
     return await run_in_threadpool(
-        container.uploads.load, company_id, user, unquote(x_filename), content
+        partial(container.uploads.load, without_people=without_people),
+        company_id,
+        user,
+        unquote(x_filename),
+        content,
     )
 
 

@@ -9,6 +9,7 @@ import datetime as dt
 import streamlit as st
 
 from assistant import draw_chat, sentence_text
+from control import answer_text
 from data import report_profile
 from dataguia.agent.chat_models import Sentence
 from dataguia.api.client import ApiClient
@@ -91,18 +92,21 @@ def _draw_todo(build: GoldBuildInfo) -> None:
 
 def draw_owner(client: ApiClient, company: str) -> None:
     """Draw the whole screen."""
-    build = client.model_status(company).current
+    status = client.model_status(company)
+    build, check = status.current, status.control
     profile = report_profile(client, company)
     st.title(plain(profile.name))
     if build is None:
         st.info(t("owner.empty"))
         return
     _draw_numbers(build)
+    if check and check.control is not None:
+        st.caption(answer_text(check, "brief.control_"))
     _draw_todo(build)
     st.subheader(t("owner.ask"))
     draw_chat(client, company)
     st.subheader(t("owner.report"))
     st.write(t("owner.report_help"))
-    brief_button(company, build, profile.name, profile.color)
+    brief_button(company, build, profile.name, profile.color, check)
     with st.expander(t("protection.notice_title"), icon=":material/shield_person:"):
         draw_notice()
