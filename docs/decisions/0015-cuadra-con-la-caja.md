@@ -20,7 +20,7 @@ Quien presta el servicio cobra por un informe que cuadra. Hacía falta un númer
    - si no, falta venta (otra caja, filas quitadas) o sobra (facturas anuladas, ventas repetidas).
 4. **Días sin ventas:** entre la primera y la última venta se marcan los días en que la tienda suele vender y no hay nada. Cada día de la semana se juzga aparte, así una tienda que descansa los domingos no recibe avisos. Se ven aunque nadie haya escrito el número de la caja.
 5. **Estado nuevo `mismatch`** en «Clientes» («No cuadra con la caja»). Ese informe no entra en la descarga de todos, igual que un mes cortado. Se puede bajar al abrir el cliente.
-6. **El informe lo dice:** «Cuadra con tu caja», con los dos números, o la diferencia sin esconderla. Si nadie comparó, no dice nada. El Excel trae el número de la caja y la diferencia, para el contador.
+6. **El informe lo dice:** «Cuadra con tu caja», con los dos números, o la diferencia sin esconderla. Si nadie comparó, no dice nada. El Excel trae el número del informe, el de la caja y la diferencia de ese mes, para el contador.
 
 ## Dónde se guarda
 
