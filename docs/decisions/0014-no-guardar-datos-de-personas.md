@@ -37,5 +37,6 @@ La regla 5 de `CLAUDE.md` queda así: «El archivo original (capa bronce) nunca 
 
 ## Contras
 
+- **No revisa lo escrito dentro de una nota.** Una columna de observaciones con «fiado a la señora Ana, 6123-4567» se guarda igual. La ayuda de la casilla lo avisa: esa columna se borra del archivo antes de subirlo.
 - Con la casilla marcada no hay «Ventas por vendedor» ni datos por cliente. Para tenerlos, se desmarca y se anota en la hoja que firma el negocio.
 - Si un mes se sube con la casilla y otro sin ella, cambian las columnas entre meses y «Revisa» lo va a preguntar.

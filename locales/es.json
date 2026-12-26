@@ -38,7 +38,7 @@
     "private": "Tus archivos no salen de esta computadora, y el original queda guardado sin cambios, salvo las columnas de personas que elijas no guardar.",
     "private_server": "Tus archivos se guardan en el servidor donde está instalada DataGuía, y el original queda sin cambios, salvo las columnas de personas que elijas no guardar.",
     "without_people": "No guardar columnas de personas (cliente, cajero, teléfono, cédula, correo, dirección)",
-    "without_people_help": "Se quitan antes de guardar nada, también del archivo que se conserva, que queda como Excel con el resto de las columnas. Desmárcalo solo si un informe las necesita (por ejemplo, ventas por vendedor) y el negocio lo autorizó por escrito.",
+    "without_people_help": "Se quitan antes de guardar nada, también del archivo que se conserva, que queda como Excel con el resto de las columnas. No se revisa lo escrito dentro de una nota: si una columna de observaciones trae nombres o teléfonos, bórrala del archivo antes de subirlo. Desmárcalo solo si un informe las necesita (por ejemplo, ventas por vendedor) y el negocio lo autorizó por escrito.",
     "people_left_out": "No se guardaron estas columnas de personas: {columns}.",
     "button": "Buscar archivo",
     "limit": "Hasta {size} MB por archivo",

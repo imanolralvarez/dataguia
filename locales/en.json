@@ -38,7 +38,7 @@
     "private": "Your files never leave this computer, and the original is kept unchanged, except for the columns about people you choose not to keep.",
     "private_server": "Your files are kept on the server where DataGuía is installed, and the original stays unchanged, except for the columns about people you choose not to keep.",
     "without_people": "Don't keep columns about people (customer, cashier, phone, ID number, email, address)",
-    "without_people_help": "They are taken out before anything is stored, also from the file that is kept, which becomes an Excel with the other columns. Untick it only if a report needs them (for example, sales by seller) and the business agreed in writing.",
+    "without_people_help": "They are taken out before anything is stored, also from the file that is kept, which becomes an Excel with the other columns. What is written inside a note is not checked: if a comments column has names or phone numbers, delete it from the file before you upload it. Untick it only if a report needs them (for example, sales by seller) and the business agreed in writing.",
     "people_left_out": "These columns about people were not kept: {columns}.",
     "button": "Browse files",
     "limit": "Up to {size} MB per file",
