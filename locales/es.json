@@ -587,7 +587,7 @@
     "rejected": "❌ Rechazada",
     "yes": "Sí, se conectan",
     "no": "No",
-    "outdated": "Tus datos o tus decisiones cambiaron desde la última vez. Aplica de nuevo en «Revisa».",
+    "outdated": "Tus datos, tus decisiones o la app cambiaron desde la última vez. Aplica de nuevo en «Revisa».",
     "not_published": "El modelo nuevo no pasó las pruebas importantes, así que no reemplazó al anterior.",
     "tests": "Pruebas de calidad",
     "tests_summary": "Pasaron {passed} de {total} pruebas.",

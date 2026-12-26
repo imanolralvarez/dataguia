@@ -587,7 +587,7 @@
     "rejected": "❌ Rejected",
     "yes": "Yes, they connect",
     "no": "No",
-    "outdated": "Your data or your decisions changed since last time. Apply again in “Review”.",
+    "outdated": "Your data, your decisions or the app changed since last time. Apply again in “Review”.",
     "not_published": "The new model didn't pass the important tests, so it didn't replace the previous one.",
     "tests": "Quality tests",
     "tests_summary": "{passed} of {total} tests passed.",
