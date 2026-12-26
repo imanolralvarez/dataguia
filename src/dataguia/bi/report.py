@@ -114,9 +114,15 @@ class _Report:
             _write(sheet, row, 3, self.t(f"metrics.{metric.id}.help"))
             row += 1
         if control and control.control is not None:
-            # Two numbers instead of a sentence: the accountant can check the subtraction.
-            for name, amount in (("control", control.control), ("difference", control.difference)):
-                label = self.t(f"report.{name}", month=control.month)
+            # The numbers instead of a sentence: the accountant can check the subtraction.
+            year, month = control.month.split("-")
+            when = f"{self.t(f'months.{month}')} {year}"
+            for name, amount in (
+                ("reported", control.report),
+                ("control", control.control),
+                ("difference", control.difference),
+            ):
+                label = self.t(f"report.{name}", month=when)
                 _write(sheet, row, 1, label).font = Font(bold=True)
                 _write(sheet, row, 2, amount).number_format = self.money
                 _write(sheet, row, 3, self.t(f"report.{name}_help"))

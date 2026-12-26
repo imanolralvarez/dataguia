@@ -931,10 +931,12 @@
     "passed": "Pasó",
     "failed": "Falló",
     "warning": "Revisar",
-    "control": "Venta de {month} según la caja",
-    "control_help": "Venta neta de ese mes que el negocio dio de su caja o su sistema.",
+    "reported": "Venta neta de {month}",
+    "reported_help": "La parte de la venta neta que es de ese mes.",
+    "control": "Venta neta de {month} según la caja",
+    "control_help": "La que dio el negocio de su caja o su sistema, para comprobar este reporte.",
     "difference": "Diferencia de {month}",
-    "difference_help": "La venta neta de ese mes en este reporte menos la de la caja. Hasta 1.00 en el mes es redondeo."
+    "difference_help": "La de este reporte menos la de la caja. Hasta 1.00 en el mes es redondeo."
   },
   "months": {
     "01": "ene",
@@ -1107,7 +1109,8 @@
     "minutes": "{minutes} min",
     "under_minute": "menos de 1 min",
     "close_total": "Venta neta de {month} según su caja (opcional)",
-    "close_total_help": "Sin ITBMS y con las devoluciones restadas. Si no coincide con el informe, la tarjeta lo dice antes de que lo mandes."
+    "close_total_help": "Sin ITBMS y con las devoluciones restadas. Si no coincide con el informe, la tarjeta lo dice antes de que lo mandes.",
+    "mismatch": "Mientras no cuadre, su informe no entra en la descarga de todos. Si ya sabes por qué, ábrelo y descárgalo desde ahí."
   },
   "closing": {
     "pending": {
@@ -1477,9 +1480,9 @@
     "help": "Pregúntale al negocio cuánto vendió en {month} según su caja o su sistema: la venta neta, sin ITBMS y con las devoluciones restadas. Escríbela aquí y la app dice si coincide con estos números.",
     "field": "Venta neta de {month} según la caja",
     "compare": "Comparar",
-    "ok": "{month} cuadra: la caja dice {control} y el informe {report}.",
-    "differs": "{month} no cuadra: la caja dice {control} y el informe {report}. Hay {difference} de diferencia.",
-    "matched": "{month} cuadra con la caja",
+    "ok": "Cuadra: en {month} la caja dice {control} y el informe {report}.",
+    "differs": "No cuadra: en {month} la caja dice {control} y el informe {report}. Hay {difference} de diferencia.",
+    "matched": "Cuadra con la caja en {month}",
     "pending": "Falta comparar {month} con la caja",
     "quiet": "Sin ventas {count:el día|los días} {days} de {month}. Si el negocio abrió, al archivo le falta una parte.",
     "reason": {

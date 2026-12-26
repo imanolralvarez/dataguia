@@ -179,10 +179,12 @@ def test_the_order_comes_second_ready_for_the_supplier() -> None:
 def test_the_accountant_sees_the_register_and_the_difference() -> None:
     check = ControlCheck(month="2026-02", report=740.5, control=745)
     rows = {r[0].value: r[1] for r in _open(control=check).worksheets[0].iter_rows()}
-    register = rows[_t("report.control", month="2026-02")]
+    register = rows[_t("report.control", month="feb 2026")]
     assert (register.value, "B/." in register.number_format) == (745, True)
-    assert rows[_t("report.difference", month="2026-02")].value == -4.5
+    # Both numbers are there, so the subtraction can be checked by hand.
+    assert rows[_t("report.reported", month="feb 2026")].value == 740.5
+    assert rows[_t("report.difference", month="feb 2026")].value == -4.5
     # Nobody compared it: there is nothing to say.
     check = check.model_copy(update={"control": None})
     names = {r[0].value for r in _open(control=check).worksheets[0].iter_rows()}
-    assert _t("report.control", month="2026-02") not in names
+    assert _t("report.control", month="feb 2026") not in names

@@ -931,10 +931,12 @@
     "passed": "Passed",
     "failed": "Failed",
     "warning": "Check",
-    "control": "Sales for {month} according to the register",
-    "control_help": "Net sales for that month, as given by the business from its register or system.",
+    "reported": "Net sales for {month}",
+    "reported_help": "The part of the net sales that belongs to that month.",
+    "control": "Net sales for {month} according to the register",
+    "control_help": "Given by the business from its register or system, to check this report.",
     "difference": "Difference for {month}",
-    "difference_help": "That month's net sales in this report minus the register's. Up to 1.00 in the month is rounding."
+    "difference_help": "This report's minus the register's. Up to 1.00 in the month is rounding."
   },
   "months": {
     "01": "Jan",
@@ -1107,7 +1109,8 @@
     "minutes": "{minutes} min",
     "under_minute": "under 1 min",
     "close_total": "Net sales for {month} according to their register (optional)",
-    "close_total_help": "Without sales tax and with returns subtracted. If it does not match the report, the card says so before you send it."
+    "close_total_help": "Without sales tax and with returns subtracted. If it does not match the report, the card says so before you send it.",
+    "mismatch": "Until it matches, its report stays out of the download of all of them. If you already know why, open the client and download it from there."
   },
   "closing": {
     "pending": {
@@ -1477,9 +1480,9 @@
     "help": "Ask the business how much it sold in {month} according to its register or system: net sales, without sales tax and with returns subtracted. Type it here and the app says whether it matches these numbers.",
     "field": "Net sales for {month} according to the register",
     "compare": "Compare",
-    "ok": "{month} matches: the register says {control} and the report {report}.",
-    "differs": "{month} does not match: the register says {control} and the report {report}. The difference is {difference}.",
-    "matched": "{month} matches the register",
+    "ok": "It matches: for {month} the register says {control} and the report {report}.",
+    "differs": "It does not match: for {month} the register says {control} and the report {report}. The difference is {difference}.",
+    "matched": "It matches the register in {month}",
     "pending": "{month} still has to be compared with the register",
     "quiet": "No sales on {count:day|days} {days} of {month}. If the business was open, part of the file is missing.",
     "reason": {

@@ -1088,8 +1088,12 @@ def test_a_close_that_does_not_match_waits_and_its_report_too(api_url: str) -> N
     app.number_input(key="close_total_bodega_0").set_value(150.0)
     _click(app, "close_bodega")
     assert any(_t("clients.state.mismatch") in m.value for m in app.markdown)
+    # The window starts over, so on a phone it doesn't cover the answer.
+    assert app.number_input(key="close_total_bodega_1").value is None
     (warning,) = app.warning
     assert _t("control.reason.missing") in warning.value
+    # What to do if the difference is already explained.
+    assert _t("clients.mismatch") in warning.value
     # It doesn't say "closed", and its report is not in the zip of the ones that are ready.
     assert not app.success
     piles = {m.label: m.value for m in app.metric}

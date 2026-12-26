@@ -138,9 +138,10 @@ def _close(
                 content = file.getvalue()
                 read = client.upload(company, file.name, content, without_people=without_people)
                 remember_left_out(company, read.dropped)
-                # A new key empties the field, so a second click doesn't read it again.
-                count = st.session_state.setdefault(_READ, {})
-                count[company] = count.get(company, 0) + 1
+            # A new key closes the window, which covers the answer on a phone, and empties
+            # its fields, so a second click doesn't read the file again.
+            count = st.session_state.setdefault(_READ, {})
+            count[company] = count.get(company, 0) + 1
             if total is not None:
                 client.note_control(company, month, total)
             st.session_state.setdefault(_CLOSED, {})[company] = client.close_month(company)
@@ -152,7 +153,8 @@ def _close(
 
 def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -> None:
     count = st.session_state.get(_READ, {}).get(item.company_id, 0)
-    with where.popover(t("clients.close"), icon=":material/event_available:"):
+    key = f"close_window_{item.company_id}_{count}"
+    with where.popover(t("clients.close"), icon=":material/event_available:", key=key):
         st.markdown(_title(item))
         st.caption(t("clients.close_help"))
         file = st.file_uploader(
@@ -239,7 +241,7 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
         if item.state == ClientState.CUT and item.last_day:
             st.warning(t("clients.cut", date=item.last_day.strftime("%d/%m/%Y")))
         elif item.state == ClientState.MISMATCH and check:
-            st.warning(difference_text(check))
+            st.warning(f"{difference_text(check)} {t('clients.mismatch')}")
         elif result:
             _draw_result(result)
         if result:
