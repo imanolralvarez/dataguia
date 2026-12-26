@@ -3,6 +3,8 @@
 import datetime as dt
 import json
 import socket
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -1186,3 +1188,11 @@ def test_the_file_of_a_close_is_read_once(api_url: str) -> None:
     assert app.warning
     _click(app, "open_bodega")
     assert not _open_page("clients", app).warning
+
+
+def test_a_chart_never_meets_pandas_half_loaded() -> None:
+    """Plotly looks at pandas without waiting for it. On a server that just started, a chart
+    drawn while another visit was loading it failed."""
+    code = "import sys, charts; sys.exit('pandas' not in sys.modules)"
+    run = subprocess.run([sys.executable, "-c", code], cwd=APP_PATH.parent, timeout=60)
+    assert run.returncode == 0
