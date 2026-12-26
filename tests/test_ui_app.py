@@ -999,14 +999,18 @@ def test_the_reports_of_every_closed_client_come_in_one_zip(
         ],
     )
     assert client.close_month("bodega").closed
+    client.note_control("bodega", f"{ended:%Y-%m}", 12)
     (item,) = client.clients() or []
     assert item.state == "ready"
     assert item.last_close_minutes is not None
 
     with zipfile.ZipFile(io.BytesIO(clients._reports(client, [item]))) as archive:
         names = archive.namelist()
+        page = archive.read(next(name for name in names if name.endswith(".html"))).decode()
     assert len(names) == 2
     assert all(name.startswith("bodega/") for name in names)
+    # The register said 12: the report says it matches.
+    assert 'class="match"' in page
     assert {name.rsplit(".", 1)[1] for name in names} == {"html", "xlsx"}
 
 
@@ -1034,6 +1038,68 @@ def test_a_month_cut_short_says_so_instead_of_closed(api_url: str) -> None:
     piles = {m.label: m.value for m in app.metric}
     assert piles[_t("clients.pile.closed")] == "0"
     assert piles[_t("clients.pile.waiting")] == "1"
+
+
+def _last_day_of_last_month() -> dt.date:
+    return local_day().replace(day=1) - dt.timedelta(days=1)
+
+
+def _said(elements: Any) -> str:
+    """Every text of a kind, without the marks that keep it from being markdown."""
+    return " ".join(element.value for element in elements).replace("\\", "")
+
+
+def _month(day: dt.date) -> str:
+    return f"{_t(f'months.{day:%m}')} {day.year}"
+
+
+def test_the_numbers_are_compared_with_the_register(api_url: str) -> None:
+    day = _last_day_of_last_month()
+    client = _publish(api_url, "mi-empresa", f"Fecha,Total\n{day:%d/%m/%Y},100\n".encode())
+    app = _open_page("numbers")
+    # Nobody typed it yet: no judgment, only the question.
+    assert not app.success
+    amounts = {"month": _month(day), "report": "B/. 100.00"}
+    app.number_input(key="control_mi-empresa").set_value(107.0)
+    _click(app, "control_save_mi-empresa")
+    said = _said(app.warning)
+    assert _t("control.differs", control="B/. 107.00", difference="B/. 7.00", **amounts) in said
+    assert _t("control.reason.tax") in said
+    app.number_input(key="control_mi-empresa").set_value(100.0)
+    _click(app, "control_save_mi-empresa")
+    assert _said(app.success) == _t("control.ok", control="B/. 100.00", **amounts)
+    # The owner sees it too, in their own words.
+    owner = _open_page("owner", app)
+    ok = _t("brief.control_ok", control="B/. 100.00", **amounts)
+    assert ok in _said(owner.caption)
+    # Emptying the field takes the number back.
+    app = _open_page("numbers", app)
+    app.number_input(key="control_mi-empresa").set_value(None)
+    _click(app, "control_save_mi-empresa")
+    control = client.model_status("mi-empresa").control
+    assert control is not None and control.control is None
+
+
+def test_a_close_that_does_not_match_waits_and_its_report_too(api_url: str) -> None:
+    day = _last_day_of_last_month()
+    client = _publish(api_url, "bodega", f"Fecha,Total\n{day:%d/%m/%Y},100\n".encode())
+    app = _open_page("clients")
+    assert _t("control.pending", month=_month(day)) in _said(app.caption)
+    app.number_input(key="close_total_bodega_0").set_value(150.0)
+    _click(app, "close_bodega")
+    assert any(_t("clients.state.mismatch") in m.value for m in app.markdown)
+    (warning,) = app.warning
+    assert _t("control.reason.missing") in warning.value
+    # It doesn't say "closed", and its report is not in the zip of the ones that are ready.
+    assert not app.success
+    piles = {m.label: m.value for m in app.metric}
+    assert piles[_t("clients.pile.closed")] == "0"
+    assert piles[_t("clients.pile.questions")] == "1"
+    # The client brings the right number: the month is closed.
+    client.note_control("bodega", f"{day:%Y-%m}", 100)
+    app = _open_page("clients", app)
+    assert _t("control.matched", month=_month(day)) in _said(app.caption)
+    assert not app.warning
 
 
 def test_a_client_without_new_files_is_flagged_to_delete(

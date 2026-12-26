@@ -11,11 +11,13 @@ from streamlit.delta_generator import DeltaGenerator
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
 from charts import money
+from control import difference_text, quiet_text
 from data import default_name, report_profile
 from dataguia.api.client import ApiClient, ApiError
 from dataguia.bi.brief import brief_file_day, build_brief
 from dataguia.bi.clients import ClientState, ClientSummary, retention
 from dataguia.modeling.closing import MonthClose
+from dataguia.modeling.control import last_month
 from dataguia.regional import local_day, local_time
 from dataguia.settings import get_settings
 from dataguia.storage.profile import BRAND_COLORS, Profile
@@ -43,6 +45,7 @@ _LOOK: dict[ClientState, tuple[_Color, str]] = {
     ClientState.OUTDATED: ("blue", ":material/sync:"),
     ClientState.WAITING: ("gray", ":material/schedule:"),
     ClientState.CUT: ("orange", ":material/event_busy:"),
+    ClientState.MISMATCH: ("orange", ":material/balance:"),
     ClientState.READY: ("green", ":material/check_circle:"),
 }
 # The three piles of the month: closed, waiting for a file, or with questions.
@@ -54,6 +57,7 @@ _PILE = {
     ClientState.TO_REVIEW: "questions",
     ClientState.QUESTIONS: "questions",
     ClientState.OUTDATED: "questions",
+    ClientState.MISMATCH: "questions",
 }
 # Where each state is worked on.
 _PAGE = {
@@ -64,6 +68,7 @@ _PAGE = {
     ClientState.WAITING: "upload",
     # Its numbers are there: its own report can still be sent if the shop was closed.
     ClientState.CUT: "numbers",
+    ClientState.MISMATCH: "numbers",
     ClientState.READY: "numbers",
 }
 
@@ -115,9 +120,18 @@ def _draw_retention(last_upload: dt.datetime) -> None:
 
 
 def _close(
-    client: ApiClient, company: str, file: UploadedFile | None, *, without_people: bool
+    client: ApiClient,
+    company: str,
+    file: UploadedFile | None,
+    month: str,
+    total: float | None,
+    *,
+    without_people: bool,
 ) -> None:
-    """Upload the new month, if there is one, and close it. The result shows on the card."""
+    """Upload the new month, if there is one, and close it. The result shows on the card.
+
+    ``total`` is what the client's register says it sold in ``month``.
+    """
     try:
         with st.spinner(t("clients.closing")):
             if file is not None:
@@ -127,6 +141,8 @@ def _close(
                 # A new key empties the field, so a second click doesn't read it again.
                 count = st.session_state.setdefault(_READ, {})
                 count[company] = count.get(company, 0) + 1
+            if total is not None:
+                client.note_control(company, month, total)
             st.session_state.setdefault(_CLOSED, {})[company] = client.close_month(company)
     except ApiError as error:
         st.error(error_text(error))
@@ -145,8 +161,17 @@ def _draw_close(client: ApiClient, item: ClientSummary, where: DeltaGenerator) -
             key=f"close_file_{item.company_id}_{count}",
         )
         without_people = people_checkbox(f"close_without_people_{item.company_id}_{count}")
+        month = last_month(local_day(timezone=get_settings().validation.timezone))
+        total = st.number_input(
+            t("clients.close_total", month=month_name(month)),
+            value=None,
+            step=0.01,
+            format="%.2f",
+            help=t("clients.close_total_help"),
+            key=f"close_total_{item.company_id}_{count}",
+        )
         if st.button(t("clients.close_go"), key=f"close_{item.company_id}", type="primary"):
-            _close(client, item.company_id, file, without_people=without_people)
+            _close(client, item.company_id, file, month, total, without_people=without_people)
 
 
 def _draw_result(result: MonthClose) -> None:
@@ -181,6 +206,12 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
                 1,
                 t("clients.sales", month=month_name(item.last_month), amount=money(item.net_sales)),
             )
+        check = item.control
+        if check and item.state == ClientState.READY:
+            key = "control.matched" if check.matches else "control.pending"
+            lines.append(t(key, month=month_name(check.month)))
+            if check.quiet_days and not check.matches:
+                lines.append(quiet_text(check))
         name.caption("  \n".join(lines))
         buttons = actions.container(horizontal=True, horizontal_alignment="right")
         if item.company_id == current:
@@ -207,6 +238,8 @@ def _draw_client(client: ApiClient, item: ClientSummary, current: str) -> None:
         result = st.session_state.get(_CLOSED, {}).get(item.company_id)
         if item.state == ClientState.CUT and item.last_day:
             st.warning(t("clients.cut", date=item.last_day.strftime("%d/%m/%Y")))
+        elif item.state == ClientState.MISMATCH and check:
+            st.warning(difference_text(check))
         elif result:
             _draw_result(result)
         if result:
@@ -223,7 +256,8 @@ def _reports(client: ApiClient, ready: list[ClientSummary]) -> bytes:
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for item in ready:
             company = item.company_id
-            build = client.model_status(company).current
+            status = client.model_status(company)
+            build = status.current
             if build is None:
                 continue
             profile = report_profile(client, company)
@@ -234,10 +268,11 @@ def _reports(client: ApiClient, ready: list[ClientSummary]) -> bytes:
                 currency=settings.currency_symbol,
                 timezone=settings.validation.timezone,
                 color=profile.color,
+                control=status.control,
             )
             folder = f"{company}/"
             archive.writestr(folder + t("numbers.brief_file", company=company, day=day), brief)
-            excel = excel_report(company, build)
+            excel = excel_report(company, build, status.control)
             archive.writestr(folder + t("numbers.report_file", company=company, day=day), excel)
     return buffer.getvalue()
 
