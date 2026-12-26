@@ -181,6 +181,15 @@ def test_stock_orders_and_what_does_not_sell(shop: Container) -> None:
     assert _value(idle) == 11
 
 
+def test_a_product_nobody_counted_is_not_called_enough(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {"ventas.csv": SALES, "inventario.csv": STOCK.replace("molde,5,", "molde,,")}
+    shop = _container(tmp_path, files=files, monkeypatch=monkeypatch)
+    for topic in (Topic.STOCK, Topic.ORDER):
+        assert _keys(_answer(shop, topic, product="pan")) == ["chat.no_stock"]
+
+
 def test_the_customer_list_works_without_a_customer_file(shop: Container) -> None:
     answer = _answer(shop, Topic.SALES, group=Group.CUSTOMER)
     assert [(line.label, line.value) for line in answer.lines] == [("Ana", 40), ("Beto", 7)]

@@ -7,7 +7,7 @@ from dataguia.analytics.orders import classify, order_lines
 from dataguia.container import Container
 from dataguia.modeling.gold_models import GoldConfig
 from dataguia.settings import Settings
-from tests.modeling.test_gold import _ready
+from tests.modeling.test_gold import SALES, STOCK, _clean, _confirm, _ready
 
 
 def _abc_rows(amounts: dict[str, float]) -> list[tuple[str, str, float, float]]:
@@ -89,6 +89,19 @@ def test_the_model_says_what_to_order(tmp_path: Path) -> None:
     assert abc is not None
     # "Varios" has no code: it can't be ordered or ranked.
     assert (abc.products, abc.a_products) == (3, 3)
+
+
+def test_a_product_nobody_counted_is_not_called_out_of_stock(tmp_path: Path) -> None:
+    """An empty cell in the inventory is a count that is missing, not zero units."""
+    container = Container(Settings(data_dir=tmp_path, gold=GoldConfig(order_days=200)))
+    _clean(container, "ventas.csv", SALES.encode())
+    _clean(container, "inventario.csv", STOCK.replace("1 L,4", "1 L,").encode())
+    _confirm(container)
+    status = container.gold.build("acme", "ana", stock_date=dt.date(2026, 3, 31))
+    assert status.current is not None
+    assert [order.product for order in status.current.orders] == ["Arroz 5 lb"]
+    days = next(chart for chart in status.current.charts if chart.id == "days_of_stock")
+    assert days.labels == ["Arroz 5 lb"]
 
 
 def test_default_days_order_nothing_for_slow_products(tmp_path: Path) -> None:
