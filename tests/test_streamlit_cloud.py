@@ -1,6 +1,10 @@
 """The Streamlit Community Cloud entry: one process, the API inside, demo mode forced."""
 
+import os
+import shutil
 import socket
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -10,7 +14,34 @@ from dataguia.api.client import ApiClient
 from dataguia.settings import get_settings
 from dataguia.storage.demo import is_demo
 
-ENTRY = Path(__file__).resolve().parents[1] / "streamlit_app.py"
+ROOT = Path(__file__).resolve().parents[1]
+ENTRY = ROOT / "streamlit_app.py"
+
+VISITS = """
+import json, os, threading, urllib.request
+from pathlib import Path
+from streamlit.testing.v1 import AppTest
+
+def visit():
+    page = AppTest.from_file(str(Path("streamlit_app.py").resolve())).run(timeout=90)
+    assert not page.exception, page.exception
+    footer = next(caption.value for caption in page.caption if "DataGu" in caption.value)
+    with urllib.request.urlopen(os.environ["DATAGUIA_API_BASE_URL"] + "/health") as answer:
+        api = json.load(answer)["version"]
+    # The threads themselves: Linux gives a new one the number of the one that ended.
+    threads = [t for t in threading.enumerate() if t.name.startswith("dataguia-api")]
+    return "9.9.9" in footer, api == "9.9.9", threads
+
+first = visit()
+assert first[:2] == (False, False), first
+assert visit() == first, "without an update the API stays up"
+Path("src/dataguia/__init__.py").write_text('__version__ = "9.9.9"')
+# Git leaves this behind when an update removes a whole package.
+Path("src/dataguia/gone/__pycache__").mkdir(parents=True)
+after = visit()
+assert after[:2] == (True, True), after
+assert len(after[2]) == 1 and after[2] != first[2], "only the new API is left"
+"""
 
 
 def _free_port() -> int:
@@ -50,3 +81,29 @@ def test_the_cloud_entry_starts_the_api_and_forces_the_demo(
         assert ApiClient(f"http://127.0.0.1:{port}").list_tables(company) == []
     finally:
         get_settings.cache_clear()
+
+
+def test_a_running_demo_takes_an_update_on_the_next_visit(tmp_path: Path) -> None:
+    """Nobody has the page open when the new code lands, so Streamlit reloads nothing itself."""
+    for folder in ("src", "ui", "locales"):
+        ignore = shutil.ignore_patterns("__pycache__")
+        shutil.copytree(ROOT / folder, tmp_path / folder, ignore=ignore)
+    shutil.copy(ENTRY, tmp_path)
+    environment = os.environ | {
+        "DATAGUIA_DEMO_API_PORT": str(_free_port()),
+        "DATAGUIA_DATA_DIR": str(tmp_path / "data"),
+        "PYTHONUTF8": "1",
+    }
+    # As in the cloud: Python leaves its .pyc files next to the code, and they aren't an update.
+    environment.pop("PYTHONDONTWRITEBYTECODE", None)
+    # In a process of its own: the update replaces modules that the other tests are using.
+    visits = subprocess.run(
+        [sys.executable, "-c", VISITS],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        encoding="utf-8",
+        timeout=180,
+        check=False,
+    )
+    assert visits.returncode == 0, visits.stderr[-3000:]

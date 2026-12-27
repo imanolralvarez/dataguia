@@ -9,9 +9,9 @@ Para que cualquiera pruebe DataGuía desde el navegador, sin instalar nada. Hay 
 1. Entra en [share.streamlit.io](https://share.streamlit.io) con tu cuenta de GitHub.
 2. **Create app → Deploy a public app from GitHub**: repositorio `imanolralvarez/dataguia`, rama `main`, archivo `streamlit_app.py`.
 3. En *Advanced settings*, Python **3.12**.
-4. **Deploy.** Se actualiza sola con cada cambio en `main`.
+4. **Deploy.** Se actualiza sola con cada cambio en `main`: la siguiente visita, o el siguiente clic de quien ya estaba, abre todo con el código nuevo. Lo que esa persona subió se queda. Si cambian las librerías, Streamlit la monta entera otra vez: tarda más y lo subido se puede perder.
 
-Se duerme si nadie la abre en unos días; el siguiente visitante espera unos segundos a que despierte. Para probarla en tu computadora: `uv run streamlit run streamlit_app.py`.
+Se duerme si nadie la abre en [12 horas](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app); el siguiente visitante la despierta con un botón y espera unos minutos. Al dormirse se borra todo lo que se había subido. Para probarla en tu computadora: `uv run streamlit run streamlit_app.py`.
 
 ## Qué cambia en modo demo
 

@@ -90,7 +90,7 @@ Venta neta (y cómo te fue contra el mes anterior), devoluciones, ticket promedi
 
 ## Pruébalo en 2 minutos
 
-**Sin instalar nada:** abre la **[demo pública](https://dataguia.streamlit.app)**. Si nadie la ha usado en días, sale dormida («Zzzz»): toca **«Yes, get this app back up!»**, espera unos minutos y recarga la página. Cada visitante tiene su propio espacio, que se borra solo; no subas datos reales. Cómo se publica: [docs/DEMO.md](docs/DEMO.md).
+**Sin instalar nada:** abre la **[demo pública](https://dataguia.streamlit.app)**. Si nadie la ha usado en 12 horas, sale dormida («Zzzz»): toca **«Yes, get this app back up!»**, espera unos minutos y recarga la página. Cada visitante tiene su propio espacio, que se borra solo; no subas datos reales. Cómo se publica: [docs/DEMO.md](docs/DEMO.md).
 
 **En tu propio servidor, con HTTPS y login** (unos US$7 al mes): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 

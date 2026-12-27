@@ -118,8 +118,8 @@ def check_image(report: Report) -> None:
     uid = _run(compose("exec", "-T", "api", "id", "-u")).stdout.strip()
     report.check("runs without root", ok=uid not in ("", "0"), detail=f"uid {uid}")
     found = _shell("find /app /home -name '.env*' 2>/dev/null; ls /app").stdout.split()
-    secrets = [name for name in found if ".env" in name]
-    report.check("no .env inside the image", ok=not secrets, detail=" ".join(secrets))
+    env_files = [name for name in found if ".env" in name]
+    report.check("no .env inside the image", ok=not env_files, detail=" ".join(env_files))
     report.check("no tests or docs inside the image", ok=not {"tests", "docs"} & set(found))
     assets = set(_shell("ls /app/ui/assets").stdout.split())
     needed = {"logo.svg", "icon.svg", "ejemplo_abarroteria.xlsx"}
