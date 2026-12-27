@@ -86,7 +86,7 @@ Net sales (and how it went against the month before), returns, average ticket, m
 
 ## Try it in 2 minutes
 
-**Nothing to install:** open the **[public demo](https://dataguia.streamlit.app/?lang=en)**. If nobody has used it for days it is asleep ("Zzzz"): press **"Yes, get this app back up!"**, wait a few minutes and reload the page. Each visitor gets a private space that deletes itself; don't upload real data. How it's published: [docs/DEMO.md](docs/DEMO.md) (in Spanish).
+**Nothing to install:** open the **[public demo](https://dataguia.streamlit.app/?lang=en)**. If nobody has used it for 12 hours it is asleep ("Zzzz"): press **"Yes, get this app back up!"**, wait a few minutes and reload the page. Each visitor gets a private space that deletes itself; don't upload real data. How it's published: [docs/DEMO.md](docs/DEMO.md) (in Spanish).
 
 **On your own server, with HTTPS and a login** (about US$7 a month): [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) (in Spanish).
 
