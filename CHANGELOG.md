@@ -14,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - **La propina dentro de «Total cobrado» ya no cuenta como venta:** se muestra aparte, igual que con un «Total» a secas.
 - **«Cambiar» también cambia una respuesta recordada:** antes la regla guardada volvía a contestar lo mismo.
 - **«Ver qué cambiaría» ya no dice que nada** cuando los montos vienen con símbolo («B/. 10.70») y todavía no se aprobó leerlos como números.
+- **La demo pública toma cada versión nueva en la siguiente visita:** antes seguía con la vieja hasta que se dormía o alguien la reiniciaba a mano.
 
 ## [0.8.0] · 2026-12-26
 
