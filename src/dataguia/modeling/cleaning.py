@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from dataguia.audit.log import AuditLog
 from dataguia.modeling.decisions import (
+    ASKED_ONCE,
     Action,
     Card,
     ColumnSummary,
@@ -28,6 +29,7 @@ from dataguia.modeling.decisions import (
     after_totals,
     mark_settled,
     removes_totals,
+    safe_cards,
 )
 from dataguia.modeling.silver import SilverWork, copy_sql
 from dataguia.regional import local_day
@@ -111,7 +113,11 @@ class CleaningService:
         table = self._uploads.get_table(company_id, table_id)
         report = self.report(company_id, table)
         decisions = self._decisions(company_id, table, report)
-        cards = [Card(finding=f, decision=decisions.get(f.id)) for f in report.findings]
+        cards = [
+            Card(finding=finding, decision=decisions.get(finding.id))
+            for finding in report.findings
+            if finding.id in decisions or not finding.only_by_rule
+        ]
         if any(removes_totals(card) for card in cards):
             cards = [
                 Card(finding=after_totals(card.finding), decision=card.decision) for card in cards
@@ -233,18 +239,22 @@ class CleaningService:
     ) -> None:
         request = decision.request
         sql = request.sql if request.action is Action.EDIT else None
+        # A rule holds for every month at once. If the table kept its own copy, changing the
+        # answer later would leave that month different from the rest.
+        for_all = finding.code in ASKED_ONCE and sql is None
         self._delete_decision(session, company_id, decision.table_id, decision.finding_id)
-        session.add(
-            Decision(
-                company_id=company_id,
-                table_id=decision.table_id,
-                finding_id=decision.finding_id,
-                action=request.action.value,
-                option_id=option.id.value if option else None,
-                sql=sql,
-                decided_by=user,
+        if not for_all:
+            session.add(
+                Decision(
+                    company_id=company_id,
+                    table_id=decision.table_id,
+                    finding_id=decision.finding_id,
+                    action=request.action.value,
+                    option_id=option.id.value if option else None,
+                    sql=sql,
+                    decided_by=user,
+                )
             )
-        )
         self._audit.record(
             session,
             company_id,
@@ -257,14 +267,31 @@ class CleaningService:
             option=option.id.value if option else None,
             proposed_sql=option.sql if option else ([sql] if sql else []),
         )
-        if request.remember:
+        if request.remember or for_all:
             self._save_rule(session, company_id, user, table, finding, request, option)
 
     def undo(self, company_id: str, user: str, table_id: str, finding_id: str) -> None:
-        """Forget a decision. The next build of the silver layer won't apply it."""
+        """Forget a decision. The next build of the silver layer won't apply it.
+
+        A rule that gives the answer, or would give the same one again, goes with it: if it
+        stayed, nothing would change.
+        """
         table = self._uploads.get_table(company_id, table_id)
         finding = self._finding(company_id, table, finding_id)
         with self._sessions.begin() as session:
+            own = session.scalar(
+                select(Decision).where(
+                    Decision.company_id == company_id,
+                    Decision.table_id == table_id,
+                    Decision.finding_id == finding_id,
+                )
+            )
+            rules = session.scalars(select(Rule).where(Rule.company_id == company_id))
+            repeating = [
+                rule
+                for rule in rules
+                if self._covers(rule, table, finding) and (own is None or _same_answer(rule, own))
+            ]
             self._delete_decision(session, company_id, table_id, finding_id)
             self._audit.record(
                 session,
@@ -275,6 +302,8 @@ class CleaningService:
                 finding=finding.code.value,
                 columns=finding.columns,
             )
+            for rule in repeating:
+                self._forget_rule(session, user, rule)
 
     @staticmethod
     def _delete_decision(session: Session, company_id: str, table_id: str, finding_id: str) -> None:
@@ -297,14 +326,14 @@ class CleaningService:
                 )
             )
             decisions = {d.finding_id: DecisionInfo.model_validate(d) for d in own}
-            rules = list(session.scalars(select(Rule).where(Rule.company_id == company_id)))
-        columns = {c.technical for c in table.columns}
+            # If two cover the same table, the last answer wins.
+            query = select(Rule).where(Rule.company_id == company_id).order_by(Rule.created_at)
+            rules = list(session.scalars(query))
         for finding in report.findings:
             if finding.id in decisions:
                 continue
             for rule in rules:
-                similar = _similarity(columns, set(rule.table_columns)) >= self._rule_similarity
-                if similar and rule.finding_id == finding.id and _still_valid(rule, finding):
+                if self._covers(rule, table, finding):
                     decisions[finding.id] = DecisionInfo(
                         action=Action.IGNORE if rule.action == Action.IGNORE else Action.EDIT,
                         option_id=FixId(rule.option_id) if rule.option_id else None,
@@ -314,6 +343,13 @@ class CleaningService:
         return decisions
 
     # ------------------------------------------------------------ rules
+
+    def _covers(self, rule: Rule, table: TableInfo, finding: Finding) -> bool:
+        """Whether a remembered decision answers this finding of this table."""
+        if rule.finding_id != finding.id or not _still_valid(rule, finding):
+            return False
+        columns = {c.technical for c in table.columns}
+        return _similarity(columns, set(rule.table_columns)) >= self._rule_similarity
 
     def list_rules(self, company_id: str) -> list[RuleInfo]:
         """Decisions the company asked to remember."""
@@ -331,15 +367,18 @@ class CleaningService:
             )
             if rule is None:
                 raise NotFoundError(rule_id)
-            self._audit.record(
-                session,
-                company_id,
-                user,
-                "rule_deleted",
-                finding=rule.code,
-                columns=rule.finding_columns,
-            )
-            session.delete(rule)
+            self._forget_rule(session, user, rule)
+
+    def _forget_rule(self, session: Session, user: str, rule: Rule) -> None:
+        self._audit.record(
+            session,
+            rule.company_id,
+            user,
+            "rule_deleted",
+            finding=rule.code,
+            columns=rule.finding_columns,
+        )
+        session.delete(rule)
 
     def _save_rule(
         self,
@@ -392,9 +431,13 @@ class CleaningService:
         step = self._step(finding, request)
         if step is None:
             return Impact(changed_rows=0, deleted_rows=0, emptied_cells=0)
+        # What the app recommends is approved along with it, so it counts too. For example,
+        # "B/. 10.70" is only a text until it is read as a number.
+        safe = safe_cards(self.diagnose(company_id, table_id))
+        accepting = frozenset(card.finding.id for card in safe)
         earlier = [
             s
-            for s in self._steps(company_id, table)
+            for s in self._steps(company_id, table, accepting)
             if s.stage < step.stage and s.finding.id != finding_id
         ]
         with self._work(company_id, table) as work:
@@ -549,6 +592,12 @@ class CleaningService:
             self._audit.record(
                 session, company_id, user, "silver_built", table=table.name, steps=len(done)
             )
+
+
+def _same_answer(rule: Rule, decision: Decision) -> bool:
+    """Leaving it as it is, or the same fix. SQL of one's own is never in a rule."""
+    ignored = [answer.action == Action.IGNORE for answer in (rule, decision)]
+    return ignored[0] is ignored[1] and rule.option_id == decision.option_id
 
 
 def _still_valid(rule: Rule, finding: Finding) -> bool:

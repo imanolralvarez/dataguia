@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Nuevo
+
+- **«Revisa» pregunta si el «Total» ya incluye el ITBMS** cuando las filas del archivo lo demuestran. Hasta ahora ese informe salía hasta un 7 % más alto sin avisar. Se pregunta una vez y la respuesta vale para todos los meses. Sin respuesta, los números quedan como estaban. El porqué está en `docs/decisions/0016-total-con-itbms.md`.
+
+### Corregido
+
+- **Una propina vacía ya no deja al restaurante sin números.**
+- **La propina dentro de «Total cobrado» ya no cuenta como venta:** se muestra aparte, igual que con un «Total» a secas.
+- **«Cambiar» también cambia una respuesta recordada:** antes la regla guardada volvía a contestar lo mismo.
+- **«Ver qué cambiaría» ya no dice que nada** cuando los montos vienen con símbolo («B/. 10.70») y todavía no se aprobó leerlos como números.
+
 ## [0.8.0] · 2026-12-26
 
 Dice si el mes cuadra con la caja, guarda menos datos de personas y abre más rápido.

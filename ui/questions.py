@@ -27,6 +27,7 @@ _SHOWS_ROWS = frozenset(
     {
         FindingCode.COHERENCE_TOTAL,
         FindingCode.TOTAL_LARGER,
+        FindingCode.TAX_IN_TOTAL,
         FindingCode.NUMBER_OUTLIER,
         FindingCode.NUMBER_NEGATIVE,
         FindingCode.NUMBER_ZERO,
@@ -145,8 +146,10 @@ def _draw_rows(table: Diagnosis, finding: Finding) -> None:
     kept = asked | set(others[: max(MAX_COLUMNS - len(asked), 0)])
     shown = {t("cards.row"): [row.row for row in rows]}
     data = {names[c]: [row.cells.get(c) or "" for row in rows] for c in names if c in kept}
-    # What quantity times price gives, next to the total that doesn't match.
-    expected = {t("review.expected"): [row.suggestion for row in rows]}
+    # What the total would be, next to the one in the file.
+    is_tax = finding.code is FindingCode.TAX_IN_TOTAL
+    label = t("review.without_tax") if is_tax else t("review.expected")
+    expected = {label: [row.suggestion for row in rows]}
     extra = expected if any(row.suggestion for row in rows) else {}
     st.dataframe({**shown, **data, **extra}, hide_index=True)
 

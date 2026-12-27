@@ -152,13 +152,17 @@ _TIP_TOLERANCE = 0.02
 
 
 def _tip_inside(table: SourceTable, amount: str, tip: str) -> str:
-    """Whether the row's total is its price plus tax plus the tip."""
+    """Whether the row's amount is its price plus the tip, with or without the tax."""
     quantity, price, tax = (table.column(c) for c in ("quantity", "price", "tax"))
     if not price:
         return "FALSE"
     base = f"{_money(price)} * {quote(quantity)}" if quantity else _money(price)
-    parts = f"{base} + COALESCE({_money(tax)}, 0) + COALESCE({_money(tip)}, 0)"
-    return f"COALESCE(ABS({amount} - ({parts})) <= {_TIP_TOLERANCE}, FALSE)"
+    rest = f"{amount} - {base} - {_money(tip)}"
+    # The tax may be out already: the owner said so, or the column is "Total cobrado".
+    return (
+        f"COALESCE(ABS({rest}) <= {_TIP_TOLERANCE} "
+        f"OR ABS({rest} - COALESCE({_money(tax)}, 0)) <= {_TIP_TOLERANCE}, FALSE)"
+    )
 
 
 def _select(table: SourceTable, columns: Sequence[str]) -> exp.Select:

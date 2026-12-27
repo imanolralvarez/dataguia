@@ -246,6 +246,17 @@ def test_preview_counts_deleted_rows(container: Container) -> None:
     assert (preview.deleted_rows, preview.changed_rows) == (1, 0)
 
 
+def test_preview_counts_on_the_recommended_fixes(container: Container) -> None:
+    """Nothing is approved yet, and "B/. 10.70" is still a text: it is read before."""
+    csv = "Fecha,Factura,ITBMS,Total\n15/03/2026,F1,B/. 0.70,B/. 10.70\n"
+    (table,) = container.uploads.load("acme", "ana", "ventas.csv", csv.encode()).tables
+    finding = _finding(container, table.id, FindingCode.TAX_IN_TOTAL)
+    request = DecisionRequest(action=Action.EDIT, option_id=FixId.TAKE_OUT_TAX)
+    preview = container.cleaning.preview("acme", table.id, finding.id, request)
+    assert (preview.changed_rows, preview.emptied_cells) == (1, 0)
+    assert [(c.before, c.after) for c in preview.samples] == [("10.7000", "10.0000")]
+
+
 # ---------------------------------------------------------------- remembered rules
 
 
@@ -299,6 +310,34 @@ def test_a_rule_can_be_deleted(container: Container) -> None:
     assert container.cleaning.list_rules("acme") == []
     second = _upload(container)
     assert all(c.decision is None for c in container.cleaning.diagnose("acme", second).cards)
+
+
+def test_undoing_a_remembered_decision_forgets_its_rule(container: Container) -> None:
+    """The rule would give the same answer again, and undoing would change nothing."""
+    first = _upload(container)
+    _accept(container, first, FindingCode.DUPLICATE_ROWS, remember=True)
+    finding = _finding(container, first, FindingCode.DUPLICATE_ROWS)
+    container.cleaning.undo("acme", "ana", first, finding.id)
+    assert container.cleaning.list_rules("acme") == []
+    assert all(c.decision is None for c in container.cleaning.diagnose("acme", first).cards)
+    assert [e.action for e in container.audit.list("acme")][-2:] == [
+        "decision_undone",
+        "rule_deleted",
+    ]
+
+
+def test_undoing_an_exception_goes_back_to_the_rule(container: Container) -> None:
+    first = _upload(container)
+    _accept(container, first, FindingCode.DUPLICATE_ROWS, remember=True)
+    second = _upload(container)
+    finding = _finding(container, second, FindingCode.DUPLICATE_ROWS)
+    ignore = DecisionRequest(action=Action.IGNORE)
+    container.cleaning.decide("acme", "ana", second, finding.id, ignore)
+    container.cleaning.undo("acme", "ana", second, finding.id)
+    assert len(container.cleaning.list_rules("acme")) == 1
+    (decided,) = [c for c in container.cleaning.diagnose("acme", second).cards if c.decision]
+    assert decided.decision is not None
+    assert decided.decision.from_rule
 
 
 def test_edited_sql_is_never_remembered(container: Container) -> None:

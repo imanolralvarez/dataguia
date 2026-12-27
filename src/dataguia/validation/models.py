@@ -28,6 +28,11 @@ class ValidationConfig(BaseModel):
     key_unique_ratio: float = Field(default=0.95, gt=0, le=1)
     coherence_tolerance: float = Field(default=0.01, ge=0)
     coherence_max_ratio: float = Field(default=0.5, gt=0, le=1)
+    tax_rates: tuple[float, ...] = (0.07, 0.1, 0.15)
+    """What the ITBMS can be: the general rate, alcohol and lodging, and tobacco."""
+    tax_min_ratio: float = Field(default=0.2, gt=0, le=1)
+    """Share of the taxed rows that must show the tax inside the total. The ones that show
+    the opposite can't be more than this share of those."""
     total_row_empty_ratio: float = Field(default=1 / 3, gt=0, le=1)
     max_examples: int = Field(default=6, ge=1)
     max_rows_per_fix: int = Field(default=1000, ge=1)
@@ -101,6 +106,7 @@ class FindingCode(StrEnum):
     TOTAL_LARGER = "total_larger"
     DUPLICATE_KEY = "duplicate_key"
     EMPTY_KEY = "empty_key"
+    TAX_IN_TOTAL = "tax_in_total"
     COHERENCE_TOTAL = "coherence_total"
     COHERENCE_DATES = "coherence_dates"
     NEGATIVE_STOCK = "negative_stock"
@@ -122,11 +128,12 @@ class FixId(StrEnum):
     COMMA = "comma"
     MAKE_POSITIVE = "make_positive"
     RECOMPUTE_TOTAL = "recompute_total"
+    TAKE_OUT_TAX = "take_out_tax"
 
 
 # Corrections run in this order, whatever order the user approves them: first the rows
 # that aren't data go away, then the text is tidied up, then duplicates go away, then
-# types change, then numbers are computed.
+# types change, then numbers are computed. The tax goes last: it needs both numbers right.
 FIX_STAGE: dict[FixId, int] = {
     FixId.DROP_TOTALS: 0,
     FixId.TRIM: 1,
@@ -141,6 +148,7 @@ FIX_STAGE: dict[FixId, int] = {
     FixId.COMMA: 5,
     FixId.MAKE_POSITIVE: 6,
     FixId.RECOMPUTE_TOTAL: 6,
+    FixId.TAKE_OUT_TAX: 7,
 }
 
 
@@ -182,6 +190,8 @@ class Finding(BaseModel):
     options: list[FixOption] = []
     confidence: float = Field(default=1.0, ge=0, le=1)
     needs_question: bool = False
+    only_by_rule: bool = False
+    """The rows don't show it on their own. It only counts if a remembered answer covers it."""
     rows: frozenset[int] = Field(default=frozenset(), exclude=True)
     """Every affected row. Used for the score, never sent to the UI."""
 

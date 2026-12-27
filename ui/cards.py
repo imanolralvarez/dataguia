@@ -5,7 +5,15 @@ from collections.abc import Callable
 import streamlit as st
 
 from dataguia.api.client import ApiClient, ApiError
-from dataguia.modeling.decisions import Action, Card, DecisionRequest, Diagnosis, Impact, safe_cards
+from dataguia.modeling.decisions import (
+    ASKED_ONCE,
+    Action,
+    Card,
+    DecisionRequest,
+    Diagnosis,
+    Impact,
+    safe_cards,
+)
 from dataguia.validation import Finding, FixOption, Severity
 from texts import error_text, finding_text, fix_label, plain, t
 
@@ -146,7 +154,9 @@ class CardView:
     def _buttons(self) -> None:
         option = self._finding.default_option
         remember = False
-        if option is None or option.reusable:
+        if self._finding.code in ASKED_ONCE:
+            st.caption(t("review.every_month"))
+        elif option is None or option.reusable:
             remember = st.checkbox(t("cards.remember"), key=f"remember_{self._key}")
         accept, preview, ignore = st.columns(3)
         if option:

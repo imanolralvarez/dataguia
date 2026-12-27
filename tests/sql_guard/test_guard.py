@@ -22,6 +22,7 @@ ALLOWED_CLEANING = [
     fixes.clear("a", [1, 2]),
     fixes.absolute("a"),
     fixes.recompute_total("a", "b", "c", 0.01),
+    fixes.take_out_tax("order", "b"),
     *(
         fixes.convert("order", value_type, style=style, day_first=day_first)
         for value_type in (

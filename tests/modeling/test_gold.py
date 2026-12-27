@@ -321,6 +321,34 @@ def test_tips_are_not_sales(container: Container) -> None:
     assert all(t.passed for t in status.build.tests if t.blocking)
 
 
+def test_who_leaves_no_tip_still_counts(container: Container) -> None:
+    # An empty tip used to empty the sale, and the whole model was held back.
+    csv = (
+        "Fecha,Plato,Mesero,Cant,Precio,ITBMS,Propina,Total\n"
+        "15/03/2026,Sancocho,Ana,2,5.00,0.70,1.00,11.70\n"
+        "16/03/2026,Corvina,Luis,1,9.75,0.68,,10.43\n"
+    )
+    _clean(container, "ventas.csv", csv.encode())
+    status = container.gold.build("acme", "ana")
+    assert status.build is not None
+    assert all(t.passed for t in status.build.tests if t.blocking)
+    assert _metric(status, "net_sales") == 21.13  # 10.70 + 10.43
+    assert _metric(status, "tips") == 1
+
+
+def test_the_tip_leaves_a_charged_total_too(container: Container) -> None:
+    # Here the ITBMS is taken out first, and what is left is the dish plus the tip.
+    csv = (
+        "Fecha,Plato,Mesero,Cant,Precio,ITBMS,Propina,Total cobrado\n"
+        "15/03/2026,Sancocho,Ana,2,5.00,0.70,1.00,11.70\n"
+        "16/03/2026,Corvina,Luis,1,9.75,0.68,0.98,11.41\n"
+    )
+    _clean(container, "ventas.csv", csv.encode())
+    status = container.gold.build("acme", "ana")
+    assert _metric(status, "net_sales") == 19.75
+    assert _metric(status, "tips") == 1.98
+
+
 def test_expenses(container: Container) -> None:
     csv = "Fecha,Gasto,Monto\n15/03/2026,Luz,82.40\n16/03/2026,Agua,20.10\n"
     _clean(container, "gastos.csv", csv.encode())
