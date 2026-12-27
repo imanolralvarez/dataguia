@@ -1,6 +1,5 @@
 """The Streamlit Community Cloud entry: one process, the API inside, demo mode forced."""
 
-import json
 import os
 import shutil
 import socket
@@ -29,16 +28,19 @@ def visit():
     footer = next(caption.value for caption in page.caption if "DataGu" in caption.value)
     with urllib.request.urlopen(os.environ["DATAGUIA_API_BASE_URL"] + "/health") as answer:
         api = json.load(answer)["version"]
-    threads = [t.ident for t in threading.enumerate() if t.name.startswith("dataguia-api")]
+    # The threads themselves: Linux gives a new one the number of the one that ended.
+    threads = [t for t in threading.enumerate() if t.name.startswith("dataguia-api")]
     return "9.9.9" in footer, api == "9.9.9", threads
 
 first = visit()
-again = visit()
+assert first[:2] == (False, False), first
+assert visit() == first, "without an update the API stays up"
 Path("src/dataguia/__init__.py").write_text('__version__ = "9.9.9"')
 # Git leaves this behind when an update removes a whole package.
 Path("src/dataguia/gone/__pycache__").mkdir(parents=True)
 after = visit()
-print(json.dumps([first, again, after]))
+assert after[:2] == (True, True), after
+assert len(after[2]) == 1 and after[2] != first[2], "only the new API is left"
 """
 
 
@@ -105,10 +107,3 @@ def test_a_running_demo_takes_an_update_on_the_next_visit(tmp_path: Path) -> Non
         check=False,
     )
     assert visits.returncode == 0, visits.stderr[-3000:]
-    first, again, after = json.loads(visits.stdout.splitlines()[-1])
-    assert first[:2] == again[:2] == [False, False]
-    # Without an update the API stays up; with one, only the new API is left.
-    assert first[2] == again[2]
-    assert after[:2] == [True, True]
-    assert len(after[2]) == 1
-    assert after[2] != first[2]
